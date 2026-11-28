@@ -334,3 +334,28 @@ html body #v-settings .setpage > .stitle{margin-top:0!important}
 /* Settings lines up with the other tabs' 16px side margins */
 html body #v-settings .setpage{padding-left:16px!important;padding-right:16px!important}
 html body #v-settings .setpage > .stitle{margin-left:0!important}
+
+/* ---------- Rolling Credits leftovers, made flat ---------- */
+/* back buttons on pages: a thin outline circle, no glass */
+html body .glback,html body .hback{background:rgba(0,0,0,.35)!important;background-image:none!important;border:1px solid rgba(242,238,232,.28)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#F2EEE8!important}
+/* switches use the accent, not green */
+html body .sw input:checked+.swi{background:var(--accent)!important}
+html body .sw .swi{box-shadow:none!important}
+/* dropdown pills in settings: flat outline */
+html body :is(.ssel,.gsel){background:transparent!important;background-image:none!important;border:1px solid rgba(242,238,232,.28)!important;box-shadow:none!important}
+/* small print under a settings page lines up with the rows */
+html body .spg > p.small{margin-left:0!important;margin-right:0!important}
+/* pull-to-refresh label: flat */
+html body .ptr{background:#111!important;background-image:none!important;border:1px solid rgba(242,238,232,.18)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#F2EEE8!important;font:600 13px Inter,sans-serif!important}
+/* recent searches */
+#v-genres .lrec{padding:14px 0 0}
+#v-genres .lrec[hidden]{display:none}
+#v-genres .lrech{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+#v-genres .lrech span{font:600 13px Inter,sans-serif;color:var(--muted)}
+#v-genres .lrecall{border:0;background:none;color:var(--accent);font:600 13px Inter,sans-serif;padding:6px 0}
+#v-genres .lreci{display:flex;align-items:center;border-bottom:1px solid var(--hair)}
+#v-genres .lrecq{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:#F2EEE8;font:500 16px Inter,sans-serif;padding:14px 0;text-align:left}
+#v-genres .lrecq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-genres .lrec svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#v-genres .lrecq svg{color:var(--muted)}
+#v-genres .lrecx{border:0;background:none;color:var(--muted);width:40px;height:40px;display:grid;place-items:center;margin-right:-10px}

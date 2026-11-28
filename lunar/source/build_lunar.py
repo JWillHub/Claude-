@@ -19,6 +19,10 @@ def lunarize(s):
     s = s.replace('content="Rolling Credits"', 'content="Lunar"')
     s = s.replace("releases/download/android-latest/", "releases/download/lunar-latest/")
     s = s.replace("rolling-credits.apk", "lunar.apk")
+    # the Genres tab is Search in Lunar
+    for a, b in (("genres:'Genres'", "genres:'Search'"), ("Keeps Discover and Genres fresh", "Keeps Discover and Search fresh")):
+        assert a in s, a
+        s = s.replace(a, b)
     # data saver: posters and backdrops come from size variables chosen once at start-up
     s = s.replace("${IMG}w500", "${IMG}${LPS}").replace("${IMG}original", "${IMG}${LBS}").replace("${IMG}w1280", "${IMG}${LBS}")
     assert 'src="${IMG}${size}${p}"' in s

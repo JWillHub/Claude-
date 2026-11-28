@@ -1469,6 +1469,31 @@ html body #v-settings .setpage > .stitle{margin-top:0!important}
 /* Settings lines up with the other tabs' 16px side margins */
 html body #v-settings .setpage{padding-left:16px!important;padding-right:16px!important}
 html body #v-settings .setpage > .stitle{margin-left:0!important}
+
+/* ---------- Rolling Credits leftovers, made flat ---------- */
+/* back buttons on pages: a thin outline circle, no glass */
+html body .glback,html body .hback{background:rgba(0,0,0,.35)!important;background-image:none!important;border:1px solid rgba(242,238,232,.28)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#F2EEE8!important}
+/* switches use the accent, not green */
+html body .sw input:checked+.swi{background:var(--accent)!important}
+html body .sw .swi{box-shadow:none!important}
+/* dropdown pills in settings: flat outline */
+html body :is(.ssel,.gsel){background:transparent!important;background-image:none!important;border:1px solid rgba(242,238,232,.28)!important;box-shadow:none!important}
+/* small print under a settings page lines up with the rows */
+html body .spg > p.small{margin-left:0!important;margin-right:0!important}
+/* pull-to-refresh label: flat */
+html body .ptr{background:#111!important;background-image:none!important;border:1px solid rgba(242,238,232,.18)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#F2EEE8!important;font:600 13px Inter,sans-serif!important}
+/* recent searches */
+#v-genres .lrec{padding:14px 0 0}
+#v-genres .lrec[hidden]{display:none}
+#v-genres .lrech{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+#v-genres .lrech span{font:600 13px Inter,sans-serif;color:var(--muted)}
+#v-genres .lrecall{border:0;background:none;color:var(--accent);font:600 13px Inter,sans-serif;padding:6px 0}
+#v-genres .lreci{display:flex;align-items:center;border-bottom:1px solid var(--hair)}
+#v-genres .lrecq{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:none;color:#F2EEE8;font:500 16px Inter,sans-serif;padding:14px 0;text-align:left}
+#v-genres .lrecq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-genres .lrec svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#v-genres .lrecq svg{color:var(--muted)}
+#v-genres .lrecx{border:0;background:none;color:var(--muted);width:40px;height:40px;display:grid;place-items:center;margin-right:-10px}
 </style>
 </head>
 <body>
@@ -2124,7 +2149,7 @@ function savePos(key, val){
 }
 const posOf = key => (store.get(K_CARPOS, {})[key] || {}).id;
 // On a tab, the carousel runs through every title showing on it, shuffled; on a See all or genre page, through that list
-const TAB_NAMES = { discover:'Discover', tv:'Series', genres:'Genres', films:'My films', library:'My library', settings:'Settings', diary:'Diary', franchises:'Franchises' };
+const TAB_NAMES = { discover:'Discover', tv:'Series', genres:'Search', films:'My films', library:'My library', settings:'Settings', diary:'Diary', franchises:'Franchises' };
 $('#hcar').onclick = () => {
   let src = pageSource;
   if(!src){
@@ -4706,13 +4731,13 @@ function renderSettings(){
     const gpf = $('#g-pref', b); if(gpf) gpf.onclick = () => subPage('Content and data', box => {
       const g = (k, d) => store.get(k, d);
       box.innerHTML = `<div class="sgh">Content filters</div><div class="scard">
-        ${sw('f-anime', 'eye', 'Hide anime', 'Japanese animation stays out of Discover, Genres and lists', g(K_F_ANIME, false))}
+        ${sw('f-anime', 'eye', 'Hide anime', 'Japanese animation stays out of Discover, genre searches and lists', g(K_F_ANIME, false))}
         ${sw('f-real', 'eye', 'Hide reality and talk shows', 'Also leaves out soaps and news', g(K_F_REAL, false))}
-        ${selRow('film', 'Hide little-known titles', 'Fewer than this many votes on TMDB', pick('f-votes', g(K_F_VOTES, 0), [[0, 'Off'], [50, '50'], [200, '200'], [1000, '1,000']]))}</div>
+        ${selRow('film', 'Hide little-known titles', 'Fewer than this many IMDb votes', pick('f-votes', (v => v && v < 5000 ? ({50:5000, 200:25000, 1000:100000})[v] || 0 : v)(g(K_F_VOTES, 0)), [[0, 'Off'], [5000, '5,000'], [25000, '25,000'], [100000, '100,000']]))}</div>
         <div class="sgh">Data and feel</div><div class="scard">
         ${sw('f-saver', 'down', 'Data saver', 'Smaller posters and backdrops; restarts the app', g(K_F_SAVER, false))}
         ${sw('f-hap', 'next', 'Haptics', 'A light tick when you tap tabs, genres and buttons', g(K_F_HAP, true))}</div>
-        <p class="small" style="margin:10px 4px 0;font-size:12.5px">Filters don't apply to search, so you can still find anything by name.</p>`;
+        <p class="small" style="margin:10px 4px 0;font-size:12.5px">Filters don't apply to searches by title, so you can still find anything by name.</p>`;
       const bind = (id, k, isBool, after) => { const el = $('#' + id, box); el.onchange = () => { store.set(k, isBool ? el.checked : +el.value); after && after(); }; };
       bind('f-anime', K_F_ANIME, true); bind('f-real', K_F_REAL, true); bind('f-votes', K_F_VOTES, false); bind('f-hap', K_F_HAP, true);
       bind('f-saver', K_F_SAVER, true, () => setTimeout(() => location.reload(), 350));
@@ -4741,7 +4766,7 @@ box.innerHTML = `<div class="sgh">Accent color</div><div class="scard"><div clas
         <div class="sgh">Start on</div><div class="scard">
         ${selRow('home', 'When the app opens', '', pick('l-start', store.get(K_START, 'discover'), [['discover', 'Discover'], ['library', 'Library'], ['last', 'Last page I was on']]))}</div>
         <div class="sgh">Browsing</div><div class="scard">
-        ${sw('hide', 'eye', "Hide what I've rated", 'Keeps Discover and Genres fresh', hideRated)}</div>`;
+        ${sw('hide', 'eye', "Hide what I've rated", 'Keeps Discover and Search fresh', hideRated)}</div>`;
       $$('.accsw', box).forEach(x => x.onclick = () => { store.set(K_ACCENT, x.dataset.c); applyAccent(); applyTheme(); hap(); redraw(); });
       $('#l-start', box).onchange = e => store.set(K_START, e.target.value);
       $('#hide', box).onchange = e => { hideRated = e.target.checked; store.set(K_HIDE, hideRated); built.discover = built.genres = built.tv = false; };
@@ -4794,7 +4819,7 @@ box.innerHTML = `<div class="sgh">Accent color</div><div class="scard"><div clas
     $('#s-about', b).onclick = () => sheet(`<h2 class="stitle">About</h2>
       <p class="small" style="font-size:13.5px;line-height:1.55">Film data and posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       <p class="small" style="font-size:13.5px;line-height:1.55">IMDb ratings: information courtesy of IMDb (imdb.com), used with permission for personal, non-commercial use.</p>
-      <p class="small" style="font-size:13.5px;line-height:1.55">Streaming availability from JustWatch. Rotten Tomatoes scores via OMDb. Intro timestamps from TheIntroDB.</p>`);
+      <p class="small" style="font-size:13.5px;line-height:1.55">Streaming availability from JustWatch. Rotten Tomatoes scores via OMDb. Intro timestamps from TheIntroDB.</p>`, IS_LUNAR ? { tall:true, page:true } : {});   // a full page in Lunar, like the other Settings pages
     if(NATIVE){ fillUpdate(b); checkForUpdate(); }
   };
   // One connection: what it's for, where to get the key, the key itself
@@ -5062,7 +5087,7 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
   tmdb = async function(path, params){
     const j = await orig(path, params);
     if(!j || !Array.isArray(j.results) || /^\/search/.test(path)) return j;
-    const anime = get('anime', false), real = get('real', false), votes = +get('votes', 0) || 0;
+    const anime = get('anime', false), real = get('real', false), fv = +get('votes', 0) || 0, votes = fv >= 5000 ? Math.round(fv / 25) : fv;   // setting is in IMDb votes
     if(!anime && !real && !votes) return j;
     const keep = m => {
       const g = m.genre_ids || (m.genres || []).map(x => x.id);
@@ -5150,20 +5175,31 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
   const NAME = { 28:'Action', 12:'Adventure', 16:'Animation', 35:'Comedy', 80:'Crime', 99:'Documentary', 18:'Drama', 10751:'Family', 14:'Fantasy', 36:'History',
     27:'Horror', 10402:'Music', 9648:'Mystery', 10749:'Romance', 878:'Sci-Fi', 53:'Thriller', 10752:'War', 37:'Western', 10759:'Action', 10762:'Kids',
     10765:'Sci-Fi & Fantasy', 10768:'War', 10764:'Reality', 10766:'Soap', 10767:'Talk show', 10763:'News' };
+  // the same words -> IMDb genres (used with Lunar's IMDb catalogs, which cover every genre for movies and series alike)
+  const IG = { action:['Action'], adventure:['Adventure'], animation:['Animation'], animated:['Animation'], cartoon:['Animation'], anime:['Animation'],
+    comedy:['Comedy'], comedies:['Comedy'], funny:['Comedy'], crime:['Crime'], documentary:['Documentary'], documentaries:['Documentary'], docs:['Documentary'],
+    drama:['Drama'], family:['Family'], kids:['Family'], fantasy:['Fantasy'], history:['History'], historical:['History'], horror:['Horror'], scary:['Horror'],
+    music:['Music'], musical:['Musical'], musicals:['Musical'], mystery:['Mystery'], mysteries:['Mystery'], romance:['Romance'], romantic:['Romance'],
+    romcom:['Romance', 'Comedy'], 'rom-com':['Romance', 'Comedy'], 'sci-fi':['Sci-Fi'], scifi:['Sci-Fi'], 'sci fi':['Sci-Fi'], 'science fiction':['Sci-Fi'],
+    thriller:['Thriller'], thrillers:['Thriller'], suspense:['Thriller'], war:['War'], western:['Western'], westerns:['Western'],
+    reality:['Reality-TV'], 'talk show':['Talk-Show'], news:['News'], biography:['Biography'], biopic:['Biography'], biopics:['Biography'],
+    sport:['Sport'], sports:['Sport'], noir:['Film-Noir'], 'film noir':['Film-Noir'], 'game show':['Game-Show'] };
+  const SHOWN = { 'Sci-Fi':'Sci-Fi', 'Reality-TV':'Reality', 'Talk-Show':'Talk show', 'Film-Noir':'Film noir', 'Game-Show':'Game show' };
   const KIND = { movie:'movie', movies:'movie', film:'movie', films:'movie', show:'tv', shows:'tv', series:'tv', tv:'tv' };
   const SORT = { best:'rated', top:'rated', 'top rated':'rated', 'highest rated':'rated', new:'newest', newest:'newest', latest:'newest', recent:'newest' };
   const FILL = new Set(['and', '&', '+', 'with']);
   function parse(text){
     let w = text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9&+\- ]/g, ' ').trim().split(/\s+/).filter(Boolean);
-    const out = { m:[], t:[], tvOk:true, mvOk:true, names:[], kind:null, sort:'popular', decade:'', year:0, left:0 };
+    const out = { m:[], t:[], ig:[], tvOk:true, mvOk:true, names:[], kind:null, sort:'popular', decade:'', year:0, left:0 };
     for(let i = 0; i < w.length; i++){
       const two = w[i] + ' ' + (w[i + 1] || ''), one = w[i], sing = one.replace(/ies$/, 'y').replace(/s$/, '');
       let hit = null, used = 1;
-      if(w[i + 1] && (G[two] || SORT[two] || KIND[two])){ hit = two; used = 2; } else if(G[one] || SORT[one] || KIND[one]) hit = one; else if(G[sing]) hit = sing;
-      if(hit && G[hit]){ const [m, t] = G[hit];
+      if(w[i + 1] && (IG[two] || SORT[two] || KIND[two])){ hit = two; used = 2; } else if(IG[one] || SORT[one] || KIND[one]) hit = one; else if(IG[sing]) hit = sing;
+      if(hit && IG[hit]){ const [m, t] = G[hit] || [null, null];
         if(m) out.m.push(...m); else out.mvOk = false;
         if(t) out.t.push(...t); else out.tvOk = false;
-        out.names.push(NAME[(m || t)[0]] + (m && m.length > 1 ? ' ' + NAME[m[1]] : ''));
+        IG[hit].forEach(g => { if(!out.ig.includes(g)) out.ig.push(g); });
+        out.names.push(IG[hit].map(g => SHOWN[g] || g).join(' '));
       } else if(hit && KIND[hit]) out.kind = KIND[hit];
       else if(hit && SORT[hit]) out.sort = SORT[hit];
       else if(/^(19|20)\d0s$/.test(one)) out.decade = one;
@@ -5184,7 +5220,43 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
   }
   // a browse across both movies and series: one page of each, interleaved
   const _pageOf = pageOf;
+  const cat = {};   // IMDb catalogs, loaded once per session: { g:[genre names], r:[[id, year, votes, rating x10, bits]] }
+  const catalog = kind => cat[kind] || (cat[kind] = fetch(`${IMDB_DATA}g/${kind}.json`).then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .catch(e => { delete cat[kind]; throw e; }));
+  const fset = (k, d) => { try{ const v = localStorage.getItem('lunar.f.' + k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } };
+  const lists = new Map();   // query -> the matching IMDb ids in order
+  async function imdbList(q){
+    const key = JSON.stringify(q); if(lists.has(key)) return lists.get(key);
+    const one = async kind => {
+      const c = await catalog(kind), bit = g => 1 << c.g.indexOf(g);
+      const want = q.genres.reduce((a, g) => a | (c.g.includes(g) ? bit(g) : 0), 0);
+      const quiet = fset('real', false) && !q.genres.some(g => ['Reality-TV', 'Talk-Show', 'News', 'Game-Show'].includes(g))
+        ? ['Reality-TV', 'Talk-Show', 'News', 'Game-Show'].reduce((a, g) => a | bit(g), 0) : 0;
+      let fv = +fset('votes', 0) || 0; if(fv && fv < 5000) fv *= 25;          // older setting values were TMDB vote counts
+      const y0 = q.year || (q.decade ? +q.decade.slice(0, 4) : 0), y1 = q.year || (q.decade ? y0 + 9 : 9999);
+      let l = c.r.filter(x => (x[4] & want) === want && !(x[4] & quiet) && x[2] >= fv && (!y0 || (x[1] >= y0 && x[1] <= y1)));
+      if(q.sort === 'rated'){ const m = kind === 'tv' ? 5000 : 10000, C = 65;
+        const w = x => (x[2] / (x[2] + m)) * x[3] + (m / (x[2] + m)) * C; l = l.map(x => [x, w(x)]).sort((a, b) => b[1] - a[1]).map(a => a[0]); }
+      else if(q.sort === 'newest') l = l.slice().sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+      return l.map(x => ['tt' + String(x[0]).padStart(7, '0'), kind]);
+    };
+    const parts = await Promise.all(q.kinds.map(one));
+    let out = parts[0];
+    if(parts.length > 1){ out = []; const [a, b] = parts; for(let i = 0; i < Math.max(a.length, b.length); i++){ if(a[i]) out.push(a[i]); if(b[i]) out.push(b[i]); } }
+    lists.set(key, out); return out;
+  }
+  async function imdbPage(q, page){
+    const l = await imdbList(q), per = 20, part = l.slice((page - 1) * per, page * per), anime = fset('anime', false);
+    const found = await Promise.all(part.map(([id, kind]) => cached('find:' + id, 24*30, async () => {
+      const d = await tmdb('/find/' + id, { external_source:'imdb_id' });
+      const hit = ((kind === 'tv' ? d.tv_results : d.movie_results) || [])[0];
+      return hit ? (kind === 'tv' ? slimTV(hit) : slim(hit)) : null;
+    }).catch(() => null)));
+    const results = found.filter(m => m && !m.video && !(anime && m.lang === 'ja' && (m.genres || []).includes(16))); remember(results);
+    return { page, total:Math.max(1, Math.ceil(l.length / per)), count:l.length, results };
+  }
   pageOf = async function(def, page){
+    if(def && def.imdb){ try{ return await imdbPage(def.imdb, page); }catch(e){ return pageOf(def.fallback, page); } }
     if(!def || !def.mix) return _pageOf(def, page);
     const parts = await Promise.all(def.mix.map(d => _pageOf(d, page).catch(() => ({ page, total:0, results:[] }))));
     const out = [], a = parts[0].results, b = parts[1].results;
@@ -5200,31 +5272,45 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
       <button class="lclr" type="button" hidden>Clear</button></div>
       <div class="lseg" role="group" aria-label="Show">${[['all', 'All'], ['movie', 'Movies'], ['tv', 'Series']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === gb.kind ? 'on' : ''}">${l}</button>`).join('')}<button type="button" class="lfbtn" aria-haspopup="true"><span>Filter</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></div>
       <div class="lfmenu" hidden></div></div>
-      <div class="pad">
+      <div class="pad"><div class="lrec" hidden></div>
       <div class="lsum" hidden></div><div class="grid browse" id="gres1"></div><div class="sent" id="gsent1" style="height:1px"></div><div class="msg" id="gmsg1"></div>
       <div class="lsum" id="gsum2" hidden></div><div class="grid browse" id="gres2"></div><div class="sent" id="gsent2" style="height:30px"></div><div class="msg" id="gmsg2"></div></div>`;
     const q = $('#gq', v), clr = $('.lclr', v), sum = $('.lsum', v), sum2 = $('#gsum2', v);
     const g1 = $('#gres1', v), g2 = $('#gres2', v), m1 = $('#gmsg1', v), m2 = $('#gmsg2', v), s1 = $('#gsent1', v), s2 = $('#gsent2', v);
     const stop = g => { g._gen = (g._gen || 0) + 1; g._obs?.disconnect(); g.innerHTML = ''; };
+    // recent searches: kept when you press Search or open a result, shown while the bar is empty
+    const rec = $('.lrec', v), RK = 'lunar.recent';
+    const recent = () => { try{ return JSON.parse(localStorage.getItem(RK) || '[]'); }catch(e){ return []; } };
+    const saveRecent = l => { try{ localStorage.setItem(RK, JSON.stringify(l.slice(0, 8))); }catch(e){} };
+    const remember = text => { const t = text.trim(); if(t.length < 2) return; saveRecent([t, ...recent().filter(x => x.toLowerCase() !== t.toLowerCase())]); };
+    const drawRecent = () => { const l = recent(), show = !gb.q.trim() && !gf.genre && l.length;
+      rec.hidden = !show; if(!show) return;
+      rec.innerHTML = `<div class="lrech"><span>Recent</span><button type="button" class="lrecall">Clear all</button></div>` + l.map(x =>
+        `<div class="lreci"><button type="button" class="lrecq" data-q="${esc2(x)}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>${esc2(x)}</span></button><button type="button" class="lrecx" data-q="${esc2(x)}" aria-label="Remove ${esc2(x)}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`).join(''); };
+    rec.onclick = e => { const b = e.target.closest('button'); if(!b) return;
+      if(b.classList.contains('lrecall')){ saveRecent([]); return drawRecent(); }
+      if(b.classList.contains('lrecx')){ saveRecent(recent().filter(x => x !== b.dataset.q)); return drawRecent(); }
+      q.value = b.dataset.q; gb.q = q.value; remember(gb.q); scrollTo(0, 0); load(); };
+    g1.addEventListener('click', e => { if(e.target.closest('.pc')) remember(gb.q); }, true);
     const load = () => {
       const t = gb.q.trim(); clr.hidden = !t; sum.hidden = sum2.hidden = true; m1.textContent = m2.textContent = '';
-      stop(g1); stop(g2);
+      stop(g1); stop(g2); drawRecent();
       const fOn = gf.sort !== 'popular' || gf.decade || gf.genre;
       if(!t && !gf.genre) return;            // an empty search shows nothing, unless a genre is picked in Filter
       const p = parse(t || gf.genre), kind = p.kind || gb.kind;
-      if(t && gf.genre && p.browse && !p.names.length){ const x = parse(gf.genre); Object.assign(p, { m:x.m, t:x.t, mvOk:x.mvOk, tvOk:x.tvOk, names:x.names }); }
-      else if(t && gf.genre && p.browse){ const x = parse(gf.genre); p.m.push(...x.m); p.t.push(...x.t); p.mvOk = p.mvOk && x.mvOk; p.tvOk = p.tvOk && x.tvOk; if(!p.names.includes(x.names[0])) p.names.push(x.names[0]); }
+      if(t && gf.genre && p.browse && !p.names.length){ const x = parse(gf.genre); Object.assign(p, { m:x.m, t:x.t, ig:x.ig, mvOk:x.mvOk, tvOk:x.tvOk, names:x.names }); }
+      else if(t && gf.genre && p.browse){ const x = parse(gf.genre); p.m.push(...x.m); p.t.push(...x.t); x.ig.forEach(g => { if(!p.ig.includes(g)) p.ig.push(g); }); p.mvOk = p.mvOk && x.mvOk; p.tvOk = p.tvOk && x.tvOk; if(!p.names.includes(x.names[0])) p.names.push(x.names[0]); }
       if(p.sort === 'popular') p.sort = gf.sort;
       if(!p.decade && !p.year) p.decade = gf.decade;
       const search = { path:kind === 'all' ? '/search/multi' : '/search/' + kind, params:{ query:t }, tv:kind === 'tv' };
       let browse = null;
       if(p.browse){
-        const mv = p.mvOk && (p.m.length || !p.names.length), tv = p.tvOk && (p.t.length || !p.names.length);
-        const useM = mv && kind !== 'tv', useT = tv && kind !== 'movie';
-        if(useM && useT) browse = { mix:[defFor(p, false), defFor(p, true)] };
-        else if(useM) browse = defFor(p, false);
-        else if(useT) browse = defFor(p, true);
-        if(browse){
+        const useM = kind !== 'tv', useT = kind !== 'movie';
+        // old TMDB browse, only used if the IMDb catalog can't be loaded
+        const fm = useM && p.mvOk && (p.m.length || !p.names.length), ft = useT && p.tvOk && (p.t.length || !p.names.length);
+        const fallback = fm && ft ? { mix:[defFor(p, false), defFor(p, true)] } : fm ? defFor(p, false) : ft ? defFor(p, true) : { path:'/search/multi', params:{ query:t || gf.genre } };
+        browse = { imdb:{ kinds:[useM && 'movie', useT && 'tv'].filter(Boolean), genres:p.ig, decade:p.decade, year:p.year, sort:p.sort }, fallback };
+        {
           const what = useM && useT ? 'Movies and series' : useM ? 'Movies' : 'Series';
           const bits = [p.names.join(' + '), p.year || (p.decade ? p.decade.replace(/^\d\d(\d0s)$/, "'$1") : ''), { rated:'Top rated', newest:'Newest', popular:'' }[p.sort]].filter(Boolean);
           sum.innerHTML = `<b>${esc2(bits.join(' · '))}</b><span>${what}</span>`; sum.hidden = false;
@@ -5232,12 +5318,7 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
       }
       if(browse){
         setPageSource({ title:'Search', def:browse });
-        feed(null, g1, s1, m1, { ...browse, max:p.names.length === 1 && !p.decade && !p.year && p.sort === 'popular' ? 60 : 0 });
-        // a single genre word can also be a title (a film called "Comedy"): those come under the genre results
-        if(t && !fOn && p.names.length === 1 && !p.decade && !p.year && p.sort === 'popular' && !p.kind){
-          sum2.innerHTML = `<b>Titles matching “${esc2(t)}”</b>`; sum2.hidden = false;
-          feed(null, g2, s2, m2, { ...search, max:40 });
-        }
+        feed(null, g1, s1, m1, browse);   // the whole catalog, 20 more at a time as you scroll
       } else {
         setPageSource({ title:'Search', def:search });
         feed(null, g1, s1, m1, search);
@@ -5245,11 +5326,11 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
     };
     let tm; q.value = gb.q;
     q.oninput = () => { clearTimeout(tm); clr.hidden = !q.value; tm = setTimeout(() => { gb.q = q.value; load(); }, 280); };
-    q.onkeydown = e => { if(e.key === 'Enter'){ clearTimeout(tm); gb.q = q.value; q.blur(); load(); } };
+    q.onkeydown = e => { if(e.key === 'Enter'){ clearTimeout(tm); gb.q = q.value; remember(gb.q); q.blur(); load(); } };
     clr.onclick = () => { clearTimeout(tm); q.value = ''; gb.q = ''; load(); q.focus(); };
     // Filter dropdown: sort, decade and genre. Words typed in the search still win over it.
     const fb = $('.lfbtn', v), menu = $('.lfmenu', v);
-    const GEN = [['', 'Any'], ...Object.keys(G).filter(k => ['action','adventure','animation','comedy','crime','documentary','drama','family','fantasy','history','horror','music','mystery','romance','sci-fi','thriller','war','western','reality'].includes(k)).map(k => [k, k === 'sci-fi' ? 'Sci-Fi' : k[0].toUpperCase() + k.slice(1)])];
+    const GEN = [['', 'Any'], ...['action','adventure','animation','biography','comedy','crime','documentary','drama','family','fantasy','history','horror','music','musical','mystery','romance','sci-fi','sport','thriller','war','western','reality'].map(k => [k, k === 'sci-fi' ? 'Sci-Fi' : k[0].toUpperCase() + k.slice(1)])];
     const SECT = [['sort', 'Sort by', [['popular', 'Popular'], ['rated', 'Top rated'], ['newest', 'Newest']]],
       ['decade', 'Decade', [['', 'Any'], ['2020s', '2020s'], ['2010s', '2010s'], ['2000s', '2000s'], ['1990s', '1990s'], ['1980s', '1980s'], ['1970s', '1970s'], ['1960s', '1960s']]],
       ['genre', 'Genre', GEN]];
@@ -5275,6 +5356,37 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
   const tab = document.querySelector('.tb[data-v="genres"]');
   if(tab) tab.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>Search';
   if(document.querySelector('#v-genres .gtop')) buildGenreBrowse();   // already built at start-up (Genres as start page)
+})();
+// Pull down at the top of Discover to get fresh Trending and rows
+(function(){
+  if(typeof buildDiscover !== 'function') return;
+  let y0 = null, pulled = 0, el = null, busy = false;
+  const ready = () => view === 'discover' && !sheetStack.length && window.scrollY <= 0 && !busy;
+  const bar = () => el || (el = Object.assign(document.createElement('div'), { className:'ptr lptr' }), document.body.appendChild(el), el);
+  const hide = () => { const b = bar(); b.style.opacity = 0; b.style.transform = 'translate(-50%, 0)'; };
+  document.addEventListener('touchstart', e => { y0 = ready() && e.touches.length === 1 ? e.touches[0].clientY : null; pulled = 0; }, { passive:true });
+  document.addEventListener('touchmove', e => {
+    if(y0 == null) return;
+    pulled = Math.max(0, e.touches[0].clientY - y0);
+    if(pulled < 8){ bar().style.opacity = 0; return; }
+    const p = Math.min(pulled / 90, 1), b = bar();
+    b.textContent = p >= 1 ? 'Release to refresh' : 'Pull to refresh';
+    b.style.opacity = p; b.style.transform = `translate(-50%, ${Math.min(pulled * 0.5, 50)}px)`;
+  }, { passive:true });
+  document.addEventListener('touchend', () => {
+    if(y0 == null) return;
+    const go = pulled >= 90; y0 = null;
+    if(!go) return hide();
+    busy = true; bar().textContent = 'Refreshing…';
+    // forget saved list pages (Trending, rows) so they come straight from TMDB; title details and posters stay saved
+    try{
+      [...mem.keys()].forEach(k => { if(String(k).includes('page=')) mem.delete(k); });
+      Object.keys(localStorage).forEach(k => { if(k.startsWith(CK) && k.includes('page=')) localStorage.removeItem(k); });
+      Object.keys(sessionStorage).forEach(k => { if(k.startsWith(CK) && k.includes('page=')) sessionStorage.removeItem(k); });
+    }catch(e){}
+    built.discover = false; buildDiscover();
+    setTimeout(() => { busy = false; hide(); }, 900);
+  }, { passive:true });
 })();
 </script>
 </body>

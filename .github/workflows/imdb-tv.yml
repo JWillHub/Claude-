@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/imdb-tv.yml', 'scripts/imdb_tv.py']
+    paths: ['.github/workflows/imdb-tv.yml', 'scripts/imdb_tv.py', 'scripts/imdb_genres.py']
 permissions:
   contents: write
 concurrency: imdb-tv
@@ -28,6 +28,8 @@ jobs:
           ls -lh data
       - name: Build per-show files
         run: python scripts/imdb_tv.py data out
+      - name: Build genre catalogs (Lunar Search)
+        run: python scripts/imdb_genres.py data out
       - name: Publish to the imdb-data branch
         run: |
           cd out

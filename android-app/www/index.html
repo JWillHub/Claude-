@@ -4367,13 +4367,13 @@ function renderSettings(){
     const gpf = $('#g-pref', b); if(gpf) gpf.onclick = () => subPage('Content and data', box => {
       const g = (k, d) => store.get(k, d);
       box.innerHTML = `<div class="sgh">Content filters</div><div class="scard">
-        ${sw('f-anime', 'eye', 'Hide anime', 'Japanese animation stays out of Discover, Genres and lists', g(K_F_ANIME, false))}
+        ${sw('f-anime', 'eye', 'Hide anime', 'Japanese animation stays out of Discover, genre searches and lists', g(K_F_ANIME, false))}
         ${sw('f-real', 'eye', 'Hide reality and talk shows', 'Also leaves out soaps and news', g(K_F_REAL, false))}
-        ${selRow('film', 'Hide little-known titles', 'Fewer than this many votes on TMDB', pick('f-votes', g(K_F_VOTES, 0), [[0, 'Off'], [50, '50'], [200, '200'], [1000, '1,000']]))}</div>
+        ${selRow('film', 'Hide little-known titles', 'Fewer than this many IMDb votes', pick('f-votes', (v => v && v < 5000 ? ({50:5000, 200:25000, 1000:100000})[v] || 0 : v)(g(K_F_VOTES, 0)), [[0, 'Off'], [5000, '5,000'], [25000, '25,000'], [100000, '100,000']]))}</div>
         <div class="sgh">Data and feel</div><div class="scard">
         ${sw('f-saver', 'down', 'Data saver', 'Smaller posters and backdrops; restarts the app', g(K_F_SAVER, false))}
         ${sw('f-hap', 'next', 'Haptics', 'A light tick when you tap tabs, genres and buttons', g(K_F_HAP, true))}</div>
-        <p class="small" style="margin:10px 4px 0;font-size:12.5px">Filters don't apply to search, so you can still find anything by name.</p>`;
+        <p class="small" style="margin:10px 4px 0;font-size:12.5px">Filters don't apply to searches by title, so you can still find anything by name.</p>`;
       const bind = (id, k, isBool, after) => { const el = $('#' + id, box); el.onchange = () => { store.set(k, isBool ? el.checked : +el.value); after && after(); }; };
       bind('f-anime', K_F_ANIME, true); bind('f-real', K_F_REAL, true); bind('f-votes', K_F_VOTES, false); bind('f-hap', K_F_HAP, true);
       bind('f-saver', K_F_SAVER, true, () => setTimeout(() => location.reload(), 350));
@@ -4455,7 +4455,7 @@ box.innerHTML = `<div class="sgh">Accent color</div><div class="scard"><div clas
     $('#s-about', b).onclick = () => sheet(`<h2 class="stitle">About</h2>
       <p class="small" style="font-size:13.5px;line-height:1.55">Film data and posters from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       <p class="small" style="font-size:13.5px;line-height:1.55">IMDb ratings: information courtesy of IMDb (imdb.com), used with permission for personal, non-commercial use.</p>
-      <p class="small" style="font-size:13.5px;line-height:1.55">Streaming availability from JustWatch. Rotten Tomatoes scores via OMDb. Intro timestamps from TheIntroDB.</p>`);
+      <p class="small" style="font-size:13.5px;line-height:1.55">Streaming availability from JustWatch. Rotten Tomatoes scores via OMDb. Intro timestamps from TheIntroDB.</p>`, IS_LUNAR ? { tall:true, page:true } : {});   // a full page in Lunar, like the other Settings pages
     if(NATIVE){ fillUpdate(b); checkForUpdate(); }
   };
   // One connection: what it's for, where to get the key, the key itself
