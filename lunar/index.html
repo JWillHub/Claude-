@@ -1493,6 +1493,29 @@ html body .ptr{background:#111!important;background-image:none!important;border:
 #v-genres .lrec svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #v-genres .lrecq svg{color:var(--muted)}
 #v-genres .lrecx{border:0;background:none;color:var(--muted);width:40px;height:40px;display:grid;place-items:center;margin-right:-10px}
+/* ---------- Filter panel, tidied ---------- */
+#v-genres .lfmenu{left:16px;right:16px;padding:0!important;background:#0b0b0c!important;border:1px solid rgba(242,238,232,.12)!important;border-radius:18px!important;max-height:min(68vh,560px)!important;overflow:hidden!important;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.7)!important}
+#v-genres .lfmenu[hidden]{display:none!important}
+#v-genres .lfscroll{overflow-y:auto;padding:4px 16px 14px;overscroll-behavior:contain}
+#v-genres .lfmenu .lfh{font:600 13px Inter,sans-serif!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important;margin:18px 0 10px!important}
+/* sort: segmented */
+#v-genres .lfseg{display:grid;grid-template-columns:repeat(3,1fr);background:#161618;border-radius:12px;padding:3px}
+#v-genres .lfs{height:38px;border:0;border-radius:9px;background:transparent;color:rgba(242,238,232,.75);font:600 14px Inter,sans-serif}
+#v-genres .lfs.on{background:#F2EEE8;color:#000}
+/* decade: one swipeable row */
+#v-genres .lfdec{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#v-genres .lfdec::-webkit-scrollbar{display:none}
+#v-genres .lfd{flex:none;height:36px;padding:0 15px;border-radius:999px;border:1px solid rgba(242,238,232,.16);background:transparent;color:#F2EEE8;font:500 14px Inter,sans-serif}
+#v-genres .lfd.on{background:#F2EEE8;color:#000;border-color:#F2EEE8}
+/* genre: three even columns, no outlines */
+#v-genres .lfgen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#v-genres .lfg{height:40px;border:0;border-radius:10px;background:#161618;color:#F2EEE8;font:500 13.5px Inter,sans-serif;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-genres .lfg.on{background:#F2EEE8;color:#000;font-weight:600}
+#v-genres .lfmenu button:active{opacity:.75}
+/* footer stays put */
+#v-genres .lfmenu .lfend{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:10px 16px!important;border-top:1px solid rgba(242,238,232,.08)!important;background:#0b0b0c}
+#v-genres .lfmenu .lfend .lfreset{border:0;background:none;color:var(--muted);font:600 14px Inter,sans-serif;padding:10px 4px}
+#v-genres .lfmenu .lfend .lfdone{border:0;height:40px;padding:0 26px;border-radius:999px;background:var(--accent);color:#fff;font:600 14px Inter,sans-serif}
 </style>
 </head>
 <body>
@@ -5328,9 +5351,17 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
       ['genre', 'Genre', GEN]];
     const fLabel = () => { const n = (gf.sort !== 'popular') + !!gf.decade + !!gf.genre;
       fb.querySelector('span').textContent = n ? `Filter · ${n}` : 'Filter'; fb.classList.toggle('on', !!n); };
-    const drawMenu = () => { menu.innerHTML = SECT.map(([k, h, opts]) => `<div class="lfh">${h}</div><div class="lfopts">${opts.map(([val, l]) =>
-      `<button type="button" data-f="${k}" data-val="${val}" class="${gf[k] === val ? 'on' : ''}">${l}</button>`).join('')}</div>`).join('')
-      + `<div class="lfend"><button type="button" class="lfreset">Reset</button><button type="button" class="lfdone">Done</button></div>`; };
+    // sort: one segmented row; decade: one row you can swipe; genre: a tidy 3-column grid; Reset / Done stay at the bottom
+    const drawMenu = () => {
+      const opt = (k, val, l, cls) => `<button type="button" data-f="${k}" data-val="${val}" class="${cls}${gf[k] === val ? ' on' : ''}" aria-pressed="${gf[k] === val}">${l}</button>`;
+      const [sortS, decS, genS] = SECT;
+      menu.innerHTML = `<div class="lfscroll">
+        <div class="lfh">Sort by</div><div class="lfseg">${sortS[2].map(([v2, l]) => opt('sort', v2, l, 'lfs')).join('')}</div>
+        <div class="lfh">Decade</div><div class="lfdec nodrag">${decS[2].map(([v2, l]) => opt('decade', v2, l.replace(/^(\d\d)(\d0s)$/, (m, a, b) => a === '19' || a === '20' ? m : m), 'lfd')).join('')}</div>
+        <div class="lfh">Genre</div><div class="lfgen">${genS[2].map(([v2, l]) => opt('genre', v2, l, 'lfg')).join('')}</div></div>
+        <div class="lfend"><button type="button" class="lfreset">Reset</button><button type="button" class="lfdone">Done</button></div>`;
+      const on = menu.querySelector('.lfdec .on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' });
+    };
     const closeMenu = () => { menu.hidden = true; fb.setAttribute('aria-expanded', 'false'); };
     fb.onclick = e => { e.stopPropagation(); if(!menu.hidden) return closeMenu(); drawMenu(); menu.hidden = false; fb.setAttribute('aria-expanded', 'true'); };
     menu.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if(!b) return;

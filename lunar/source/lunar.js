@@ -444,9 +444,17 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
       ['genre', 'Genre', GEN]];
     const fLabel = () => { const n = (gf.sort !== 'popular') + !!gf.decade + !!gf.genre;
       fb.querySelector('span').textContent = n ? `Filter · ${n}` : 'Filter'; fb.classList.toggle('on', !!n); };
-    const drawMenu = () => { menu.innerHTML = SECT.map(([k, h, opts]) => `<div class="lfh">${h}</div><div class="lfopts">${opts.map(([val, l]) =>
-      `<button type="button" data-f="${k}" data-val="${val}" class="${gf[k] === val ? 'on' : ''}">${l}</button>`).join('')}</div>`).join('')
-      + `<div class="lfend"><button type="button" class="lfreset">Reset</button><button type="button" class="lfdone">Done</button></div>`; };
+    // sort: one segmented row; decade: one row you can swipe; genre: a tidy 3-column grid; Reset / Done stay at the bottom
+    const drawMenu = () => {
+      const opt = (k, val, l, cls) => `<button type="button" data-f="${k}" data-val="${val}" class="${cls}${gf[k] === val ? ' on' : ''}" aria-pressed="${gf[k] === val}">${l}</button>`;
+      const [sortS, decS, genS] = SECT;
+      menu.innerHTML = `<div class="lfscroll">
+        <div class="lfh">Sort by</div><div class="lfseg">${sortS[2].map(([v2, l]) => opt('sort', v2, l, 'lfs')).join('')}</div>
+        <div class="lfh">Decade</div><div class="lfdec nodrag">${decS[2].map(([v2, l]) => opt('decade', v2, l.replace(/^(\d\d)(\d0s)$/, (m, a, b) => a === '19' || a === '20' ? m : m), 'lfd')).join('')}</div>
+        <div class="lfh">Genre</div><div class="lfgen">${genS[2].map(([v2, l]) => opt('genre', v2, l, 'lfg')).join('')}</div></div>
+        <div class="lfend"><button type="button" class="lfreset">Reset</button><button type="button" class="lfdone">Done</button></div>`;
+      const on = menu.querySelector('.lfdec .on'); if(on) on.scrollIntoView({ block:'nearest', inline:'center' });
+    };
     const closeMenu = () => { menu.hidden = true; fb.setAttribute('aria-expanded', 'false'); };
     fb.onclick = e => { e.stopPropagation(); if(!menu.hidden) return closeMenu(); drawMenu(); menu.hidden = false; fb.setAttribute('aria-expanded', 'true'); };
     menu.onclick = e => { e.stopPropagation(); const b = e.target.closest('button'); if(!b) return;
