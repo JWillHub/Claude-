@@ -331,3 +331,6 @@ html body #v-library #lmain > div:first-child:not([class]){height:0!important}
 html body #v-library .ltop,html body.libv #v-library .ltop{padding-top:calc(env(safe-area-inset-top) + 10px)!important;margin-top:0!important}
 html body #v-settings .setpage{padding-top:calc(env(safe-area-inset-top) + 10px)!important}
 html body #v-settings .setpage > .stitle{margin-top:0!important}
+/* Settings lines up with the other tabs' 16px side margins */
+html body #v-settings .setpage{padding-left:16px!important;padding-right:16px!important}
+html body #v-settings .setpage > .stitle{margin-left:0!important}
