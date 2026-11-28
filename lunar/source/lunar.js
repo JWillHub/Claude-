@@ -504,3 +504,9 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
     setTimeout(() => { busy = false; hide(); }, 900);
   }, { passive:true });
 })();
+// Discover: no series rows (Your series, Trending series, New episodes)
+(function(){
+  if(typeof TVROWS === 'undefined') return;
+  for(let i = TVROWS.length - 1; i >= 0; i--) if(['Trending series this week', 'New episodes this week'].includes(TVROWS[i].title)) TVROWS.splice(i, 1);
+  if(typeof built === 'object' && built.discover && typeof buildDiscover === 'function') buildDiscover();
+})();
