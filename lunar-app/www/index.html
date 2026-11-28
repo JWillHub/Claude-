@@ -1517,6 +1517,8 @@ html body .ptr{background:#111!important;background-image:none!important;border:
 #v-genres .lfmenu .lfend{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:10px 16px!important;border-top:1px solid rgba(242,238,232,.08)!important;background:#0b0b0c}
 #v-genres .lfmenu .lfend .lfreset{border:0;background:none;color:var(--muted);font:600 14px Inter,sans-serif;padding:10px 4px}
 #v-genres .lfmenu .lfend .lfdone{border:0;height:40px;padding:0 26px;border-radius:999px;background:var(--accent);color:#fff;font:600 14px Inter,sans-serif}
+/* Real-Debrid Premium line in Connections: accent when it's about to run out */
+#s-rdprem.lwarn small{color:var(--accent)!important;font-weight:600!important}
 </style>
 </head>
 <body>
@@ -4740,6 +4742,18 @@ function renderSettings(){
         ${row('s-tmdb', 'film', 'TMDB', 'Posters, titles and details', tm ? 'Connected' : 'Set up', tm ? 'ok' : 'warn')}
         ${row('s-rd', 'cloud', 'Real-Debrid', 'Your library and playback', rd ? (n ? n + ' title' + (n === 1 ? '' : 's') : 'Connected') : 'Set up', rd ? 'ok' : '')}
         ${row('s-omdb', 'tomato', 'Rotten Tomatoes', 'Critic scores on title cards', om ? 'On' : 'Off', om ? 'ok' : '')}</div>`;
+      // Lunar: when Real-Debrid Premium runs out (the API token itself never expires)
+      if(IS_LUNAR && rd){
+        $('#s-rd', box).insertAdjacentHTML('afterend', `<div class="srow static" id="s-rdprem"><span class="slab">Premium<small>Checking…</small></span></div>`);
+        const out = $('#s-rdprem small', box), el = $('#s-rdprem', box);
+        window.rd('/user').then(u => {   // the global Real-Debrid helper (rd is a yes/no here)
+          if(!out.isConnected) return;
+          const end = u && u.expiration ? new Date(u.expiration) : null, left = end ? Math.ceil((end - Date.now()) / 864e5) : 0;
+          if(!end || u.type !== 'premium' || left <= 0){ out.textContent = 'Premium has ended. Renew it on real-debrid.com to keep playing.'; el.classList.add('lwarn'); return; }
+          out.textContent = `Until ${end.toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' })} · ${left} day${left === 1 ? '' : 's'} left`;
+          if(left <= 7) el.classList.add('lwarn');
+        }).catch(() => { if(out.isConnected) out.textContent = "Couldn't check right now"; });
+      }
       $('#s-tmdb', box).onclick = () => keySheet({ name:'TMDB', what:'Rolling Credits gets every poster, title and detail from TMDB. A free key switches it on.',
         how:'themoviedb.org → sign in → Settings → API → copy the API key (or the read access token).', link:'https://www.themoviedb.org/settings/api',
         key:K_KEY, placeholder:'Paste your TMDB key', verify:true });

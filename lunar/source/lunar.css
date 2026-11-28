@@ -382,3 +382,5 @@ html body .ptr{background:#111!important;background-image:none!important;border:
 #v-genres .lfmenu .lfend{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:10px 16px!important;border-top:1px solid rgba(242,238,232,.08)!important;background:#0b0b0c}
 #v-genres .lfmenu .lfend .lfreset{border:0;background:none;color:var(--muted);font:600 14px Inter,sans-serif;padding:10px 4px}
 #v-genres .lfmenu .lfend .lfdone{border:0;height:40px;padding:0 26px;border-radius:999px;background:var(--accent);color:#fff;font:600 14px Inter,sans-serif}
+/* Real-Debrid Premium line in Connections: accent when it's about to run out */
+#s-rdprem.lwarn small{color:var(--accent)!important;font-weight:600!important}
