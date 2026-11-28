@@ -1528,6 +1528,9 @@ html body .ptr{background:#111!important;background-image:none!important;border:
 .saga:active .fan>:nth-child(3){transform:scale(.95)!important;transition:transform .3s cubic-bezier(.33,.8,.4,1)}
 .saga .bar{height:2px!important;border-radius:1px!important;background:rgba(242,238,232,.12)!important}
 .saga .bar i{background:var(--accent)!important;border-radius:1px!important}
+/* Trending title with a subtitle: main title big, subtitle on one line below, sized to fit */
+#v-discover .hero h2 .lht{display:block}
+#v-discover .hero h2 .lhs{display:block;white-space:nowrap;overflow:hidden;max-width:100%;font-size:26px;line-height:1.1;margin-top:4px;color:rgba(242,238,232,.85)}
 </style>
 </head>
 <body>
@@ -5447,6 +5450,44 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
   if(typeof TVROWS === 'undefined') return;
   for(let i = TVROWS.length - 1; i >= 0; i--) if(['Trending series this week', 'New episodes this week'].includes(TVROWS[i].title)) TVROWS.splice(i, 1);
   if(typeof built === 'object' && built.discover && typeof buildDiscover === 'function') buildDiscover();
+})();
+// Discover rows: no Popular right now / In theaters / Popular series; Coming soon = movies and series that aren't out yet
+(function(){
+  if(typeof ROWS === 'undefined' || typeof TVROWS === 'undefined') return;
+  const drop = (arr, names) => { for(let i = arr.length - 1; i > 0; i--) if(names.includes(arr[i].title)) arr.splice(i, 1); };
+  drop(ROWS, ['Popular right now', 'In theaters']); drop(TVROWS, ['Popular series']);
+  const day = n => { const d = new Date(Date.now() + n * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const cs = ROWS.find(r => r.title === 'Coming soon');
+  if(cs){
+    const from = day(1), to = day(365);
+    Object.assign(cs, { page:'Coming soon', future:true, mix:[
+      { path:'/discover/movie', params:{ 'primary_release_date.gte':from, 'primary_release_date.lte':to, sort_by:'popularity.desc', with_release_type:'2|3' } },
+      { path:'/discover/tv', tv:true, params:{ 'first_air_date.gte':from, 'first_air_date.lte':to, sort_by:'popularity.desc' } }] });
+    delete cs.path;
+  }
+  // anything already out is left out of a "future" row
+  const _p = pageOf;
+  pageOf = async function(def, page){
+    const d = await _p(def, page);
+    if(!def || !def.future) return d;
+    const today = day(0);
+    return { ...d, results:d.results.filter(m => m.date && m.date > today) };
+  };
+  if(typeof built === 'object' && built.discover && typeof buildDiscover === 'function') buildDiscover();
+})();
+// Trending: "Spider-Man: Brand New Day" -> big "Spider-Man", then "Brand New Day" on one line underneath, shrunk to fit
+(function(){
+  function fit(h2){
+    if(!h2 || h2.querySelector('.lht') || !h2.clientWidth) return;   // only once it's on screen, so it can be measured
+    const t = h2.textContent, m = t.match(/^(.+?)(?::\s+|\s+[-–—]\s+)(.+)$/);
+    if(!m) return;
+    h2.innerHTML = `<span class="lht"></span><span class="lhs"></span>`;
+    h2.querySelector('.lht').textContent = m[1]; const s = h2.querySelector('.lhs'); s.textContent = m[2];
+    let size = 26; s.style.fontSize = size + 'px';
+    while(size > 13 && s.scrollWidth > s.clientWidth + 1){ size -= 1; s.style.fontSize = size + 'px'; }
+  }
+  let t; new MutationObserver(() => { const h = document.querySelector('#v-discover .htx h2'); fit(h); clearTimeout(t); t = setTimeout(() => fit(document.querySelector('#v-discover .htx h2')), 60); })
+    .observe(document.body, { subtree:true, childList:true, characterData:true });
 })();
 </script>
 </body>

@@ -393,3 +393,6 @@ html body .ptr{background:#111!important;background-image:none!important;border:
 .saga:active .fan>:nth-child(3){transform:scale(.95)!important;transition:transform .3s cubic-bezier(.33,.8,.4,1)}
 .saga .bar{height:2px!important;border-radius:1px!important;background:rgba(242,238,232,.12)!important}
 .saga .bar i{background:var(--accent)!important;border-radius:1px!important}
+/* Trending title with a subtitle: main title big, subtitle on one line below, sized to fit */
+#v-discover .hero h2 .lht{display:block}
+#v-discover .hero h2 .lhs{display:block;white-space:nowrap;overflow:hidden;max-width:100%;font-size:26px;line-height:1.1;margin-top:4px;color:rgba(242,238,232,.85)}

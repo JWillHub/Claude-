@@ -510,3 +510,41 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
   for(let i = TVROWS.length - 1; i >= 0; i--) if(['Trending series this week', 'New episodes this week'].includes(TVROWS[i].title)) TVROWS.splice(i, 1);
   if(typeof built === 'object' && built.discover && typeof buildDiscover === 'function') buildDiscover();
 })();
+// Discover rows: no Popular right now / In theaters / Popular series; Coming soon = movies and series that aren't out yet
+(function(){
+  if(typeof ROWS === 'undefined' || typeof TVROWS === 'undefined') return;
+  const drop = (arr, names) => { for(let i = arr.length - 1; i > 0; i--) if(names.includes(arr[i].title)) arr.splice(i, 1); };
+  drop(ROWS, ['Popular right now', 'In theaters']); drop(TVROWS, ['Popular series']);
+  const day = n => { const d = new Date(Date.now() + n * 864e5); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const cs = ROWS.find(r => r.title === 'Coming soon');
+  if(cs){
+    const from = day(1), to = day(365);
+    Object.assign(cs, { page:'Coming soon', future:true, mix:[
+      { path:'/discover/movie', params:{ 'primary_release_date.gte':from, 'primary_release_date.lte':to, sort_by:'popularity.desc', with_release_type:'2|3' } },
+      { path:'/discover/tv', tv:true, params:{ 'first_air_date.gte':from, 'first_air_date.lte':to, sort_by:'popularity.desc' } }] });
+    delete cs.path;
+  }
+  // anything already out is left out of a "future" row
+  const _p = pageOf;
+  pageOf = async function(def, page){
+    const d = await _p(def, page);
+    if(!def || !def.future) return d;
+    const today = day(0);
+    return { ...d, results:d.results.filter(m => m.date && m.date > today) };
+  };
+  if(typeof built === 'object' && built.discover && typeof buildDiscover === 'function') buildDiscover();
+})();
+// Trending: "Spider-Man: Brand New Day" -> big "Spider-Man", then "Brand New Day" on one line underneath, shrunk to fit
+(function(){
+  function fit(h2){
+    if(!h2 || h2.querySelector('.lht') || !h2.clientWidth) return;   // only once it's on screen, so it can be measured
+    const t = h2.textContent, m = t.match(/^(.+?)(?::\s+|\s+[-–—]\s+)(.+)$/);
+    if(!m) return;
+    h2.innerHTML = `<span class="lht"></span><span class="lhs"></span>`;
+    h2.querySelector('.lht').textContent = m[1]; const s = h2.querySelector('.lhs'); s.textContent = m[2];
+    let size = 26; s.style.fontSize = size + 'px';
+    while(size > 13 && s.scrollWidth > s.clientWidth + 1){ size -= 1; s.style.fontSize = size + 'px'; }
+  }
+  let t; new MutationObserver(() => { const h = document.querySelector('#v-discover .htx h2'); fit(h); clearTimeout(t); t = setTimeout(() => fit(document.querySelector('#v-discover .htx h2')), 60); })
+    .observe(document.body, { subtree:true, childList:true, characterData:true });
+})();
