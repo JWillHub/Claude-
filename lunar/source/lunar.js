@@ -56,7 +56,9 @@
     v.querySelectorAll('.grid .pc:not([data-lc])').forEach(pc => { pc.dataset.lc = 1;
       const img = pc.querySelector('img'); const t = img && (img.alt || img.title); if(t) pc.insertAdjacentHTML('beforeend', `<span class="lcap">${t.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}</span>`); });
   }
-  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { dressGenres(); dressGenrePage(); dressListPage(); }, 20); })
+  // runs before the screen is drawn (no gap where the page shows without its heading), then once more after things settle
+  const run = () => { dressGenres(); dressGenrePage(); dressListPage(); };
+  let t; new MutationObserver(() => { run(); clearTimeout(t); t = setTimeout(run, 20); })
     .observe(document.body, { subtree:true, childList:true });
 })();
 // Library: serif heading with the sort button, counts, and Everything / Movies / Series
@@ -64,7 +66,7 @@
   let kind = 'all';
   const KINDS = [['all', 'Everything'], ['movie', 'Movies'], ['tv', 'Series']];
   function dress(){
-    const v = document.getElementById('v-library'); if(!v || v.hidden) return;
+    const v = document.getElementById('v-library'); if(!v) return;
     const top = v.querySelector('.ltop'), grid = document.getElementById('lgrid'); if(!top || !grid) return;
     if(!top.querySelector('.llhead')){
       top.insertAdjacentHTML('afterbegin', '<div class="llhead"><h1 class="lh1">Library</h1></div><p class="lcount"></p>');
@@ -83,13 +85,14 @@
     if(v.querySelector('.cwband') && !lab){ grid.insertAdjacentHTML('beforebegin', '<h2 class="llabel">Everything you have</h2>'); }
     if(!v.querySelector('.cwband') && lab) lab.remove();
   }
-  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(dress, 20); }).observe(document.body, { subtree:true, childList:true });
+  // runs before the screen is drawn, so the heading and buttons are there on the first frame
+  let t; new MutationObserver(() => { dress(); clearTimeout(t); t = setTimeout(dress, 20); }).observe(document.body, { subtree:true, childList:true });
 })();
 // Settings: your numbers at the top, a short line under each section
 (function(){
   const SUB = { 'g-conn':'Real-Debrid and TMDB', 'g-look':'Start page', 'g-pref':'Filters, data saver and haptics', 'g-data':'Back up, restore and storage', 'g-player':'Episodes, sound and subtitles', 's-about':'Version and updates', 'g-roku':'Watch your library on your TV' };
   function dress(){
-    const v = document.getElementById('v-settings'); if(!v || v.hidden) return;
+    const v = document.getElementById('v-settings'); if(!v) return;
     const page = v.querySelector('.setpage'), title = page && page.querySelector('.stitle'); if(!page || !title) return;
     if(!page.querySelector('.lstats') && title.textContent.trim() === 'Settings'){
       let r = 0, w = 0, l = 0;
@@ -102,7 +105,8 @@
     page.querySelectorAll('.srow[id]').forEach(row => { const s = SUB[row.id], lab = row.querySelector('.slab');
       if(s && lab && !lab.querySelector('.lsub')) lab.insertAdjacentHTML('beforeend', `<small class="lsub">${s}</small>`); });
   }
-  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(dress, 20); }).observe(document.body, { subtree:true, childList:true });
+  // runs before the screen is drawn, so the heading and buttons are there on the first frame
+  let t; new MutationObserver(() => { dress(); clearTimeout(t); t = setTimeout(dress, 20); }).observe(document.body, { subtree:true, childList:true });
 })();
 
 // Sharper pictures: posters load at w500 (they're shown big on a high-density screen), the Trending backdrop at full size
