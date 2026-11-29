@@ -373,6 +373,55 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
   };
   const esc2 = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const gf = { sort:'popular', decade:'', genre:'' };
+  // ---- franchises: searchable by name or nickname ----
+  if(typeof SAGAS !== 'undefined' && !SAGAS.some(x => x.k === 'dcu'))
+    SAGAS.splice(SAGAS.findIndex(x => x.k === 'dceu') + 1, 0, { k:'dcu', name:'DC Universe', u:1,
+      extra:[['Superman', 2025], ['Supergirl', 2026], ['Clayface', 2026], ['Man of Tomorrow', 2027]] });
+  const NICK = { mcu:['mcu', 'marvel', 'marvel cinematic universe', 'avengers'], sw:['star wars', 'starwars'], ww:['wizarding world', 'harry potter', 'hp', 'fantastic beasts'],
+    me:['middle earth', 'lord of the rings', 'lotr', 'the hobbit', 'hobbit', 'tolkien'], bond:['james bond', 'bond', '007'], ff:['fast and furious', 'fast furious', 'fast & furious', 'f&f', 'fast saga'],
+    mi:['mission impossible'], jp:['jurassic park', 'jurassic world', 'jurassic'], dceu:['dceu', 'dc extended universe', 'snyderverse', 'snyder verse'],
+    dcu:['dcu', 'dc universe', 'new dc', 'dc studios'], mvrs:['monsterverse', 'godzilla', 'king kong', 'kong'], conj:['conjuring', 'conjuring universe', 'annabelle', 'the nun'],
+    xmen:['x-men', 'xmen', 'x men', 'deadpool', 'wolverine'], trek:['star trek', 'startrek'], indy:['indiana jones', 'indy'], bttf:['back to the future', 'bttf'],
+    gf:['godfather'], dk:['dark knight', 'nolan batman', 'dark knight trilogy'], jw:['john wick'], mtx:['matrix'], alien:['alien', 'aliens', 'xenomorph'],
+    term:['terminator'], potc:['pirates of the caribbean', 'pirates'], rocky:['rocky', 'creed'], hg:['hunger games'], dune:['dune'], avtr:['avatar'], madmax:['mad max', 'furiosa'],
+    bourne:['bourne', 'jason bourne'], dh:['die hard'], mib:['men in black', 'mib'], apes:['planet of the apes', 'apes'], tf:['transformers'], ocean:['oceans', "ocean's"],
+    spidey:['spider-man raimi', 'raimi', 'sam raimi spider-man'], sv:['spider-verse', 'spiderverse', 'spider verse'], toy:['toy story'], shrek:['shrek'],
+    dm:['despicable me', 'minions'], httyd:['how to train your dragon', 'httyd'], kfp:['kung fu panda'], ice:['ice age'], twi:['twilight'], scream:['scream'],
+    hallo:['halloween', 'michael myers'], saw:['saw', 'jigsaw'], fd:['final destination'], pred:['predator'], ed:['evil dead'], hang:['hangover'], kb:['kill bill'],
+    before:['before trilogy', 'before sunrise'], padd:['paddington'] };
+  const norm = x => String(x).toLowerCase().replace(/&/g, ' and ').replace(/[’'.:]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().replace(/^the /, '');
+  function franchiseHits(text){
+    const q = norm(text); if(!q) return { list:[] };
+    if(/^(franchises?|all franchises|sagas?|series of films)$/.test(q)) return { all:true, list:[] };
+    const exact = [], starts = [];
+    SAGAS.forEach(sg => {
+      const names = [sg.name, ...(NICK[sg.k] || [])].map(norm);
+      if(names.includes(q)) exact.push(sg);
+      else if(q.length >= 3 && names.some(n => n.startsWith(q) || (q.length >= 5 && n.split(' ').some(w => w.startsWith(q))))) starts.push(sg);
+    });
+    const list = [...exact, ...starts].slice(0, 4);
+    return { list, one:exact.length === 1 ? exact[0] : (!exact.length && starts.length === 1 && q.length >= 4 ? starts[0] : null) };
+  }
+  function showFranchises(box, list){
+    box.hidden = false;
+    box.innerHTML = list.map(sg => `<button type="button" class="lfrc" data-saga="${sg.k}"><span class="lfrp"><span class="ph"></span></span>
+      <span class="lfrt"><b>${esc2(sg.name)}</b><small>Loading…</small><i class="lfrb"><i></i></i></span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`).join('');
+    list.forEach(sg => loadSaga(sg).then(films => {
+      const el = box.querySelector(`[data-saga="${sg.k}"]`); if(!el) return;
+      const rel = films.filter(released), done = rel.filter(f => getR(f.id)).length, pic = (rel.length ? rel : films).find(f => f.poster);
+      if(pic) el.querySelector('.lfrp').innerHTML = poster(pic.poster, '', 'w185', pic.title);
+      el.querySelector('small').textContent = `${rel.length} film${rel.length === 1 ? '' : 's'} · ${done ? done + ' rated' : 'not started'}` + (films.length > rel.length ? ` · ${films.length - rel.length} coming` : '');
+      el.querySelector('.lfrb i').style.width = rel.length ? (done / rel.length * 100) + '%' : '0';
+    }).catch(() => { const el = box.querySelector(`[data-saga="${sg.k}"] small`); if(el) el.textContent = 'Could not load'; }));
+    box.onclick = e => { const b = e.target.closest('.lfrc'); if(b){ remember2(); openRun(sagaByK(b.dataset.saga)); } };
+  }
+  let remember2 = () => {};
+  // a franchise's films as one page of results
+  const _pg2 = pageOf;
+  pageOf = async function(def, page){
+    if(def && def.saga){ const films = page === 1 ? await loadSaga(def.saga) : []; return { page, total:1, results:films }; }
+    return _pg2(def, page);
+  };
   buildGenreBrowse = function(){
     const v = $('#v-genres'); built.genres = true; window.__gsOn = false;
     v.innerHTML = `<div class="pad ltop gtop lsrch"><h1 class="lh1">Search</h1>
@@ -380,7 +429,7 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
       <button class="lclr" type="button" hidden>Clear</button></div>
       <div class="lseg" role="group" aria-label="Show">${[['all', 'All'], ['movie', 'Movies'], ['tv', 'Series']].map(([k, l]) => `<button type="button" data-k="${k}" class="${k === gb.kind ? 'on' : ''}">${l}</button>`).join('')}<button type="button" class="lfbtn" aria-haspopup="true"><span>Filter</span><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button></div>
       <div class="lfmenu" hidden></div></div>
-      <div class="pad"><div class="lrec" hidden></div>
+      <div class="pad"><div class="lrec" hidden></div><div class="lfr" hidden></div>
       <div class="lsum" hidden></div><div class="grid browse" id="gres1"></div><div class="sent" id="gsent1" style="height:1px"></div><div class="msg" id="gmsg1"></div>
       <div class="lsum" id="gsum2" hidden></div><div class="grid browse" id="gres2"></div><div class="sent" id="gsent2" style="height:30px"></div><div class="msg" id="gmsg2"></div></div>`;
     const q = $('#gq', v), clr = $('.lclr', v), sum = $('.lsum', v), sum2 = $('#gsum2', v);
@@ -400,10 +449,27 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
       if(b.classList.contains('lrecx')){ saveRecent(recent().filter(x => x !== b.dataset.q)); return drawRecent(); }
       q.value = b.dataset.q; gb.q = q.value; remember(gb.q); scrollTo(0, 0); load(); };
     g1.addEventListener('click', e => { if(e.target.closest('.pc')) remember(gb.q); }, true);
+    remember2 = () => remember(gb.q);
     const load = () => {
       const t = gb.q.trim(); clr.hidden = !t; sum.hidden = sum2.hidden = true; m1.textContent = m2.textContent = '';
       stop(g1); stop(g2); drawRecent();
       const fOn = gf.sort !== 'popular' || gf.decade || gf.genre;
+      const fr = $('.lfr', v); fr.hidden = true; fr.innerHTML = '';
+      if(t && !gf.genre){
+        const hits = franchiseHits(t);
+        if(hits.all || hits.list.length){
+          showFranchises(fr, hits.all ? SAGAS : hits.list);
+          if(hits.all) return;
+          if(hits.one){   // one clear franchise: its films in release order, then everything else that matches the name
+            setPageSource({ title:hits.one.name, def:{ saga:hits.one } });
+            sum.innerHTML = `<b class="lsm">Films in release order</b>`; sum.hidden = false;
+            feed(null, g1, s1, m1, { saga:hits.one });
+            sum2.innerHTML = `<b>More results</b>`; sum2.hidden = false;
+            feed(null, g2, s2, m2, { path:'/search/multi', params:{ query:t }, tv:false });
+            return;
+          }
+        }
+      }
       if(!t && !gf.genre) return;            // an empty search shows nothing, unless a genre is picked in Filter
       const p = parse(t || gf.genre), kind = p.kind || gb.kind;
       if(t && gf.genre && p.browse && !p.names.length){ const x = parse(gf.genre); Object.assign(p, { m:x.m, t:x.t, ig:x.ig, mvOk:x.mvOk, tvOk:x.tvOk, names:x.names }); }
@@ -430,6 +496,16 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
       } else {
         setPageSource({ title:'Search', def:search });
         feed(null, g1, s1, m1, search);
+        // not one of Lunar's franchises, but maybe a film series TMDB knows ("Paddington", "Final Destination")
+        if(t.length >= 3 && !fr.childElementCount){
+          const gen = g1._gen, want = norm(t);
+          tmdb('/search/collection', { query:t }).then(d => {
+            if(g1._gen !== gen || gb.q.trim() !== t) return;
+            const cols = (d.results || []).filter(c => norm(c.name.replace(/ Collection$/i, '')).includes(want)).slice(0, 2);
+            if(!cols.length) return;
+            showFranchises(fr, cols.map(c => { const k = 'c' + c.id; adhoc[k] = adhoc[k] || { k, name:c.name.replace(/ Collection$/i, ''), cid:[c.id] }; return adhoc[k]; }));
+          }).catch(() => {});
+        }
       }
     };
     let tm; q.value = gb.q;
