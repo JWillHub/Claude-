@@ -12,7 +12,7 @@ public class CastOptionsProvider implements OptionsProvider {
     @Override
     public CastOptions getCastOptions(Context context) {
         return new CastOptions.Builder()
-            .setReceiverApplicationId(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)
+            .setReceiverApplicationId("D7E9FAAB")   // Lunar's own TV page (lunar-cast/), registered in the Google Cast console
             .build();
     }
 
