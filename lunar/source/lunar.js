@@ -624,3 +624,15 @@ try{ openRatepad = id => openMovie(id); }catch(e){}
   let t; new MutationObserver(() => { const h = document.querySelector('#v-discover .htx h2'); fit(h); clearTimeout(t); t = setTimeout(() => fit(document.querySelector('#v-discover .htx h2')), 60); })
     .observe(document.body, { subtree:true, childList:true, characterData:true });
 })();
+// Casting: what the TV shows while a title loads or is paused - wide artwork plus the year or episode
+async function lunarCastInfo(meta){
+  try{
+    const tv = typeof meta.id === 'string', id = tv ? String(meta.id).slice(2) : meta.id;
+    if(!id) return {};
+    const d = await Promise.race([cached((tv ? 'castd:tv' : 'castd:mv') + id, 24*7, () => tmdb((tv ? '/tv/' : '/movie/') + id)), new Promise(r => setTimeout(() => r(null), 1200))]);
+    if(!d) return {};
+    const art = d.backdrop_path ? IMG + 'w1280' + d.backdrop_path : '';
+    const year = (d.release_date || d.first_air_date || '').slice(0, 4);
+    return { castArt:art, castSub:meta.label || year };
+  }catch(e){ return {}; }
+}

@@ -34,6 +34,9 @@ public class RCPlayerPlugin extends Plugin {
         intent.putExtra("episode", e == null ? 0 : e);
         intent.putExtra("queue", call.getString("queue", "[]"));
         intent.putExtra("rdToken", call.getString("rdToken", ""));
+        intent.putExtra("rdId", call.getString("rdId", ""));          // Real-Debrid file id: lets casting ask for a converted copy
+        intent.putExtra("castArt", call.getString("castArt", ""));    // what the TV shows while loading and paused
+        intent.putExtra("castSub", call.getString("castSub", ""));
         Boolean skip = call.getBoolean("autoSkip", false);
         intent.putExtra("autoSkip", skip != null && skip);
         intent.putExtra("audioLang", call.getString("audioLang", ""));

@@ -19,6 +19,10 @@ def lunarize(s):
     s = s.replace('content="Rolling Credits"', 'content="Lunar"')
     s = s.replace("releases/download/android-latest/", "releases/download/lunar-latest/")
     s = s.replace("rolling-credits.apk", "lunar.apk")
+    # casting: hand the player the Real-Debrid file id (for converted copies) and what the TV shows while loading
+    a = "key:meta.key || '' };\n    if(extra) Object.assign(opts, extra"
+    assert a in s, 'launchOnce opts'
+    s = s.replace(a, "key:meta.key || '', rdId:(s.u && s.u.id) || '', ...(await lunarCastInfo(meta)) };\n    if(extra) Object.assign(opts, extra", 1)
     # the Genres tab is Search in Lunar
     for a, b in (("genres:'Genres'", "genres:'Search'"), ("Keeps Discover and Genres fresh", "Keeps Discover and Search fresh")):
         assert a in s, a

@@ -54,7 +54,14 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.media3.cast.CastPlayer;
+import androidx.media3.cast.SessionAvailabilityListener;
+import androidx.mediarouter.app.MediaRouteButton;
+import com.google.android.gms.cast.framework.CastButtonFactory;
+import com.google.android.gms.cast.framework.CastContext;
 import androidx.media3.common.C;
+import java.util.concurrent.ConcurrentHashMap;
+import android.view.ContextThemeWrapper;
 import androidx.media3.common.Format;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MediaMetadata;
@@ -94,6 +101,23 @@ public class PlayerActivity extends AppCompatActivity {
     private int swipeMode = 0;       // 0 none, 1 volume, 2 brightness, -1 ignore (horizontal / edge)
     private float swipeStartLevel = 0f;
     private TextView nameView;
+    // ---- casting to a Chromecast TV (ported from Lumen) ----
+    private CastContext castCtx;
+    private CastPlayer castPlayer;
+    private boolean casting = false;
+    private long lastCastPos = 0;
+    private String curUrl = "";
+    private final ConcurrentHashMap<String, String> rdIds = new ConcurrentHashMap<>();   // playable address -> Real-Debrid file id
+    private String castArt = "", castSub = "";
+    private TextView castBtn;
+    // what the Chromecast shows while loading and paused: title, episode name (or year) and wide artwork
+    private MediaMetadata meta(String title) {
+        MediaMetadata.Builder b = new MediaMetadata.Builder().setTitle(title).setDisplayTitle(title);
+        if (!castSub.isEmpty()) { b.setSubtitle(castSub); b.setArtist(castSub); }
+        if (!castArt.isEmpty()) b.setArtworkUri(android.net.Uri.parse(castArt));
+        b.setMediaType(curS > 0 ? MediaMetadata.MEDIA_TYPE_TV_SHOW : MediaMetadata.MEDIA_TYPE_MOVIE);
+        return b.build();
+    }
 
     // ---- episodes in a row, skip intro ----
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -134,6 +158,9 @@ public class PlayerActivity extends AppCompatActivity {
         curKey = str(in.getStringExtra("key"));
         show = str(in.getStringExtra("show"));
         rdToken = str(in.getStringExtra("rdToken"));
+        curUrl = str(url);
+        if (!str(in.getStringExtra("rdId")).isEmpty() && !curUrl.isEmpty()) rdIds.put(curUrl, in.getStringExtra("rdId"));
+        castArt = str(in.getStringExtra("castArt")); castSub = str(in.getStringExtra("castSub"));
         tmdbId = in.getIntExtra("tmdbId", 0);
         curS = in.getIntExtra("season", 0);
         curE = in.getIntExtra("episode", 0);
@@ -171,6 +198,14 @@ public class PlayerActivity extends AppCompatActivity {
         name.setShadowLayer(6f, 0f, 1f, Color.BLACK);
         bar.addView(back);
         bar.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        // cast button: shows when a Chromecast TV is on the Wi-Fi
+        try {
+            castCtx = CastContext.getSharedInstance(this);
+            MediaRouteButton cb = new MediaRouteButton(new ContextThemeWrapper(this, androidx.mediarouter.R.style.Theme_MediaRouter));
+            CastButtonFactory.setUpMediaRouteButton(getApplicationContext(), cb);
+            cb.setContentDescription("Cast to TV");
+            bar.addView(cb, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        } catch (Throwable t) { castCtx = null; }
         bar.setBackgroundColor(0x66000000);
         root.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
         view.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener) visibility -> bar.setVisibility(isPip() ? View.GONE : visibility));
@@ -232,6 +267,12 @@ public class PlayerActivity extends AppCompatActivity {
             lp.rightMargin = dp(36); lp.bottomMargin = dp(96);
             root.addView(b, lp);
         }
+        // while casting: if the TV has no picture or no sound, tap to send the file another way
+        castBtn = pillButton();
+        castBtn.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); castManual(); });
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
+        clp.rightMargin = dp(28); clp.topMargin = dp(28);
+        root.addView(castBtn, clp);
         setUpGestures();
         setContentView(root);
 
@@ -274,7 +315,7 @@ public class PlayerActivity extends AppCompatActivity {
         item = new MediaItem.Builder()
             .setUri(url)
             .setMimeType(mimeFor(url))
-            .setMediaMetadata(new MediaMetadata.Builder().setTitle(title).build())
+            .setMediaMetadata(meta(title))
             .build();
         exo.setMediaItem(item);
         if (startMs > 0) exo.seekTo(startMs);
@@ -302,6 +343,7 @@ public class PlayerActivity extends AppCompatActivity {
         view.setPlayer(exo);
         exo.prepare();
         exo.setPlayWhenReady(true);
+        setUpCast();
 
         updatePip();
         fetchSegments();
@@ -448,7 +490,7 @@ public class PlayerActivity extends AppCompatActivity {
         lastSaveAt = SystemClock.uptimeMillis();
         if (exo == null || curKey.isEmpty() || loadingNext) return;
         try {
-            long pos = exo.getCurrentPosition(), dur = exo.getDuration();
+            long pos = casting ? castGood : exo.getCurrentPosition(), dur = exo.getDuration();   // while casting, the TV's position
             if (dur == C.TIME_UNSET || dur <= 0) return;
             JSONObject o = new JSONObject();
             o.put("lastKey", curKey); o.put("positionMs", pos); o.put("durationMs", dur);
@@ -482,6 +524,7 @@ public class PlayerActivity extends AppCompatActivity {
         @Override public void run() {
             if (exo == null) return;
             try { check(); } catch (Exception ignored) {}
+            try { castWatch(); } catch (Exception ignored) {}
             if (SystemClock.uptimeMillis() - lastSaveAt > 8000) saveSpot();
             if (retries > 0 && exo.isPlaying() && SystemClock.uptimeMillis() - lastErrAt > 60_000) retries = 0;
             ui.postDelayed(this, 500);
@@ -589,6 +632,8 @@ public class PlayerActivity extends AppCompatActivity {
 
     private void startEpisode(int index, JSONObject n, String url) {
         qIndex = index;
+        curUrl = url;
+        castSub = n.optString("name", "");
         curKey = n.optString("key", "");
         curS = n.optInt("s", 0); curE = n.optInt("e", 0);
         curFinished = false; nextShown = false; nextCancelled = false; counting = false;
@@ -598,7 +643,7 @@ public class PlayerActivity extends AppCompatActivity {
         item = new MediaItem.Builder()
             .setUri(url)
             .setMimeType(mimeFor(url))
-            .setMediaMetadata(new MediaMetadata.Builder().setTitle(title).build())
+            .setMediaMetadata(meta(title))
             .build();
         exo.setMediaItem(item);
         long st = n.optLong("startMs", 0L);
@@ -618,7 +663,9 @@ public class PlayerActivity extends AppCompatActivity {
         c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
         try (OutputStream o = c.getOutputStream()) { o.write(("link=" + URLEncoder.encode(link, "UTF-8")).getBytes("UTF-8")); }
         if (c.getResponseCode() != 200) throw new Exception("rd " + c.getResponseCode());
-        String u = new JSONObject(read(c)).optString("download", "");
+        JSONObject j = new JSONObject(read(c));
+        String u = j.optString("download", "");
+        if (!u.isEmpty() && !j.optString("id", "").isEmpty()) rdIds.put(u, j.optString("id"));
         return u.isEmpty() ? null : u;
     }
 
@@ -823,13 +870,221 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     // Hand the position back to the page, then leave
+    // ---- Casting: the TV plays the file from Real-Debrid; the phone becomes the remote ----
+    private void setUpCast() {
+        if (castCtx == null) return;
+        try {
+            castPlayer = new CastPlayer(castCtx, new HlsCastConverter());
+            castPlayer.setSessionAvailabilityListener(new SessionAvailabilityListener() {
+                @Override public void onCastSessionAvailable() { startCast(); }
+                @Override public void onCastSessionUnavailable() { stopCast(); }
+            });
+            castPlayer.addListener(new Player.Listener() {
+                @Override public void onPlayerError(@NonNull PlaybackException e) { castFailed(); }
+            });
+            if (castPlayer.isCastSessionAvailable()) startCast();
+        } catch (Throwable t) { castPlayer = null; }
+    }
+
+    // HLS goes to the TV in two flavours: "application/x-mpegURL" = told the pieces are MPEG-TS (needed for sound on some),
+    // "application/vnd.apple.mpegurl" = let the TV work it out. Either way it's a normal (not live) stream.
+    static final String HLS_TS = "application/x-mpegURL", HLS_AUTO = "application/vnd.apple.mpegurl";
+    private static class HlsCastConverter implements androidx.media3.cast.MediaItemConverter {
+        private final androidx.media3.cast.DefaultMediaItemConverter base = new androidx.media3.cast.DefaultMediaItemConverter();
+        @Override public com.google.android.gms.cast.MediaQueueItem toMediaQueueItem(MediaItem item) {
+            com.google.android.gms.cast.MediaQueueItem q = base.toMediaQueueItem(item);
+            com.google.android.gms.cast.MediaInfo mi = q.getMedia();
+            if (mi == null) return q;
+            String type = item.localConfiguration != null && item.localConfiguration.mimeType != null ? item.localConfiguration.mimeType : mi.getContentType();
+            com.google.android.gms.cast.MediaInfo.Builder b = new com.google.android.gms.cast.MediaInfo.Builder(mi.getContentId())
+                .setContentType(type)
+                .setStreamType(com.google.android.gms.cast.MediaInfo.STREAM_TYPE_BUFFERED);
+            if (HLS_TS.equals(type)) b.setHlsSegmentFormat(com.google.android.gms.cast.HlsSegmentFormat.TS).setHlsVideoSegmentFormat(com.google.android.gms.cast.HlsVideoSegmentFormat.MPEG2_TS);
+            if (mi.getContentUrl() != null) b.setContentUrl(mi.getContentUrl());
+            if (mi.getMetadata() != null) b.setMetadata(mi.getMetadata());
+            if (mi.getCustomData() != null) b.setCustomData(mi.getCustomData());
+            return new com.google.android.gms.cast.MediaQueueItem.Builder(b.build()).build();
+        }
+        @Override public MediaItem toMediaItem(com.google.android.gms.cast.MediaQueueItem q) { return base.toMediaItem(q); }
+    }
+
+    // ways to send the current file to the TV, best first; if one won't play, the next is tried
+    private final List<String[]> castTries = new ArrayList<>();
+    private int castTry = 0;
+    private long castFrom = 0, castGood = 0, castSince = 0, castWall = 0, castLastPos = -1;
+    private int castRunaway = 0;
+
+    private void startCast() {
+        if (castPlayer == null || casting || exo == null) return;
+        casting = true;
+        castFrom = current != null && current != exo ? castGood : exo.getCurrentPosition();
+        castGood = castFrom;
+        exo.pause();
+        show("Sending to your TV\u2026", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        waitForFormats(0);
+    }
+
+    // the file's video and audio formats decide which way goes first; the phone usually knows them already
+    // (it's been playing the file), otherwise wait up to ~3 s for them
+    private String castVideo = "", castAudio = "";
+    private void waitForFormats(int n) {
+        if (!casting) return;
+        castVideo = ""; castAudio = "";
+        try {
+            for (androidx.media3.common.Tracks.Group g : exo.getCurrentTracks().getGroups()) {
+                for (int i = 0; i < g.length; i++) {
+                    if (!g.isTrackSelected(i)) continue;
+                    String m = g.getTrackFormat(i).sampleMimeType; if (m == null) continue;
+                    if (g.getType() == C.TRACK_TYPE_VIDEO && castVideo.isEmpty()) castVideo = m;
+                    if (g.getType() == C.TRACK_TYPE_AUDIO && castAudio.isEmpty()) castAudio = m;
+                }
+            }
+        } catch (Exception ignored) {}
+        if (castVideo.isEmpty() && n < 6) { ui.postDelayed(() -> waitForFormats(n + 1), 500); return; }
+        bg.execute(() -> {
+            final List<String[]> tries = castSources();
+            ui.post(() -> { if (!casting || castPlayer == null) return; castTries.clear(); castTries.addAll(tries); castTry = 0; sendCast(); });
+        });
+    }
+
+    private void sendCast() {
+        if (!casting || castPlayer == null) return;
+        if (castTry >= castTries.size()) { show("Your TV couldn't play this file", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL); return; }
+        String[] src = castTries.get(castTry);
+        MediaItem mi = new MediaItem.Builder().setUri(src[0]).setMimeType(src[1]).setMediaMetadata(meta(String.valueOf(nameView.getText()))).build();
+        castPlayer.setMediaItem(mi, castGood);
+        castPlayer.prepare();
+        castPlayer.setPlayWhenReady(true);
+        current = castPlayer;
+        view.setPlayer(castPlayer);
+        lastCastPos = castGood;
+        castSince = SystemClock.uptimeMillis(); castWall = 0; castLastPos = -1; castRunaway = 0;
+        show(src[2], -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        castBtn.setText(castTries.size() > 1 ? "Picture or sound wrong? Try another way (" + (castTry + 1) + "/" + castTries.size() + ")" : "Picture or sound wrong? Send again");
+        fade(castBtn, true);
+        castManualAt = 0;
+    }
+
+    // tapped "Try another way": the next way, going round to the first after the last.
+    // If that way then plays for a minute, it's remembered and tried first next time.
+    private long castManualAt = 0;
+    private void castManual() {
+        if (!casting || castPlayer == null || castTries.isEmpty()) return;
+        long p = castPlayer.getCurrentPosition();
+        if (p > 0 && castRunaway == 0) castGood = Math.max(castGood, p);
+        castTry = (castTry + 1) % castTries.size();
+        show("Trying another way\u2026", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        sendCast();
+        castManualAt = SystemClock.uptimeMillis();
+    }
+
+    // the TV isn't playing it (an error, stuck loading, or the clock racing ahead = it's skipping pieces it can't play): next way
+    private void castNext(String why) {
+        if (!casting) return;
+        castTry++;
+        if (castTry < castTries.size()) show("Trying another way\u2026", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        sendCast();
+    }
+
+    // every half second while casting: is the TV really playing?
+    private void castWatch() {
+        if (!casting || castPlayer == null || castTry >= castTries.size()) return;
+        long now = SystemClock.uptimeMillis(), pos = castPlayer.getCurrentPosition();
+        int st = castPlayer.getPlaybackState();
+        boolean playing = st == Player.STATE_READY && castPlayer.getPlayWhenReady();
+        if (castLastPos >= 0 && castWall > 0 && playing) {
+            long dPos = pos - castLastPos, dWall = now - castWall;
+            if (dWall > 0 && dPos > dWall * 3 + 1500) castRunaway++;        // more than 3x real time
+            else if (dPos >= 0 && dPos <= dWall * 2 + 500) { castRunaway = 0; castGood = pos; lastCastPos = pos; }
+            if (castRunaway >= 3) { castNext("runaway"); return; }
+        }
+        castLastPos = pos; castWall = now;
+        if (castManualAt > 0 && playing && now - castManualAt > 60_000 && castRunaway == 0) { prefs.edit().putString("castWay", castTries.get(castTry)[3]).apply(); castManualAt = 0; }
+        // still loading after 30 s: give up on this way
+        if (!playing && st != Player.STATE_ENDED && now - castSince > 30_000 && castGood <= castFrom + 1000 && castPlayer.getPlayWhenReady()) castNext("stuck");
+    }
+
+    // What the TV gets: MP4 files as they are first; Real-Debrid's converted versions (HLS two ways, then its live MP4); the original last
+    private List<String[]> castSources() {
+        List<String[]> out = new ArrayList<>();
+        String path = curUrl.split("\\?")[0].toLowerCase();
+        boolean mp4 = path.endsWith(".mp4") || path.endsWith(".m4v");
+        if (mp4) out.add(new String[]{ curUrl, MimeTypes.VIDEO_MP4, "Playing on your TV", "file" });
+        String[] conv = rdConverted();
+        if (conv != null) {
+            if (conv[0] != null) { out.add(new String[]{ conv[0], HLS_TS, "Playing on your TV (converted by Real-Debrid)", "hls-ts" }); out.add(new String[]{ conv[0], HLS_AUTO, "Playing on your TV (converted by Real-Debrid)", "hls" }); }
+            if (conv[1] != null) out.add(new String[]{ conv[1], MimeTypes.VIDEO_MP4, "Playing on your TV (converted by Real-Debrid)", "live" });
+        }
+        if (!mp4) out.add(new String[]{ curUrl, mimeFor(curUrl), "Playing on your TV", "file" });
+        // what Chromecasts play reliably: H.264 video with AAC (or MP3) sound
+        boolean known = !castVideo.isEmpty();
+        boolean vOk = MimeTypes.VIDEO_H264.equals(castVideo);
+        boolean aOk = castAudio.isEmpty() || MimeTypes.AUDIO_AAC.equals(castAudio) || MimeTypes.AUDIO_MPEG.equals(castAudio);
+        String[] order;
+        if (!known) order = null;
+        else if (vOk && aOk) order = mp4 ? new String[]{ "file", "hls-ts", "hls", "live" } : new String[]{ "hls-ts", "hls", "live", "file" };
+        else order = new String[]{ "live", "hls-ts", "hls", "file" };   // HEVC picture or Dolby/DTS sound: Real-Debrid's full conversion first
+        if (order != null) {
+            List<String[]> sorted = new ArrayList<>();
+            for (String k : order) for (String[] t : out) if (t[3].equals(k) && !sorted.contains(t)) sorted.add(t);
+            for (String[] t : out) if (!sorted.contains(t)) sorted.add(t);
+            out = sorted;
+        } else {
+            String pref = prefs.getString("castWay", "");
+            for (int i = 0; i < out.size(); i++) if (out.get(i)[3].equals(pref)) { out.add(0, out.remove(i)); break; }
+        }
+        return out;
+    }
+
+    // Real-Debrid's converted versions of the current file: { HLS link or null, live-MP4 link or null }, or null
+    private String[] rdConverted() {
+        String id = rdIds.get(curUrl);
+        if (id != null && !rdToken.isEmpty()) {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL("https://api.real-debrid.com/rest/1.0/streaming/transcode/" + URLEncoder.encode(id, "UTF-8")).openConnection();
+                c.setConnectTimeout(15_000); c.setReadTimeout(20_000);
+                c.setRequestProperty("Authorization", "Bearer " + rdToken);
+                if (c.getResponseCode() == 200) {
+                    JSONObject j = new JSONObject(read(c));
+                    String hls = pick(j.opt("apple")), mp4 = pick(j.opt("liveMP4"));
+                    if (hls != null || mp4 != null) return new String[]{ hls, mp4 };
+                }
+            } catch (Exception ignored) {}
+        }
+        return null;
+    }
+
+    private static String pick(Object o) {
+        if (o instanceof String) return (String) o;
+        if (o instanceof JSONObject) {
+            JSONObject j = (JSONObject) o;
+            if (j.optString("full", "").startsWith("http")) return j.optString("full");
+            java.util.Iterator<String> k = j.keys();
+            while (k.hasNext()) { String v = j.optString(k.next(), ""); if (v.startsWith("http")) return v; }
+        }
+        return null;
+    }
+
+    private void castFailed() { castNext("error"); }
+
+    // casting ended (stopped from the phone or the TV): carry on here from the same spot
+    private void stopCast() {
+        if (!casting) return;
+        casting = false;
+        long pos = castGood > 0 ? castGood : lastCastPos;
+        fade(castBtn, false);
+        current = exo;
+        view.setPlayer(exo);
+        if (exo != null) { exo.seekTo(pos); exo.play(); }
+    }
+
     private void close(boolean ended) {
         if (done) return;
         done = true;
         Intent out = new Intent();
         if (current != null) {
-            long pos = current.getCurrentPosition();
-            long dur = current.getDuration();
+            long pos = casting ? castGood : current.getCurrentPosition();
+            long dur = casting ? exo.getDuration() : current.getDuration();
             out.putExtra("positionMs", pos);
             out.putExtra("durationMs", dur == C.TIME_UNSET ? 0L : dur);
         }
@@ -862,6 +1117,7 @@ public class PlayerActivity extends AppCompatActivity {
     protected void onDestroy() {
         ui.removeCallbacksAndMessages(null);
         bg.shutdownNow();
+        if (castPlayer != null) { try { castPlayer.setSessionAvailabilityListener(null); castPlayer.release(); } catch (Exception ignored) {} castPlayer = null; }
         if (exo != null) { exo.release(); exo = null; }
         super.onDestroy();
     }
