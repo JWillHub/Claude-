@@ -33,6 +33,13 @@ public class RCPlayerPlugin extends Plugin {
         intent.putExtra("season", s == null ? 0 : s);
         intent.putExtra("episode", e == null ? 0 : e);
         intent.putExtra("queue", call.getString("queue", "[]"));
+        // every episode of the show (All episodes in the player) and which one is playing
+        String eps = call.getString("episodes", "");
+        if (eps != null && !eps.isEmpty()) {
+            intent.putExtra("episodes", eps);
+            Integer ei = call.getInt("epIndex", -1);
+            intent.putExtra("epIndex", ei == null ? -1 : ei);
+        }
         intent.putExtra("rdToken", call.getString("rdToken", ""));
         intent.putExtra("rdId", call.getString("rdId", ""));
         Boolean skip = call.getBoolean("autoSkip", false);

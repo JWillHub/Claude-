@@ -1357,7 +1357,7 @@ function epInfo(x, m, r){
 function playEp(x){
   const t = cur.t, i = cur.list.indexOf(x), nx = cur.list[i + 1];
   play({ f:x, title:t.title, id:t.id, poster:t.poster, label:x.ep.s ? `S${x.ep.s} E${x.ep.e}` : '', next:nx ? () => playEp(nx) : null,
-    tv:true, tmdbId:t.tid || 0, ep:x.ep, queue:cur.list.slice(i + 1, i + 41).filter(y => y.ep && y.ep.s) });
+    tv:true, tmdbId:t.tid || 0, ep:x.ep, queue:cur.list.slice(i + 1, i + 41).filter(y => y.ep && y.ep.s), all:cur.list });
 }
 function resume(k){
   const p = prog[k]; if(!p) return;
@@ -1370,7 +1370,7 @@ function resume(k){
   Object.assign(o, { tv:true, tmdbId:t.tid || 0, ep });
   Promise.all(t.tors.map(files)).then(all => {
     const list = epList(all.flat().filter(f => epOf(f.path))), i = list.findIndex(x => x.tid + '|' + x.path === k);
-    if(i >= 0) Object.assign(o, { ep:list[i].ep, queue:list.slice(i + 1, i + 41).filter(y => y.ep && y.ep.s) });
+    if(i >= 0) Object.assign(o, { ep:list[i].ep, queue:list.slice(i + 1, i + 41).filter(y => y.ep && y.ep.s), all:list });
   }).catch(() => {}).then(() => play(o));
 }
 
@@ -1486,6 +1486,22 @@ async function castInfo(o){
   }
   return { art, sub, names };
 }
+// every episode of the show for the player's All episodes row: name, small still and runtime from TMDB (cached), watched or not
+async function allEps(o){
+  const t = titles().find(x => String(x.id) === String(o.id)), list = (o.all || []).filter(y => y.ep && y.ep.s);
+  if(!list.length) return null;
+  const meta = {};
+  if(t && t.tid){
+    const sns = [...new Set(list.map(y => y.ep.s))].slice(0, 30);
+    await Promise.race([
+      Promise.all(sns.map(sn => seasonEps(t.tid, sn).then(eps => Object.entries(eps || {}).forEach(([e, m]) => meta[sn + ':' + e] = m)).catch(() => {}))),
+      new Promise(r => setTimeout(r, 1500))]);
+  }
+  return list.map(x => { const k = x.tid + '|' + x.path, m = meta[x.ep.s + ':' + x.ep.e] || {};
+    return { link:x.link, key:k, tid:x.tid, s:x.ep.s, e:x.ep.e, label:`S${x.ep.s} E${x.ep.e}`, url:'',
+      startMs:prog[k] && prog[k].t > 20 ? Math.floor(prog[k].t * 1000) : 0,
+      name:m.name || '', still:m.still ? IMG + 'w300' + m.still : '', rt:m.rt || 0, w:!!done[k] }; });
+}
 async function nativePlay(o, retry = false){
   if(!retry && Date.now() - launching < 4000) return;   // ignore a double tap
   launching = Date.now();
@@ -1501,10 +1517,12 @@ async function nativePlay(o, retry = false){
     // what a Chromecast shows while loading and paused: wide art, plus the episode name (or the year)
     const cast = await Promise.race([castInfo(o), new Promise(r => setTimeout(() => r({}), 1200))]).catch(() => ({}));   // usually cached: never hold the player up long
     queue.forEach(q => { q.name = cast.names && cast.names[q.s + ':' + q.e] || ''; });
+    const eps = o.tv ? await allEps(o).catch(() => null) : null, epIndex = eps ? eps.findIndex(x => x.key === key) : -1;
     const opts = { ...playerPrefs(), castArt:cast.art || '', castSub:cast.sub || '', url:s.url, title:full, startMs:Math.floor(startT * 1000), key, rdToken:store.get(K_RD, ''), rdId:s.id || '', light:getComputedStyle(document.documentElement).getPropertyValue('--lc').trim() || '255,255,255' };
     if(o.tv) Object.assign(opts, { show:o.title, tmdbId:+o.tmdbId || 0, season:o.ep ? +o.ep.s : 0, episode:o.ep ? +o.ep.e : 0,
       queue:JSON.stringify(queue), rdToken:store.get(K_RD, ''), autoplay:store.get(K_PL_AUTO, true) });
-    const ctx = { key, tid:o.f.tid, link, o:{ id:o.id, title:o.title, label:o.label || '', poster:o.poster || null }, queue, at:Date.now() };
+    if(eps && epIndex >= 0) Object.assign(opts, { episodes:JSON.stringify(eps), epIndex });
+    const ctx = { key, tid:o.f.tid, link, o:{ id:o.id, title:o.title, label:o.label || '', poster:o.poster || null }, queue:eps && epIndex >= 0 ? eps : queue, at:Date.now() };
     store.set(K_INPL, ctx);
     let r;
     try{ r = await callNative('RCPlayer', 'play', opts); }
@@ -1519,7 +1537,14 @@ async function nativePlay(o, retry = false){
 function applyResult(r, ctx){
   const byKey = {}; (ctx.queue || []).forEach(q => byKey[q.key] = q);
   let played = r.played; if(typeof played === 'string'){ try{ played = JSON.parse(played); }catch(e){ played = []; } }
-  (Array.isArray(played) ? played : []).forEach(x => { if(x && x.key && x.finished){ done[x.key] = Date.now(); delete prog[x.key]; } });
+  // episodes finished in the player count as watched; ones left part-way (picked another from All episodes) keep their spot
+  (Array.isArray(played) ? played : []).forEach(x => {
+    if(!x || !x.key) return;
+    if(x.finished){ done[x.key] = Date.now(); delete prog[x.key]; return; }
+    const q = byKey[x.key] || (x.key === ctx.key ? { tid:ctx.tid, link:ctx.link, label:ctx.o.label } : null);
+    if(q && x.positionMs > 5000 && x.durationMs > 0 && x.positionMs / x.durationMs < 0.92)
+      prog[x.key] = { t:x.positionMs / 1000, d:x.durationMs / 1000, at:Date.now(), tid:q.tid, id:ctx.o.id, title:ctx.o.title, name:ctx.o.title, label:q.label, link:q.link, poster:ctx.o.poster };
+  });
   let key = ctx.key, tid = ctx.tid, link = ctx.link, label = ctx.o.label;
   if(r.lastKey && r.lastKey !== key && byKey[r.lastKey]){ const q = byKey[r.lastKey]; key = q.key; tid = q.tid; link = q.link; label = q.label; }
   const t = (r.positionMs || 0) / 1000, d = (r.durationMs || 0) / 1000;
