@@ -1032,12 +1032,12 @@ public class PlayerActivity extends AppCompatActivity {
         showUi(false); fade(skipBtn, false);
         flashLock();
     }
+    private android.animation.ValueAnimator lockAnim;
     private final Runnable hideLock = () -> { if (lockAnim == null) fade(lockUi, false); };
     private void flashLock() {
         fade(lockUi, true);
         ui.removeCallbacks(hideLock); ui.postDelayed(hideLock, 2200);
     }
-    private android.animation.ValueAnimator lockAnim;
     private void startUnlockHold() {
         stopUnlockHold();
         ui.removeCallbacks(hideLock);
