@@ -429,3 +429,9 @@ html body .sh.drag{transition:none}
 /* option pickers: the same fade and rise (they close quicker, so the fade out is short) */
 html body .gpk-bk .gpk{opacity:0;transform:translateY(16px) scale(.985);transition:opacity .14s ease,transform .16s ease}
 html body .gpk-bk.in .gpk{opacity:1;transform:none;transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .55s var(--lin)}
+/* Trending card: taller, built for posters (2:3), which fill the width with nothing important cut off */
+#v-discover .hero.hstack{height:min(150vw,760px)!important}
+#v-discover .hero .hcard{background-color:#0b0b0c;background-size:cover!important;background-position:center top!important}
+#v-discover .hero .hcard{opacity:0;transition:opacity .5s ease}
+#v-discover .hero .hcard.lpok[data-p="0"]{opacity:1!important}
+#v-discover .hero .hcard::after{background:linear-gradient(180deg,rgba(0,0,0,.3) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 48%,rgba(0,0,0,.6) 72%,#000 100%)!important}

@@ -655,3 +655,27 @@ async function lunarCastInfo(meta){
     return out;
   };
 })();
+// Trending card: show each film's poster, preferring one without text (the big title is already written over it)
+(function(){
+  const pick = async (id, fallback) => {
+    try{
+      const d = await cached('lposters:' + id, 24*7, () => tmdb('/movie/' + id + '/images', { include_image_language:'null,en' }));
+      const ps = (d.posters || []).slice().sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0));
+      const clean = ps.find(x => x.iso_639_1 == null);
+      return (clean && clean.file_path) || fallback || (ps[0] && ps[0].file_path) || '';
+    }catch(e){ return fallback || ''; }
+  };
+  const size = () => (window.LDS ? 'w500' : 'w780');
+  function fill(){
+    document.querySelectorAll('#v-discover .hero .hcard[data-id]:not([data-lp])').forEach(c => {
+      c.dataset.lp = '1';
+      pick(c.dataset.id, c.dataset.poster).then(fp => {
+        if(!fp) return;
+        const img = new Image();
+        img.onload = () => { c.style.backgroundImage = `url(${IMG}${size()}${fp})`; c.classList.add('lpok'); };
+        img.src = IMG + size() + fp;
+      });
+    });
+  }
+  let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(fill, 30); }).observe(document.body, { subtree:true, childList:true });
+})();

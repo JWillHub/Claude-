@@ -23,6 +23,10 @@ def lunarize(s):
     a = "key:meta.key || '' };\n    if(extra) Object.assign(opts, extra"
     assert a in s, 'launchOnce opts'
     s = s.replace(a, "key:meta.key || '', rdId:(s.u && s.u.id) || '', ...(await lunarCastInfo(meta)) };\n    if(extra) Object.assign(opts, extra", 1)
+    # Trending card: tall posters (lunar.js picks a text-free one) instead of wide backdrops cropped to a sliver
+    a = 'style="background-image:url(${IMG}w780${m.backdrop})"></div>`).join(\'\')'
+    assert a in s, 'hero card'
+    s = s.replace(a, 'data-id="${m.id}" data-poster="${m.poster || \'\'}"></div>`).join(\'\')', 1)
     # the Genres tab is Search in Lunar
     for a, b in (("genres:'Genres'", "genres:'Search'"), ("Keeps Discover and Genres fresh", "Keeps Discover and Search fresh")):
         assert a in s, a
