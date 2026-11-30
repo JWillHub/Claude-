@@ -1546,6 +1546,23 @@ html body .ptr{background:#111!important;background-image:none!important;border:
 /* Discover: franchises are found in Search now */
 #v-discover section.row:has([data-franchises]){display:none!important}
 #v-genres .lsum b.lsm{font:600 15px Inter,sans-serif!important}
+
+/* ---------- One motion everywhere: the title-page fade ----------
+   Pages, tabs and pop-up cards fade in while rising slightly into place, and fade out the same way. */
+:root{--lin:cubic-bezier(.22,.9,.24,1)}
+@keyframes lnav{from{opacity:0;transform:translateY(12px) scale(.992)}to{opacity:1;transform:none}}
+#v-discover.enter,#v-genres.enter,#v-library.enter,#v-settings.enter,#v-genre.enter,#v-list.enter,#v-franchises.enter,main>section.enter{
+  animation:lnav .55s var(--lin) both!important}
+/* the page you're leaving fades out on top as the new one comes in (lunar.js keeps it on screen for a moment) */
+section.lghost{position:fixed!important;margin:0!important;z-index:30;pointer-events:none;transition:opacity .26s cubic-bezier(.4,0,.2,1)!important;animation:none!important}
+/* pop-up cards (pickers, menus, the franchise stack): fade and rise instead of sliding up from the bottom */
+html body .sh:not(.page){transform:translateY(22px);opacity:0;transition:opacity .28s cubic-bezier(.4,0,.2,1),transform .32s var(--lin)}
+html body .sh:not(.page).in{transform:none;opacity:1;transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .6s var(--lin)}
+html body .sh.drag{transition:none}
+@media (prefers-reduced-motion:reduce){#v-discover.enter,#v-genres.enter,#v-library.enter,#v-settings.enter,#v-genre.enter,#v-list.enter{animation:none!important}}
+/* option pickers: the same fade and rise (they close quicker, so the fade out is short) */
+html body .gpk-bk .gpk{opacity:0;transform:translateY(16px) scale(.985);transition:opacity .14s ease,transform .16s ease}
+html body .gpk-bk.in .gpk{opacity:1;transform:none;transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .55s var(--lin)}
 </style>
 </head>
 <body>
@@ -5585,6 +5602,25 @@ async function lunarCastInfo(meta){
     return { castArt:art, castSub:meta.label || year };
   }catch(e){ return {}; }
 }
+// Tabs and pages cross-fade: the one you leave stays on screen for a moment, fading out over the one coming in
+(function(){
+  if(typeof setView !== 'function') return;
+  const _sv = setView;
+  setView = function(v, o){
+    const from = view, el = document.getElementById('v-' + from);
+    const r = el && !el.hidden ? el.getBoundingClientRect() : null;
+    const out = _sv.apply(this, arguments);
+    if(r && view !== from && el.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      el.hidden = false;
+      Object.assign(el.style, { top:r.top + 'px', left:r.left + 'px', width:r.width + 'px', opacity:'1' });
+      el.classList.add('lghost');
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '0'; }));
+      clearTimeout(el._lg);
+      el._lg = setTimeout(() => { el.classList.remove('lghost'); ['top', 'left', 'width', 'opacity'].forEach(k => el.style[k] = ''); if(view !== from) el.hidden = true; }, 300);
+    }
+    return out;
+  };
+})();
 </script>
 </body>
 </html>

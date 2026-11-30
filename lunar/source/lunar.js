@@ -636,3 +636,22 @@ async function lunarCastInfo(meta){
     return { castArt:art, castSub:meta.label || year };
   }catch(e){ return {}; }
 }
+// Tabs and pages cross-fade: the one you leave stays on screen for a moment, fading out over the one coming in
+(function(){
+  if(typeof setView !== 'function') return;
+  const _sv = setView;
+  setView = function(v, o){
+    const from = view, el = document.getElementById('v-' + from);
+    const r = el && !el.hidden ? el.getBoundingClientRect() : null;
+    const out = _sv.apply(this, arguments);
+    if(r && view !== from && el.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      el.hidden = false;
+      Object.assign(el.style, { top:r.top + 'px', left:r.left + 'px', width:r.width + 'px', opacity:'1' });
+      el.classList.add('lghost');
+      requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '0'; }));
+      clearTimeout(el._lg);
+      el._lg = setTimeout(() => { el.classList.remove('lghost'); ['top', 'left', 'width', 'opacity'].forEach(k => el.style[k] = ''); if(view !== from) el.hidden = true; }, 300);
+    }
+    return out;
+  };
+})();
