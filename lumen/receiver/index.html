@@ -36,6 +36,9 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 .center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center}
 #lArt{position:absolute;inset:0;background-size:cover;background-position:center top;opacity:0;transition:opacity .8s}
 #lArt.on{opacity:1}
+/* loading: the backdrop drifts and slowly pushes in, only while this screen is up */
+#loading.on #lArt.on{animation:drift 24s cubic-bezier(.25,.1,.25,1) infinite alternate;will-change:transform}
+@keyframes drift{from{transform:scale(1.03) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-2.5%,-1.5%,0)}}
 #lShade{position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,rgba(0,0,0,.82) 32%,rgba(0,0,0,.25) 68%,rgba(0,0,0,.1) 100%),linear-gradient(0deg,#000 0%,rgba(0,0,0,.6) 30%,rgba(0,0,0,0) 60%)}
 #lInfo{position:absolute;left:96px;bottom:84px;width:560px}
 #lLogo{display:none;max-width:460px;max-height:160px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
@@ -125,7 +128,7 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 
  <div class="layer" id="loading" style="background:#000">
   <div id="lArt"></div><div id="lShade"></div>
-  <div id="lInfo"><img id="lLogo" alt=""><div id="loadT"></div><div id="loadS"></div><div class="meta" id="loadM"></div><div class="lline"><i></i></div></div>
+  <div id="lInfo"><img id="lLogo" alt=""><div id="loadT"></div><div id="loadS"></div><div class="meta" id="loadM"></div></div>
  </div>
 
  <div class="layer" id="npL"><div id="np" class="glass"><div class="lab">Now playing</div><div id="npT"></div><div id="npS"></div></div></div>
