@@ -268,7 +268,7 @@ function paint(){
   $('row').classList.toggle('show', !!row);
   show('paused', (paused || browsing) && started && !credits);
   if (paused || browsing) show('npL', false);
-  $('pLab').textContent = browsing ? 'Browsing on your phone' : 'Paused';
+  $('pLab').textContent = browsing ? 'Browsing on your phone' : ''; $('pLab').style.display = browsing ? '' : 'none';
   const barOn = (paused || seeking || browsing) && started && !credits;
   show('barL', barOn); document.body.classList.toggle('with-bar', barOn);
   show('seekL', seeking && !paused);
