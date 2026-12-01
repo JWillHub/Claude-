@@ -46,11 +46,11 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 #npT{font-size:22px;margin-top:8px}
 #npS{font-size:14px;font-weight:300;color:rgba(242,242,242,.6);margin-top:5px}
 /* paused */
-#pshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.2) 62%),linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,rgba(0,0,0,.7))}
-#pinfo{position:absolute;left:64px;bottom:170px;width:600px;transition:bottom .45s}
-#pT{font-size:52px;font-weight:200;margin-top:12px;line-height:1.05}
-#pS{font-size:18px;font-weight:300;color:rgba(242,242,242,.72);margin-top:12px}
-#pO{font-size:15px;font-weight:300;color:rgba(242,242,242,.56);margin-top:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#pshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.86) 34%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.05) 85%),linear-gradient(0deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.4) 28%,transparent 50%),linear-gradient(180deg,rgba(0,0,0,.5),transparent 22%)}
+#pinfo{position:absolute;left:64px;bottom:168px;width:620px;transition:bottom .45s;text-shadow:0 2px 12px rgba(0,0,0,.85)}
+#pT{font-size:56px;font-weight:300;line-height:1.05}
+#pS{font-size:21px;font-weight:400;color:rgba(242,242,242,.92);margin-top:14px}
+#pO{font-size:18px;font-weight:400;color:rgba(242,242,242,.85);margin-top:16px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #pQ{font-size:13px;font-weight:300;color:rgba(242,242,242,.45);margin-top:14px}
 .with-row #pinfo{bottom:auto;top:150px}
 .with-row #pT{font-size:44px}
@@ -288,8 +288,8 @@ function paint(){
   $('pLab').textContent = browsing ? 'Browsing on your phone' : ''; $('pLab').style.display = browsing ? '' : 'none';
   const barOn = (paused || seeking || browsing) && started && !credits;
   show('barL', barOn); document.body.classList.toggle('with-bar', barOn);
-  show('seekL', seeking && !paused);
-  if (seeking) { $('seekT').textContent = fmt(pos); const d = pos - seekFrom; $('seekD').textContent = (d >= 0 ? '+' : '−') + fmt(Math.abs(d)); }
+  show('seekL', false);
+  if (false) { $('seekT').textContent = fmt(pos); const d = pos - seekFrom; $('seekD').textContent = (d >= 0 ? '+' : '−') + fmt(Math.abs(d)); }
   $('pIco').setAttribute('d', st === 'PLAYING' || st === 'BUFFERING' ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M7 4.5v15l12.5-7.5z');
   const p = dur > 0 ? pos / dur * 100 : 0;
   $('fill').style.width = p + '%'; $('knob').style.left = p + '%';
