@@ -206,6 +206,7 @@ body.playing .dock,body.kb .dock,body.tp .dock{transform:translate(-50%,140%);op
 .card h3{margin:0 0 4px;font-weight:400;font-size:15px}
 .card p{margin:0 0 14px;font-size:12.5px;color:var(--muted);font-weight:300;line-height:1.55}
 .card p a{color:var(--text)}
+#rkstat:empty{display:none}
 .fld{display:flex;align-items:center;gap:8px;height:50px;border-radius:16px;padding:0 6px 0 16px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(var(--lc),.12)}
 .fld input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:14px;font-weight:300;height:100%}
 .fld button{height:38px;padding:0 14px;border-radius:12px;font-size:12.5px;color:rgba(var(--lc),.75)}
@@ -1639,7 +1640,7 @@ function drawSettings(){
   </div>
   <div id="sp-roku" hidden>
   <div class="card glass"><h3>Roku</h3><p>Open Lumen on your Roku TV, enter the address it shows, then tap Send keys. Your phone and TV need to be on the same Wi-Fi. This sends your Real-Debrid and TMDB keys to the TV once, so you don't have to type them with the remote.</p>
-    <div class="fld"><input id="rkip" type="text" inputmode="decimal" placeholder="TV address, like 192.168.1.20" value="${esc(store.get(K_ROKU, ''))}" autocomplete="off"><button class="sv" id="rksend">Send keys</button></div>
+    <div class="fld"><input id="rkip" type="text" inputmode="decimal" placeholder="e.g. 192.168.1.20" value="${esc(store.get(K_ROKU, ''))}" autocomplete="off"><button class="sv" id="rksend">Send keys</button></div>
     <div class="stat" id="rkstat"></div></div>
   </div>
   <div id="sp-data" hidden>
