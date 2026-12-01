@@ -27,6 +27,11 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 .clock{position:absolute;right:64px;top:44px;font-size:18px;font-weight:300;color:rgba(242,242,242,.8);font-variant-numeric:tabular-nums}
 /* ready + loading */
 #ready{background:#000}
+.idleimg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 2.2s ease}
+.idleimg.on{opacity:.5}
+#idleShade{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 44%,rgba(0,0,0,.55),rgba(0,0,0,.15) 70%),linear-gradient(0deg,rgba(0,0,0,.85),transparent 40%)}
+#idleT{position:absolute;left:64px;bottom:44px;font-size:15px;font-weight:400;color:rgba(242,242,242,.6);text-shadow:0 1px 3px #000;transition:opacity 1s}
+#ready .col{z-index:1}
 .col{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center}
 .center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center}
 #lArt{position:absolute;inset:0;background-size:cover;background-position:center top;opacity:0;transition:opacity .8s}
@@ -116,7 +121,7 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 <div id="stage">
  <video id="v"></video>
 
- <div class="layer" id="ready"><div class="col"><div class="mark" data-w="300"></div><div style="margin-top:34px;font-size:17px;font-weight:300;color:rgba(242,242,242,.55)">Pick something in Lumen on your phone</div></div></div>
+ <div class="layer" id="ready"><div id="idleA" class="idleimg"></div><div id="idleB" class="idleimg"></div><div id="idleShade"></div><div id="idleT"></div><div class="col"><div class="mark" data-w="300"></div><div style="margin-top:34px;font-size:17px;font-weight:300;color:rgba(242,242,242,.55)">Pick something in Lumen on your phone</div></div></div>
 
  <div class="layer" id="loading" style="background:#000">
   <div id="lArt"></div><div id="lShade"></div>
@@ -182,6 +187,7 @@ function setInfo(d){
   $('pS').textContent = ep; $('npT').textContent = info.show || meta.title || ''; $('npS').textContent = ep + (ep ? ' · ' : '') + 'from your phone';
   $('loadT').textContent = info.show || meta.title || ''; $('loadS').textContent = ep;
   $('pO').textContent = info.ov || '';
+  if (Array.isArray(info.idle) && info.idle.length) { idleList = info.idle; try { localStorage.setItem('lumen.idle', JSON.stringify(info.idle)); } catch (e) {} }
   const m = info.meta || {}, movie = !(info.s > 0);
   const parts = [];
   if (m.year) parts.push(esc(m.year));
@@ -339,7 +345,20 @@ function paint(){
   const now = new Date(); $('clock').textContent = clockTxt(now);
   if (!(info.s > 0) && (info.meta || {}).year) $('pS').textContent = ''; else $('pS').textContent = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '');
 }
-function idleSoon(ms){ clearTimeout(readyT); readyT = setTimeout(() => { if (!loaded && !started) show('ready', true); }, ms); }
+let idleList = [], idleI = 0, idleTimer = 0, idleFront = 'idleA';
+try { idleList = JSON.parse(localStorage.getItem('lumen.idle') || '[]'); } catch (e) {}
+function idleNext(){
+  if (!idleList.length || !$('ready').classList.contains('on')) { clearInterval(idleTimer); idleTimer = 0; return; }
+  const it = idleList[idleI++ % idleList.length], im = new Image();
+  im.onload = () => {
+    const back = idleFront === 'idleA' ? 'idleB' : 'idleA';
+    $(back).style.backgroundImage = `url('${it.a}')`; $(back).classList.add('on'); $(idleFront).classList.remove('on'); idleFront = back;
+    $('idleT').textContent = it.t || '';
+  };
+  im.src = it.a;
+}
+function idleStart(){ if (idleTimer || !idleList.length) return; idleNext(); idleTimer = setInterval(idleNext, 14000); }
+function idleSoon(ms){ clearTimeout(readyT); readyT = setTimeout(() => { if (!loaded && !started) { show('ready', true); idleStart(); } }, ms); }
 idleSoon(4000);
 setInterval(paint, 500);
 setInterval(() => { if (document.getElementById('row').classList.contains('show')) drawRow(); }, 15000);

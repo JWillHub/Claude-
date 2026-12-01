@@ -33,7 +33,7 @@ public class RCPlayerPlugin extends Plugin {
         intent.putExtra("season", s == null ? 0 : s);
         intent.putExtra("episode", e == null ? 0 : e);
         intent.putExtra("queue", call.getString("queue", "[]"));
-        for (String k : new String[]{ "tvArt", "tvLogo", "tvOv", "tvMeta" }) intent.putExtra(k, call.getString(k, ""));
+        for (String k : new String[]{ "tvArt", "tvLogo", "tvOv", "tvMeta", "tvIdle" }) intent.putExtra(k, call.getString(k, ""));
         // every episode of the show (All episodes in the player) and which one is playing
         String eps = call.getString("episodes", "");
         if (eps != null && !eps.isEmpty()) {

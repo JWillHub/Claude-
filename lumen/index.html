@@ -1506,7 +1506,10 @@ async function castInfo(o){
     tvMeta = { year:t.year || '', imdb:im ? im.toFixed(1) : '', rt:rt || '', dir:d.dir || [], cast:(d.cast || []).slice(0, 3), tv:!!t.tv };
   }
   const tvArt = d && d.backdrop ? IMG + 'w1280' + d.backdrop : '', tvLogo = d && d.logo ? IMG + 'w500' + d.logo : '', tvOv = d && !t.tv ? (d.overview || '').slice(0, 320) : '';
-  return { art, sub, names, tvArt, tvLogo, tvOv, tvMeta };
+  // for the TV's idle screen: wide artwork from up to 24 titles in the library (from what's already been looked up)
+  const idle = titles().map(x => { const c = store.get(P + 'd.' + x.id, null); return c && c.backdrop ? { a:IMG + 'w1280' + c.backdrop, t:x.title || '' } : null; })
+    .filter(Boolean).sort(() => Math.random() - .5).slice(0, 24);
+  return { art, sub, names, tvArt, tvLogo, tvOv, tvMeta, idle };
 }
 // every episode of the show for the player's All episodes row: name, small still and runtime from TMDB (cached), watched or not
 async function allEps(o){
@@ -1540,7 +1543,7 @@ async function nativePlay(o, retry = false){
     const cast = await Promise.race([castInfo(o), new Promise(r => setTimeout(() => r({}), 1800))]).catch(() => ({}));   // usually cached: never hold the player up long
     queue.forEach(q => { q.name = cast.names && cast.names[q.s + ':' + q.e] || ''; });
     const eps = o.tv ? await allEps(o).catch(() => null) : null, epIndex = eps ? eps.findIndex(x => x.key === key) : -1;
-    const opts = { ...playerPrefs(), castArt:cast.art || '', castSub:cast.sub || '', tvArt:cast.tvArt || '', tvLogo:cast.tvLogo || '', tvOv:cast.tvOv || '', tvMeta:cast.tvMeta ? JSON.stringify(cast.tvMeta) : '', url:s.url, title:full, startMs:Math.floor(startT * 1000), key, rdToken:store.get(K_RD, ''), rdId:s.id || '', light:getComputedStyle(document.documentElement).getPropertyValue('--lc').trim() || '255,255,255' };
+    const opts = { ...playerPrefs(), castArt:cast.art || '', castSub:cast.sub || '', tvArt:cast.tvArt || '', tvLogo:cast.tvLogo || '', tvOv:cast.tvOv || '', tvMeta:cast.tvMeta ? JSON.stringify(cast.tvMeta) : '', tvIdle:cast.idle && cast.idle.length ? JSON.stringify(cast.idle) : '', url:s.url, title:full, startMs:Math.floor(startT * 1000), key, rdToken:store.get(K_RD, ''), rdId:s.id || '', light:getComputedStyle(document.documentElement).getPropertyValue('--lc').trim() || '255,255,255' };
     if(o.tv) Object.assign(opts, { show:o.title, tmdbId:+o.tmdbId || 0, season:o.ep ? +o.ep.s : 0, episode:o.ep ? +o.ep.e : 0,
       queue:JSON.stringify(queue), rdToken:store.get(K_RD, ''), autoplay:store.get(K_PL_AUTO, true) });
     if(eps && epIndex >= 0) Object.assign(opts, { episodes:JSON.stringify(eps), epIndex });

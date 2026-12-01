@@ -125,7 +125,7 @@ public class PlayerActivity extends AppCompatActivity {
     private String preUrl = null; private int preFor = -2; private boolean prefetching = false;
     private long creditsMs = -1, skipTarget = 0;
     private String segInfo = "";
-    private String castArt = "", castSub = "", tvArt = "", tvLogo = "", tvOv = "", tvMeta = "";
+    private String castArt = "", castSub = "", tvArt = "", tvLogo = "", tvOv = "", tvMeta = "", tvIdle = "";
     private boolean tvSubs = true, shadow = false;
     private String lastSub = null;
     // what the Chromecast shows while loading and paused: title, episode name (or year) and wide artwork
@@ -174,7 +174,7 @@ public class PlayerActivity extends AppCompatActivity {
         try { queue = new JSONArray(str(in.getStringExtra("queue")).isEmpty() ? "[]" : in.getStringExtra("queue")); } catch (Exception e) { queue = new JSONArray(); }
         autoSkip = in.getBooleanExtra("autoSkip", false);
         castArt = str(in.getStringExtra("castArt")); castSub = str(in.getStringExtra("castSub"));
-        tvArt = str(in.getStringExtra("tvArt")); tvLogo = str(in.getStringExtra("tvLogo")); tvOv = str(in.getStringExtra("tvOv")); tvMeta = str(in.getStringExtra("tvMeta"));
+        tvArt = str(in.getStringExtra("tvArt")); tvLogo = str(in.getStringExtra("tvLogo")); tvOv = str(in.getStringExtra("tvOv")); tvMeta = str(in.getStringExtra("tvMeta")); tvIdle = str(in.getStringExtra("tvIdle"));
         tvSubs = prefs.getBoolean("tvSubs", true);
         try { String[] c = str(in.getStringExtra("light")).split(","); if (c.length == 3) lc = 0xFF000000 | (Integer.parseInt(c[0].trim()) << 16) | (Integer.parseInt(c[1].trim()) << 8) | Integer.parseInt(c[2].trim()); } catch (Exception e) { lc = Color.WHITE; }
 
@@ -1478,7 +1478,14 @@ public class PlayerActivity extends AppCompatActivity {
         loadingNext = false;
         fetchSegments();
         // casting: the phone loads the new episode quietly to learn its formats, then sends it to the TV
-        if (casting) { castFrom = castGood = st; tvPill = ""; waitForFormats(0); }
+        if (casting) {
+            castFrom = castGood = st; tvPill = "";
+            if (!castVideo.isEmpty()) bg.execute(() -> {   // same show, same kind of file: the way that worked goes first
+                final List<String[]> tries = castSources();
+                ui.post(() -> { if (!casting || castPlayer == null) return; castTries.clear(); castTries.addAll(tries); castTry = 0; sendCast(); });
+            });
+            else waitForFormats(0);
+        }
     }
 
     // Real-Debrid: turn a library link into a playable address (same call the app makes)
@@ -1837,6 +1844,7 @@ public class PlayerActivity extends AppCompatActivity {
             if (me != null) d.put("ov", me.optString("ov", "")); else if (!tvOv.isEmpty()) d.put("ov", tvOv);
             d.put("art", tvArt.isEmpty() ? castArt : tvArt); d.put("logo", tvLogo); d.put("subSize", subSize.isEmpty() ? "m" : subSize);
             if (!tvMeta.isEmpty()) try { d.put("meta", new JSONObject(tvMeta)); } catch (Exception ignored) {}
+            if (!tvIdle.isEmpty()) try { d.put("idle", new JSONArray(tvIdle)); } catch (Exception ignored) {}
             d.put("q", castQuality());
             JSONArray sg = new JSONArray();
             for (long[] x : segs) sg.put(new JSONArray().put(x[0]).put(x[1]).put(x[2]));
@@ -1936,6 +1944,10 @@ public class PlayerActivity extends AppCompatActivity {
         loadImage(castArt, castArtView);
         fade(castView, true); showUi(true);
         tvPill = "";
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED && !prefs.getBoolean("askedNotif", false)) {
+            prefs.edit().putBoolean("askedNotif", true).apply();
+            requestPermissions(new String[]{ "android.permission.POST_NOTIFICATIONS" }, 41);
+        }
         try {
             castCtx.getSessionManager().getCurrentCastSession().setMessageReceivedCallbacks(CAST_NS, (dev, ns, msg) -> {
                 if (msg != null && msg.contains("hello")) ui.post(this::castInfo);
