@@ -1,18 +1,18 @@
 package io.github.jwillhub.lumen;
 
 import android.content.Context;
-import com.google.android.gms.cast.CastMediaControlIntent;
 import com.google.android.gms.cast.framework.CastOptions;
 import com.google.android.gms.cast.framework.OptionsProvider;
 import com.google.android.gms.cast.framework.SessionProvider;
 import java.util.List;
 
-// Casting to TVs with Chromecast built in (VIZIO and others) uses Google's standard video receiver.
+// Casting to TVs with Chromecast built in (VIZIO and others) opens Lumen's own TV screen (lumen/receiver/ on GitHub Pages),
+// registered in the Google Cast developer console as app D7E9FAAB.
 public class CastOptionsProvider implements OptionsProvider {
     @Override
     public CastOptions getCastOptions(Context context) {
         return new CastOptions.Builder()
-            .setReceiverApplicationId(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID)
+            .setReceiverApplicationId("D7E9FAAB")
             .build();
     }
 

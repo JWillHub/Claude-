@@ -234,9 +234,10 @@ public class PlayerActivity extends AppCompatActivity {
         skipBtn = pillButton();
         skipBtn.setOnClickListener(v -> {
             v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
-            if (exo == null) return;
-            if (SystemClock.uptimeMillis() < undoUntil) { exo.seekTo(undoTo); undoUntil = 0; }   // undo an automatic skip
-            else exo.seekTo(skipTarget);
+            Player sp = casting && castPlayer != null ? castPlayer : exo;
+            if (sp == null) return;
+            if (SystemClock.uptimeMillis() < undoUntil) { sp.seekTo(undoTo); undoUntil = 0; }   // undo an automatic skip
+            else sp.seekTo(skipTarget);
             fade(skipBtn, false);
         });
         FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.END);
@@ -671,6 +672,7 @@ public class PlayerActivity extends AppCompatActivity {
         gearBtn.setBackground("set".equals(p) ? activeBg() : null);
         dim.setVisibility(p != null ? View.VISIBLE : View.GONE);
         if (p != null) fade(skipBtn, false);
+        if (casting) { if ("eps".equals(p)) castBrowse(); else castMsg("browseEnd", null, null); }
         showUi(true);
     }
     private void closePanel() { if (panel != null) openPanel(null); }
@@ -916,7 +918,7 @@ public class PlayerActivity extends AppCompatActivity {
                 TextView c = text(11.5f, s == epSeason ? Color.WHITE : 0x99F2F2F2, s == epSeason ? "sans-serif-medium" : "sans-serif-light");
                 c.setText("Season " + s); c.setGravity(Gravity.CENTER); c.setPadding(dp(13), 0, dp(13), 0);
                 c.setBackground(round(s == epSeason ? 0x24FFFFFF : 0x40000000, 999, s == epSeason ? 0x40FFFFFF : 0x26FFFFFF));
-                c.setOnClickListener(v -> { epSeason = s; renderEps(); });
+                c.setOnClickListener(v -> { epSeason = s; renderEps(); if (casting) castBrowse(); });
                 LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30)); cl.leftMargin = dp(6);
                 chips.addView(c, cl);
             }
@@ -1004,8 +1006,10 @@ public class PlayerActivity extends AppCompatActivity {
         creditsOn = true;
         closePanel(); showUi(false); fade(skipBtn, false);
         float s = 0.56f, m = dp(26);
-        view.setPivotX(0); view.setPivotY(0);
-        view.animate().scaleX(s).scaleY(s).translationX(m).translationY(m).setDuration(450).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        if (!casting) {
+            view.setPivotX(0); view.setPivotY(0);
+            view.animate().scaleX(s).scaleY(s).translationX(m).translationY(m).setDuration(450).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+        }
         FrameLayout.LayoutParams cl = (FrameLayout.LayoutParams) credCap.getLayoutParams();
         cl.leftMargin = (int) m; cl.topMargin = (int) (m + root.getHeight() * s + dp(14));
         credCap.setLayoutParams(cl);
@@ -1014,12 +1018,20 @@ public class PlayerActivity extends AppCompatActivity {
         String nm = n.optString("name", ""); upName.setText(nm.isEmpty() ? "Episode " + ne : nm);
         upThumb.setImageDrawable(null); loadImage(n.optString("still", ""), upThumb);
         catcher.setVisibility(View.VISIBLE);
+        if (casting) {
+            try {
+                JSONObject nx = new JSONObject().put("s", ns).put("e", ne).put("name", nm).put("still", n.optString("still", "")).put("rt", n.optInt("rt", 0));
+                JSONObject cm = new JSONObject().put("type", "credits").put("next", nx).put("count", counting ? countdown : 0);
+                castSend(cm);
+            } catch (Exception ignored) {}
+        }
         credCap.setText(counting ? "Tap the video to keep watching" : "Tap the video to keep watching · tap the card to play");
         fade(credCap, true); fade(upCard, true);
     }
     private void endCredits() {
         if (!creditsOn) return;
         creditsOn = false;
+        if (casting) castMsg("creditsEnd", null, null);
         view.animate().scaleX(1f).scaleY(1f).translationX(0).translationY(0).setDuration(350).start();
         catcher.setVisibility(View.GONE);
         fade(credCap, false); fade(upCard, false);
@@ -1298,7 +1310,9 @@ public class PlayerActivity extends AppCompatActivity {
 
     private void check() {
         if (loadingNext) return;
-        long pos = exo.getCurrentPosition(), dur = exo.getDuration();
+        final Player pl = casting && castPlayer != null ? castPlayer : exo;
+        long pos = casting ? castGood : exo.getCurrentPosition(), dur = exo.getDuration();
+        if (casting && castPlayer != null && castPlayer.getPlaybackState() == Player.STATE_READY) pos = castPlayer.getCurrentPosition();
         String label = null; long segStart = -1;
         for (long[] sg : segs) {
             if (pos >= sg[0] && pos < sg[1] - 1500) { label = sg[2] == 1 ? "Skip recap" : "Skip intro"; skipTarget = sg[1]; segStart = sg[0]; break; }
@@ -1307,12 +1321,15 @@ public class PlayerActivity extends AppCompatActivity {
         if (label != null && autoSkip && !isPip() && !autoSkipped.contains(segStart)) {
             autoSkipped.add(segStart);
             undoTo = pos; undoUntil = SystemClock.uptimeMillis() + 5000;
-            exo.seekTo(skipTarget);
+            pl.seekTo(skipTarget);
             show(label.equals("Skip recap") ? "Skipped recap" : "Skipped intro", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            if (casting) castMsg("toast", "text", label.equals("Skip recap") ? "Skipped recap" : "Skipped intro");
             label = null;
         }
-        if (SystemClock.uptimeMillis() < undoUntil && !isPip() && !locked) { skipBtn.setText("Undo skip"); fade(skipBtn, true); }
-        else if (label != null && !isPip() && !locked && !creditsOn && panel == null) { skipBtn.setText(label); fade(skipBtn, true); } else fade(skipBtn, false);
+        String pill = "";
+        if (SystemClock.uptimeMillis() < undoUntil && !isPip() && !locked) { skipBtn.setText("Undo skip"); fade(skipBtn, true); pill = "Undo skip"; }
+        else if (label != null && !isPip() && !locked && !creditsOn && panel == null) { skipBtn.setText(label); fade(skipBtn, true); pill = label; } else fade(skipBtn, false);
+        if (casting && !pill.equals(tvPill)) { tvPill = pill; castMsg("pill", "label", pill); }
         if (dur == C.TIME_UNSET || dur < 120_000) return;
         // Next episode comes up when the credits start, but never later than a few minutes from the end
         // (6% of the runtime, kept between 75 s and 4 min: about 3.5 min on an hour-long episode), since credits data can be late or missing
@@ -1371,17 +1388,17 @@ public class PlayerActivity extends AppCompatActivity {
         if (loadingNext || exo == null || rdToken.isEmpty()) return;
         final JSONObject n = queue.optJSONObject(want);
         if (n == null || want == qIndex) { closePanel(); return; }
-        if (casting) { show("Stop casting to switch episodes", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL); return; }
         counting = false; ui.removeCallbacks(countTick); stopFill();
         boolean fin = finishedCur || curFinished;
         try {
             JSONObject p = new JSONObject();
-            p.put("key", curKey); p.put("positionMs", exo.getCurrentPosition());
+            long at = casting ? castGood : exo.getCurrentPosition();
+            p.put("key", curKey); p.put("positionMs", at);
             long d = exo.getDuration(); p.put("durationMs", d == C.TIME_UNSET ? 0L : d);
             p.put("finished", fin);
             played.put(p);
             JSONObject me = qIndex >= 0 ? queue.optJSONObject(qIndex) : null;
-            if (me != null) { if (fin) me.put("w", true); else me.put("startMs", exo.getCurrentPosition()); }
+            if (me != null) { if (fin) me.put("w", true); else me.put("startMs", at); }
         } catch (Exception ignored) {}
         loadingNext = true;
         closePanel(); endCredits();
@@ -1423,9 +1440,11 @@ public class PlayerActivity extends AppCompatActivity {
         long st = n.optLong("startMs", 0L);
         if (st > 0) exo.seekTo(st);
         exo.prepare();
-        exo.setPlayWhenReady(true);
+        exo.setPlayWhenReady(!casting);
         loadingNext = false;
         fetchSegments();
+        // casting: the phone loads the new episode quietly to learn its formats, then sends it to the TV
+        if (casting) { castFrom = castGood = st; tvPill = ""; waitForFormats(0); }
     }
 
     // Real-Debrid: turn a library link into a playable address (same call the app makes)
@@ -1503,7 +1522,7 @@ public class PlayerActivity extends AppCompatActivity {
                 }
             }
             final List<long[]> fz = found; final long cf = credits; final String nz = note;
-            ui.post(() -> { if (!key.equals(curKey)) return; segs.clear(); segs.addAll(fz); creditsMs = cf; segInfo = nz; });
+            ui.post(() -> { if (!key.equals(curKey)) return; segs.clear(); segs.addAll(fz); creditsMs = cf; segInfo = nz; if (casting) castInfo(); });
         });
     }
     // TheIntroDB can answer with several release versions instead of one set of times: take the one closest to this video's length
@@ -1709,6 +1728,74 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     // Hand the position back to the page, then leave
+    // ---- Lumen's TV screen (lumen/receiver/): the phone tells it what's playing over a private channel ----
+    static final String CAST_NS = "urn:x-cast:io.github.jwillhub.lumen";
+    private String tvPill = "", castWay = "";
+    private void castSend(JSONObject m) {
+        try {
+            com.google.android.gms.cast.framework.CastSession cs = castCtx == null ? null : castCtx.getSessionManager().getCurrentCastSession();
+            if (cs != null && cs.isConnected()) cs.sendMessage(CAST_NS, m.toString());
+        } catch (Exception ignored) {}
+    }
+    private void castMsg(String type, String k, String v) {
+        try { JSONObject m = new JSONObject().put("type", type); if (k != null) m.put(k, v); castSend(m); } catch (Exception ignored) {}
+    }
+    private void castBrowse() {
+        try { castSend(new JSONObject().put("type", "browse").put("season", epSeason > 0 ? epSeason : curS)); } catch (Exception ignored) {}
+    }
+    // show, episode, description, quality, intro/recap times and the season's episodes
+    private void castInfo() {
+        if (!casting) return;
+        try {
+            JSONObject d = new JSONObject();
+            d.put("show", curS > 0 && !show.isEmpty() ? show : fullTitle);
+            d.put("name", castSub); d.put("s", curS); d.put("e", curE);
+            JSONObject me = allEps && qIndex >= 0 ? queue.optJSONObject(qIndex) : null;
+            if (me != null) d.put("ov", me.optString("ov", ""));
+            d.put("q", castQuality());
+            JSONArray sg = new JSONArray();
+            for (long[] x : segs) sg.put(new JSONArray().put(x[0]).put(x[1]).put(x[2]));
+            d.put("segs", sg);
+            if (allEps && queue != null) {
+                int from = Math.max(0, qIndex - 60), to = Math.min(queue.length(), qIndex + 60);
+                JSONArray eps = new JSONArray();
+                for (int i = from; i < to; i++) {
+                    JSONObject e = queue.optJSONObject(i); if (e == null) continue;
+                    eps.put(new JSONObject().put("s", e.optInt("s")).put("e", e.optInt("e")).put("name", e.optString("name", ""))
+                        .put("still", e.optString("still", "")).put("rt", e.optInt("rt", 0)).put("w", e.optBoolean("w", false)));
+                }
+                d.put("eps", eps); d.put("cur", qIndex - from);
+            }
+            castSend(new JSONObject().put("type", "info").put("data", d));
+        } catch (Exception ignored) {}
+    }
+    // "4K · HEVC · Dolby Digital+ 5.1", or that Real-Debrid converted it
+    private String castQuality() {
+        if (!castWay.equals("file")) return "Converted by Real-Debrid";
+        String res = "", vc = "", au = "";
+        try {
+            for (Tracks.Group g : exo.getCurrentTracks().getGroups()) {
+                for (int i = 0; i < g.length; i++) {
+                    if (!g.isTrackSelected(i)) continue;
+                    Format f = g.getTrackFormat(i);
+                    if (g.getType() == C.TRACK_TYPE_VIDEO) {
+                        res = f.height >= 1700 || f.width >= 3200 ? "4K" : f.height >= 1000 || f.width >= 1800 ? "1080p" : f.height >= 700 ? "720p" : f.height > 0 ? f.height + "p" : "";
+                        vc = MimeTypes.VIDEO_H265.equals(f.sampleMimeType) ? "HEVC" : MimeTypes.VIDEO_H264.equals(f.sampleMimeType) ? "H.264" : MimeTypes.VIDEO_AV1.equals(f.sampleMimeType) ? "AV1" : "";
+                        if (MimeTypes.VIDEO_DOLBY_VISION.equals(f.sampleMimeType)) vc = "Dolby Vision";
+                        else if (f.colorInfo != null && f.colorInfo.colorTransfer == C.COLOR_TRANSFER_ST2084) vc = (vc.isEmpty() ? "" : vc + " \u00b7 ") + "HDR";
+                    }
+                    if (g.getType() == C.TRACK_TYPE_AUDIO && au.isEmpty()) {
+                        String ch = f.channelCount == 8 ? "7.1" : f.channelCount == 6 ? "5.1" : f.channelCount == 2 ? "2.0" : "";
+                        au = (codecName(f.sampleMimeType) + " " + ch).trim();
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        StringBuilder b = new StringBuilder();
+        for (String x : new String[]{ res, vc, au }) if (!x.isEmpty()) b.append(b.length() > 0 ? " \u00b7 " : "").append(x);
+        return b.toString();
+    }
+
     // ---- Casting: the TV plays the file from Real-Debrid; the phone becomes the remote ----
     private void setUpCast() {
         if (castCtx == null) return;
@@ -1763,6 +1850,12 @@ public class PlayerActivity extends AppCompatActivity {
         try { castTv.setText(castCtx.getSessionManager().getCurrentCastSession().getCastDevice().getFriendlyName()); } catch (Exception ignored) { castTv.setText("Your TV"); }
         loadImage(castArt, castArtView);
         fade(castView, true); showUi(true);
+        tvPill = "";
+        try {
+            castCtx.getSessionManager().getCurrentCastSession().setMessageReceivedCallbacks(CAST_NS, (dev, ns, msg) -> {
+                if (msg != null && msg.contains("hello")) ui.post(this::castInfo);
+            });
+        } catch (Exception ignored) {}
         show("Sending to your TV\u2026", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         waitForFormats(0);
     }
@@ -1798,6 +1891,8 @@ public class PlayerActivity extends AppCompatActivity {
         castPlayer.setMediaItem(mi, castGood);
         castPlayer.prepare();
         castPlayer.setPlayWhenReady(true);
+        castWay = src[3];
+        ui.postDelayed(this::castInfo, 1500);
         current = castPlayer;
         view.setPlayer(castPlayer);
         lastCastPos = castGood;

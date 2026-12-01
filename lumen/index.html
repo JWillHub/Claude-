@@ -1500,7 +1500,7 @@ async function allEps(o){
   return list.map(x => { const k = x.tid + '|' + x.path, m = meta[x.ep.s + ':' + x.ep.e] || {};
     return { link:x.link, key:k, tid:x.tid, s:x.ep.s, e:x.ep.e, label:`S${x.ep.s} E${x.ep.e}`, url:'',
       startMs:prog[k] && prog[k].t > 20 ? Math.floor(prog[k].t * 1000) : 0,
-      name:m.name || '', still:m.still ? IMG + 'w300' + m.still : '', rt:m.rt || 0, w:!!done[k] }; });
+      name:m.name || '', still:m.still ? IMG + 'w300' + m.still : '', rt:m.rt || 0, ov:(m.ov || '').slice(0, 320), w:!!done[k] }; });
 }
 async function nativePlay(o, retry = false){
   if(!retry && Date.now() - launching < 4000) return;   // ignore a double tap
