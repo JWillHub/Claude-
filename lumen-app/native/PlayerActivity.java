@@ -125,7 +125,9 @@ public class PlayerActivity extends AppCompatActivity {
     private String preUrl = null; private int preFor = -2; private boolean prefetching = false;
     private long creditsMs = -1, skipTarget = 0;
     private String segInfo = "";
-    private String castArt = "", castSub = "";
+    private String castArt = "", castSub = "", tvArt = "", tvLogo = "", tvOv = "";
+    private boolean tvSubs = true, shadow = false;
+    private String lastSub = null;
     // what the Chromecast shows while loading and paused: title, episode name (or year) and wide artwork
     private MediaMetadata meta(String title) {
         MediaMetadata.Builder b = new MediaMetadata.Builder().setTitle(title).setDisplayTitle(title);
@@ -172,6 +174,8 @@ public class PlayerActivity extends AppCompatActivity {
         try { queue = new JSONArray(str(in.getStringExtra("queue")).isEmpty() ? "[]" : in.getStringExtra("queue")); } catch (Exception e) { queue = new JSONArray(); }
         autoSkip = in.getBooleanExtra("autoSkip", false);
         castArt = str(in.getStringExtra("castArt")); castSub = str(in.getStringExtra("castSub"));
+        tvArt = str(in.getStringExtra("tvArt")); tvLogo = str(in.getStringExtra("tvLogo")); tvOv = str(in.getStringExtra("tvOv"));
+        tvSubs = prefs.getBoolean("tvSubs", true);
         try { String[] c = str(in.getStringExtra("light")).split(","); if (c.length == 3) lc = 0xFF000000 | (Integer.parseInt(c[0].trim()) << 16) | (Integer.parseInt(c[1].trim()) << 8) | Integer.parseInt(c[2].trim()); } catch (Exception e) { lc = Color.WHITE; }
 
         fullTitle = str(title);
@@ -304,7 +308,9 @@ public class PlayerActivity extends AppCompatActivity {
                 if (hasNext() && autoplay && !nextCancelled) goNext(); else close(true);
             }
             @Override
-            public void onPlayerError(@NonNull PlaybackException e) { handleError(e); }
+            public void onPlayerError(@NonNull PlaybackException e) { if (casting) { shadow = false; return; } handleError(e); }
+            @Override
+            public void onCues(@NonNull androidx.media3.common.text.CueGroup cg) { if (shadow) sendSub(cg); }
             @Override
             public void onTrackSelectionParametersChanged(@NonNull TrackSelectionParameters p) {
                 userPickedTracks = true;   // you changed audio or subtitles in the player's menu
@@ -804,19 +810,20 @@ public class PlayerActivity extends AppCompatActivity {
             setPanel.addView(caption("Size"));
             String[] keys = { "s", "m", "l", "xl" };
             int on = java.util.Arrays.asList(keys).indexOf(subSize.isEmpty() ? "m" : subSize); if (on < 0) on = 1;
-            setPanel.addView(segments(new String[]{ "S", "M", "L", "XL" }, on, k -> { subSize = keys[k]; styleSubtitles(subSize, subStyle); renderSet(); }));
-            addGap(6);
+            setPanel.addView(segments(new String[]{ "S", "M", "L", "XL" }, on, k -> { subSize = keys[k]; styleSubtitles(subSize, subStyle); renderSet(); tvToast("Subtitle size: " + new String[]{ "S", "M", "L", "XL" }[k]); }));
+            addGap(4);
+            setPanel.addView(toggle("Show on the TV when casting", tvSubs, () -> { tvSubs = !tvSubs; prefs.edit().putBoolean("tvSubs", tvSubs).apply(); tvToast(tvSubs ? "Subtitles on the TV: on" : "Subtitles on the TV: off"); }));
         } else if ("play".equals(setView)) {
             setPanel.addView(setHeader("Playback"));
             setPanel.addView(caption("Speed"));
             final float[] rates = { 0.75f, 1f, 1.25f, 1.5f, 2f };
             int ri = 1; for (int i = 0; i < rates.length; i++) if (Math.abs(rates[i] - rate) < 0.01f) ri = i;
-            setPanel.addView(segments(new String[]{ "0.75×", "1×", "1.25×", "1.5×", "2×" }, ri, k -> { rate = rates[k]; if (exo != null) exo.setPlaybackSpeed(rate); renderSet(); }));
+            setPanel.addView(segments(new String[]{ "0.75×", "1×", "1.25×", "1.5×", "2×" }, ri, k -> { rate = rates[k]; if (exo != null) exo.setPlaybackSpeed(rate); if (casting && castPlayer != null) try { castPlayer.setPlaybackSpeed(rate); } catch (Exception ignored) {} renderSet(); tvToast("Speed: " + new String[]{ "0.75×", "1×", "1.25×", "1.5×", "2×" }[k]); }));
             setPanel.addView(caption("Picture"));
             setPanel.addView(segments(new String[]{ "Fit", "Fill", "Zoom" }, picMode, k -> { picMode = k; applyPic(); renderSet(); }));
             addGap(6);
-            setPanel.addView(toggle("Auto-play next episode", autoplay, () -> { autoplay = !autoplay; }));
-            setPanel.addView(toggle("Skip intros automatically", autoSkip, () -> autoSkip = !autoSkip));
+            setPanel.addView(toggle("Auto-play next episode", autoplay, () -> { autoplay = !autoplay; tvToast("Auto-play next episode: " + (autoplay ? "on" : "off")); }));
+            setPanel.addView(toggle("Skip intros automatically", autoSkip, () -> { autoSkip = !autoSkip; tvToast("Skip intros automatically: " + (autoSkip ? "on" : "off")); }));
         } else {
             Tk a = null, t = null;
             for (Tk k : tracksOf(C.TRACK_TYPE_AUDIO)) if (k.sel) a = k;
@@ -892,13 +899,15 @@ public class PlayerActivity extends AppCompatActivity {
             .setOverrideForType(new androidx.media3.common.TrackSelectionOverride(t.g.getMediaTrackGroup(), t.i));
         if (t.type == C.TRACK_TYPE_TEXT) b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false);
         exo.setTrackSelectionParameters(b.build());
-        if (t.type == C.TRACK_TYPE_AUDIO) show(t.name + (t.info.isEmpty() ? "" : " · " + t.info), -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        if (t.type == C.TRACK_TYPE_AUDIO) show(casting ? "Audio tracks change on the phone only, not the TV" : t.name + (t.info.isEmpty() ? "" : " · " + t.info), -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        else tvToast("Subtitles: " + t.name + (t.info.isEmpty() ? "" : " " + t.info));
         ui.postDelayed(this::renderSet, 150);
     }
     private void subsOff() {
         if (exo == null) return;
         exo.setTrackSelectionParameters(exo.getTrackSelectionParameters().buildUpon()
             .clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build());
+        tvToast("Subtitles off");
         ui.postDelayed(this::renderSet, 150);
     }
 
@@ -1321,6 +1330,7 @@ public class PlayerActivity extends AppCompatActivity {
             if (exo == null) return;
             try { check(); } catch (Exception ignored) {}
             try { castWatch(); } catch (Exception ignored) {}
+            try { if (casting || shadow) shadowSync(); } catch (Exception ignored) {}
             if (SystemClock.uptimeMillis() - lastSaveAt > 8000) saveSpot();
             if (retries > 0 && exo.isPlaying() && SystemClock.uptimeMillis() - lastErrAt > 60_000) retries = 0;
             ui.postDelayed(this, 500);
@@ -1438,6 +1448,7 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     private void startEpisode(int index, JSONObject n, String url) {
+        if (shadow) endShadow(false);
         qIndex = index;
         curUrl = url;
         triedConvert = false;
@@ -1748,6 +1759,46 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     // Hand the position back to the page, then leave
+    // ---- Subtitles on the TV: a TV can't read the subtitles inside the file, so while casting (with subtitles on and
+    // Settings > Subtitles > Show on the TV on) the phone plays the same file quietly, sound off and picture off,
+    // kept in step with the TV, and sends each line to the TV as it comes up ----
+    private boolean textOn() { for (Tk t : tracksOf(C.TRACK_TYPE_TEXT)) if (t.sel) return true; return false; }
+    private void shadowSync() {
+        if (exo == null) return;
+        boolean ready = casting && castPlayer != null && castPlayer.getPlaybackState() == Player.STATE_READY;
+        boolean want = ready && tvSubs && textOn() && !loadingNext;
+        if (want && !shadow) {
+            shadow = true; lastSub = null;
+            exo.setVolume(0f);
+            exo.setTrackSelectionParameters(exo.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true).build());
+            exo.seekTo(castPlayer.getCurrentPosition());
+        } else if (!want && shadow) { endShadow(true); return; }
+        if (!shadow) return;
+        boolean tvPlaying = castPlayer.getPlayWhenReady();
+        if (exo.getPlayWhenReady() != tvPlaying) exo.setPlayWhenReady(tvPlaying);
+        long d = exo.getCurrentPosition() - castPlayer.getCurrentPosition();
+        if (Math.abs(d) > 1200) exo.seekTo(castPlayer.getCurrentPosition() + 250);
+        if (Math.abs(exo.getPlaybackParameters().speed - rate) > 0.01f) exo.setPlaybackSpeed(rate);
+    }
+    private void endShadow(boolean pause) {
+        shadow = false;
+        if (exo == null) return;
+        exo.setVolume(1f);
+        exo.setTrackSelectionParameters(exo.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false).build());
+        if (pause) exo.pause();
+        if (casting) castMsg("sub", "text", "");
+        lastSub = null;
+    }
+    private void sendSub(androidx.media3.common.text.CueGroup cg) {
+        StringBuilder b = new StringBuilder();
+        for (androidx.media3.common.text.Cue c : cg.cues) if (c.text != null && c.text.length() > 0) { if (b.length() > 0) b.append('\n'); b.append(c.text.toString()); }
+        String t = b.toString().trim();
+        if (t.equals(lastSub)) return;
+        lastSub = t;
+        castMsg("sub", "text", t);
+    }
+    private void tvToast(String t) { if (casting) castMsg("toast", "text", t); }
+
     // ---- Lumen's TV screen (lumen/receiver/): the phone tells it what's playing over a private channel ----
     static final String CAST_NS = "urn:x-cast:io.github.jwillhub.lumen";
     private String tvPill = "", castWay = "";
@@ -1777,7 +1828,8 @@ public class PlayerActivity extends AppCompatActivity {
             d.put("show", curS > 0 && !show.isEmpty() ? show : fullTitle);
             d.put("name", castSub); d.put("s", curS); d.put("e", curE);
             JSONObject me = allEps && qIndex >= 0 ? queue.optJSONObject(qIndex) : null;
-            if (me != null) d.put("ov", me.optString("ov", ""));
+            if (me != null) d.put("ov", me.optString("ov", "")); else if (!tvOv.isEmpty()) d.put("ov", tvOv);
+            d.put("art", tvArt.isEmpty() ? castArt : tvArt); d.put("logo", tvLogo);
             d.put("q", castQuality());
             JSONArray sg = new JSONArray();
             for (long[] x : segs) sg.put(new JSONArray().put(x[0]).put(x[1]).put(x[2]));
@@ -1913,6 +1965,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (castTry >= castTries.size()) { show("Your TV couldn't play this file", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL); return; }
         String[] src = castTries.get(castTry);
         MediaItem mi = new MediaItem.Builder().setUri(src[0]).setMimeType(src[1]).setMediaMetadata(meta(fullTitle)).build();
+        castInfo();
         castPlayer.setMediaItem(mi, castGood);
         castPlayer.prepare();
         castPlayer.setPlayWhenReady(true);
@@ -2035,6 +2088,7 @@ public class PlayerActivity extends AppCompatActivity {
         long pos = castGood > 0 ? castGood : lastCastPos;
         fade(castBtn, false);
         fade(castView, false);
+        if (shadow) endShadow(false);
         current = exo;
         view.setPlayer(fwdPlayer);
         showUi(true);

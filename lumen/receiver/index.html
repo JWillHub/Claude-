@@ -29,9 +29,16 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 #ready{background:#000}
 .col{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center}
 .center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center}
-#loadT{margin-top:12px;font-size:40px;font-weight:200;line-height:1.1}
-#loadS{margin-top:10px;font-size:17px;font-weight:300;color:rgba(242,242,242,.6)}
-.lline{margin:28px 0 0;width:100%;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+#lArt{position:absolute;inset:0;background-size:cover;background-position:center top;opacity:0;transition:opacity .8s}
+#lArt.on{opacity:1}
+#lShade{position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,rgba(0,0,0,.82) 32%,rgba(0,0,0,.25) 68%,rgba(0,0,0,.1) 100%),linear-gradient(0deg,#000 0%,rgba(0,0,0,.6) 30%,rgba(0,0,0,0) 60%)}
+#lInfo{position:absolute;left:96px;bottom:84px;width:560px}
+#lLogo{display:none;max-width:460px;max-height:160px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
+#lLogo.on{display:block}
+#lLogo.on+#loadT{display:none}
+#loadT{font-size:46px;font-weight:300;line-height:1.08;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+#loadS{margin-top:16px;font-size:18px;font-weight:400;color:rgba(242,242,242,.88);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.lline{margin:28px 0 0;width:420px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
 .lline i{position:absolute;top:0;bottom:0;width:18%;background:#fff;box-shadow:0 0 8px #fff;animation:ll 1.4s ease-in-out infinite}
 @keyframes ll{from{left:-20%}to{left:100%}}
 /* now playing */
@@ -77,6 +84,10 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 #spin{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:#fff;animation:sp .9s linear infinite}
 #spinT{position:absolute;left:0;right:0;top:calc(50% + 52px);text-align:center;font-size:15px;font-weight:300;color:rgba(242,242,242,.6)}
 @keyframes sp{to{transform:rotate(360deg)}}
+#subs{position:absolute;left:80px;right:80px;bottom:52px;text-align:center;pointer-events:none;transition:bottom .35s}
+#subT{display:inline;font-size:34px;line-height:1.35;font-weight:500;color:#fff;white-space:pre-line;text-shadow:0 0 4px #000,0 2px 6px #000,0 0 14px rgba(0,0,0,.9);-webkit-text-stroke:.5px rgba(0,0,0,.6)}
+.with-bar #subs{bottom:150px}
+.credits #subs{display:none}
 #toast{position:absolute;left:50%;top:44px;transform:translateX(-50%);padding:12px 22px;border-radius:999px;font-size:16px;white-space:nowrap}
 /* credits */
 .credits video{transform:translate(44px,44px) scale(.55);border-radius:24px}
@@ -97,8 +108,8 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
  <div class="layer" id="ready"><div class="col"><div class="mark" data-w="300"></div><div style="margin-top:34px;font-size:17px;font-weight:300;color:rgba(242,242,242,.55)">Pick something in Lumen on your phone</div></div></div>
 
  <div class="layer" id="loading" style="background:#000">
-  <div style="position:absolute;left:0;right:0;top:38%;transform:translateY(-50%);display:flex;justify-content:center"><div class="mark" data-w="300"></div></div>
-  <div style="position:absolute;left:96px;right:96px;bottom:84px"><div class="lab">Loading</div><div id="loadT"></div><div id="loadS"></div><div class="lline"><i></i></div></div>
+  <div id="lArt"></div><div id="lShade"></div>
+  <div id="lInfo"><img id="lLogo" alt=""><div id="loadT"></div><div id="loadS"></div><div class="lline"><i></i></div></div>
  </div>
 
  <div class="layer" id="npL"><div id="np" class="glass"><div class="lab">Now playing</div><div id="npT"></div><div id="npS"></div></div></div>
@@ -130,8 +141,7 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
    <div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" stroke="rgba(255,255,255,.18)" stroke-width="2.5" fill="none"/><circle id="ringArc" cx="29" cy="29" r="26" stroke="#fff" stroke-width="2.5" fill="none" stroke-dasharray="163.4" stroke-dashoffset="163.4" stroke-linecap="round"/></svg><span id="ringN"></span></div></div>
  </div>
 
- <!-- TEMPORARY button test: lists every remote button or command that reaches this page -->
- <div id="kt" style="position:absolute;left:24px;top:24px;z-index:99;width:420px;padding:14px 18px;border-radius:16px;background:rgba(0,0,0,.85);border:1.5px solid rgba(255,255,255,.5);font-size:14px;line-height:1.5"><b style="font-weight:500">Button test</b><div id="ktl" style="color:rgba(242,242,242,.75)">Press buttons on the TV remote</div></div>
+ <div id="subs"><span id="subT"></span></div>
  <div class="layer" id="toastL"><div id="toast" class="glass"></div></div>
 </div>
 
@@ -161,6 +171,10 @@ function setInfo(d){
   $('pS').textContent = ep; $('npT').textContent = info.show || meta.title || ''; $('npS').textContent = ep + (ep ? ' · ' : '') + 'from your phone';
   $('loadT').textContent = info.show || meta.title || ''; $('loadS').textContent = ep;
   $('pO').textContent = info.ov || '';
+  if (info.art && $('lArt').dataset.u !== info.art) { const im = new Image(); im.onload = () => { $('lArt').style.backgroundImage = `url('${info.art}')`; $('lArt').classList.add('on'); }; im.src = info.art; $('lArt').dataset.u = info.art; }
+  const lg = $('lLogo');
+  if (info.logo && lg.dataset.u !== info.logo) { lg.dataset.u = info.logo; lg.onload = () => lg.classList.add('on'); lg.onerror = () => lg.classList.remove('on'); lg.src = info.logo; }
+  if (!info.logo) lg.classList.remove('on');
   drawRow();
 }
 function onMsg(d){
@@ -173,6 +187,7 @@ function onMsg(d){
   else if (d.type === 'credits') startCredits(d);
   else if (d.type === 'creditsEnd') endCredits();
   else if (d.type === 'toast') toast(d.text);
+  else if (d.type === 'sub') $('subT').textContent = d.text || '';
 }
 function toast(t){ $('toast').textContent = t; show('toastL', true); clearTimeout(toastT); toastT = setTimeout(() => show('toastL', false), 2600); }
 
@@ -231,7 +246,7 @@ pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, req => {
   const md = (req.media && req.media.metadata) || {};
   meta = { title:md.title || '', subtitle:md.subtitle || '' };
   loaded = true; started = false; playingSince = 0; seekUntil = 0; endCredits(); browsing = null; focus = -1; clearTimeout(readyT); show('ready', false);
-  show('pillL', false);
+  show('pillL', false); $('subT').textContent = '';
   if (!info.show) setInfo(info);
   show('ready', false); show('loading', true);
   return req;
@@ -250,15 +265,6 @@ pm.addEventListener(E.ERROR, () => { show('loading', false); show('bufL', false)
 pm.addEventListener(E.MEDIA_FINISHED, () => { loaded = false; started = false; playingSince = 0; endCredits(); show('npL', false); show('pillL', false); paint(); idleSoon(4000); });
 
 ctx.addCustomMessageListener(NS, e => onMsg(e.data));
-// TEMPORARY button test
-const ktLog = [];
-function kt(t){ ktLog.unshift(new Date().toLocaleTimeString([], { minute:'2-digit', second:'2-digit' }) + '  ' + t); ktLog.length = Math.min(ktLog.length, 10); $('ktl').innerHTML = ktLog.map(esc).join('<br>'); }
-['keydown'].forEach(ev => { window.addEventListener(ev, e => kt(`button: ${e.key || '?'} / ${e.code || '?'} / ${e.keyCode}`), true); });
-const MT = cast.framework.messages.MessageType;
-[['PAUSE','pause'],['PLAY','play'],['SEEK','seek'],['STOP','stop'],['SKIP_AD','skip ad'],['QUEUE_UPDATE','queue'],['SET_PLAYBACK_RATE','speed'],['USER_ACTION','user action']].forEach(([k, n]) => {
-  if (!MT[k]) return;
-  try { pm.setMessageInterceptor(MT[k], req => { kt(`command: ${n}${req && req.currentTime != null ? ' to ' + Math.round(req.currentTime) + 's' : ''}${req && req.relativeTime != null ? ' by ' + req.relativeTime + 's' : ''}${req && req.senderId ? ' (from ' + String(req.senderId).slice(0, 12) + ')' : ''}`); return req; }); } catch (e) {}
-});
 ctx.addEventListener(cast.framework.system.EventType.SENDER_CONNECTED, () => { try { ctx.sendCustomMessage(NS, undefined, { type:'hello' }); } catch (e) {} });
 
 const opts = new cast.framework.CastReceiverOptions();

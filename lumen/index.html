@@ -1485,7 +1485,9 @@ async function castInfo(o){
     (await Promise.all(sns.map(sn => seasonEps(t.tid, sn).catch(() => ({}))))).forEach((eps, i) => Object.entries(eps || {}).forEach(([e, m]) => { if(m.name) names[sns[i] + ':' + e] = m.name; }));
     sub = names[o.ep.s + ':' + o.ep.e] || '';
   }
-  return { art, sub, names };
+  // for the TV's loading screen: the wide backdrop, the title logo, and a movie's description
+  const tvArt = d && d.backdrop ? IMG + 'w1280' + d.backdrop : '', tvLogo = d && d.logo ? IMG + 'w500' + d.logo : '', tvOv = d && !t.tv ? (d.overview || '').slice(0, 320) : '';
+  return { art, sub, names, tvArt, tvLogo, tvOv };
 }
 // every episode of the show for the player's All episodes row: name, small still and runtime from TMDB (cached), watched or not
 async function allEps(o){
@@ -1519,7 +1521,7 @@ async function nativePlay(o, retry = false){
     const cast = await Promise.race([castInfo(o), new Promise(r => setTimeout(() => r({}), 1200))]).catch(() => ({}));   // usually cached: never hold the player up long
     queue.forEach(q => { q.name = cast.names && cast.names[q.s + ':' + q.e] || ''; });
     const eps = o.tv ? await allEps(o).catch(() => null) : null, epIndex = eps ? eps.findIndex(x => x.key === key) : -1;
-    const opts = { ...playerPrefs(), castArt:cast.art || '', castSub:cast.sub || '', url:s.url, title:full, startMs:Math.floor(startT * 1000), key, rdToken:store.get(K_RD, ''), rdId:s.id || '', light:getComputedStyle(document.documentElement).getPropertyValue('--lc').trim() || '255,255,255' };
+    const opts = { ...playerPrefs(), castArt:cast.art || '', castSub:cast.sub || '', tvArt:cast.tvArt || '', tvLogo:cast.tvLogo || '', tvOv:cast.tvOv || '', url:s.url, title:full, startMs:Math.floor(startT * 1000), key, rdToken:store.get(K_RD, ''), rdId:s.id || '', light:getComputedStyle(document.documentElement).getPropertyValue('--lc').trim() || '255,255,255' };
     if(o.tv) Object.assign(opts, { show:o.title, tmdbId:+o.tmdbId || 0, season:o.ep ? +o.ep.s : 0, episode:o.ep ? +o.ep.e : 0,
       queue:JSON.stringify(queue), rdToken:store.get(K_RD, ''), autoplay:store.get(K_PL_AUTO, true) });
     if(eps && epIndex >= 0) Object.assign(opts, { episodes:JSON.stringify(eps), epIndex });
