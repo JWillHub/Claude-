@@ -14,7 +14,7 @@ html,body{width:100%;height:100%;background:#000;color:#f2f2f2;font-family:Sora,
 video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform-origin:0 0;transition:transform .6s cubic-bezier(.22,.9,.24,1),border-radius .6s}
 .layer{position:absolute;inset:0;opacity:0;transition:opacity .45s;pointer-events:none}
 .on{opacity:1}
-.glass{background:linear-gradient(135deg,rgba(40,40,46,.82),rgba(14,14,16,.86));border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 10px 30px rgba(0,0,0,.45)}
+.glass{background:rgba(0,0,0,.62);border:1.5px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 22px rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.5)}
 .lab{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:rgba(242,242,242,.5);font-weight:500}
 .mark svg{display:block;overflow:visible}
 .mark g{stroke:#fff}
@@ -26,13 +26,14 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 .track .seg{position:absolute;top:-4px;height:12px;border-left:1px solid rgba(255,255,255,.5);border-right:1px solid rgba(255,255,255,.5)}
 .clock{position:absolute;right:64px;top:44px;font-size:18px;font-weight:300;color:rgba(242,242,242,.8);font-variant-numeric:tabular-nums}
 /* ready + loading */
-#ready{background:radial-gradient(40% 70% at 50% 100%,rgba(255,255,255,.07),transparent 70%),#000}
+#ready{background:#000}
+.col{position:absolute;left:0;right:0;top:44%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center}
 .center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);text-align:center}
-#loadT{margin-top:40px;font-size:22px;font-weight:300;letter-spacing:.02em}
-#loadS{margin-top:8px;font-size:15px;font-weight:300;color:rgba(242,242,242,.55)}
-.lline{margin:34px auto 0;width:220px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
-.lline i{position:absolute;top:0;bottom:0;width:38%;background:#fff;box-shadow:0 0 8px #fff;animation:ll 1.4s ease-in-out infinite}
-@keyframes ll{from{left:-40%}to{left:100%}}
+#loadT{margin-top:12px;font-size:40px;font-weight:200;line-height:1.1}
+#loadS{margin-top:10px;font-size:17px;font-weight:300;color:rgba(242,242,242,.6)}
+.lline{margin:28px 0 0;width:100%;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
+.lline i{position:absolute;top:0;bottom:0;width:18%;background:#fff;box-shadow:0 0 8px #fff;animation:ll 1.4s ease-in-out infinite}
+@keyframes ll{from{left:-20%}to{left:100%}}
 /* now playing */
 #np{position:absolute;left:64px;top:44px;border-radius:22px;padding:18px 24px;min-width:340px;max-width:560px}
 #npT{font-size:22px;margin-top:8px}
@@ -48,17 +49,17 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 .with-row #pT{font-size:44px}
 .with-row #pO,.with-row #pQ{display:none}
 #bar{position:absolute;left:64px;right:64px;bottom:44px;height:84px;border-radius:30px;padding:0 26px;display:flex;align-items:center;gap:22px}
-#pbtn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08)}
+#pbtn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.34);background:#000}
 /* season row */
 #row{position:absolute;left:64px;right:0;top:318px;opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s}
 #row.show{opacity:1;transform:none}
 .rh{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-right:64px}
 .rh b{font-weight:400;font-size:19px;margin-right:auto}
 .chip{font-size:13px;padding:6px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:rgba(242,242,242,.6)}
-.chip.cur{border-color:rgba(255,255,255,.32);background:rgba(255,255,255,.12);color:#fff}
+.chip.cur{border-color:rgba(255,255,255,.6);color:#fff;box-shadow:0 0 12px rgba(255,255,255,.12)}
 .cards{display:flex;gap:20px;transition:transform .5s cubic-bezier(.22,.9,.24,1)}
 .card{width:256px;flex:none}
-.th{height:144px;border-radius:18px;position:relative;overflow:hidden;background:linear-gradient(160deg,#1d2430,#3b4350);border:1px solid rgba(255,255,255,.12);background-size:cover;background-position:center}
+.th{height:144px;border-radius:18px;position:relative;overflow:hidden;background:#0a0a0c;border:1px solid rgba(255,255,255,.12);background-size:cover;background-position:center}
 .card.cur .th{border:2px solid rgba(255,255,255,.82);box-shadow:0 0 0 4px rgba(255,255,255,.1),0 0 22px rgba(255,255,255,.2)}
 .badge{position:absolute;right:10px;top:9px;font-size:12px;background:rgba(0,0,0,.5);padding:3px 9px;border-radius:999px}
 .pb{position:absolute;left:10px;right:10px;bottom:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
@@ -93,9 +94,12 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 <div id="stage">
  <video id="v"></video>
 
- <div class="layer on" id="ready"><div class="center"><div class="mark" data-w="300"></div><div style="margin-top:34px;font-size:17px;font-weight:300;color:rgba(242,242,242,.55)">Pick something in Lumen on your phone</div></div></div>
+ <div class="layer" id="ready"><div class="col"><div class="mark" data-w="300"></div><div style="margin-top:34px;font-size:17px;font-weight:300;color:rgba(242,242,242,.55)">Pick something in Lumen on your phone</div></div></div>
 
- <div class="layer" id="loading" style="background:radial-gradient(50% 60% at 50% 45%,#141418,#000)"><div class="center"><div class="mark" data-w="260"></div><div id="loadT"></div><div id="loadS"></div><div class="lline"><i></i></div></div></div>
+ <div class="layer" id="loading" style="background:#000">
+  <div style="position:absolute;left:0;right:0;top:38%;transform:translateY(-50%);display:flex;justify-content:center"><div class="mark" data-w="300"></div></div>
+  <div style="position:absolute;left:96px;right:96px;bottom:84px"><div class="lab">Loading</div><div id="loadT"></div><div id="loadS"></div><div class="lline"><i></i></div></div>
+ </div>
 
  <div class="layer" id="npL"><div id="np" class="glass"><div class="lab">Now playing</div><div id="npT"></div><div id="npS"></div></div></div>
 
@@ -103,7 +107,7 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
   <div id="pshade"></div><div id="rowshade" style="display:none"></div>
   <div class="clock" id="clock"></div>
   <div style="position:absolute;left:64px;top:40px;opacity:.75"><div class="mark" data-w="92"></div></div>
-  <div id="pinfo"><div class="lab" id="pLab">Paused</div><div id="pT"></div><div id="pS"></div><div id="pO"></div><div id="pQ"></div></div>
+  <div id="pinfo"><div class="lab" id="pLab">Paused</div><div id="pT"></div><div id="pS"></div><div id="pO"></div></div>
   <div id="row"></div>
  </div>
 
@@ -145,7 +149,7 @@ addEventListener('resize', fit); fit();
 document.querySelectorAll('.mark').forEach(m => { m.innerHTML = $('markT').innerHTML; m.firstChild.style.width = m.dataset.w + 'px'; });
 
 const show = (id, on) => $(id).classList.toggle('on', !!on);
-let info = {}, meta = {}, state = 'IDLE', loaded = false, started = false, browsing = null, credits = false, seekUntil = 0, seekFrom = 0, toastT, npT;
+let info = {}, meta = {}, state = 'IDLE', loaded = false, started = false, playingSince = 0, readyT = 0, focus = -1, browsing = null, credits = false, seekUntil = 0, seekFrom = 0, toastT, npT;
 
 /* ---- what the phone tells us ---- */
 function setInfo(d){
@@ -162,8 +166,8 @@ function onMsg(d){
   if (!d || !d.type) return;
   if (d.type === 'info') setInfo(d.data);
   else if (d.type === 'pill') { $('pillT').textContent = d.label || ''; show('pillL', !!d.label && !credits); }
-  else if (d.type === 'browse') { browsing = d.season || (info.s || 1); drawRow(); paint(); }
-  else if (d.type === 'browseEnd') { browsing = null; drawRow(); paint(); }
+  else if (d.type === 'browse') { browsing = d.season || (info.s || 1); focus = typeof d.focus === 'number' ? d.focus : -1; drawRow(); paint(); }
+  else if (d.type === 'browseEnd') { browsing = null; focus = -1; drawRow(); paint(); }
   else if (d.type === 'credits') startCredits(d);
   else if (d.type === 'creditsEnd') endCredits();
   else if (d.type === 'toast') toast(d.text);
@@ -182,12 +186,12 @@ function drawRow(){
   const dur = pm ? pm.getDurationSec() : 0, pos = pm ? pm.getCurrentTimeSec() : 0;
   $('row').innerHTML = `<div class="rh"><b>Season ${esc(season)}</b>${seasons.length > 1 ? seasons.map(s => `<span class="chip ${s === season ? 'cur' : ''}">Season ${esc(s)}</span>`).join('') : ''}</div>
    <div class="cards" id="cards">${list.map(({ e, i }) => {
-     const isCur = i === cur, w = e.w, rt = e.rt ? e.rt + 'm' : '';
+     const isCur = i === cur, lit = browsing && focus >= 0 ? i === focus : isCur, w = e.w, rt = e.rt ? e.rt + 'm' : '';
      const sub = isCur ? (dur > 0 ? `Playing · ${Math.max(1, Math.ceil((dur - pos) / 60))}m left` : 'Playing') : i === next ? 'Up next' : w ? 'Watched' : rt;
      const st = e.still ? `background-image:url('${esc(e.still)}')` : '';
-     return `<div class="card ${isCur ? 'cur' : ''}"><div class="th" style="${st}">${isCur && dur > 0 ? `<div class="pb"><i style="width:${Math.min(100, pos / dur * 100)}%"></i></div>` : (w ? '<span class="badge">✓</span>' : rt ? `<span class="badge">${esc(rt)}</span>` : '')}</div><div class="cn">${esc(e.e)} · ${esc(e.name || 'Episode ' + e.e)}</div><div class="cs">${esc(sub)}</div></div>`; }).join('')}</div>`;
+     return `<div class="card ${lit ? 'cur' : ''}"><div class="th" style="${st}">${isCur && dur > 0 ? `<div class="pb"><i style="width:${Math.min(100, pos / dur * 100)}%"></i></div>` : (w ? '<span class="badge">✓</span>' : rt ? `<span class="badge">${esc(rt)}</span>` : '')}</div><div class="cn">${esc(e.e)} · ${esc(e.name || 'Episode ' + e.e)}</div><div class="cs">${esc(sub)}</div></div>`; }).join('')}</div>`;
   // keep the playing episode (or the start of the season) in view
-  const k = list.findIndex(x => x.i === cur);
+  const k = list.findIndex(x => x.i === (browsing && focus >= 0 ? focus : cur));
   const first = k > 1 ? Math.min(k - 1, Math.max(0, list.length - 4)) : 0;
   $('cards').style.transform = `translateX(${-first * 276}px)`;
   [...$('cards').children].forEach((c, j) => c.style.visibility = j < first ? 'hidden' : '');
@@ -224,7 +228,7 @@ const E = cast.framework.events.EventType;
 pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, req => {
   const md = (req.media && req.media.metadata) || {};
   meta = { title:md.title || '', subtitle:md.subtitle || '' };
-  loaded = true; started = false; endCredits(); browsing = null;
+  loaded = true; started = false; playingSince = 0; seekUntil = 0; endCredits(); browsing = null; focus = -1; clearTimeout(readyT); show('ready', false);
   show('pillL', false);
   if (!info.show) setInfo(info);
   show('ready', false); show('loading', true);
@@ -232,15 +236,16 @@ pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, req => {
 });
 pm.addEventListener(E.PLAYING, () => {
   show('loading', false); show('ready', false);
+  if (!playingSince) playingSince = Date.now();
   if (!started) { started = true; show('npL', true); clearTimeout(npT); npT = setTimeout(() => show('npL', false), 5000); }
   paint();
 });
 pm.addEventListener(E.PAUSE, () => paint());
 pm.addEventListener(E.BUFFERING, e => { show('bufL', e.isBuffering && started); });
-pm.addEventListener(E.SEEKING, e => { seekFrom = pm.getCurrentTimeSec(); seekUntil = Date.now() + 1800; paint(); });
-pm.addEventListener(E.SEEKED, () => { seekUntil = Date.now() + 900; paint(); });
+pm.addEventListener(E.SEEKING, e => { if (!started || !playingSince || Date.now() - playingSince < 3000) return; seekFrom = pm.getCurrentTimeSec(); seekUntil = Date.now() + 1800; paint(); });
+pm.addEventListener(E.SEEKED, () => { if (seekUntil) seekUntil = Date.now() + 900; paint(); });
 pm.addEventListener(E.ERROR, () => { show('loading', false); show('bufL', false); });
-pm.addEventListener(E.MEDIA_FINISHED, () => { loaded = false; started = false; endCredits(); show('npL', false); show('pillL', false); show('ready', true); paint(); });
+pm.addEventListener(E.MEDIA_FINISHED, () => { loaded = false; started = false; playingSince = 0; endCredits(); show('npL', false); show('pillL', false); paint(); idleSoon(4000); });
 
 ctx.addCustomMessageListener(NS, e => onMsg(e.data));
 ctx.addEventListener(cast.framework.system.EventType.SENDER_CONNECTED, () => { try { ctx.sendCustomMessage(NS, undefined, { type:'hello' }); } catch (e) {} });
@@ -263,7 +268,7 @@ function paint(){
   $('row').classList.toggle('show', !!row);
   show('paused', (paused || browsing) && started && !credits);
   if (paused || browsing) show('npL', false);
-  $('pLab').textContent = paused ? 'Paused' : 'Now playing';
+  $('pLab').textContent = browsing ? 'Browsing on your phone' : 'Paused';
   const barOn = (paused || seeking || browsing) && started && !credits;
   show('barL', barOn); document.body.classList.toggle('with-bar', barOn);
   show('seekL', seeking && !paused);
@@ -276,10 +281,11 @@ function paint(){
   $('tCur').textContent = fmt(pos); $('tRem').textContent = dur > 0 ? '−' + fmt(dur - pos) : '';
   const now = new Date(); $('clock').textContent = clockTxt(now);
   const ends = dur > 0 ? ' · ends at ' + clockTxt(new Date(now.getTime() + (dur - pos) * 1000)) : '';
-  if (row) $('pS').textContent = (info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '')) + ends;
-  else { $('pS').textContent = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || ''); $('pQ').textContent = [ends.replace(' · ', '').replace(/^ends/, 'Ends'), info.q].filter(Boolean).join(' · '); }
-  if (!loaded && !started) show('ready', true);
+  if (row && info.s > 0) $('pS').textContent = (info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '')) + ends;
+  else $('pS').textContent = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '');
 }
+function idleSoon(ms){ clearTimeout(readyT); readyT = setTimeout(() => { if (!loaded && !started) show('ready', true); }, ms); }
+idleSoon(4000);
 setInterval(paint, 500);
 setInterval(() => { if (document.getElementById('row').classList.contains('show')) drawRow(); }, 15000);
 }

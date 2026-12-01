@@ -397,16 +397,16 @@ public class PlayerActivity extends AppCompatActivity {
     }
     // the dock and the cast circle: Lumen's liquid glass with a lit rim
     private Drawable glassR(int radiusDp) {
-        GradientDrawable body = new GradientDrawable(); body.setCornerRadius(dp(radiusDp)); body.setColor(0x8C0B0B0F);
-        GradientDrawable tint = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{ withAlpha(lc, 0x2E), withAlpha(lc, 0x0F), withAlpha(lc, 0x05) }); tint.setCornerRadius(dp(radiusDp));
-        GradientDrawable top = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{ 0x24FFFFFF, 0x00FFFFFF, 0x00FFFFFF }); top.setCornerRadius(dp(radiusDp));
-        GradientDrawable rim = new GradientDrawable(); rim.setCornerRadius(dp(radiusDp)); rim.setColor(0); rim.setStroke(Math.max(1, dp(1)), 0x38FFFFFF);
+        GradientDrawable body = new GradientDrawable(); body.setCornerRadius(dp(radiusDp)); body.setColor(0xB3000000);
+        GradientDrawable tint = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{ withAlpha(lc, 0x14), withAlpha(lc, 0x05), withAlpha(lc, 0x00) }); tint.setCornerRadius(dp(radiusDp));
+        GradientDrawable top = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{ 0x14FFFFFF, 0x00FFFFFF, 0x00FFFFFF }); top.setCornerRadius(dp(radiusDp));
+        GradientDrawable rim = new GradientDrawable(); rim.setCornerRadius(dp(radiusDp)); rim.setColor(0); rim.setStroke(Math.max(1, dp(1.5f)), withAlpha(lc, 0x5C));
         return new LayerDrawable(new Drawable[]{ body, tint, top, rim });
     }
     // the panels: darker glass so lists read clearly over any picture
     private Drawable panelBg() {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{ 0xE01C1C20, 0xEB0C0C0E });
-        g.setCornerRadius(dp(22)); g.setStroke(Math.max(1, dp(1)), 0x29FFFFFF);
+        GradientDrawable g = new GradientDrawable(); g.setColor(0xEB000000);
+        g.setCornerRadius(dp(22)); g.setStroke(Math.max(1, dp(1.5f)), withAlpha(lc, 0x52));
         return g;
     }
 
@@ -672,7 +672,7 @@ public class PlayerActivity extends AppCompatActivity {
         gearBtn.setBackground("set".equals(p) ? activeBg() : null);
         dim.setVisibility(p != null ? View.VISIBLE : View.GONE);
         if (p != null) fade(skipBtn, false);
-        if (casting) { if ("eps".equals(p)) castBrowse(); else castMsg("browseEnd", null, null); }
+        if (casting) { browseFocus = -1; if ("eps".equals(p)) castBrowse(); else castMsg("browseEnd", null, null); }
         showUi(true);
     }
     private void closePanel() { if (panel != null) openPanel(null); }
@@ -824,6 +824,8 @@ public class PlayerActivity extends AppCompatActivity {
             setPanel.addView(setRow(LumenUi.SUBS, "Subtitles", t == null ? "Off" : t.name + (t.info.isEmpty() ? "" : " " + t.info), true, v -> { setView = "subs"; renderSet(); }));
             String sp = (rate == (int) rate ? String.valueOf((int) rate) : String.valueOf(rate)) + "× · " + new String[]{ "Fit", "Fill", "Zoom" }[picMode];
             setPanel.addView(setRow(LumenUi.CLOCK, "Playback", sp, true, v -> { setView = "play"; renderSet(); }));
+            if (casting && !castTries.isEmpty())
+                setPanel.addView(setRow(LumenUi.CAST, "Picture or sound wrong?", castTries.size() > 1 ? "Try another way (" + (castTry % castTries.size() + 1) + "/" + castTries.size() + ")" : "Send again", false, v -> { closePanel(); castManual(); }));
             setPanel.addView(setRow(LumenUi.LOCK, "Lock screen", "", false, v -> lockNow()));
         }
     }
@@ -918,7 +920,7 @@ public class PlayerActivity extends AppCompatActivity {
                 TextView c = text(11.5f, s == epSeason ? Color.WHITE : 0x99F2F2F2, s == epSeason ? "sans-serif-medium" : "sans-serif-light");
                 c.setText("Season " + s); c.setGravity(Gravity.CENTER); c.setPadding(dp(13), 0, dp(13), 0);
                 c.setBackground(round(s == epSeason ? 0x24FFFFFF : 0x40000000, 999, s == epSeason ? 0x40FFFFFF : 0x26FFFFFF));
-                c.setOnClickListener(v -> { epSeason = s; renderEps(); if (casting) castBrowse(); });
+                c.setOnClickListener(v -> { epSeason = s; browseFocus = -1; renderEps(); if (casting) castBrowse(); });
                 LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30)); cl.leftMargin = dp(6);
                 chips.addView(c, cl);
             }
@@ -935,7 +937,7 @@ public class PlayerActivity extends AppCompatActivity {
             JSONObject e = queue.optJSONObject(i); if (e == null || e.optInt("s", 0) != epSeason) continue;
             final int idx = i; boolean cur = i == qIndex;
             if (cur) curCard = n; n++;
-            LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL); card.setClickable(true);
+            LinearLayout card = new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL); card.setClickable(true); card.setTag(idx);
             card.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); if (idx == qIndex) closePanel(); else goTo(idx, false); });
             FrameLayout th = new FrameLayout(this);
             th.setBackground(round(0xFF1A1E26, 14, cur ? 0xBFFFFFFF : 0x1FFFFFFF)); th.setClipToOutline(true);
@@ -973,6 +975,11 @@ public class PlayerActivity extends AppCompatActivity {
         }
         hs.addView(row);
         epsPanel.addView(hs);
+        if (casting) hs.setOnScrollChangeListener((v, x, y, ox, oy) -> {
+            int center = x + hs.getWidth() / 2 - hs.getPaddingLeft(), k = Math.max(0, Math.min(row.getChildCount() - 1, center / dp(214)));
+            Object tag = row.getChildAt(k) == null ? null : row.getChildAt(k).getTag();
+            if (tag instanceof Integer && (Integer) tag != browseFocus) { browseFocus = (Integer) tag; ui.removeCallbacks(browseSend); ui.postDelayed(browseSend, 120); }
+        });
         final int cc = curCard;
         if (cc > 0) hs.post(() -> hs.scrollTo(Math.max(0, cc * dp(214) - (hs.getWidth() - dp(200)) / 2), 0));
     }
@@ -1614,6 +1621,7 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+    private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     // ---- Playback errors: reconnect on its own, and if that doesn't work, say what went wrong instead of closing ----
     private int retries = 0;
@@ -1740,8 +1748,14 @@ public class PlayerActivity extends AppCompatActivity {
     private void castMsg(String type, String k, String v) {
         try { JSONObject m = new JSONObject().put("type", type); if (k != null) m.put(k, v); castSend(m); } catch (Exception ignored) {}
     }
+    private int browseFocus = -1, castEpFrom = 0;
+    private final Runnable browseSend = this::castBrowse;
     private void castBrowse() {
-        try { castSend(new JSONObject().put("type", "browse").put("season", epSeason > 0 ? epSeason : curS)); } catch (Exception ignored) {}
+        try {
+            JSONObject m = new JSONObject().put("type", "browse").put("season", epSeason > 0 ? epSeason : curS);
+            if (browseFocus >= 0) m.put("focus", browseFocus - castEpFrom);
+            castSend(m);
+        } catch (Exception ignored) {}
     }
     // show, episode, description, quality, intro/recap times and the season's episodes
     private void castInfo() {
@@ -1764,7 +1778,7 @@ public class PlayerActivity extends AppCompatActivity {
                     eps.put(new JSONObject().put("s", e.optInt("s")).put("e", e.optInt("e")).put("name", e.optString("name", ""))
                         .put("still", e.optString("still", "")).put("rt", e.optInt("rt", 0)).put("w", e.optBoolean("w", false)));
                 }
-                d.put("eps", eps); d.put("cur", qIndex - from);
+                d.put("eps", eps); d.put("cur", qIndex - from); castEpFrom = from;
             }
             castSend(new JSONObject().put("type", "info").put("data", d));
         } catch (Exception ignored) {}
@@ -1856,7 +1870,6 @@ public class PlayerActivity extends AppCompatActivity {
                 if (msg != null && msg.contains("hello")) ui.post(this::castInfo);
             });
         } catch (Exception ignored) {}
-        show("Sending to your TV\u2026", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         waitForFormats(0);
     }
 
@@ -1897,9 +1910,7 @@ public class PlayerActivity extends AppCompatActivity {
         view.setPlayer(castPlayer);
         lastCastPos = castGood;
         castSince = SystemClock.uptimeMillis(); castWall = 0; castLastPos = -1; castRunaway = 0;
-        show(src[2], -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         castBtn.setText(castTries.size() > 1 ? "Picture or sound wrong? Try another way (" + (castTry + 1) + "/" + castTries.size() + ")" : "Picture or sound wrong? Send again");
-        fade(castBtn, true);
         castManualAt = 0;
     }
 

@@ -33,6 +33,7 @@ final class LumenUi {
     static final String SUBS = "M6 5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM7 13h3M13 13h4M7 16h6";
     static final String CLOCK = "M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0zM12 7v5l3 2";
     static final String LOCK = "M7.5 11h9a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18.5v-5A2.5 2.5 0 0 1 7.5 11zM8 11V8a4 4 0 0 1 8 0v3";
+    static final String CAST = "M3 18v-1a7 7 0 0 1 7 7M3 14a10 10 0 0 1 10 10M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4";
     static final String CHEVRON = "M9 5l7 7-7 7";
     static final String BACK = "M15 5l-7 7 7 7";
 
