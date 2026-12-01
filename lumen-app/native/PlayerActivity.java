@@ -426,14 +426,11 @@ public class PlayerActivity extends AppCompatActivity {
         castArtView.setClipToOutline(true); castArtView.setBackground(round(0xFF111114, 16, 0x2EFFFFFF));
         castWrap.addView(castArtView, new FrameLayout.LayoutParams(dp(250), dp(140)));
         castView.addView(castWrap, new LinearLayout.LayoutParams(dp(250), dp(140)));
-        TextView po = text(10.5f, 0x80F2F2F2, "sans-serif-medium"); po.setText("PLAYING ON"); po.setLetterSpacing(0.18f);
-        LinearLayout.LayoutParams pol = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); pol.topMargin = dp(14);
-        castView.addView(po, pol);
-        castTv = text(15, Color.WHITE, "sans-serif"); castTv.setText("Your TV");
-        LinearLayout.LayoutParams tvl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); tvl.topMargin = dp(5);
+        castTv = text(14, Color.WHITE, "sans-serif"); setCastTv("Your TV");
+        LinearLayout.LayoutParams tvl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); tvl.topMargin = dp(14);
         castView.addView(castTv, tvl);
         castView.setVisibility(View.GONE);
-        castView.setPadding(0, 0, 0, dp(70));
+        castView.setPadding(0, dp(76), 0, dp(104));   // centred in the space between the title and the dock
         root.addView(castView, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         // soft shade top and bottom while the controls show, so white text reads on bright scenes
@@ -599,6 +596,14 @@ public class PlayerActivity extends AppCompatActivity {
         FrameLayout.LayoutParams lul = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
         lul.rightMargin = dp(28); lul.topMargin = dp(18);
         root.addView(lockUi, lul);
+    }
+
+    // "Playing on Living Room" on one line, the TV's name brighter
+    private void setCastTv(String name) {
+        android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder("Playing on ");
+        b.setSpan(new android.text.style.ForegroundColorSpan(0x99F2F2F2), 0, b.length(), 0);
+        b.append(name == null || name.isEmpty() ? "your TV" : name);
+        castTv.setText(b);
     }
 
     private void setTitles() {
@@ -810,7 +815,7 @@ public class PlayerActivity extends AppCompatActivity {
             setPanel.addView(caption("Size"));
             String[] keys = { "s", "m", "l", "xl" };
             int on = java.util.Arrays.asList(keys).indexOf(subSize.isEmpty() ? "m" : subSize); if (on < 0) on = 1;
-            setPanel.addView(segments(new String[]{ "S", "M", "L", "XL" }, on, k -> { subSize = keys[k]; styleSubtitles(subSize, subStyle); renderSet(); tvToast("Subtitle size: " + new String[]{ "S", "M", "L", "XL" }[k]); }));
+            setPanel.addView(segments(new String[]{ "S", "M", "L", "XL" }, on, k -> { subSize = keys[k]; styleSubtitles(subSize, subStyle); renderSet(); castMsg("subsize", "size", subSize); tvToast("Subtitle size: " + new String[]{ "S", "M", "L", "XL" }[k]); }));
             addGap(4);
             setPanel.addView(toggle("Show on the TV when casting", tvSubs, () -> { tvSubs = !tvSubs; prefs.edit().putBoolean("tvSubs", tvSubs).apply(); tvToast(tvSubs ? "Subtitles on the TV: on" : "Subtitles on the TV: off"); }));
         } else if ("play".equals(setView)) {
@@ -988,7 +993,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (casting) hs.setOnScrollChangeListener((v, x, y, ox, oy) -> {
             int center = x + hs.getWidth() / 2 - hs.getPaddingLeft(), k = Math.max(0, Math.min(row.getChildCount() - 1, center / dp(214)));
             Object tag = row.getChildAt(k) == null ? null : row.getChildAt(k).getTag();
-            if (tag instanceof Integer && (Integer) tag != browseFocus) { browseFocus = (Integer) tag; ui.removeCallbacks(browseSend); ui.postDelayed(browseSend, 120); }
+            if (tag instanceof Integer && (Integer) tag != browseFocus) { browseFocus = (Integer) tag; if (!browsePending) { browsePending = true; ui.postDelayed(browseSend, 150); } }
         });
         final int cc = curCard;
         if (cc > 0) hs.post(() -> hs.scrollTo(Math.max(0, cc * dp(214) - (hs.getWidth() - dp(200)) / 2), 0));
@@ -1812,7 +1817,8 @@ public class PlayerActivity extends AppCompatActivity {
         try { JSONObject m = new JSONObject().put("type", type); if (k != null) m.put(k, v); castSend(m); } catch (Exception ignored) {}
     }
     private int browseFocus = -1, castEpFrom = 0;
-    private final Runnable browseSend = this::castBrowse;
+    private boolean browsePending = false;
+    private final Runnable browseSend = () -> { browsePending = false; castBrowse(); };
     private void castBrowse() {
         try {
             JSONObject m = new JSONObject().put("type", "browse").put("season", epSeason > 0 ? epSeason : curS);
@@ -1829,7 +1835,7 @@ public class PlayerActivity extends AppCompatActivity {
             d.put("name", castSub); d.put("s", curS); d.put("e", curE);
             JSONObject me = allEps && qIndex >= 0 ? queue.optJSONObject(qIndex) : null;
             if (me != null) d.put("ov", me.optString("ov", "")); else if (!tvOv.isEmpty()) d.put("ov", tvOv);
-            d.put("art", tvArt.isEmpty() ? castArt : tvArt); d.put("logo", tvLogo);
+            d.put("art", tvArt.isEmpty() ? castArt : tvArt); d.put("logo", tvLogo); d.put("subSize", subSize.isEmpty() ? "m" : subSize);
             d.put("q", castQuality());
             JSONArray sg = new JSONArray();
             for (long[] x : segs) sg.put(new JSONArray().put(x[0]).put(x[1]).put(x[2]));
@@ -1925,7 +1931,7 @@ public class PlayerActivity extends AppCompatActivity {
         castGood = castFrom;
         exo.pause();
         closePanel(); endCredits();
-        try { castTv.setText(castCtx.getSessionManager().getCurrentCastSession().getCastDevice().getFriendlyName()); } catch (Exception ignored) { castTv.setText("Your TV"); }
+        try { setCastTv(castCtx.getSessionManager().getCurrentCastSession().getCastDevice().getFriendlyName()); } catch (Exception ignored) { setCastTv("Your TV"); }
         loadImage(castArt, castArtView);
         fade(castView, true); showUi(true);
         tvPill = "";
