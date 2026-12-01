@@ -130,6 +130,8 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
    <div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" stroke="rgba(255,255,255,.18)" stroke-width="2.5" fill="none"/><circle id="ringArc" cx="29" cy="29" r="26" stroke="#fff" stroke-width="2.5" fill="none" stroke-dasharray="163.4" stroke-dashoffset="163.4" stroke-linecap="round"/></svg><span id="ringN"></span></div></div>
  </div>
 
+ <!-- TEMPORARY button test: lists every remote button or command that reaches this page -->
+ <div id="kt" style="position:absolute;left:24px;top:24px;z-index:99;width:420px;padding:14px 18px;border-radius:16px;background:rgba(0,0,0,.85);border:1.5px solid rgba(255,255,255,.5);font-size:14px;line-height:1.5"><b style="font-weight:500">Button test</b><div id="ktl" style="color:rgba(242,242,242,.75)">Press buttons on the TV remote</div></div>
  <div class="layer" id="toastL"><div id="toast" class="glass"></div></div>
 </div>
 
@@ -248,6 +250,15 @@ pm.addEventListener(E.ERROR, () => { show('loading', false); show('bufL', false)
 pm.addEventListener(E.MEDIA_FINISHED, () => { loaded = false; started = false; playingSince = 0; endCredits(); show('npL', false); show('pillL', false); paint(); idleSoon(4000); });
 
 ctx.addCustomMessageListener(NS, e => onMsg(e.data));
+// TEMPORARY button test
+const ktLog = [];
+function kt(t){ ktLog.unshift(new Date().toLocaleTimeString([], { minute:'2-digit', second:'2-digit' }) + '  ' + t); ktLog.length = Math.min(ktLog.length, 10); $('ktl').innerHTML = ktLog.map(esc).join('<br>'); }
+['keydown'].forEach(ev => { window.addEventListener(ev, e => kt(`button: ${e.key || '?'} / ${e.code || '?'} / ${e.keyCode}`), true); });
+const MT = cast.framework.messages.MessageType;
+[['PAUSE','pause'],['PLAY','play'],['SEEK','seek'],['STOP','stop'],['SKIP_AD','skip ad'],['QUEUE_UPDATE','queue'],['SET_PLAYBACK_RATE','speed'],['USER_ACTION','user action']].forEach(([k, n]) => {
+  if (!MT[k]) return;
+  try { pm.setMessageInterceptor(MT[k], req => { kt(`command: ${n}${req && req.currentTime != null ? ' to ' + Math.round(req.currentTime) + 's' : ''}${req && req.relativeTime != null ? ' by ' + req.relativeTime + 's' : ''}${req && req.senderId ? ' (from ' + String(req.senderId).slice(0, 12) + ')' : ''}`); return req; }); } catch (e) {}
+});
 ctx.addEventListener(cast.framework.system.EventType.SENDER_CONNECTED, () => { try { ctx.sendCustomMessage(NS, undefined, { type:'hello' }); } catch (e) {} });
 
 const opts = new cast.framework.CastReceiverOptions();
