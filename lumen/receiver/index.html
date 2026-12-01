@@ -36,8 +36,9 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 #lLogo{display:none;max-width:460px;max-height:160px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 4px 18px rgba(0,0,0,.7))}
 #lLogo.on{display:block}
 #lLogo.on+#loadT{display:none}
-#loadT{font-size:46px;font-weight:300;line-height:1.08;text-shadow:0 2px 14px rgba(0,0,0,.8)}
-#loadS{margin-top:16px;font-size:18px;font-weight:400;color:rgba(242,242,242,.88);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#loadT{font-size:46px;font-weight:300;line-height:1.08;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+#loadS{margin-top:16px;font-size:18px;font-weight:400;color:rgba(242,242,242,.88);text-shadow:0 1px 3px rgba(0,0,0,.9)}
+#loadS:empty{display:none}
 .lline{margin:28px 0 0;width:420px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
 .lline i{position:absolute;top:0;bottom:0;width:18%;background:#fff;box-shadow:0 0 8px #fff;animation:ll 1.4s ease-in-out infinite}
 @keyframes ll{from{left:-20%}to{left:100%}}
@@ -47,7 +48,15 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 #npS{font-size:14px;font-weight:300;color:rgba(242,242,242,.6);margin-top:5px}
 /* paused */
 #pshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.86) 34%,rgba(0,0,0,.35) 62%,rgba(0,0,0,.05) 85%),linear-gradient(0deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.4) 28%,transparent 50%),linear-gradient(180deg,rgba(0,0,0,.5),transparent 22%)}
-#pinfo{position:absolute;left:64px;bottom:168px;width:620px;transition:bottom .45s;text-shadow:0 2px 12px rgba(0,0,0,.85)}
+#pinfo{position:absolute;left:64px;bottom:168px;width:640px;transition:bottom .45s;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+#pLogo{display:none;max-width:380px;max-height:120px;object-fit:contain;object-position:left bottom;margin-bottom:6px}
+#pLogo.on{display:block}
+#pLogo.on+#pT{display:none}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:14px;font-size:18px;font-weight:400;color:rgba(242,242,242,.9)}
+.meta:empty{display:none}
+.meta b{font-weight:600;font-size:13px;letter-spacing:.06em;padding:2px 6px;border-radius:5px;border:1.5px solid rgba(255,255,255,.7);margin-right:7px;vertical-align:2px}
+.star{margin-top:10px;font-size:17px;font-weight:400;color:rgba(242,242,242,.78)}
+.star:empty{display:none}
 #pT{font-size:56px;font-weight:300;line-height:1.05}
 #pS{font-size:21px;font-weight:400;color:rgba(242,242,242,.92);margin-top:14px}
 #pO{font-size:18px;font-weight:400;color:rgba(242,242,242,.85);margin-top:16px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -55,20 +64,21 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 .with-row #pinfo{bottom:auto;top:150px}
 .with-row #pT{font-size:44px}
 .with-row #pO,.with-row #pQ{display:none}
+.with-row .meta,.with-row .star{display:none!important}
+.with-row #pLogo{max-height:80px;max-width:300px}
 #bar{position:absolute;left:64px;right:64px;bottom:44px;height:84px;border-radius:30px;padding:0 26px;display:flex;align-items:center;gap:22px}
 #pbtn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(255,255,255,.34);background:#000}
 /* season row */
-#row{position:absolute;left:64px;right:0;top:318px;opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s}
+#row{position:absolute;left:0;right:0;top:318px;padding-left:64px;overflow:hidden;opacity:0;transform:translateY(16px);transition:opacity .45s,transform .45s}
 #row.show{opacity:1;transform:none}
 .rh{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-right:64px}
 .rh b{font-weight:400;font-size:19px;margin-right:auto}
 .chip{font-size:13px;padding:6px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);color:rgba(242,242,242,.6)}
 .chip.cur{border-color:rgba(255,255,255,.6);color:#fff;box-shadow:0 0 12px rgba(255,255,255,.12)}
-.cards{display:flex;gap:20px;transition:transform .35s cubic-bezier(.25,.8,.25,1);will-change:transform}
-.card{transition:opacity .3s}
+.cards{display:flex;gap:20px;transition:transform .32s cubic-bezier(.2,.7,.3,1);will-change:transform}
 .card{width:256px;flex:none}
 .th{height:144px;border-radius:18px;position:relative;overflow:hidden;background:#0a0a0c;border:1px solid rgba(255,255,255,.12);background-size:cover;background-position:center}
-.card.cur .th{border:2px solid rgba(255,255,255,.82);box-shadow:0 0 0 4px rgba(255,255,255,.1),0 0 22px rgba(255,255,255,.2)}
+
 .badge{position:absolute;right:10px;top:9px;font-size:12px;background:rgba(0,0,0,.5);padding:3px 9px;border-radius:999px}
 .pb{position:absolute;left:10px;right:10px;bottom:9px;height:3px;border-radius:2px;background:rgba(255,255,255,.25)}
 .pb i{display:block;height:100%;background:#fff;border-radius:2px}
@@ -110,7 +120,7 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 
  <div class="layer" id="loading" style="background:#000">
   <div id="lArt"></div><div id="lShade"></div>
-  <div id="lInfo"><img id="lLogo" alt=""><div id="loadT"></div><div id="loadS"></div><div class="lline"><i></i></div></div>
+  <div id="lInfo"><img id="lLogo" alt=""><div id="loadT"></div><div id="loadS"></div><div class="meta" id="loadM"></div><div class="lline"><i></i></div></div>
  </div>
 
  <div class="layer" id="npL"><div id="np" class="glass"><div class="lab">Now playing</div><div id="npT"></div><div id="npS"></div></div></div>
@@ -119,7 +129,7 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
   <div id="pshade"></div><div id="rowshade" style="display:none"></div>
   <div class="clock" id="clock"></div>
   <div style="position:absolute;left:64px;top:40px;opacity:.75"><div class="mark" data-w="92"></div></div>
-  <div id="pinfo"><div class="lab" id="pLab">Paused</div><div id="pT"></div><div id="pS"></div><div id="pO"></div></div>
+  <div id="pinfo"><div class="lab" id="pLab">Paused</div><img id="pLogo" alt=""><div id="pT"></div><div id="pS"></div><div class="meta" id="pM"></div><div class="star" id="pC"></div><div id="pO" style="display:none"></div></div>
   <div id="row"></div>
  </div>
 
@@ -172,6 +182,19 @@ function setInfo(d){
   $('pS').textContent = ep; $('npT').textContent = info.show || meta.title || ''; $('npS').textContent = ep + (ep ? ' · ' : '') + 'from your phone';
   $('loadT').textContent = info.show || meta.title || ''; $('loadS').textContent = ep;
   $('pO').textContent = info.ov || '';
+  const m = info.meta || {}, movie = !(info.s > 0);
+  const parts = [];
+  if (m.year) parts.push(esc(m.year));
+  if (m.imdb) parts.push(`<span><b>IMDb</b>${esc(m.imdb)}</span>`);
+  if (m.rt) parts.push(`<span><b>RT</b>${esc(m.rt)}</span>`);
+  if (m.dir && m.dir.length) parts.push((m.tv ? 'Created by ' : 'Directed by ') + esc(m.dir.join(', ')));
+  $('pM').innerHTML = $('loadM').innerHTML = parts.map(x => `<span>${x}</span>`).join('');
+  $('pC').textContent = m.cast && m.cast.length ? 'Starring ' + m.cast.join(', ') : '';
+  // a movie's year is in the line above, so the plain year line goes
+  if (movie && parts.length) { $('pS').textContent = ''; $('loadS').textContent = ''; }
+  const pl = $('pLogo');
+  if (info.logo && pl.dataset.u !== info.logo) { pl.dataset.u = info.logo; pl.onload = () => pl.classList.add('on'); pl.onerror = () => pl.classList.remove('on'); pl.src = info.logo; }
+  if (!info.logo) pl.classList.remove('on');
   if (info.subSize) subSize(info.subSize);
   if (info.art && $('lArt').dataset.u !== info.art) { const im = new Image(); im.onload = () => { $('lArt').style.backgroundImage = `url('${info.art}')`; $('lArt').classList.add('on'); }; im.src = info.art; $('lArt').dataset.u = info.art; }
   const lg = $('lLogo');
@@ -184,8 +207,8 @@ function onMsg(d){
   if (!d || !d.type) return;
   if (d.type === 'info') setInfo(d.data);
   else if (d.type === 'pill') { $('pillT').textContent = d.label || ''; show('pillL', !!d.label && !credits); }
-  else if (d.type === 'browse') { browsing = d.season || (info.s || 1); focus = typeof d.focus === 'number' ? d.focus : -1; drawRow(); paint(); }
-  else if (d.type === 'browseEnd') { browsing = null; focus = -1; drawRow(); paint(); }
+  else if (d.type === 'browse') { const was = browsing; browsing = d.season || (info.s || 1); scrollX = typeof d.x === 'number' ? d.x : -1; if (was !== browsing) { drawRow(); paint(); } else focusRow(); }
+  else if (d.type === 'browseEnd') { browsing = null; scrollX = -1; drawRow(); paint(); }
   else if (d.type === 'credits') startCredits(d);
   else if (d.type === 'creditsEnd') endCredits();
   else if (d.type === 'toast') toast(d.text);
@@ -197,7 +220,7 @@ function subSize(k){ $('subT').style.fontSize = (SUBPX[k] || 34) + 'px'; }
 function toast(t){ $('toast').textContent = t; show('toastL', true); clearTimeout(toastT); toastT = setTimeout(() => show('toastL', false), 2600); }
 
 /* ---- the season row ---- */
-let rowKey = '', rowList = [];
+let rowKey = '', rowList = [], scrollX = -1;
 // the row is built once per season; following the phone only moves it and moves the light (smooth on a TV)
 function drawRow(){
   const eps = info.eps || [], cur = info.cur;
@@ -226,11 +249,9 @@ function drawRow(){
 }
 function focusRow(){
   const cards = $('cards'); if (!cards) return;
-  const want = browsing && focus >= 0 ? focus : info.cur;
-  const k = rowList.findIndex(x => x.i === want);
-  const first = k > 1 ? Math.min(k - 1, Math.max(0, rowList.length - 4)) : 0;
-  cards.style.transform = `translate3d(${-first * 276}px,0,0)`;
-  [...cards.children].forEach((c, j) => { c.classList.toggle('cur', rowList[j] && rowList[j].i === want); c.style.opacity = j < first ? 0 : 1; });
+  let x = scrollX;
+  if (x < 0) { const k = rowList.findIndex(e => e.i === info.cur); x = k > 1 ? Math.min(k - 1, Math.max(0, rowList.length - 4)) : 0; }
+  cards.style.transform = `translate3d(${-Math.max(0, x) * 276}px,0,0)`;
 }
 
 /* ---- credits: the video steps back, Up next counts down (the phone does the switching) ---- */
@@ -316,7 +337,7 @@ function paint(){
   $('segs').innerHTML = dur > 0 ? (info.segs || []).map(s => `<div class="seg" style="left:${s[0] / 1000 / dur * 100}%;width:${(s[1] - s[0]) / 1000 / dur * 100}%"></div>`).join('') : '';
   $('tCur').textContent = fmt(pos); $('tRem').textContent = dur > 0 ? '−' + fmt(dur - pos) : '';
   const now = new Date(); $('clock').textContent = clockTxt(now);
-  $('pS').textContent = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '');
+  if (!(info.s > 0) && (info.meta || {}).year) $('pS').textContent = ''; else $('pS').textContent = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '');
 }
 function idleSoon(ms){ clearTimeout(readyT); readyT = setTimeout(() => { if (!loaded && !started) show('ready', true); }, ms); }
 idleSoon(4000);

@@ -600,6 +600,7 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const IMG = 'https://image.tmdb.org/t/p/';
 const P = 'lumen.';
+const K_OMDB = P + 'omdbkey';
 const K_RD = P + 'rdkey', K_TM = P + 'tmdbkey', K_LIB = P + 'lib', K_PROG = P + 'progress', K_DONE = P + 'done', K_VLC = P + 'vlc', K_SORT = P + 'sort', K_KIND = P + 'kind';
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); }catch(e){ return d; } },
@@ -751,14 +752,15 @@ async function imdbShow(tt){
 }
 async function details(m){
   const k = P + 'd.' + m.id, c = store.get(k, null);
-  if(c && c.v === 4 && Date.now() - c.at < 7 * 864e5) return c;
+  if(c && c.v === 5 && Date.now() - c.at < 7 * 864e5) return c;
   if(typeof m.id !== 'number' && !m.tv) return null;
   const d = await tmdb(m.tv ? '/tv/' + m.tid : '/movie/' + m.id, { append_to_response:(m.tv ? 'aggregate_credits' : 'credits') + ',images,external_ids', include_image_language:'en,null' });
   const cr = (m.tv ? d.aggregate_credits : d.credits) || {};
   const logos = ((d.images || {}).logos || []).sort((a, b) => (b.iso_639_1 === 'en') - (a.iso_639_1 === 'en') || b.vote_average - a.vote_average);
   const bestImg = a => (a || []).slice().sort((p, q) => (q.vote_average - p.vote_average) || (q.vote_count - p.vote_count))[0];
   const clean = bestImg(((d.images || {}).posters || []).filter(x => !x.iso_639_1));   // textless key art
-  const out = { v:4, at:Date.now(), imdb:d.imdb_id || (d.external_ids || {}).imdb_id || null, art:clean ? clean.file_path : null, logo:logos[0] ? logos[0].file_path : null, logoAr:logos[0] ? logos[0].aspect_ratio : 0, backdrop:d.backdrop_path, overview:d.overview || '', runtime:d.runtime || (d.episode_run_time || [])[0] || 0,
+  const dir = m.tv ? (d.created_by || []).map(x => x.name) : ((cr.crew || []).filter(x => x.job === 'Director').map(x => x.name));
+  const out = { v:5, at:Date.now(), dir:[...new Set(dir)].slice(0, 2), imdb:d.imdb_id || (d.external_ids || {}).imdb_id || null, art:clean ? clean.file_path : null, logo:logos[0] ? logos[0].file_path : null, logoAr:logos[0] ? logos[0].aspect_ratio : 0, backdrop:d.backdrop_path, overview:d.overview || '', runtime:d.runtime || (d.episode_run_time || [])[0] || 0,
     genres:(d.genres || []).map(g => g.name), cast:(cr.cast || []).slice(0, 12).map(c => c.name), vote:d.vote_average || 0, seasons:(d.seasons || []).filter(s => s.season_number > 0).length };
   store.set(k, out);
   idx[m.id] = { g:out.genres, c:out.cast }; saveIdx();
@@ -1475,6 +1477,17 @@ $('#pnext').onclick = () => { const n = pl && pl.next; if(n){ saveNow(); n(); } 
 /* ================= native player (Android app) ================= */
 const K_INPL = P + 'inplayer';
 let launching = 0;
+// Rotten Tomatoes critics score through OMDb (free key in Settings); cached for a week
+async function rtScore(tt){
+  const key = store.get(K_OMDB, ''); if(!key || !tt) return null;
+  const k = P + 'rt.' + tt, c = store.get(k, null);
+  if(c && Date.now() - c.at < 7 * 864e5) return c.v;
+  try {
+    const r = await fetch(`https://www.omdbapi.com/?apikey=${encodeURIComponent(key)}&i=${encodeURIComponent(tt)}`); const j = await r.json();
+    const v = ((j.Ratings || []).find(x => x.Source === 'Rotten Tomatoes') || {}).Value || null;
+    store.set(k, { at:Date.now(), v }); return v;
+  } catch(e){ return null; }
+}
 async function castInfo(o){
   const t = titles().find(x => String(x.id) === String(o.id)); if(!t) return { art:o.poster ? IMG + 'w780' + o.poster : '' };
   const d = await details(t).catch(() => null);
@@ -1486,8 +1499,14 @@ async function castInfo(o){
     sub = names[o.ep.s + ':' + o.ep.e] || '';
   }
   // for the TV's loading screen: the wide backdrop, the title logo, and a movie's description
+  // the TV's title lines: year, IMDb, Rotten Tomatoes, director, the main cast
+  let tvMeta = null;
+  if(d){
+    const [im, rt] = await Promise.all([d.imdb ? imdbRating(d.imdb, t.tv).catch(() => null) : null, d.imdb ? rtScore(d.imdb) : null]);
+    tvMeta = { year:t.year || '', imdb:im ? im.toFixed(1) : '', rt:rt || '', dir:d.dir || [], cast:(d.cast || []).slice(0, 3), tv:!!t.tv };
+  }
   const tvArt = d && d.backdrop ? IMG + 'w1280' + d.backdrop : '', tvLogo = d && d.logo ? IMG + 'w500' + d.logo : '', tvOv = d && !t.tv ? (d.overview || '').slice(0, 320) : '';
-  return { art, sub, names, tvArt, tvLogo, tvOv };
+  return { art, sub, names, tvArt, tvLogo, tvOv, tvMeta };
 }
 // every episode of the show for the player's All episodes row: name, small still and runtime from TMDB (cached), watched or not
 async function allEps(o){
@@ -1518,10 +1537,10 @@ async function nativePlay(o, retry = false){
     const queue = (o.queue || []).map(x => { const k = x.tid + '|' + x.path;
       return { link:x.link, key:k, tid:x.tid, s:x.ep.s, e:x.ep.e, label:`S${x.ep.s} E${x.ep.e}`, url:'', startMs:prog[k] && prog[k].t > 20 ? Math.floor(prog[k].t * 1000) : 0 }; });
     // what a Chromecast shows while loading and paused: wide art, plus the episode name (or the year)
-    const cast = await Promise.race([castInfo(o), new Promise(r => setTimeout(() => r({}), 1200))]).catch(() => ({}));   // usually cached: never hold the player up long
+    const cast = await Promise.race([castInfo(o), new Promise(r => setTimeout(() => r({}), 1800))]).catch(() => ({}));   // usually cached: never hold the player up long
     queue.forEach(q => { q.name = cast.names && cast.names[q.s + ':' + q.e] || ''; });
     const eps = o.tv ? await allEps(o).catch(() => null) : null, epIndex = eps ? eps.findIndex(x => x.key === key) : -1;
-    const opts = { ...playerPrefs(), castArt:cast.art || '', castSub:cast.sub || '', tvArt:cast.tvArt || '', tvLogo:cast.tvLogo || '', tvOv:cast.tvOv || '', url:s.url, title:full, startMs:Math.floor(startT * 1000), key, rdToken:store.get(K_RD, ''), rdId:s.id || '', light:getComputedStyle(document.documentElement).getPropertyValue('--lc').trim() || '255,255,255' };
+    const opts = { ...playerPrefs(), castArt:cast.art || '', castSub:cast.sub || '', tvArt:cast.tvArt || '', tvLogo:cast.tvLogo || '', tvOv:cast.tvOv || '', tvMeta:cast.tvMeta ? JSON.stringify(cast.tvMeta) : '', url:s.url, title:full, startMs:Math.floor(startT * 1000), key, rdToken:store.get(K_RD, ''), rdId:s.id || '', light:getComputedStyle(document.documentElement).getPropertyValue('--lc').trim() || '255,255,255' };
     if(o.tv) Object.assign(opts, { show:o.title, tmdbId:+o.tmdbId || 0, season:o.ep ? +o.ep.s : 0, episode:o.ep ? +o.ep.e : 0,
       queue:JSON.stringify(queue), rdToken:store.get(K_RD, ''), autoplay:store.get(K_PL_AUTO, true) });
     if(eps && epIndex >= 0) Object.assign(opts, { episodes:JSON.stringify(eps), epIndex });
@@ -1622,6 +1641,8 @@ function drawSettings(){
     <div class="stat" id="rdstat">${rk ? (n ? n + ' titles · ' : '') + (lib.synced ? 'synced ' + ago(lib.synced) : 'not synced yet') : 'Not connected'}</div></div>
   <div class="card glass"><h3>TMDB</h3><p>Used for posters, names and episode titles. Your free key or read token from themoviedb.org.</p>
     <div class="fld"><input id="tmk" type="password" placeholder="Paste key" value="${esc(tk)}" autocomplete="off"><button id="tmshow">Show</button><button class="sv" id="tmsave">Save</button></div></div>
+  <div class="card glass"><h3>OMDb</h3><p>Optional. Adds the Rotten Tomatoes score on the TV when casting. A free key from omdbapi.com.</p>
+    <div class="fld"><input id="omk" type="password" placeholder="Paste key" value="${esc(store.get(K_OMDB, ''))}" autocomplete="off"><button class="sv" id="omsave">Save</button></div></div>
   </div>
   <div id="sp-player" hidden>
   ${NATIVE ? `<div class="card glass"><h3>Player</h3>
@@ -1684,6 +1705,7 @@ function drawSettings(){
     $('#rdstat').textContent = 'Checking…';
     sync().then(() => { toast('Real-Debrid connected'); if($('#set').classList.contains('open')) drawSettings(); }).catch(e => { $('#rdstat').textContent = errMsg(e); });
   };
+  $('#omsave').onclick = () => { store.set(K_OMDB, $('#omk').value.trim()); toast('OMDb key saved'); };
   $('#tmsave').onclick = () => {
     const k = $('#tmk').value.trim(); store.set(K_TM, k);
     tmdb('/configuration').then(() => { toast('TMDB key saved'); if(store.get(K_RD, '')) sync().catch(() => {}); }).catch(e => toast(errMsg(e)));

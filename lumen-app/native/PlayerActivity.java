@@ -125,7 +125,7 @@ public class PlayerActivity extends AppCompatActivity {
     private String preUrl = null; private int preFor = -2; private boolean prefetching = false;
     private long creditsMs = -1, skipTarget = 0;
     private String segInfo = "";
-    private String castArt = "", castSub = "", tvArt = "", tvLogo = "", tvOv = "";
+    private String castArt = "", castSub = "", tvArt = "", tvLogo = "", tvOv = "", tvMeta = "";
     private boolean tvSubs = true, shadow = false;
     private String lastSub = null;
     // what the Chromecast shows while loading and paused: title, episode name (or year) and wide artwork
@@ -174,7 +174,7 @@ public class PlayerActivity extends AppCompatActivity {
         try { queue = new JSONArray(str(in.getStringExtra("queue")).isEmpty() ? "[]" : in.getStringExtra("queue")); } catch (Exception e) { queue = new JSONArray(); }
         autoSkip = in.getBooleanExtra("autoSkip", false);
         castArt = str(in.getStringExtra("castArt")); castSub = str(in.getStringExtra("castSub"));
-        tvArt = str(in.getStringExtra("tvArt")); tvLogo = str(in.getStringExtra("tvLogo")); tvOv = str(in.getStringExtra("tvOv"));
+        tvArt = str(in.getStringExtra("tvArt")); tvLogo = str(in.getStringExtra("tvLogo")); tvOv = str(in.getStringExtra("tvOv")); tvMeta = str(in.getStringExtra("tvMeta"));
         tvSubs = prefs.getBoolean("tvSubs", true);
         try { String[] c = str(in.getStringExtra("light")).split(","); if (c.length == 3) lc = 0xFF000000 | (Integer.parseInt(c[0].trim()) << 16) | (Integer.parseInt(c[1].trim()) << 8) | Integer.parseInt(c[2].trim()); } catch (Exception e) { lc = Color.WHITE; }
 
@@ -684,7 +684,7 @@ public class PlayerActivity extends AppCompatActivity {
         gearBtn.setBackground("set".equals(p) ? activeBg() : null);
         dim.setVisibility(p != null ? View.VISIBLE : View.GONE);
         if (p != null) fade(skipBtn, false);
-        if (casting) { browseFocus = -1; if ("eps".equals(p)) castBrowse(); else castMsg("browseEnd", null, null); }
+        if (casting) { browseX = -1f; if ("eps".equals(p)) castBrowse(); else castMsg("browseEnd", null, null); }
         showUi(true);
     }
     private void closePanel() { if (panel != null) openPanel(null); }
@@ -935,7 +935,7 @@ public class PlayerActivity extends AppCompatActivity {
                 TextView c = text(11.5f, s == epSeason ? Color.WHITE : 0x99F2F2F2, s == epSeason ? "sans-serif-medium" : "sans-serif-light");
                 c.setText("Season " + s); c.setGravity(Gravity.CENTER); c.setPadding(dp(13), 0, dp(13), 0);
                 c.setBackground(round(s == epSeason ? 0x24FFFFFF : 0x40000000, 999, s == epSeason ? 0x40FFFFFF : 0x26FFFFFF));
-                c.setOnClickListener(v -> { epSeason = s; browseFocus = -1; renderEps(); if (casting) castBrowse(); });
+                c.setOnClickListener(v -> { epSeason = s; browseX = 0f; renderEps(); if (casting) castBrowse(); });
                 LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30)); cl.leftMargin = dp(6);
                 chips.addView(c, cl);
             }
@@ -991,9 +991,8 @@ public class PlayerActivity extends AppCompatActivity {
         hs.addView(row);
         epsPanel.addView(hs);
         if (casting) hs.setOnScrollChangeListener((v, x, y, ox, oy) -> {
-            int center = x + hs.getWidth() / 2 - hs.getPaddingLeft(), k = Math.max(0, Math.min(row.getChildCount() - 1, center / dp(214)));
-            Object tag = row.getChildAt(k) == null ? null : row.getChildAt(k).getTag();
-            if (tag instanceof Integer && (Integer) tag != browseFocus) { browseFocus = (Integer) tag; if (!browsePending) { browsePending = true; ui.postDelayed(browseSend, 150); } }
+            browseX = x / (float) dp(214);
+            if (!browsePending) { browsePending = true; ui.postDelayed(browseSend, 80); }
         });
         final int cc = curCard;
         if (cc > 0) hs.post(() -> hs.scrollTo(Math.max(0, cc * dp(214) - (hs.getWidth() - dp(200)) / 2), 0));
@@ -1818,11 +1817,12 @@ public class PlayerActivity extends AppCompatActivity {
     }
     private int browseFocus = -1, castEpFrom = 0;
     private boolean browsePending = false;
+    private float browseX = -1f;
     private final Runnable browseSend = () -> { browsePending = false; castBrowse(); };
     private void castBrowse() {
         try {
             JSONObject m = new JSONObject().put("type", "browse").put("season", epSeason > 0 ? epSeason : curS);
-            if (browseFocus >= 0) m.put("focus", browseFocus - castEpFrom);
+            if (browseX >= 0) m.put("x", Math.round(browseX * 100) / 100.0);
             castSend(m);
         } catch (Exception ignored) {}
     }
@@ -1836,6 +1836,7 @@ public class PlayerActivity extends AppCompatActivity {
             JSONObject me = allEps && qIndex >= 0 ? queue.optJSONObject(qIndex) : null;
             if (me != null) d.put("ov", me.optString("ov", "")); else if (!tvOv.isEmpty()) d.put("ov", tvOv);
             d.put("art", tvArt.isEmpty() ? castArt : tvArt); d.put("logo", tvLogo); d.put("subSize", subSize.isEmpty() ? "m" : subSize);
+            if (!tvMeta.isEmpty()) try { d.put("meta", new JSONObject(tvMeta)); } catch (Exception ignored) {}
             d.put("q", castQuality());
             JSONArray sg = new JSONArray();
             for (long[] x : segs) sg.put(new JSONArray().put(x[0]).put(x[1]).put(x[2]));
