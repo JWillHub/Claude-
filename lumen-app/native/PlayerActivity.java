@@ -644,8 +644,9 @@ public class PlayerActivity extends AppCompatActivity {
     };
     private void updateBar() {
         Player pl = current != null ? current : exo; if (pl == null) return;
-        long dur = pl.getDuration(); if (dur == C.TIME_UNSET || dur < 0) dur = 0;
+        long dur = playDur(pl);
         long pos = dragging ? dragPos : pl.getCurrentPosition();
+        if (casting && !dragging && pos <= 0 && castGood > 0) pos = castGood;
         List<long[]> marks = new ArrayList<>();
         if (pl == exo) for (long[] s : segs) marks.add(new long[]{ s[0], s[1] });
         seek.set(pos, pl.getBufferedPosition(), dur, marks);
@@ -1097,7 +1098,7 @@ public class PlayerActivity extends AppCompatActivity {
             }
 
             @Override public boolean onDoubleTap(@NonNull MotionEvent e) {
-                if (exo == null || locked || creditsOn || casting) return true;
+                if (exo == null || locked || creditsOn) return true;
                 if (panel != null) { closePanel(); return true; }
                 runDir = 0;   // a fresh double-tap always starts a new run
                 skipTap(e.getX() > view.getWidth() / 2f);
@@ -1148,6 +1149,14 @@ public class PlayerActivity extends AppCompatActivity {
         });
     }
 
+    private long skipTo = 0;
+    // the video's length; while casting the TV may not have reported it yet, but the phone knows it (same file)
+    private long playDur(Player pl) {
+        long d = pl == null ? C.TIME_UNSET : pl.getDuration();
+        if ((d == C.TIME_UNSET || d <= 0) && casting && exo != null) d = exo.getDuration();
+        return d == C.TIME_UNSET ? 0 : Math.max(0, d);
+    }
+
     private void skipTap(boolean fwd) {
         if (exo == null) return;
         int dir = fwd ? 1 : -1;
@@ -1156,9 +1165,12 @@ public class PlayerActivity extends AppCompatActivity {
         runTotal += 10; lastSkipAt = now;
         view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
         Player pl = current != null ? current : exo;
-        long dur = pl.getDuration(), to = pl.getCurrentPosition() + dir * 10_000L;
-        if (dur != C.TIME_UNSET) to = Math.min(to, dur - 1000);
-        pl.seekTo(Math.max(0, to));
+        // taps in a run add up from where the last one landed (the TV reports its new spot a moment late)
+        long base = runTotal > 10 ? skipTo : pl.getCurrentPosition();
+        long dur = playDur(pl), to = base + dir * 10_000L;
+        if (dur > 0) to = Math.min(to, dur - 1000);
+        skipTo = Math.max(0, to);
+        pl.seekTo(skipTo);
         show(fwd ? "+" + runTotal + "s  \u00bb" : "\u00ab  \u2212" + runTotal + "s", -1, fwd ? Gravity.CENTER_VERTICAL | Gravity.END : Gravity.CENTER_VERTICAL | Gravity.START);
     }
 
