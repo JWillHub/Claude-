@@ -262,7 +262,7 @@ function paint(){
   const dur = pm.getDurationSec() || 0, pos = pm.getCurrentTimeSec() || 0;
   const paused = st === 'PAUSED' && started && !credits;
   const seeking = Date.now() < seekUntil && started && !credits;
-  const row = (paused || browsing) && (info.eps || []).length > 0 && !credits;
+  const row = browsing && (info.eps || []).length > 0 && !credits;
   document.body.classList.toggle('with-row', !!row);
   $('rowshade').style.display = row ? '' : 'none';
   $('row').classList.toggle('show', !!row);
@@ -280,9 +280,7 @@ function paint(){
   $('segs').innerHTML = dur > 0 ? (info.segs || []).map(s => `<div class="seg" style="left:${s[0] / 1000 / dur * 100}%;width:${(s[1] - s[0]) / 1000 / dur * 100}%"></div>`).join('') : '';
   $('tCur').textContent = fmt(pos); $('tRem').textContent = dur > 0 ? '−' + fmt(dur - pos) : '';
   const now = new Date(); $('clock').textContent = clockTxt(now);
-  const ends = dur > 0 ? ' · ends at ' + clockTxt(new Date(now.getTime() + (dur - pos) * 1000)) : '';
-  if (row && info.s > 0) $('pS').textContent = (info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '')) + ends;
-  else $('pS').textContent = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '');
+  $('pS').textContent = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '');
 }
 function idleSoon(ms){ clearTimeout(readyT); readyT = setTimeout(() => { if (!loaded && !started) show('ready', true); }, ms); }
 idleSoon(4000);
