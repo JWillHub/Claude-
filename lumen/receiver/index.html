@@ -294,7 +294,7 @@ const E = cast.framework.events.EventType;
 pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, req => {
   const md = (req.media && req.media.metadata) || {};
   meta = { title:md.title || '', subtitle:md.subtitle || '' };
-  loaded = true; started = false; playingSince = 0; seekUntil = 0; endCredits(); browsing = null; focus = -1; clearTimeout(readyT); show('ready', false);
+  loaded = true; started = false; playingSince = 0; audioChecked = false; clearTimeout(audioT); seekUntil = 0; endCredits(); browsing = null; focus = -1; clearTimeout(readyT); show('ready', false);
   show('pillL', false); $('subT').textContent = '';
   if (!info.show) setInfo(info);
   show('ready', false); show('loading', true);
@@ -303,10 +303,24 @@ pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, req => {
 pm.addEventListener(E.PLAYING, () => {
   show('loading', false); show('ready', false);
   if (!playingSince) playingSince = Date.now();
+  if (!audioChecked) { audioChecked = true; clearTimeout(audioT); audioT = setTimeout(checkAudio, 6000); }
   if (!started) { started = true; show('npL', true); clearTimeout(npT); npT = setTimeout(() => show('npL', false), 5000); }
   paint();
 });
 pm.addEventListener(E.PAUSE, () => paint());
+// sound check: a few seconds into playing, is any sound actually being decoded? if not, the phone tries another way
+let audioT = 0, audioChecked = false;
+function checkAudio(){
+  const v = $('v');
+  try {
+    const vol = ctx.getSystemVolume && ctx.getSystemVolume();
+    if (vol && (vol.muted || vol.level === 0)) { toast('Cast volume is off \u00b7 turn it up with your phone\u2019s volume buttons'); return; }
+  } catch (e) {}
+  if (typeof v.webkitAudioDecodedByteCount === 'number' && v.webkitAudioDecodedByteCount === 0 && !v.paused && v.currentTime > 2) {
+    toast('No sound \u00b7 trying another way\u2026');
+    try { ctx.sendCustomMessage(NS, undefined, { type:'noaudio' }); } catch (e) {}
+  }
+}
 pm.addEventListener(E.BUFFERING, e => { show('bufL', e.isBuffering && started); });
 pm.addEventListener(E.SEEKING, e => { if (!started || !playingSince || Date.now() - playingSince < 3000) return; seekFrom = pm.getCurrentTimeSec(); seekUntil = Date.now() + 1800; paint(); });
 pm.addEventListener(E.SEEKED, () => { if (seekUntil) seekUntil = Date.now() + 900; paint(); });

@@ -1479,7 +1479,7 @@ public class PlayerActivity extends AppCompatActivity {
         fetchSegments();
         // casting: the phone loads the new episode quietly to learn its formats, then sends it to the TV
         if (casting) {
-            castFrom = castGood = st; tvPill = "";
+            castFrom = castGood = st; tvPill = ""; noAudioTries = 0;
             if (!castVideo.isEmpty()) bg.execute(() -> {   // same show, same kind of file: the way that worked goes first
                 final List<String[]> tries = castSources();
                 ui.post(() -> { if (!casting || castPlayer == null) return; castTries.clear(); castTries.addAll(tries); castTry = 0; sendCast(); });
@@ -1813,6 +1813,7 @@ public class PlayerActivity extends AppCompatActivity {
     // ---- Lumen's TV screen (lumen/receiver/): the phone tells it what's playing over a private channel ----
     static final String CAST_NS = "urn:x-cast:io.github.jwillhub.lumen";
     private String tvPill = "", castWay = "";
+    private int noAudioTries = 0;
     private void castSend(JSONObject m) {
         try {
             com.google.android.gms.cast.framework.CastSession cs = castCtx == null ? null : castCtx.getSessionManager().getCurrentCastSession();
@@ -1943,14 +1944,20 @@ public class PlayerActivity extends AppCompatActivity {
         try { setCastTv(castCtx.getSessionManager().getCurrentCastSession().getCastDevice().getFriendlyName()); } catch (Exception ignored) { setCastTv("Your TV"); }
         loadImage(castArt, castArtView);
         fade(castView, true); showUi(true);
-        tvPill = "";
+        tvPill = ""; noAudioTries = 0;
         if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED && !prefs.getBoolean("askedNotif", false)) {
             prefs.edit().putBoolean("askedNotif", true).apply();
             requestPermissions(new String[]{ "android.permission.POST_NOTIFICATIONS" }, 41);
         }
         try {
             castCtx.getSessionManager().getCurrentCastSession().setMessageReceivedCallbacks(CAST_NS, (dev, ns, msg) -> {
-                if (msg != null && msg.contains("hello")) ui.post(this::castInfo);
+                if (msg == null) return;
+                if (msg.contains("hello")) ui.post(this::castInfo);
+                // the TV hears no sound from this version: try the next way, once round the list
+                else if (msg.contains("noaudio")) ui.post(() -> {
+                    if (castTries.size() < 2 || noAudioTries >= castTries.size() - 1) { show("No sound from your TV for this file", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL); return; }
+                    noAudioTries++; castManual();
+                });
             });
         } catch (Exception ignored) {}
         waitForFormats(0);
