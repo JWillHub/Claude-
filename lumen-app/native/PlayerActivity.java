@@ -1059,7 +1059,17 @@ public class PlayerActivity extends AppCompatActivity {
             .setOverrideForType(new androidx.media3.common.TrackSelectionOverride(t.g.getMediaTrackGroup(), t.i));
         if (t.type == C.TRACK_TYPE_TEXT) b.setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false);
         exo.setTrackSelectionParameters(b.build());
-        if (t.type == C.TRACK_TYPE_AUDIO) show(casting ? "Audio tracks change on the phone only, not the TV" : t.name + (t.info.isEmpty() ? "" : " · " + t.info), -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        if (t.type == C.TRACK_TYPE_AUDIO && casting) {
+            Format f = t.g.getTrackFormat(t.i);
+            castLang = f.language == null ? "" : f.language;
+            try { castSend(new JSONObject().put("type", "audio").put("lang", castLang).put("lang3", lang3(castLang)).put("name", t.name)); } catch (Exception ignored) {}
+            if (castWay.equals("file") || castWay.equals("live")) {
+                show("Switching the TV to " + t.name + "\u2026", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                ui.postDelayed(() -> { castLangInfo(); castNotFirst = true; long p = castPlayer != null ? castPlayer.getCurrentPosition() : 0; if (p > 0) castGood = p;
+                    bg.execute(() -> { final List<String[]> tries = castSources(); ui.post(() -> { if (!casting || castPlayer == null) return; castTries.clear(); castTries.addAll(tries); castTry = 0; sendCast(); }); }); }, 300);
+            } else show("Audio on the TV: " + t.name, -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        }
+        else if (t.type == C.TRACK_TYPE_AUDIO) show(t.name + (t.info.isEmpty() ? "" : " \u00b7 " + t.info), -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         else tvToast("Subtitles: " + t.name + (t.info.isEmpty() ? "" : " " + t.info));
         ui.postDelayed(this::renderSet, 150);
     }
@@ -1717,6 +1727,7 @@ public class PlayerActivity extends AppCompatActivity {
         // casting: the phone loads the new episode quietly to learn its formats, then sends it to the TV
         if (casting) {
             castFrom = castGood = st; tvPill = ""; noAudioTries = 0;
+            castLangInfo();
             if (!castVideo.isEmpty()) bg.execute(() -> {   // same show, same kind of file: the way that worked goes first
                 final List<String[]> tries = castSources();
                 ui.post(() -> { if (!casting || castPlayer == null) return; castTries.clear(); castTries.addAll(tries); castTry = 0; sendCast(); });
@@ -2081,6 +2092,7 @@ public class PlayerActivity extends AppCompatActivity {
             JSONObject me = allEps && qIndex >= 0 ? queue.optJSONObject(qIndex) : null;
             if (me != null) d.put("ov", me.optString("ov", "")); else if (!tvOv.isEmpty()) d.put("ov", tvOv);
             d.put("art", tvArt.isEmpty() ? castArt : tvArt); d.put("logo", tvLogo); d.put("subSize", subSize.isEmpty() ? "m" : subSize);
+            if (!castLang.isEmpty()) { d.put("audioLang", castLang); d.put("audioLang3", lang3(castLang)); }
             if (!tvMeta.isEmpty()) try { d.put("meta", new JSONObject(tvMeta)); } catch (Exception ignored) {}
             if (!tvIdle.isEmpty()) try { d.put("idle", new JSONArray(tvIdle)); } catch (Exception ignored) {}
             d.put("q", castQuality());
@@ -2204,6 +2216,31 @@ public class PlayerActivity extends AppCompatActivity {
     // the file's video and audio formats decide which way goes first; the phone usually knows them already
     // (it's been playing the file), otherwise wait up to ~3 s for them
     private String castVideo = "", castAudio = "";
+    // the TV plays a file's first sound track unless it gets the converted version, where the language can be picked;
+    // so when you've chosen another language than the first, the converted version goes first
+    private String castLang = "";
+    private boolean castNotFirst = false;
+    private void castLangInfo() {
+        try {
+            int groups = 0, selGroup = -1; java.util.Set<String> langs = new java.util.HashSet<>(); String sel = "";
+            for (Tracks.Group g : exo.getCurrentTracks().getGroups()) {
+                if (g.getType() != C.TRACK_TYPE_AUDIO) continue;
+                for (int i = 0; i < g.length; i++) {
+                    Format f = g.getTrackFormat(i);
+                    if (f.language != null) langs.add(f.language.toLowerCase(java.util.Locale.US));
+                    if (g.isTrackSelected(i)) { selGroup = groups; if (f.language != null) sel = f.language; }
+                }
+                groups++;
+            }
+            if (groups == 0) return;
+            castLang = sel;
+            castNotFirst = groups > 1 && langs.size() > 1 && selGroup > 0;
+        } catch (Exception ignored) {}
+    }
+    private static String lang3(String code) {
+        try { return code == null || code.isEmpty() ? "" : java.util.Locale.forLanguageTag(code).getISO3Language(); } catch (Exception e) { return ""; }
+    }
+
     private void waitForFormats(int n) {
         if (!casting) return;
         castVideo = ""; castAudio = "";
@@ -2217,6 +2254,7 @@ public class PlayerActivity extends AppCompatActivity {
                 }
             }
         } catch (Exception ignored) {}
+        castLangInfo();
         if (castVideo.isEmpty() && n < 6) { ui.postDelayed(() -> waitForFormats(n + 1), 500); return; }
         bg.execute(() -> {
             final List<String[]> tries = castSources();
@@ -2302,6 +2340,7 @@ public class PlayerActivity extends AppCompatActivity {
         if (!known) order = null;
         else if (vOk && aOk) order = mp4 ? new String[]{ "file", "hls-ts", "hls", "live" } : new String[]{ "hls-ts", "hls", "live", "file" };
         else order = new String[]{ "live", "hls-ts", "hls", "file" };   // HEVC picture or Dolby/DTS sound: Real-Debrid's full conversion first
+        if (castNotFirst) order = new String[]{ "hls-ts", "hls", "live", "file" };   // another language than the first: the version where it can be picked
         if (order != null) {
             List<String[]> sorted = new ArrayList<>();
             for (String k : order) for (String[] t : out) if (t[3].equals(k) && !sorted.contains(t)) sorted.add(t);

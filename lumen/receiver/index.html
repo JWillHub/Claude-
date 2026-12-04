@@ -205,6 +205,7 @@ function setInfo(d){
   if (info.logo && pl.dataset.u !== info.logo) { pl.dataset.u = info.logo; pl.onload = () => pl.classList.add('on'); pl.onerror = () => pl.classList.remove('on'); pl.src = info.logo; }
   if (!info.logo) pl.classList.remove('on');
   if (info.subSize) subSize(info.subSize);
+  if (info.audioLang) { wantLang = [info.audioLang, info.audioLang3]; applyAudio(false); }
   if (info.art && $('lArt').dataset.u !== info.art) { const im = new Image(); im.onload = () => { $('lArt').style.backgroundImage = `url('${info.art}')`; $('lArt').classList.add('on'); }; im.src = info.art; $('lArt').dataset.u = info.art; }
   const lg = $('lLogo');
   if (info.logo && lg.dataset.u !== info.logo) { lg.dataset.u = info.logo; lg.onload = () => lg.classList.add('on'); lg.onerror = () => lg.classList.remove('on'); lg.src = info.logo; }
@@ -223,6 +224,22 @@ function onMsg(d){
   else if (d.type === 'toast') toast(d.text);
   else if (d.type === 'sub') $('subT').textContent = d.text || '';
   else if (d.type === 'subsize') subSize(d.size);
+  else if (d.type === 'audio') { wantLang = [d.lang, d.lang3]; applyAudio(true); }
+}
+// the sound language picked on the phone (works when the TV has Real-Debrid's converted version, which carries every language)
+let wantLang = null;
+function applyAudio(say){
+  if (!wantLang || !wantLang[0]) return;
+  try {
+    const atm = pm.getAudioTracksManager(), tracks = atm.getTracks() || [];
+    if (tracks.length < 2) return;
+    const want = wantLang.filter(Boolean).map(x => String(x).toLowerCase());
+    const norm = l => String(l || '').toLowerCase();
+    const t = tracks.find(x => want.includes(norm(x.language))) || tracks.find(x => want.some(w => norm(x.language).startsWith(w.slice(0, 2))));
+    if (!t) return;
+    const act = atm.getActiveId && atm.getActiveId();
+    if (act !== t.trackId) { atm.setActiveById(t.trackId); if (say) toast('Audio: ' + (t.name || t.language)); }
+  } catch (e) {}
 }
 const SUBPX = { s:26, m:34, l:42, xl:50 };
 function subSize(k){ $('subT').style.fontSize = (SUBPX[k] || 34) + 'px'; }
@@ -308,6 +325,7 @@ pm.addEventListener(E.PLAYING, () => {
   paint();
 });
 pm.addEventListener(E.PAUSE, () => paint());
+pm.addEventListener(E.PLAYER_LOAD_COMPLETE, () => { applyAudio(false); setTimeout(() => applyAudio(false), 1500); });
 // sound check: a few seconds into playing, is any sound actually being decoded? if not, the phone tries another way
 let audioT = 0, audioChecked = false;
 function checkAudio(){
