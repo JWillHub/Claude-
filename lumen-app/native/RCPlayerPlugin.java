@@ -73,6 +73,46 @@ public class RCPlayerPlugin extends Plugin {
         call.resolve();
     }
 
+    // What's on the TV right now, for the "On the TV" island: { on, tv, media, playing, posMs, durMs, title, art, key }
+    @PluginMethod
+    public void castNow(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            JSObject out = new JSObject();
+            out.put("on", false);
+            try {
+                com.google.android.gms.cast.framework.CastSession s = com.google.android.gms.cast.framework.CastContext.getSharedInstance(getContext()).getSessionManager().getCurrentCastSession();
+                if (s != null && s.isConnected()) {
+                    out.put("on", true);
+                    try { out.put("tv", s.getCastDevice().getFriendlyName()); } catch (Exception ignored) {}
+                    com.google.android.gms.cast.framework.media.RemoteMediaClient c = s.getRemoteMediaClient();
+                    if (c != null && c.getMediaStatus() != null) {
+                        int st = c.getPlayerState();
+                        out.put("media", st != com.google.android.gms.cast.MediaStatus.PLAYER_STATE_IDLE && st != com.google.android.gms.cast.MediaStatus.PLAYER_STATE_UNKNOWN);
+                        out.put("playing", !c.isPaused());
+                        out.put("posMs", c.getApproximateStreamPosition());
+                        out.put("durMs", c.getStreamDuration());
+                        try { out.put("title", c.getMediaInfo().getMetadata().getString(com.google.android.gms.cast.MediaMetadata.KEY_TITLE)); } catch (Exception ignored) {}
+                        try { out.put("art", c.getMediaInfo().getMetadata().getImages().get(0).getUrl().toString()); } catch (Exception ignored) {}
+                    }
+                    out.put("key", getContext().getSharedPreferences("player", android.content.Context.MODE_PRIVATE).getString("castKey", ""));
+                }
+            } catch (Throwable ignored) {}
+            call.resolve(out);
+        });
+    }
+
+    // the island's pause / play button
+    @PluginMethod
+    public void castToggle(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            try {
+                com.google.android.gms.cast.framework.CastSession s = com.google.android.gms.cast.framework.CastContext.getSharedInstance(getContext()).getSessionManager().getCurrentCastSession();
+                if (s != null && s.getRemoteMediaClient() != null) s.getRemoteMediaClient().togglePlayback();
+            } catch (Throwable ignored) {}
+            call.resolve();
+        });
+    }
+
     @ActivityCallback
     private void playerClosed(PluginCall call, ActivityResult result) {
         if (call == null) return;

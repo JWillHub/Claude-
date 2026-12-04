@@ -225,6 +225,24 @@ body.playing .dock,body.kb .dock,body.tp .dock{transform:translate(-50%,140%);op
 
 /* ---------- player ---------- */
 #player{position:fixed;inset:0;z-index:50;background:#000;display:none}
+/* "On the TV" island: what's casting, at the top of every page; tap it for the remote */
+#isl{position:fixed;left:50%;top:calc(var(--st) + 10px);z-index:45;width:212px;height:46px;margin-left:-106px;border-radius:999px;display:flex;align-items:center;gap:10px;padding:0 6px 0 20px;
+  background:#000;border:1.5px solid rgba(255,255,255,.3);isolation:isolate;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;
+  opacity:0;transform:translateY(-14px) scale(.92);pointer-events:none;transition:opacity .35s var(--ease),transform .45s var(--ease)}
+body.isl-on #isl{opacity:1;transform:none;pointer-events:auto}
+body.playing #isl{opacity:0;pointer-events:none}
+#isl .art{position:absolute;inset:0;z-index:0;border-radius:999px;overflow:hidden;pointer-events:none}
+#isl .art i{position:absolute;inset:-12px;background:#1a1a1e center/cover no-repeat;filter:blur(10px) saturate(1.25);opacity:.8;transition:background-image .4s}
+#isl .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.58))}
+#isl .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:2}
+#isl b{font-weight:400;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#isl .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+#isl .bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;box-shadow:0 0 6px rgba(255,255,255,.7);transition:width 1s linear}
+#isl .pp{position:relative;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);padding:0}
+#isl .pp svg{width:13px;height:13px;fill:#fff}
+#isl:active{transform:scale(.97)}
+.shead{transition:padding-top .4s var(--ease)}
+body.isl-on .shead{padding-top:calc(var(--st) + 68px)}
 body.playing #player{display:block}
 #player video{position:absolute;inset:0;width:100%;height:100%;background:#000}
 .ptop{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(var(--st) + 12px) 14px 30px;
@@ -579,6 +597,7 @@ html.mono .acc,html.mono .fld button.sv,html.mono .seg button.on,html.mono .chip
   <button class="dk press" data-sheet="set"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/></svg>Settings</button>
 </nav>
 
+<div id="isl" role="button" aria-label="On the TV: open the remote"><span class="art"><i></i></span><div class="tx"><b></b><div class="bar"><i></i></div></div><button class="pp" aria-label="Pause"></button></div>
 <div id="player">
   <video id="vid" controls playsinline preload="metadata"></video>
   <div class="pmsg" id="pmsg"></div>
@@ -1530,6 +1549,7 @@ async function allEps(o){
 async function nativePlay(o, retry = false){
   if(!retry && Date.now() - launching < 4000) return;   // ignore a double tap
   launching = Date.now();
+  try{ const { next, ...keep } = o; store.set(K_CASTO, keep); }catch(e){}
   const key = o.f.tid + '|' + o.f.path, full = o.title + (o.label ? ' · ' + o.label : '');
   try{
     let link = o.f.link;
@@ -1590,6 +1610,46 @@ async function recoverSpot(){
   if(!r || !r.lastKey || !r.durationMs){ store.set(K_INPL, null); return; }
   if(r.at && r.at < ctx.at - 60000) return;
   applyResult(r, ctx);
+}
+/* "On the TV" island: shows while the TV is playing something from Lumen; tap it to bring back the remote */
+const K_CASTO = P + 'casto';
+const ISL_PAUSE = '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>', ISL_PLAY = '<svg viewBox="0 0 24 24"><path d="M7.5 4.5v15l12-7.5z"/></svg>';
+let isl = null, islHeld = 0;
+function islDraw(){
+  const on = !!(isl && isl.on && isl.media);
+  document.body.classList.toggle('isl-on', on);
+  if(!on) return;
+  const el = $('#isl');
+  el.querySelector('b').textContent = isl.title || 'On the TV';
+  el.querySelector('.bar i').style.width = (isl.durMs > 0 ? Math.min(100, isl.posMs / isl.durMs * 100) : 0) + '%';
+  const pp = el.querySelector('.pp'); pp.innerHTML = isl.playing ? ISL_PAUSE : ISL_PLAY; pp.setAttribute('aria-label', isl.playing ? 'Pause' : 'Play');
+  const art = el.querySelector('.art i'), u = isl.art ? `url("${isl.art}")` : 'none';
+  if(art.dataset.u !== u){ art.dataset.u = u; art.style.backgroundImage = u; }
+}
+async function islPoll(){
+  if(!NATIVE || document.hidden || launching){ if(launching && isl){ isl = null; islDraw(); } return; }
+  try{ const r = await callNative('RCPlayer', 'castNow', {}); if(launching) return;
+    if(Date.now() - islHeld < 1500 && isl && r) r.playing = isl.playing;   // just tapped pause: don't flick back
+    isl = r; islDraw(); }catch(e){}
+}
+// the TV's episode may have moved on from the one that was opened: find it in that show's episodes
+function islOpen(){
+  const key = isl && isl.key, o = store.get(K_CASTO, null);
+  if(o && o.f && key && o.f.tid + '|' + o.f.path !== key && Array.isArray(o.all)){
+    const i = o.all.findIndex(x => x.tid + '|' + x.path === key), x = o.all[i];
+    if(x) return nativePlay({ ...o, f:x, label:x.ep && x.ep.s ? `S${x.ep.s} E${x.ep.e}` : '', ep:x.ep, queue:o.all.slice(i + 1, i + 41).filter(y => y.ep && y.ep.s) });
+  }
+  if(o && o.f) return nativePlay(o);
+  if(key && prog[key]) return resume(key);
+  toast('Open it from your library to get the remote');
+}
+if(NATIVE){
+  $('#isl').onclick = e => {
+    if(e.target.closest('.pp')){ e.stopPropagation(); if(!isl) return; isl.playing = !isl.playing; islHeld = Date.now(); islDraw(); callNative('RCPlayer', 'castToggle', {}).catch(() => {}); return; }
+    islOpen();
+  };
+  setInterval(islPoll, 1000); islPoll();
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) islPoll(); });
 }
 if(NATIVE){ setTimeout(recoverSpot, 1500); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(recoverSpot, 1500); }); }
 // app version, with an Update button when a newer build is out

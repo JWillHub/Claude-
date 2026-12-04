@@ -667,7 +667,7 @@ public class PlayerActivity extends AppCompatActivity {
         col.addView(rArt, al);
         rTv = text(13.5f, Color.WHITE, "sans-serif"); rTv.setGravity(Gravity.CENTER_HORIZONTAL);
         LinearLayout.LayoutParams rtl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); rtl.topMargin = dp(14);
-        col.addView(rTv, rtl);
+        // (not shown: you already know which TV it's on)
         // title and episode
         rTitle = text(30, Color.WHITE, "sans-serif-light"); rTitle.setMaxLines(2); rTitle.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams ttl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); ttl.topMargin = dp(26); ttl.leftMargin = ttl.rightMargin = dp(4);
@@ -2232,7 +2232,38 @@ public class PlayerActivity extends AppCompatActivity {
                 });
             });
         } catch (Exception ignored) {}
+        if (attachCast()) return;
         waitForFormats(0);
+    }
+
+    // opened from the island while the TV is already playing this file: take over as its remote, don't send it again
+    private boolean attachCast() {
+        long at;
+        try {
+            com.google.android.gms.cast.framework.media.RemoteMediaClient c = castCtx.getSessionManager().getCurrentCastSession().getRemoteMediaClient();
+            if (c == null || c.getMediaStatus() == null || curKey.isEmpty() || !curKey.equals(prefs.getString("castKey", ""))) return false;
+            int st = c.getPlayerState();
+            if (st == com.google.android.gms.cast.MediaStatus.PLAYER_STATE_IDLE || st == com.google.android.gms.cast.MediaStatus.PLAYER_STATE_UNKNOWN) return false;
+            at = c.getApproximateStreamPosition();
+        } catch (Exception e) { return false; }
+        castFrom = castGood = lastCastPos = Math.max(0, at);
+        castWay = prefs.getString("castNowWay", "");
+        current = castPlayer;
+        view.setPlayer(castPlayer);
+        castSince = SystemClock.uptimeMillis(); castWall = 0; castLastPos = -1; castRunaway = 0;
+        exo.seekTo(castGood);
+        castInfo();
+        // still work out the other ways, so "Try another way" works
+        bg.execute(() -> {
+            final List<String[]> tries = castSources();
+            ui.post(() -> {
+                if (!casting || castPlayer == null) return;
+                castTries.clear(); castTries.addAll(tries); castTry = 0;
+                for (int i = 0; i < castTries.size(); i++) if (castTries.get(i)[3].equals(castWay)) { castTry = i; break; }
+                castBtn.setText(castTries.size() > 1 ? "Picture or sound wrong? Try another way (" + (castTry + 1) + "/" + castTries.size() + ")" : "Picture or sound wrong? Send again");
+            });
+        });
+        return true;
     }
 
     // the file's video and audio formats decide which way goes first; the phone usually knows them already
@@ -2294,6 +2325,8 @@ public class PlayerActivity extends AppCompatActivity {
         castPlayer.prepare();
         castPlayer.setPlayWhenReady(true);
         castWay = src[3];
+        // what the TV is playing, so the "On the TV" island in Lumen can bring this remote back without starting it over
+        prefs.edit().putString("castKey", curKey).putString("castNowWay", castWay).apply();
         ui.postDelayed(this::castInfo, 1500);
         current = castPlayer;
         view.setPlayer(castPlayer);
