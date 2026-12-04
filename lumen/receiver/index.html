@@ -103,6 +103,9 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 #spin{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:#fff;animation:sp .9s linear infinite}
 #spinT{position:absolute;left:0;right:0;top:calc(50% + 52px);text-align:center;font-size:15px;font-weight:300;color:rgba(242,242,242,.6)}
 @keyframes sp{to{transform:rotate(360deg)}}
+#subImg{position:absolute;inset:0;pointer-events:none}
+#subImg img{position:absolute}
+.credits #subImg{display:none}
 #subs{position:absolute;left:80px;right:80px;bottom:52px;text-align:center;pointer-events:none;transition:bottom .35s}
 #subT{display:inline;font-size:34px;line-height:1.35;font-weight:500;color:#fff;white-space:pre-line;text-shadow:0 0 4px #000,0 2px 6px #000,0 0 14px rgba(0,0,0,.9);-webkit-text-stroke:.5px rgba(0,0,0,.6)}
 .with-bar #subs{bottom:150px}
@@ -160,6 +163,7 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
    <div class="ring"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="26" stroke="rgba(255,255,255,.18)" stroke-width="2.5" fill="none"/><circle id="ringArc" cx="29" cy="29" r="26" stroke="#fff" stroke-width="2.5" fill="none" stroke-dasharray="163.4" stroke-dashoffset="163.4" stroke-linecap="round"/></svg><span id="ringN"></span></div></div>
  </div>
 
+ <div id="subImg"></div>
  <div id="subs"><span id="subT"></span></div>
  <div class="layer" id="toastL"><div id="toast" class="glass"></div></div>
 </div>
@@ -223,6 +227,7 @@ function onMsg(d){
   else if (d.type === 'creditsEnd') endCredits();
   else if (d.type === 'toast') toast(d.text);
   else if (d.type === 'sub') $('subT').textContent = d.text || '';
+  else if (d.type === 'subimg') $('subImg').innerHTML = (d.items || []).map(it => `<img src="${esc(it.d)}" style="left:${(+it.x || 0) * 100}%;top:${(+it.y || 0) * 100}%;width:${(+it.w || .8) * 100}%;${+it.h > 0 ? `height:${+it.h * 100}%` : ''}">`).join('');
   else if (d.type === 'subsize') subSize(d.size);
   else if (d.type === 'audio') { wantLang = [d.lang, d.lang3]; applyAudio(true); }
 }
@@ -312,7 +317,7 @@ pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, req => {
   const md = (req.media && req.media.metadata) || {};
   meta = { title:md.title || '', subtitle:md.subtitle || '' };
   loaded = true; started = false; playingSince = 0; audioChecked = false; clearTimeout(audioT); seekUntil = 0; endCredits(); browsing = null; focus = -1; clearTimeout(readyT); show('ready', false);
-  show('pillL', false); $('subT').textContent = '';
+  show('pillL', false); $('subT').textContent = ''; $('subImg').innerHTML = '';
   if (!info.show) setInfo(info);
   show('ready', false); show('loading', true);
   return req;

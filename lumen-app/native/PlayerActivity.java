@@ -308,7 +308,7 @@ public class PlayerActivity extends AppCompatActivity {
                 if (hasNext() && autoplay && !nextCancelled) goNext(); else close(true);
             }
             @Override
-            public void onPlayerError(@NonNull PlaybackException e) { if (casting) { shadow = false; return; } handleError(e); }
+            public void onPlayerError(@NonNull PlaybackException e) { if (casting) { if (shadow) ui.postDelayed(() -> { if (shadow && exo != null) { exo.prepare(); } }, 1500); return; } handleError(e); }
             @Override
             public void onCues(@NonNull androidx.media3.common.text.CueGroup cg) { if (shadow) sendSub(cg); }
             @Override
@@ -1070,7 +1070,7 @@ public class PlayerActivity extends AppCompatActivity {
             } else show("Audio on the TV: " + t.name, -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         }
         else if (t.type == C.TRACK_TYPE_AUDIO) show(t.name + (t.info.isEmpty() ? "" : " \u00b7 " + t.info), -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        else tvToast("Subtitles: " + t.name + (t.info.isEmpty() ? "" : " " + t.info));
+        else { lastSub = null; tvToast("Subtitles: " + t.name + (t.info.isEmpty() ? "" : " " + t.info)); }
         ui.postDelayed(this::renderSet, 150);
     }
     private void subsOff() {
@@ -2033,6 +2033,7 @@ public class PlayerActivity extends AppCompatActivity {
             exo.seekTo(castPlayer.getCurrentPosition());
         } else if (!want && shadow) { endShadow(true); return; }
         if (!shadow) return;
+        if (exo.getPlaybackState() == Player.STATE_IDLE) { exo.prepare(); exo.seekTo(castPlayer.getCurrentPosition()); }
         boolean tvPlaying = castPlayer.getPlayWhenReady();
         if (exo.getPlayWhenReady() != tvPlaying) exo.setPlayWhenReady(tvPlaying);
         long d = exo.getCurrentPosition() - castPlayer.getCurrentPosition();
@@ -2050,11 +2051,32 @@ public class PlayerActivity extends AppCompatActivity {
     }
     private void sendSub(androidx.media3.common.text.CueGroup cg) {
         StringBuilder b = new StringBuilder();
-        for (androidx.media3.common.text.Cue c : cg.cues) if (c.text != null && c.text.length() > 0) { if (b.length() > 0) b.append('\n'); b.append(c.text.toString()); }
+        JSONArray imgs = new JSONArray(); StringBuilder sig = new StringBuilder();
+        for (androidx.media3.common.text.Cue c : cg.cues) {
+            if (c.text != null && c.text.length() > 0) { if (b.length() > 0) b.append('\n'); b.append(c.text.toString()); }
+            else if (c.bitmap != null) {
+                // picture subtitles (PGS, VobSub): send the picture and where it sits on the frame
+                try {
+                    android.graphics.Bitmap bm = c.bitmap;
+                    java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+                    bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o);
+                    if (o.size() > 40_000) { o.reset(); android.graphics.Bitmap.createScaledBitmap(bm, Math.max(1, bm.getWidth() / 2), Math.max(1, bm.getHeight() / 2), true).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+                    String d = "data:image/png;base64," + android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP);
+                    float x = c.position == androidx.media3.common.text.Cue.DIMEN_UNSET ? 0.1f : c.position;
+                    float y = c.line == androidx.media3.common.text.Cue.DIMEN_UNSET ? 0.8f : c.line;
+                    float w = c.size == androidx.media3.common.text.Cue.DIMEN_UNSET ? 0.8f : c.size;
+                    float h = c.bitmapHeight == androidx.media3.common.text.Cue.DIMEN_UNSET ? -1f : c.bitmapHeight;
+                    imgs.put(new JSONObject().put("d", d).put("x", x).put("y", y).put("w", w).put("h", h));
+                    sig.append(d.length()).append(':').append(x).append(y);
+                } catch (Exception ignored) {}
+            }
+        }
         String t = b.toString().trim();
-        if (t.equals(lastSub)) return;
-        lastSub = t;
+        String key = t + "|" + sig;
+        if (key.equals(lastSub)) return;
+        lastSub = key;
         castMsg("sub", "text", t);
+        try { castSend(new JSONObject().put("type", "subimg").put("items", imgs)); } catch (Exception ignored) {}
     }
     private void tvToast(String t) { if (casting) castMsg("toast", "text", t); }
 
