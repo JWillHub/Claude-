@@ -2162,17 +2162,30 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     // ---- Casting: the TV plays the file from Real-Debrid; the phone becomes the remote ----
+    // Letting go of a CastPlayer ends the Cast session, which stops the TV. So when you leave the player while the TV
+    // is playing, the old one is parked here instead, and only let go once the session is over.
+    private static final List<CastPlayer> parked = new ArrayList<>();
+    private final Player.Listener castErr = new Player.Listener() {
+        @Override public void onPlayerError(@NonNull PlaybackException e) { castFailed(); }
+    };
+    private boolean tvConnected() {
+        try { com.google.android.gms.cast.framework.CastSession s = castCtx.getSessionManager().getCurrentCastSession(); return s != null && s.isConnected(); }
+        catch (Exception e) { return false; }
+    }
+
     private void setUpCast() {
         if (castCtx == null) return;
+        if (!parked.isEmpty() && !tvConnected()) {
+            for (CastPlayer p : parked) { try { p.release(); } catch (Exception ignored) {} }
+            parked.clear();
+        }
         try {
             castPlayer = new CastPlayer(castCtx, new HlsCastConverter());
             castPlayer.setSessionAvailabilityListener(new SessionAvailabilityListener() {
                 @Override public void onCastSessionAvailable() { startCast(); }
                 @Override public void onCastSessionUnavailable() { stopCast(); }
             });
-            castPlayer.addListener(new Player.Listener() {
-                @Override public void onPlayerError(@NonNull PlaybackException e) { castFailed(); }
-            });
+            castPlayer.addListener(castErr);
             if (castPlayer.isCastSessionAvailable()) startCast();
         } catch (Throwable t) { castPlayer = null; }
     }
@@ -2496,7 +2509,15 @@ public class PlayerActivity extends AppCompatActivity {
         img.shutdownNow();
         if (exo != null) { exo.release(); exo = null; }
         // the TV keeps playing if you leave the player; only the phone's link to it is let go
-        if (castPlayer != null) { try { castPlayer.setSessionAvailabilityListener(null); castPlayer.release(); } catch (Exception ignored) {} castPlayer = null; }
+        if (castPlayer != null) {
+            try {
+                try { view.setPlayer(null); } catch (Exception ignored) {}
+                castPlayer.setSessionAvailabilityListener(null);
+                castPlayer.removeListener(castErr);
+                if (tvConnected()) parked.add(castPlayer); else castPlayer.release();
+            } catch (Exception ignored) {}
+            castPlayer = null;
+        }
         super.onDestroy();
     }
 }
