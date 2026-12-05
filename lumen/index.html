@@ -227,15 +227,19 @@ body.playing .dock,body.kb .dock,body.tp .dock{transform:translate(-50%,140%);op
 #player{position:fixed;inset:0;z-index:50;background:#000;display:none}
 /* "On the TV" island: what's casting, at the top of every page; tap it for the remote */
 #isl{position:fixed;left:50%;top:calc(var(--st) + 10px);z-index:45;width:212px;height:46px;margin-left:-106px;border-radius:999px;display:flex;align-items:center;gap:10px;padding:0 6px 0 20px;
-  background:#000;border:1.5px solid rgba(255,255,255,.3);isolation:isolate;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;
+  background:#000;border:1.5px solid transparent;isolation:isolate;cursor:pointer;user-select:none;-webkit-user-select:none;
+  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 18px rgba(255,255,255,.22),inset 0 0 12px rgba(255,255,255,.06);
   opacity:0;transform:translateY(-14px) scale(.92);pointer-events:none;transition:opacity .35s var(--ease),transform .45s var(--ease)}
 body.isl-on #isl{opacity:1;transform:none;pointer-events:auto}
 body.playing #isl{opacity:0;pointer-events:none}
-#isl .art{position:absolute;inset:0;z-index:0;border-radius:999px;overflow:hidden;pointer-events:none}
-#isl .art i{position:absolute;inset:-12px;background:#1a1a1e center/cover no-repeat;filter:blur(10px) saturate(1.25);opacity:.8;transition:background-image .4s}
-#isl .art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,.58))}
+@property --islr{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes islspin{to{--islr:360deg}}
+#isl .ring{position:absolute;inset:-1.5px;padding:1.5px;border-radius:999px;z-index:1;pointer-events:none;
+  background:conic-gradient(from var(--islr),rgba(255,255,255,.4) 0deg,rgba(255,255,255,.4) 250deg,#fff 320deg,rgba(255,255,255,.4) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:islspin 4s linear infinite}
+#isl.paused .ring{animation-play-state:paused}
 #isl .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:2}
-#isl b{font-weight:400;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#isl b{font-weight:400;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #isl .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
 #isl .bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px;box-shadow:0 0 6px rgba(255,255,255,.7);transition:width 1s linear}
 #isl .pp{position:relative;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;border:1.5px solid rgba(255,255,255,.35);background:rgba(0,0,0,.35);padding:0}
@@ -597,7 +601,7 @@ html.mono .acc,html.mono .fld button.sv,html.mono .seg button.on,html.mono .chip
   <button class="dk press" data-sheet="set"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/></svg>Settings</button>
 </nav>
 
-<div id="isl" role="button" aria-label="On the TV: open the remote"><span class="art"><i></i></span><div class="tx"><b></b><div class="bar"><i></i></div></div><button class="pp" aria-label="Pause"></button></div>
+<div id="isl" role="button" aria-label="On the TV: open the remote"><span class="ring"></span><div class="tx"><b></b><div class="bar"><i></i></div></div><button class="pp" aria-label="Pause"></button></div>
 <div id="player">
   <video id="vid" controls playsinline preload="metadata"></video>
   <div class="pmsg" id="pmsg"></div>
@@ -1623,8 +1627,7 @@ function islDraw(){
   el.querySelector('b').textContent = isl.title || 'On the TV';
   el.querySelector('.bar i').style.width = (isl.durMs > 0 ? Math.min(100, isl.posMs / isl.durMs * 100) : 0) + '%';
   const pp = el.querySelector('.pp'); pp.innerHTML = isl.playing ? ISL_PAUSE : ISL_PLAY; pp.setAttribute('aria-label', isl.playing ? 'Pause' : 'Play');
-  const art = el.querySelector('.art i'), u = isl.art ? `url("${isl.art}")` : 'none';
-  if(art.dataset.u !== u){ art.dataset.u = u; art.style.backgroundImage = u; }
+  el.classList.toggle('paused', !isl.playing);
 }
 async function islPoll(){
   if(!NATIVE || document.hidden || launching){ if(launching && isl){ isl = null; islDraw(); } return; }

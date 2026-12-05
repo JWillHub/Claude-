@@ -613,8 +613,8 @@ public class PlayerActivity extends AppCompatActivity {
     private LumenUi.Seek rSeek;
     private LumenUi.Icon rPlayIcon;
     private ImageView rEpsBtn;
-    private static final String REPLAY10 = "M6.4 6.7A7.8 7.8 0 1 1 4.2 12M6.4 2.8v4.3H2.1";
-    private static final String FWD10 = "M17.6 6.7A7.8 7.8 0 1 0 19.8 12M17.6 2.8v4.3h4.3";
+    private static final String REPLAY10 = "M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 3.5v5h5";
+    private static final String FWD10 = "M20.5 12a8.5 8.5 0 1 1-2.6-6.1l2.6 2.6M20.5 3.5v5h-5";
 
     private View skipButton(boolean fwd) {
         FrameLayout f = new FrameLayout(this);
