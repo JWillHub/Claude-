@@ -104,7 +104,7 @@ final class LumenUi {
             return dur > 0 ? (long) (Math.max(0f, Math.min(1f, (x - l) / w)) * dur) : 0;
         }
         @Override protected void onDraw(@NonNull Canvas c) {
-            float cy = getHeight() / 2f, h = (dragging ? 5 : 3) * d, l = x(0), r = x(dur);
+            float cy = getHeight() / 2f, h = (dragging ? 3.5f : 2) * d, l = x(0), r = x(dur);
             p.clearShadowLayer();
             p.setStyle(Paint.Style.FILL);
             p.setColor(0x2EFFFFFF); c.drawRoundRect(new RectF(l, cy - h / 2, r, cy + h / 2), h, h, p);
