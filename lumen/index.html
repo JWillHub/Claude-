@@ -100,6 +100,8 @@ body.q .res{opacity:1;pointer-events:auto}
 .dock{position:fixed;left:50%;bottom:calc(var(--sb) + 18px);transform:translateX(-50%);z-index:30;display:flex;gap:6px;padding:7px;border-radius:20px;width:min(560px,calc(100% - 44px));
   transition:transform .6s cubic-bezier(.3,0,.2,1),opacity .45s .08s ease}
 body.playing .dock,body.kb .dock,body.tp .dock{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+/* leaving: the mirror of coming back: it slides visibly down first, and the fade follows it out */
+body.tp .dock{transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .4s .16s ease}
 .dk{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 20px;border-radius:14px;color:rgba(var(--lc),.72);font-size:13px;font-weight:400;letter-spacing:.04em;transition:background .3s,color .3s}
 .dk .ico{width:20px;height:20px}
 .dk.on{background:rgba(var(--lc),.16);color:var(--text);box-shadow:inset 0 1px 0 rgba(var(--lc),.25),0 0 18px rgba(var(--lc),.08)}
