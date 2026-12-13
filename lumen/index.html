@@ -98,7 +98,7 @@ body.q .res{opacity:1;pointer-events:auto}
 
 /* ---------- dock ---------- */
 .dock{position:fixed;left:50%;bottom:calc(var(--sb) + 18px);transform:translateX(-50%);z-index:30;display:flex;gap:6px;padding:7px;border-radius:20px;width:min(560px,calc(100% - 44px));
-  transition:transform .45s var(--ease),opacity .3s}
+  transition:transform .6s cubic-bezier(.3,0,.2,1),opacity .45s .08s ease}
 body.playing .dock,body.kb .dock,body.tp .dock{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 .dk{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 20px;border-radius:14px;color:rgba(var(--lc),.72);font-size:13px;font-weight:400;letter-spacing:.04em;transition:background .3s,color .3s}
 .dk .ico{width:20px;height:20px}
@@ -239,6 +239,13 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 
 /* ---------- player ---------- */
 #player{position:fixed;inset:0;z-index:50;background:#000;display:none}
+#veil{position:fixed;inset:0;z-index:300;background:#000;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .32s cubic-bezier(.4,0,.2,1)}
+#veil.on{opacity:1;pointer-events:auto}
+#veil i{position:absolute;inset:0;background:center/cover no-repeat;opacity:.28;filter:blur(6px);transform:scale(1.06);transition:transform 1.6s ease-out}
+#veil.on i{transform:scale(1)}
+#veil b{position:relative;font-weight:300;font-size:22px;letter-spacing:.04em;color:#fff;text-align:center;padding:0 30px;animation:vpulse 1.6s ease-in-out infinite}
+#veil img{position:relative;max-width:62%;max-height:110px;object-fit:contain;animation:vpulse 1.6s ease-in-out infinite}
+@keyframes vpulse{50%{opacity:.55}}
 /* "On the TV" island: what's casting, at the top of every page; tap it for the remote */
 #isl{position:fixed;left:50%;top:calc(var(--st) + 10px);z-index:45;width:212px;height:46px;margin-left:-106px;border-radius:999px;display:flex;align-items:center;gap:10px;padding:0 6px 0 20px;
   background:#000;border:1.5px solid transparent;isolation:isolate;cursor:pointer;user-select:none;-webkit-user-select:none;
@@ -636,6 +643,7 @@ html.mono .acc,html.mono .fld button.sv,html.mono .seg button.on,html.mono .chip
   <button class="dk press" data-sheet="set"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2 5.5 5.5"/></svg>Settings</button>
 </nav>
 
+<div id="veil"><i></i><b></b></div>
 <div id="isl" role="button" aria-label="On the TV: open the remote"><span class="ring"></span><div class="tx"><b></b><div class="bar"><i></i></div></div><button class="pp" aria-label="Pause"></button></div>
 <div id="player">
   <video id="vid" controls playsinline preload="metadata"></video>
@@ -1225,7 +1233,8 @@ $('#sync').onclick = () => syncNow();
   body.addEventListener('touchstart', e => { y0 = body.scrollTop <= 0 && !syncing ? e.touches[0].clientY : null; pull = 0; }, { passive:true });
   body.addEventListener('touchmove', e => {
     if(y0 == null) return;
-    const dy = e.touches[0].clientY - y0;
+    const dy = e.touches[0].clientY - y0 - 10;   // ignore the first 10px: a tap that wobbles is still a tap
+    if(dy <= 0 && !pull) return;
     if(dy <= 0 || body.scrollTop > 0){ if(pull){ pull = 0; body.style.transform = ''; ptr.style.cssText = ''; } return; }
     if(e.cancelable) e.preventDefault();
     pull = Math.min(110, dy * 0.45);
@@ -1370,7 +1379,7 @@ function drawShow(eps){
 $('#epx').addEventListener('click', e => { if(Date.now() - (+$('#epx').dataset.at || 0) < 650){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 function holdable(el, fn){
   let tm = 0, sx = 0, sy = 0;
-  el.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; clearTimeout(tm); tm = setTimeout(() => { el._held = true; buzz(12); fn(); }, 420); });
+  el.addEventListener('pointerdown', e => { el._held = false; sx = e.clientX; sy = e.clientY; clearTimeout(tm); tm = setTimeout(() => { el._held = true; setTimeout(() => { el._held = false; }, 900); buzz(12); fn(); }, 420); });
   el.addEventListener('pointermove', e => { if(Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) clearTimeout(tm); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => el.addEventListener(n, () => clearTimeout(tm)));
   el.addEventListener('click', e => { if(el._held){ el._held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
@@ -1632,9 +1641,20 @@ async function allEps(o){
       startMs:prog[k] && prog[k].t > 20 ? Math.floor(prog[k].t * 1000) : 0,
       name:m.name || '', still:m.still ? IMG + 'w300' + m.still : '', rt:m.rt || 0, ov:(m.ov || '').slice(0, 320), w:!!done[k] }; });
 }
+function showVeil(o){
+  const v = $('#veil'), t = titles().find(x => String(x.id) === String(o.id)), d = t && store.get(P + 'd.' + t.id, null);
+  const art = d && d.backdrop ? IMG + 'w780' + d.backdrop : o.poster ? poster(o.poster, 'w500') : '';
+  $('i', v).style.backgroundImage = art ? `url('${art}')` : 'none';
+  const b = v.querySelector('b, img'), lg = d && d.logo ? IMG + 'w500' + d.logo : '';
+  b.outerHTML = lg ? `<img src="${lg}" alt="">` : `<b>${esc(o.title || '')}</b>`;
+  v.classList.add('on');
+}
+function hideVeil(){ $('#veil').classList.remove('on'); }
 async function nativePlay(o, retry = false){
   if(!retry && Date.now() - launching < 4000) return;   // ignore a double tap
   launching = Date.now();
+  if(!retry) showVeil(o);
+  const castP = castInfo(o).catch(() => ({})), veilAt = Date.now();   // the TV's info is fetched alongside, not before
   try{ const { next, ...keep } = o; store.set(K_CASTO, keep); }catch(e){}
   const key = o.f.tid + '|' + o.f.path, full = o.title + (o.label ? ' · ' + o.label : '');
   try{
@@ -1646,7 +1666,8 @@ async function nativePlay(o, retry = false){
     const queue = (o.queue || []).map(x => { const k = x.tid + '|' + x.path;
       return { link:x.link, key:k, tid:x.tid, s:x.ep.s, e:x.ep.e, label:`S${x.ep.s} E${x.ep.e}`, url:'', startMs:prog[k] && prog[k].t > 20 ? Math.floor(prog[k].t * 1000) : 0 }; });
     // what a Chromecast shows while loading and paused: wide art, plus the episode name (or the year)
-    const cast = await Promise.race([castInfo(o), new Promise(r => setTimeout(() => r({}), 1800))]).catch(() => ({}));   // usually cached: never hold the player up long
+    const cast = await Promise.race([castP, new Promise(r => setTimeout(() => r({}), 500))]).catch(() => ({}));   // usually cached: never hold the player up
+    await new Promise(r => setTimeout(r, Math.max(0, 300 - (Date.now() - veilAt))));   // let the dim finish first
     queue.forEach(q => { q.name = cast.names && cast.names[q.s + ':' + q.e] || ''; });
     const eps = o.tv ? await allEps(o).catch(() => null) : null, epIndex = eps ? eps.findIndex(x => x.key === key) : -1;
     const opts = { ...playerPrefs(), castArt:cast.art || '', castSub:cast.sub || '', tvArt:cast.tvArt || '', tvLogo:cast.tvLogo || '', tvOv:cast.tvOv || '', tvMeta:cast.tvMeta ? JSON.stringify(cast.tvMeta) : '', tvIdle:cast.idle && cast.idle.length ? JSON.stringify(cast.idle) : '', url:s.url, title:full, startMs:Math.floor(startT * 1000), key, rdToken:store.get(K_RD, ''), rdId:s.id || '', light:getComputedStyle(document.documentElement).getPropertyValue('--lc').trim() || '255,255,255' };
@@ -1658,11 +1679,12 @@ async function nativePlay(o, retry = false){
     let r;
     try{ r = await callNative('RCPlayer', 'play', opts); }
     catch(e){ store.set(K_INPL, null); toast('Could not open the player'); return; }
+    finally{ setTimeout(hideVeil, 350); }
     if(r.error && remembered && (!r.lastKey || r.lastKey === key)){ delete linkMem[link]; launching = 0; return nativePlay({ ...o, f:{ ...o.f, link } }, true); }
     if(r.error) toast(r.error === 'NEXT_EPISODE_UNAVAILABLE' ? "Couldn't load the next episode" : "The player couldn't play this file");
     applyResult(r, ctx);
   }catch(e){ toast(e.message && e.message.startsWith('This file') ? e.message : errMsg(e)); }
-  finally{ launching = 0; }
+  finally{ launching = 0; if(!retry) setTimeout(hideVeil, 350); }
 }
 // what the player reports when it closes: episodes it finished on its own, and where you stopped
 function applyResult(r, ctx){

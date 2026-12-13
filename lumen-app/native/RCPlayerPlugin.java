@@ -73,6 +73,20 @@ public class RCPlayerPlugin extends Plugin {
         call.resolve();
     }
 
+    // Lumen itself also crossfades when the screen turns (going into and out of the player), instead of swinging round
+    @Override
+    public void load() {
+        try {
+            getActivity().runOnUiThread(() -> {
+                try {
+                    android.view.WindowManager.LayoutParams wl = getActivity().getWindow().getAttributes();
+                    wl.rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_CROSSFADE;
+                    getActivity().getWindow().setAttributes(wl);
+                } catch (Exception ignored) {}
+            });
+        } catch (Exception ignored) {}
+    }
+
     // What's on the TV right now, for the "On the TV" island: { on, tv, media, playing, posMs, durMs, title, art, key }
     @PluginMethod
     public void castNow(PluginCall call) {
