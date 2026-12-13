@@ -488,13 +488,15 @@ public class PlayerActivity extends AppCompatActivity {
         dock.setBackground(glassR(26)); dock.setElevation(dp(6));
         dock.setPadding(dp(14), 0, dp(12), 0);
         dock.setClickable(true);   // taps on the dock's empty parts don't reach the video
-        playIcon = new LumenUi.Icon(LumenUi.PAUSE, true, Color.WHITE, dp(20));
+        // play / pause sits in the middle of the screen: a see-through glass circle, so the picture shows through
+        playIcon = new LumenUi.Icon(LumenUi.PAUSE, true, Color.WHITE, dp(30));
         playBtn = new ImageView(this); playBtn.setImageDrawable(playIcon); playBtn.setScaleType(ImageView.ScaleType.CENTER);
-        playBtn.setBackground(glass(true)); playBtn.setContentDescription("Play or pause");
+        playBtn.setBackground(glass(true)); playBtn.setContentDescription("Play or pause"); playBtn.setElevation(dp(6));
         playBtn.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); togglePlay(); });
-        dock.addView(playBtn, new LinearLayout.LayoutParams(dp(46), dp(46)));
+        playBtn.setAlpha(0f); playBtn.setVisibility(View.GONE);
+        root.addView(playBtn, new FrameLayout.LayoutParams(dp(78), dp(78), Gravity.CENTER));
         tCur = text(12, 0xC7F2F2F2, "sans-serif-light"); tCur.setFontFeatureSettings("tnum"); tCur.setMinWidth(dp(44));
-        LinearLayout.LayoutParams tcl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); tcl.leftMargin = dp(14);
+        LinearLayout.LayoutParams tcl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); tcl.leftMargin = dp(6);
         dock.addView(tCur, tcl);
         seek = new LumenUi.Seek(this, lc);
         seek.listener = new LumenUi.SeekListener() {
@@ -503,6 +505,7 @@ public class PlayerActivity extends AppCompatActivity {
                 dragFrom = pl != null ? pl.getCurrentPosition() : 0; dragPos = at;
                 ui.removeCallbacks(autoHide);
                 bigTime.setVisibility(View.VISIBLE); dim.setVisibility(View.VISIBLE);
+                fade(playBtn, false);
                 updateDrag();
             }
             @Override public void onMove(long at) { dragPos = at; updateDrag(); }
@@ -769,7 +772,7 @@ public class PlayerActivity extends AppCompatActivity {
     private final Runnable autoHide = () -> { if (panel == null && !dragging && !casting) showUi(false); };
     private void showUi(boolean on) {
         if (remoteOn) {
-            fade(bar, false); fade(dock, false); fade(shade, false); fade(castView, false);
+            fade(bar, false); fade(dock, false); fade(shade, false); fade(castView, false); fade(playBtn, false);
             ui.removeCallbacks(autoHide); uiShown = false;
             skipBtn.animate().translationY(-dp(116)).setDuration(250).start();
             updateBar();
@@ -781,6 +784,7 @@ public class PlayerActivity extends AppCompatActivity {
         fade(bar, (on && panel == null) || (castOn && panel == null));
         fade(dock, on || panel != null || castOn);
         fade(shade, on || castOn);
+        fade(playBtn, (on || castOn) && panel == null && !dragging && !locked);
         ui.removeCallbacks(autoHide);
         Player pl = current != null ? current : exo;
         if (on && panel == null && !dragging && !casting && pl != null && pl.getPlayWhenReady()) ui.postDelayed(autoHide, 3500);
