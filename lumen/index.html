@@ -314,6 +314,26 @@ body.playing #player{display:block}
 .wr .pl{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px rgba(var(--lc),.55),0 0 12px rgba(var(--lc),.15)}
 .wr .pl svg{width:13px;height:13px;fill:var(--text)}
 
+/* watching: the latest title big at the top, everything else on a shelf below */
+.wh{position:relative;display:block;width:100%;height:min(250px,62vw);border-radius:24px;overflow:hidden;text-align:left;padding:0;border:1.5px solid rgba(var(--lc),.3);box-shadow:0 0 24px rgba(var(--lc),.08);background:#0b0b0d center/cover no-repeat;touch-action:pan-y}
+.wh::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.9))}
+.wh .k{position:absolute;left:18px;top:16px;z-index:1;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.wh .pp{position:absolute;right:16px;top:14px;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.5px solid rgba(var(--lc),.55);background:rgba(0,0,0,.35);box-shadow:0 0 14px rgba(var(--lc),.15)}
+.wh .pp svg{width:15px;height:15px;fill:#fff}
+.wh .tx{position:absolute;left:18px;right:18px;bottom:18px;z-index:1}
+.wh b{display:block;font-weight:400;font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wh .s{font-size:12px;color:rgba(242,242,242,.72);font-weight:300}
+.wh .row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.wh .row em{font-style:normal;font-size:11px;color:rgba(242,242,242,.72)}
+.wbar{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.16);overflow:hidden}
+.wbar i{display:block;height:100%;background:rgb(var(--lc));box-shadow:0 0 8px rgb(var(--lc))}
+.wsh{margin:24px 4px 12px;font-weight:300;font-size:13px;letter-spacing:.06em;color:var(--muted)}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:16px 12px}
+.wc{display:block;text-align:left;padding:0;background:none;border:0;color:inherit;animation:rise .4s var(--ease) both}
+.wc .im{position:relative;aspect-ratio:16/9;border-radius:14px;border:1px solid rgba(var(--lc),.18);overflow:hidden;background:#0b0b0d center/cover no-repeat}
+.wc .im .wbar{position:absolute;left:8px;right:8px;bottom:7px;background:rgba(255,255,255,.22)}
+.wc b{display:block;font-weight:400;font-size:12.5px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc span{display:block;font-size:10.5px;color:var(--muted);font-weight:300;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* search bar: a soft light that travels clockwise around the outline */
 .sbar.glass{box-shadow:0 0 16px rgba(var(--lc),.08),inset 0 0 14px rgba(var(--lc),.03)}
 .sbar.glass::before{padding:1.2px;background:conic-gradient(from var(--a),rgba(var(--lc),.24) 0deg,rgba(var(--lc),.24) 190deg,rgba(var(--lc),.7) 275deg,rgb(var(--lc)) 312deg,rgba(var(--lc),.24) 356deg);animation:orbit 10s linear infinite}
@@ -1123,6 +1143,7 @@ function drawLib(quiet){
   $$('.pt', b).forEach(x => { x.onclick = () => openTitle(x.dataset.id, $('.pf', x)); holdable(x, () => { const t = titles().find(y => String(y.id) === x.dataset.id); if(t) titleActions(t); }); });
 }
 /* ================= watching ================= */
+const wantArt = new Set();
 function drawWatch(){
   const b = $('#watchbody');
   const tFor = tid => titles().find(t => t.tors.includes(tid));
@@ -1130,9 +1151,22 @@ function drawWatch(){
   const showOf = (k, p) => { const t = tFor(p.tid); return t ? 't:' + t.id : 'f:' + k; };
   const seenShow = new Set(), inProg = [];
   Object.entries(prog).sort((a, c) => c[1].at - a[1].at).forEach(([k, p]) => { const g = showOf(k, p); if(!seenShow.has(g)){ seenShow.add(g); inProg.push([k, p, g]); } });
-  b.innerHTML = inProg.length ? `<div class="wl">${inProg.map(([k, p, g], i) => { const t = tFor(p.tid), img = p.poster || (t && t.poster);
-      return `<div class="sw" data-g="${esc(g)}" style="animation-delay:${Math.min(i, 10) * 30}ms"><div class="swx">Remove</div><button class="wr glass press" data-k="${esc(k)}">${img ? `<img src="${poster(img, 'w154')}" alt="">` : '<div class="np"></div>'}<div class="ct"><b>${esc(t ? t.title : p.name || p.title)}</b><span>${esc([p.label, left(p)].filter(Boolean).join(' · '))}</span><div class="bar"><i style="width:${Math.min(100, p.t / p.d * 100).toFixed(1)}%"></i></div></div><span class="pl">${PLAY}</span></button></div>`; }).join('')}</div>`
-    : '<div class="empty">Nothing in progress. Anything you start playing shows up here.</div>';
+  // a title's wide backdrop (from its saved details), else its poster; fetch the details once if they aren't saved yet
+  const wArt = (t, p) => {
+    const d = t && store.get(P + 'd.' + t.id, null);
+    if(d && d.backdrop) return IMG + 'w780' + d.backdrop;
+    if(t && !wantArt.has(t.id)){ wantArt.add(t.id); details(t).then(x => { if(x && x.backdrop && isOpen('watch')) drawWatch(); }).catch(() => {}); }
+    const img = p.poster || (t && t.poster); return img ? poster(img, 'w342') : '';
+  };
+  const pct = p => Math.min(100, p.t / p.d * 100).toFixed(1);
+  const bg = u => u ? ` style="background-image:url('${u}')"` : '';
+  if(!inProg.length){ b.innerHTML = '<div class="empty">Nothing in progress. Anything you start playing shows up here.</div>'; return; }
+  const [[k0, p0, g0], ...rest] = inProg, t0 = tFor(p0.tid);
+  b.innerHTML = `<div class="sw" data-g="${esc(g0)}"><div class="swx">Remove</div><button class="wr wh press" data-k="${esc(k0)}"${bg(wArt(t0, p0))}><span class="k">Pick up where you left off</span><span class="pp">${PLAY}</span><span class="tx"><b>${esc(t0 ? t0.title : p0.name || p0.title)}</b><span class="s">${esc(p0.label || (t0 && t0.year ? String(t0.year) : 'Movie'))}</span><span class="row"><span class="wbar"><i style="width:${pct(p0)}%"></i></span><em>${esc(left(p0))}</em></span></span></button></div>`
+    + (rest.length ? `<div class="wsh">Also watching</div><div class="wg">${rest.map(([k, p], i) => { const t = tFor(p.tid);
+        return `<button class="wc press" data-k="${esc(k)}" style="animation-delay:${Math.min(i, 10) * 30}ms"><div class="im"${bg(wArt(t, p))}><div class="wbar"><i style="width:${pct(p)}%"></i></div></div><b>${esc(t ? t.title : p.name || p.title)}</b><span>${esc([(p.label || '').split(' · ')[0], left(p)].filter(Boolean).join(' · '))}</span></button>`; }).join('')}</div>` : '');
+  $$('.wc', b).forEach(c => { c.onclick = () => resume(c.dataset.k); const t = tFor(prog[c.dataset.k].tid); if(t) holdable(c, () => titleActions(t)); });
+  if(t0) holdable($('.wh', b), () => titleActions(t0));
   $$('.sw', b).forEach(sw => {
     const r = $('.wr', sw); let x0 = null, y0 = 0, dx = 0, on = false;
     r.onclick = e => { if(sw.dataset.moved){ delete sw.dataset.moved; e.preventDefault(); return; } resume(r.dataset.k); };
