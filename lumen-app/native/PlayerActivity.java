@@ -437,7 +437,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         // soft shade top and bottom while the controls show, so white text reads on bright scenes
         shade = new View(this);
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{ 0x80000000, 0x00000000, 0x00000000, 0x00000000, 0x80000000 }));
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{ 0x80000000, 0x00000000, 0x00000000, 0x26000000, 0xB3000000 }));
         shade.setAlpha(0f); shade.setVisibility(View.GONE);
         root.addView(shade, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         dim = new View(this); dim.setBackgroundColor(0x61000000); dim.setVisibility(View.GONE);
@@ -485,9 +485,9 @@ public class PlayerActivity extends AppCompatActivity {
 
         // the dock
         dock = new LinearLayout(this);
-        dock.setOrientation(LinearLayout.HORIZONTAL); dock.setGravity(Gravity.CENTER_VERTICAL);
-        dock.setBackground(glassR(26)); dock.setElevation(dp(6));
-        dock.setPadding(dp(14), 0, dp(12), 0);
+        // the play bar on its own across the screen, with the time and the three buttons under it (no glass box)
+        dock.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout dockRow = new LinearLayout(this); dockRow.setOrientation(LinearLayout.HORIZONTAL); dockRow.setGravity(Gravity.CENTER_VERTICAL);
         dock.setClickable(true);   // taps on the dock's empty parts don't reach the video
         // play / pause sits in the middle of the screen: a see-through glass circle, so the picture shows through
         playIcon = new LumenUi.Icon(LumenUi.PAUSE, true, Color.WHITE, dp(30));
@@ -497,8 +497,9 @@ public class PlayerActivity extends AppCompatActivity {
         playBtn.setAlpha(0f); playBtn.setVisibility(View.GONE);
         root.addView(playBtn, new FrameLayout.LayoutParams(dp(78), dp(78), Gravity.CENTER));
         tCur = text(12, 0xC7F2F2F2, "sans-serif-light"); tCur.setFontFeatureSettings("tnum"); tCur.setMinWidth(dp(44));
-        LinearLayout.LayoutParams tcl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); tcl.leftMargin = dp(6);
-        dock.addView(tCur, tcl);
+        tCur.setShadowLayer(6f, 0f, 1f, 0x99000000);
+        LinearLayout.LayoutParams tcl = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); tcl.leftMargin = dp(6);
+        dockRow.addView(tCur, tcl);
         seek = new LumenUi.Seek(this, lc);
         seek.listener = new LumenUi.SeekListener() {
             @Override public void onStart(long at) {
@@ -518,11 +519,10 @@ public class PlayerActivity extends AppCompatActivity {
             }
         };
         rSeek.listener = seek.listener;
-        LinearLayout.LayoutParams skl = new LinearLayout.LayoutParams(0, dp(44), 1f); skl.leftMargin = dp(6); skl.rightMargin = dp(6);
-        dock.addView(seek, skl);
+        dock.addView(seek, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(30)));
+        dock.addView(dockRow, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44)));
         tRem = text(12, 0xC7F2F2F2, "sans-serif-light"); tRem.setFontFeatureSettings("tnum"); tRem.setMinWidth(dp(50)); tRem.setGravity(Gravity.END);
-        LinearLayout.LayoutParams trl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); trl.rightMargin = dp(12);
-        dock.addView(tRem, trl);
+        // (tRem is kept for the remote's times; the bar shows "18:32 / 48:10" on the left)
         epsBtn = iconButton(LumenUi.EPISODES, false, 40, 21); epsBtn.setContentDescription("All episodes");
         epsBtn.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); openPanel("eps"); });
         gearBtn = iconButton(LumenUi.GEAR, false, 40, 21); gearBtn.setContentDescription("Settings");
@@ -530,12 +530,12 @@ public class PlayerActivity extends AppCompatActivity {
         retBtn = iconButton(LumenUi.EXIT, false, 40, 21); retBtn.setContentDescription("Back to the title page");
         retBtn.setOnClickListener(v -> { v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); close(false); });
         for (ImageView b : new ImageView[]{ epsBtn, gearBtn, retBtn }) {
-            LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) b.getLayoutParams(); l.leftMargin = dp(4);
-            dock.addView(b, l);
+            LinearLayout.LayoutParams l = (LinearLayout.LayoutParams) b.getLayoutParams(); l.leftMargin = dp(10);
+            dockRow.addView(b, l);
         }
         epsBtn.setVisibility(allEps ? View.VISIBLE : View.GONE);
-        FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(76), Gravity.BOTTOM);
-        dl.leftMargin = dp(24); dl.rightMargin = dp(24); dl.bottomMargin = dp(14);
+        FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        dl.leftMargin = dp(28); dl.rightMargin = dp(24); dl.bottomMargin = dp(8);
         dock.setAlpha(0f); dock.setVisibility(View.GONE);
         root.addView(dock, dl);
 
@@ -816,7 +816,7 @@ public class PlayerActivity extends AppCompatActivity {
         List<long[]> marks = new ArrayList<>();
         if (pl == exo) for (long[] s : segs) marks.add(new long[]{ s[0], s[1] });
         seek.set(pos, pl.getBufferedPosition(), dur, marks);
-        tCur.setText(clock(pos));
+        tCur.setText(dur > 0 ? clock(pos) + "  /  " + clock(dur) : clock(pos));
         tRem.setText(dur > 0 ? "−" + clock(dur - pos) : "");
         boolean playing = pl.getPlayWhenReady() && pl.getPlaybackState() != Player.STATE_ENDED;
         playIcon.set(playing ? LumenUi.PAUSE : LumenUi.PLAY, true);
