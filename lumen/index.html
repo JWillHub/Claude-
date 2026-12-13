@@ -151,9 +151,13 @@ body.playing .dock,body.kb .dock,body.tp .dock{transform:translate(-50%,140%);op
 .meta{margin-top:8px;font-size:12.5px;color:var(--muted);font-weight:300;letter-spacing:.04em}
 .ov{margin:16px 0 0;font-size:14px;font-weight:300;line-height:1.65;color:rgba(var(--lc),.78);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .ov.full{-webkit-line-clamp:unset}
-.play{margin-top:22px;width:100%;height:58px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:15px;font-weight:400;letter-spacing:.06em;
+.play{margin-top:22px;width:100%;height:58px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 23px 0 0;font-family:inherit;font-size:15px;font-weight:400;letter-spacing:.02em;line-height:1;
   color:#000;background:linear-gradient(180deg,rgb(var(--lc)),#d9d9d9);box-shadow:0 0 0 1px rgba(var(--lc),.6) inset,0 0 34px rgba(var(--lc),.22),0 12px 30px rgba(0,0,0,.6)}
-.play svg{width:16px;height:16px;fill:#000}
+.play svg{width:14px;height:14px;fill:#000;flex:none}
+/* the play button's text sits in the very middle, the arrow just to its left (the right padding balances the arrow) */
+/* holding things must never start selecting text (Android's Copy / Select all bar) */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 .play[disabled]{opacity:.5}
 .psub{display:none!important;text-align:center;margin-top:10px;font-size:11.5px;color:var(--muted);font-weight:300;letter-spacing:.04em;min-height:16px}
 .row2{display:flex;gap:10px;margin-top:12px}
