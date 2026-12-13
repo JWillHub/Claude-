@@ -199,6 +199,7 @@ public class PlayerActivity extends AppCompatActivity {
         root.setBackgroundColor(Color.BLACK);
         root.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         buildControls();
+        ui.postDelayed(this::prefetchStills, 4000);   // so switching seasons shows pictures straight away
 
         // see-through pill with white text and a thin white level bar
         hud = new LinearLayout(this);
@@ -838,7 +839,10 @@ public class PlayerActivity extends AppCompatActivity {
         panel = p;
         setPanel.setVisibility(View.GONE); epsPanel.setVisibility(View.GONE);
         if ("set".equals(p)) { setView = "menu"; renderSet(); fade(setPanel, true); }
-        if ("eps".equals(p)) { epSeason = curS; renderEps(); fade(epsPanel, true); }
+        if ("eps".equals(p)) {
+            epSeason = curS; renderEps(); fade(epsPanel, true);
+            if (!remoteOn) { epsPanel.setTranslationY(dp(22)); epsPanel.animate().translationY(0f).setDuration(280).setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f)).start(); }
+        }
         epsBtn.setBackground("eps".equals(p) ? activeBg() : null);
         gearBtn.setBackground("set".equals(p) ? activeBg() : null);
         dim.setVisibility(p != null ? View.VISIBLE : View.GONE);
@@ -1107,7 +1111,7 @@ public class PlayerActivity extends AppCompatActivity {
                 TextView c = text(11.5f, s == epSeason ? Color.WHITE : 0x99F2F2F2, s == epSeason ? "sans-serif-medium" : "sans-serif-light");
                 c.setText("Season " + s); c.setGravity(Gravity.CENTER); c.setPadding(dp(13), 0, dp(13), 0);
                 c.setBackground(round(s == epSeason ? 0x24FFFFFF : 0x40000000, 999, s == epSeason ? 0x40FFFFFF : 0x26FFFFFF));
-                c.setOnClickListener(v -> { epSeason = s; browseX = 0f; renderEps(); if (casting) castBrowse(); });
+                c.setOnClickListener(v -> { if (s != epSeason) switchSeason(s, seasons.indexOf(s) > seasons.indexOf(epSeason)); });
                 LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(30)); cl.leftMargin = dp(6);
                 chips.addView(c, cl);
             }
@@ -1249,6 +1253,44 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     // small TMDB pictures for the episode cards and the Up next card, kept while the player is open
+    // a season change slides the old row out and the new one in, instead of swapping in one jump
+    private boolean seasonMoving;
+    private void switchSeason(int s, boolean forward) {
+        if (seasonMoving) return;
+        View old = epsPanel.getChildCount() > 1 ? epsPanel.getChildAt(1) : null;
+        final float d = dp(36) * (forward ? 1 : -1);
+        Runnable in = () -> {
+            epSeason = s; browseX = 0f; renderEps(); if (casting) castBrowse();
+            View row = epsPanel.getChildCount() > 1 ? epsPanel.getChildAt(1) : null;
+            if (row != null) {
+                row.setAlpha(0f); row.setTranslationX(d);
+                row.animate().alpha(1f).translationX(0f).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+            }
+            seasonMoving = false;
+        };
+        if (old == null) { in.run(); return; }
+        seasonMoving = true;
+        old.animate().alpha(0f).translationX(-d * 0.6f).setDuration(140).setInterpolator(new android.view.animation.AccelerateInterpolator()).withEndAction(in).start();
+    }
+    private void prefetchStills() {
+        if (queue == null) return;
+        for (int i = 0; i < queue.length(); i++) {
+            JSONObject e = queue.optJSONObject(i); if (e == null) continue;
+            final String u = e.optString("still", "");
+            if (u.isEmpty() || imgCache.containsKey(u)) continue;
+            img.execute(() -> {
+                android.graphics.Bitmap bm = null;
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
+                    c.setConnectTimeout(8000); c.setReadTimeout(8000);
+                    try (java.io.InputStream st = c.getInputStream()) { bm = android.graphics.BitmapFactory.decodeStream(st); }
+                } catch (Exception ignored) {}
+                final android.graphics.Bitmap got = bm;
+                if (got != null) ui.post(() -> { if (!imgCache.containsKey(u)) imgCache.put(u, got); });
+            });
+        }
+    }
+
     private void loadImage(String url, ImageView into) {
         if (url == null || url.isEmpty()) return;
         android.graphics.Bitmap have = imgCache.get(url);
