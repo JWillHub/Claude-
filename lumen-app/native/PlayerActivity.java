@@ -308,6 +308,12 @@ public class PlayerActivity extends AppCompatActivity {
             .build();
         exo.setMediaItem(item);
         if (startMs > 0) exo.seekTo(startMs);
+        // while casting, the phone itself must never make a sound: it only plays (silently) to follow subtitles
+        exo.addListener(new Player.Listener() {
+            @Override public void onIsPlayingChanged(boolean playing) {
+                if (casting && playing && !shadow) exo.pause();
+            }
+        });
         exo.addListener(new Player.Listener() {
             @Override
             public void onPlaybackStateChanged(int state) {
@@ -640,6 +646,7 @@ public class PlayerActivity extends AppCompatActivity {
     }
     private void remoteSkip(int dir) {
         Player pl = current != null ? current : exo; if (pl == null) return;
+        if (casting && pl == exo) { if (castPlayer == null || castPlayer.getMediaItemCount() == 0) return; pl = castPlayer; }   // still sending to the TV
         long dur = playDur(pl), to = pl.getCurrentPosition() + dir * 10_000L;
         if (dur > 0) to = Math.min(to, dur - 1000);
         pl.seekTo(Math.max(0, to)); updateBar();
@@ -2096,7 +2103,7 @@ public class PlayerActivity extends AppCompatActivity {
     private void endShadow(boolean pause) {
         shadow = false;
         if (exo == null) return;
-        exo.setVolume(1f);
+        exo.setVolume(casting ? 0f : 1f);
         exo.setTrackSelectionParameters(exo.getTrackSelectionParameters().buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, false).build());
         if (pause) exo.pause();
         if (casting) castMsg("sub", "text", "");
@@ -2277,6 +2284,7 @@ public class PlayerActivity extends AppCompatActivity {
         castFrom = current != null && current != exo ? castGood : exo.getCurrentPosition();
         castGood = castFrom;
         exo.pause();
+        exo.setVolume(0f);
         closePanel(); endCredits();
         try { setCastTv(castCtx.getSessionManager().getCurrentCastSession().getCastDevice().getFriendlyName()); } catch (Exception ignored) { setCastTv("Your TV"); }
         loadImage(castArt, castArtView);
@@ -2517,7 +2525,7 @@ public class PlayerActivity extends AppCompatActivity {
         current = exo;
         view.setPlayer(fwdPlayer);
         showUi(true);
-        if (exo != null) { exo.seekTo(pos); exo.play(); }
+        if (exo != null) { exo.setVolume(1f); exo.seekTo(pos); exo.play(); }
     }
 
     private void close(boolean ended) {
