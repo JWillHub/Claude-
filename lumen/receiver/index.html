@@ -338,6 +338,7 @@ function checkAudio(){
   try {
     const vol = ctx.getSystemVolume && ctx.getSystemVolume();
     if (vol && (vol.muted || vol.level === 0)) { toast('Cast volume is off \u00b7 turn it up with your phone\u2019s volume buttons'); return; }
+    if (vol && vol.level < 0.08) toast('Cast volume is very low \u00b7 turn it up with your phone\u2019s volume buttons');
   } catch (e) {}
   if (typeof v.webkitAudioDecodedByteCount === 'number' && v.webkitAudioDecodedByteCount === 0 && !v.paused && v.currentTime > 2) {
     toast('No sound \u00b7 trying another way\u2026');

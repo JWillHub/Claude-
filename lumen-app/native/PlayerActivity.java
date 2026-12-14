@@ -1508,6 +1508,26 @@ public class PlayerActivity extends AppCompatActivity {
     private final Runnable hideHud = () -> hud.animate().alpha(0f).setDuration(220).withEndAction(() -> hud.setVisibility(View.GONE)).start();
 
     // level < 0: just the text (skips); otherwise text + thin bar + percent
+    // while casting, the phone's volume buttons turn the TV up and down (with a level on screen), not the phone
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent e) {
+        int k = e.getKeyCode();
+        if (casting && castCtx != null && (k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                try {
+                    com.google.android.gms.cast.framework.CastSession cs = castCtx.getSessionManager().getCurrentCastSession();
+                    double v = cs.getVolume() + (k == android.view.KeyEvent.KEYCODE_VOLUME_UP ? 0.05 : -0.05);
+                    v = Math.max(0, Math.min(1, Math.round(v * 20) / 20.0));
+                    if (cs.isMute() && k == android.view.KeyEvent.KEYCODE_VOLUME_UP) cs.setMute(false);
+                    cs.setVolume(v);
+                    show("TV volume", (float) v, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                } catch (Exception ignored) {}
+            }
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     private void show(String text, float level, int gravity) {
         hudLabel.setText(text);
         boolean bar = level >= 0;
