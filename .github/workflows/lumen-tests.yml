@@ -1,0 +1,21 @@
+# Runs Lumen's logic tests (title parsing, episode detection, library grouping) against lumen/index.html.
+name: Lumen tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['lumen/index.html', 'tests/lumen/**', '.github/workflows/lumen-tests.yml']
+  pull_request:
+    paths: ['lumen/index.html', 'tests/lumen/**', '.github/workflows/lumen-tests.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test "tests/lumen/*.test.mjs"
