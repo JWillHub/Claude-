@@ -74,6 +74,8 @@ v.addEventListener('playing', () => {
   setTimeout(() => { if(pl && !v.paused && v.readyState >= 2 && !v.videoWidth) nextSrc("This browser can't show this video's picture."); }, 2500);
 });
 v.addEventListener('error', () => { if(pl && v.getAttribute('src')) nextSrc("This file's format can't play in the browser."); });
+// the show's episodes in order, for finishEp
+const webSeq = me => (me.all || []).filter(y => y.ep).map(y => ({ key:y.tid + '|' + y.path, tid:y.tid, link:y.link, label:y.ep.s ? `S${y.ep.s} E${y.ep.e}` : '' }));
 function saveNow(){
   const me = pl; if(!me || me.finished || !v.duration || !isFinite(v.duration) || v.currentTime < 5) return;
   prog[me.key] = { t:v.currentTime, d:v.duration, at:Date.now(), tid:me.f.tid, id:me.id, title:me.title, name:me.title, label:me.label || '', link:me.link, poster:me.poster || null };
@@ -81,7 +83,7 @@ function saveNow(){
 }
 v.addEventListener('timeupdate', () => {
   const me = pl; if(!me || !v.duration || !isFinite(v.duration)) return;
-  if(!me.finished && v.currentTime / v.duration >= 0.92){ me.finished = true; delete prog[me.key]; done[me.key] = Date.now(); saveProg(); }
+  if(!me.finished && v.currentTime / v.duration >= 0.92){ me.finished = true; finishEp(me.key, webSeq(me), v.duration, me); saveProg(); }
   if(me.next && v.duration - v.currentTime < Math.max(60, v.duration * .04)) $('#pnext').classList.add('show');
   if(Date.now() - me.lastSave > 5000){ me.lastSave = Date.now(); saveNow(); }
 });
@@ -198,11 +200,13 @@ async function nativePlay(o, retry = false){
 // what the player reports when it closes: episodes it finished on its own, and where you stopped
 function applyResult(r, ctx){
   const byKey = {}; (ctx.queue || []).forEach(q => byKey[q.key] = q);
+  // the episodes in order, with the one that was opened (the short queue starts after it)
+  const seq = ctx.o && ctx.queue && ctx.queue.length ? (byKey[ctx.key] ? ctx.queue : [{ key:ctx.key, tid:ctx.tid, link:ctx.link, label:ctx.o.label }, ...ctx.queue]) : null;
   let played = r.played; if(typeof played === 'string'){ try{ played = JSON.parse(played); }catch(e){ played = []; } }
   // episodes finished in the player count as watched; ones left part-way (picked another from All episodes) keep their spot
   (Array.isArray(played) ? played : []).forEach(x => {
     if(!x || !x.key) return;
-    if(x.finished){ done[x.key] = Date.now(); delete prog[x.key]; return; }
+    if(x.finished){ finishEp(x.key, seq, x.durationMs / 1000, ctx.o); return; }
     const q = byKey[x.key] || (x.key === ctx.key ? { tid:ctx.tid, link:ctx.link, label:ctx.o.label } : null);
     if(q && x.positionMs > 5000 && x.durationMs > 0 && x.positionMs / x.durationMs < 0.92)
       prog[x.key] = { t:x.positionMs / 1000, d:x.durationMs / 1000, at:Date.now(), tid:q.tid, id:ctx.o.id, title:ctx.o.title, name:ctx.o.title, label:q.label, link:q.link, poster:ctx.o.poster };
@@ -211,7 +215,7 @@ function applyResult(r, ctx){
   if(r.lastKey && r.lastKey !== key && byKey[r.lastKey]){ const q = byKey[r.lastKey]; key = q.key; tid = q.tid; link = q.link; label = q.label; }
   const t = (r.positionMs || 0) / 1000, d = (r.durationMs || 0) / 1000;
   if(d > 0){
-    if(r.finished || r.ended || t / d >= 0.92){ done[key] = Date.now(); delete prog[key]; }
+    if(r.finished || r.ended || t / d >= 0.92) finishEp(key, seq, d, ctx.o);
     else if(t > 5) prog[key] = { t, d, at:Date.now(), tid, id:ctx.o.id, title:ctx.o.title, name:ctx.o.title, label, link, poster:ctx.o.poster };
   }
   saveProg(); store.set(K_INPL, null); callNative('RCPlayer', 'clearSaved', {}).catch(() => {});

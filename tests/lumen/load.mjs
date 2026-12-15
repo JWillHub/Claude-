@@ -30,12 +30,12 @@ function fn(name){
 }
 
 const src = [constLine('VIDEO'), constLine('CUT'), constLine('SOFT'), fn('parseName'), constLine('epOf'), constLine('qualOf'),
-  fn('epList'), fn('titles'),
-  'globalThis.lumen = { VIDEO, parseName, epOf, qualOf, epList, titles, setLib: l => { lib = l; } };'].join('\n');
+  fn('epList'), fn('titles'), fn('finishEp'),
+  'globalThis.lumen = { VIDEO, parseName, epOf, qualOf, epList, titles, finishEp, setLib: l => { lib = l; }, setProg: (p, d) => { prog = p; done = d; }, getProg: () => ({ prog, done }) };'].join('\n');
 
 const ctx = { lib:{ items:{} } };
 vm.createContext(ctx);
-vm.runInContext('var lib = globalThis.lib;\n' + src, ctx, { filename:'lumen (extracted helpers)' });
+vm.runInContext('var lib = globalThis.lib, prog = {}, done = {};\n' + src, ctx, { filename:'lumen (extracted helpers)' });
 
 // Values from the sandbox carry its own Object/Array prototypes; round-trip them so
 // assert.deepStrictEqual compares plain data.
@@ -48,3 +48,5 @@ export const qualOf = L.qualOf;
 export const epList = eps => plain(L.epList)(JSON.parse(JSON.stringify(eps)));
 // titles() reads the global library; tests hand it one.
 export const titles = items => { L.setLib(JSON.parse(JSON.stringify({ synced:0, items }))); return plain(L.titles)(); };
+// finishEp() works on the global watch progress; tests hand it one and get back what it left.
+export const finishEp = (prog, done, ...args) => { L.setProg(JSON.parse(JSON.stringify(prog)), JSON.parse(JSON.stringify(done))); L.finishEp(...JSON.parse(JSON.stringify(args))); return JSON.parse(JSON.stringify(L.getProg())); };
