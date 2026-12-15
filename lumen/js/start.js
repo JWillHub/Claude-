@@ -1,0 +1,14 @@
+'use strict';
+// Lumen: start-up (runs last). Loaded in order by index.html; all files share one global scope.
+/* ================= start ================= */
+function refresh(){
+  drawHome(); if(qi.value) drawResults();
+  if($('#lib').classList.contains('open')) drawLib(true);
+  if($('#watch').classList.contains('open')) drawWatch();
+  if(cur && $('#title').classList.contains('open') && cur.files){ const eps = cur.files.filter(f => epOf(f.path)); if(cur.t.tv || eps.length > 1) drawShow(eps.length ? eps : cur.files); else drawMovie(cur.files); }
+}
+document.body.classList.add('launch'); setTimeout(() => document.body.classList.remove('launch'), 1900);
+drawHome(); indexAll();
+if(store.get(K_RD, '') && Date.now() - lib.synced > 10 * 60e3) sync().catch(e => { if(!titles().length) $('#hint').textContent = errMsg(e); });
+document.addEventListener('visibilitychange', () => { if(!document.hidden && !pl && store.get(K_RD, '') && Date.now() - lib.synced > 30 * 60e3) sync().catch(() => {}); });
+if(!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
