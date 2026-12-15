@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['lumen/index.html', 'tests/lumen/**', '.github/workflows/lumen-tests.yml']
+    paths: ['lumen/index.html', 'lumen/js/**', 'tests/lumen/**', '.github/workflows/lumen-tests.yml']
   pull_request:
-    paths: ['lumen/index.html', 'tests/lumen/**', '.github/workflows/lumen-tests.yml']
+    paths: ['lumen/index.html', 'lumen/js/**', 'tests/lumen/**', '.github/workflows/lumen-tests.yml']
 permissions:
   contents: read
 jobs:

@@ -1,14 +1,18 @@
 // Pulls Lumen's pure helpers out of lumen/index.html (the app is one inline script with
 // no exports) and runs them in a sandbox, so tests exercise the shipped code, not a copy.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 
-const html = readFileSync(new URL('../../lumen/index.html', import.meta.url), 'utf8');
+// Lumen's code is either inline in lumen/index.html or split into lumen/js/*.js; helpers
+// are found by name, so search both.
+const root = new URL('../../lumen/', import.meta.url), jsDir = new URL('js/', root);
+const html = [readFileSync(new URL('index.html', root), 'utf8'),
+  ...(existsSync(jsDir) ? readdirSync(jsDir).filter(f => f.endsWith('.js')).sort().map(f => readFileSync(new URL(f, jsDir), 'utf8')) : [])].join('\n');
 
 // Source of a top-level `const NAME = ...;` that sits on one line.
 function constLine(name){
   const m = html.match(new RegExp('^const ' + name + ' = .*;$', 'm'));
-  if(!m) throw new Error(`lumen/index.html: const ${name} not found`);
+  if(!m) throw new Error(`const ${name} not found in lumen/index.html or lumen/js/`);
   return m[0];
 }
 
@@ -16,13 +20,13 @@ function constLine(name){
 // regexes and strings are balanced in the functions used here, so a plain count holds.
 function fn(name){
   const start = html.search(new RegExp('^(async )?function ' + name + '\\(', 'm'));
-  if(start < 0) throw new Error(`lumen/index.html: function ${name} not found`);
+  if(start < 0) throw new Error(`function ${name} not found in lumen/index.html or lumen/js/`);
   let depth = 0;
   for(let i = html.indexOf('{', start); i < html.length; i++){
     if(html[i] === '{') depth++;
     else if(html[i] === '}' && --depth === 0) return html.slice(start, i + 1);
   }
-  throw new Error(`lumen/index.html: function ${name} has unbalanced braces`);
+  throw new Error(`function ${name} has unbalanced braces`);
 }
 
 const src = [constLine('VIDEO'), constLine('CUT'), fn('parseName'), constLine('epOf'), constLine('qualOf'),
@@ -31,7 +35,7 @@ const src = [constLine('VIDEO'), constLine('CUT'), fn('parseName'), constLine('e
 
 const ctx = { lib:{ items:{} } };
 vm.createContext(ctx);
-vm.runInContext('var lib = globalThis.lib;\n' + src, ctx, { filename:'lumen/index.html (extracted)' });
+vm.runInContext('var lib = globalThis.lib;\n' + src, ctx, { filename:'lumen (extracted helpers)' });
 
 // Values from the sandbox carry its own Object/Array prototypes; round-trip them so
 // assert.deepStrictEqual compares plain data.
