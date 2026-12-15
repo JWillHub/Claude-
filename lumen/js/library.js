@@ -43,13 +43,14 @@ function drawWatch(){
     if(t && !wantArt.has(t.id)){ wantArt.add(t.id); details(t).then(x => { if(x && x.backdrop && isOpen('watch')) drawWatch(); }).catch(() => {}); }
     const img = p.poster || (t && t.poster); return img ? poster(img, 'w342') : '';
   };
-  const pct = p => Math.min(100, p.t / p.d * 100).toFixed(1);
+  const pct = p => p.d > 0 ? Math.min(100, p.t / p.d * 100).toFixed(1) : '0';
+  const lf = p => p.t ? left(p) : 'Up next';   // a finished episode's next one, not started yet
   const bg = u => u ? ` style="background-image:url('${u}')"` : '';
   if(!inProg.length){ b.innerHTML = '<div class="empty">Nothing in progress. Anything you start playing shows up here.</div>'; return; }
   const [[k0, p0, g0], ...rest] = inProg, t0 = tFor(p0.tid);
-  b.innerHTML = `<div class="sw" data-g="${esc(g0)}"><div class="swx">Remove</div><button class="wr wh press" data-k="${esc(k0)}"${bg(wArt(t0, p0))}><span class="k">Pick up where you left off</span><span class="pp">${PLAY}</span><span class="tx"><b>${esc(t0 ? t0.title : p0.name || p0.title)}</b><span class="s">${esc(p0.label || (t0 && t0.year ? String(t0.year) : 'Movie'))}</span><span class="row"><span class="wbar"><i style="width:${pct(p0)}%"></i></span><em>${esc(left(p0))}</em></span></span></button></div>`
+  b.innerHTML = `<div class="sw" data-g="${esc(g0)}"><div class="swx">Remove</div><button class="wr wh press" data-k="${esc(k0)}"${bg(wArt(t0, p0))}><span class="k">Pick up where you left off</span><span class="pp">${PLAY}</span><span class="tx"><b>${esc(t0 ? t0.title : p0.name || p0.title)}</b><span class="s">${esc(p0.label || (t0 && t0.year ? String(t0.year) : 'Movie'))}</span><span class="row"><span class="wbar"><i style="width:${pct(p0)}%"></i></span><em>${esc(lf(p0))}</em></span></span></button></div>`
     + (rest.length ? `<div class="wsh">Also watching</div><div class="wg">${rest.map(([k, p], i) => { const t = tFor(p.tid);
-        return `<button class="wc press" data-k="${esc(k)}" style="animation-delay:${Math.min(i, 10) * 30}ms"><div class="im"${bg(wArt(t, p))}><div class="wbar"><i style="width:${pct(p)}%"></i></div></div><b>${esc(t ? t.title : p.name || p.title)}</b><span>${esc([(p.label || '').split(' · ')[0], left(p)].filter(Boolean).join(' · '))}</span></button>`; }).join('')}</div>` : '');
+        return `<button class="wc press" data-k="${esc(k)}" style="animation-delay:${Math.min(i, 10) * 30}ms"><div class="im"${bg(wArt(t, p))}><div class="wbar"><i style="width:${pct(p)}%"></i></div></div><b>${esc(t ? t.title : p.name || p.title)}</b><span>${esc([(p.label || '').split(' · ')[0], lf(p)].filter(Boolean).join(' · '))}</span></button>`; }).join('')}</div>` : '');
   $$('.wc', b).forEach(c => { c.onclick = () => resume(c.dataset.k); const t = tFor(prog[c.dataset.k].tid); if(t) holdable(c, () => titleActions(t, $('.im', c))); });
   if(t0) holdable($('.wh', b), () => titleActions(t0, $('.wh', b)));
   $$('.sw', b).forEach(sw => {

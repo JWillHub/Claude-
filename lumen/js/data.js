@@ -124,6 +124,19 @@ let lib = store.get(K_LIB, null) || { synced:0, items:{} };
 let prog = store.get(K_PROG, {}), done = store.get(K_DONE, {});
 const saveLib = () => store.set(K_LIB, lib);
 function saveProg(){ Object.keys(prog).sort((a, b) => prog[b].at - prog[a].at).slice(60).forEach(k => delete prog[k]); store.set(K_PROG, prog); store.set(K_DONE, done); }
+// An episode was watched to the end. seq: the show's episodes in order ({ key, tid, link, label }), or null for a film.
+// Continue Watching then points at the next episode, from its start, instead of falling back to an older
+// half-watched one (or dropping the show); episodes before this one that were left part-way are dropped.
+function finishEp(key, seq, d, o){
+  done[key] = Date.now(); delete prog[key];
+  const list = Array.isArray(seq) ? seq : [], i = list.findIndex(x => x && x.key === key);
+  if(i < 0) return;
+  list.slice(0, i).forEach(x => { delete prog[x.key]; });
+  const nx = list[i + 1]; if(!nx || !nx.key || !nx.tid) return;
+  if(prog[nx.key]){ prog[nx.key].at = Date.now(); return; }
+  o = o || {};
+  prog[nx.key] = { t:0, d:d > 0 ? d : 0, at:Date.now(), tid:nx.tid, id:o.id, title:o.title, name:o.title, label:nx.label || '', link:nx.link || null, poster:o.poster || null, next:true };
+}
 
 async function matchItem(it){
   const q = parseName(it.name), path = q.tv ? '/search/tv' : '/search/movie', yk = q.tv ? 'first_air_date_year' : 'year';

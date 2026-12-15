@@ -93,7 +93,7 @@ function drawShow(eps){
   const target = (last && list.find(x => x.tid + '|' + x.path === last[0])) || list.find(x => !done[x.tid + '|' + x.path]) || list[0];
   if(cur.season == null){ cur.season = target ? target.ep.s : seasons[0]; warm(target); }
   const p = target && prog[target.tid + '|' + target.path];
-  $('#tact').innerHTML = target ? `<button class="play acc glass on press" id="pbtn">${PLAY}${p ? 'Resume' : 'Play'} ${target.ep.s ? 'S' + target.ep.s + ' E' + target.ep.e : ''}</button><div class="psub">${p ? left(p) : ''}</div>` : '';
+  $('#tact').innerHTML = target ? `<button class="play acc glass on press" id="pbtn">${PLAY}${p && p.t ? 'Resume' : 'Play'} ${target.ep.s ? 'S' + target.ep.s + ' E' + target.ep.e : ''}</button><div class="psub">${p && p.t ? left(p) : p ? 'Up next' : ''}</div>` : '';
   if(target) $('#pbtn').onclick = () => playEp(target);
   const sl = s => s === 0 ? 'Extras' : 'Season ' + s;
   $('#tmore').innerHTML = `${seasons.length > 1 ? `<div class="lbl">Seasons</div><div class="chips">${seasons.map(s => `<button class="chip glass press ${s === cur.season ? 'on' : ''}" data-s="${s}">${sl(s)}</button>`).join('')}</div>` : ''}
@@ -102,7 +102,7 @@ function drawShow(eps){
   const inS = list.filter(x => x.ep.s === cur.season);
   let ir = {}, lastMeta = {};
   const draw = meta => { lastMeta = meta;
-    $('#eps').innerHTML = inS.map(x => { const k = x.tid + '|' + x.path, pr = prog[k], m = meta[x.ep.e] || {};
+    $('#eps').innerHTML = inS.map(x => { const k = x.tid + '|' + x.path, pr = prog[k] && prog[k].t ? prog[k] : null, m = meta[x.ep.e] || {};
       return `<button class="ep glass press" data-k="${esc(k)}"><div class="th">${m.still ? `<img src="${IMG}w300${m.still}" alt="" loading="lazy" decoding="async">` : ''}${pr ? `<div class="pb"><i style="width:${(pr.t / pr.d * 100).toFixed(1)}%"></i></div>` : ''}</div>
         <div class="et"><b>${x.ep.e}. ${esc(m.name || 'Episode ' + x.ep.e)}</b><span>${pr ? left(pr) : m.rt ? m.rt + 'm' : ''}${ir[x.ep.e] ? `<em class="er${pr || m.rt ? '' : ' solo'}"><b>IMDb</b>${ir[x.ep.e].toFixed(1)}</em>` : ''}</span></div>${done[k] ? CHECK : ''}</button>`; }).join('');
     $$('#eps .ep').forEach(b => {
@@ -144,7 +144,7 @@ async function titleActions(t, src){
     const meta = [t.tv ? 'Series' : 'Film', t.year].filter(Boolean).join(' · ');
     el.innerHTML = `<div class="epc glass pv"><div class="pvi"${art ? ` style="background-image:url('${art}')"` : ''}><div class="pvt"><small>${esc(meta)}</small>${d && d.logo ? `<div><img class="lg" src="${IMG}w500${d.logo}" alt="${esc(t.title)}"></div>` : `<h4>${esc(t.title)}</h4>`}</div></div><div class="epcb">
       ${d && d.overview ? `<p>${esc(d.overview)}</p>` : ''}
-      <button class="play acc glass on press" data-a="play">${PLAY}${p0 ? 'Resume' + (p0.label ? ' ' + esc(p0.label.split(' · ')[0]) : '') + ' · ' + esc(left(p0)) : 'Play'}</button>
+      <button class="play acc glass on press" data-a="play">${PLAY}${p0 ? (p0.t ? 'Resume' : 'Play') + (p0.label ? ' ' + esc(p0.label.split(' · ')[0]) : '') + (p0.t ? ' · ' + esc(left(p0)) : '') : 'Play'}</button>
       <div class="pvs">
         <button class="tab glass press" data-a="open">Details</button>
         ${p0 && !t.tv ? '<button class="tab glass press" data-a="over">Start over</button>' : ''}
@@ -204,7 +204,7 @@ async function titleActions(t, src){
 }
 // the full description of one episode, in a glass card over the page; tap anywhere or go back to close
 function epInfo(x, m, r){
-  const el = $('#epx'), pr = prog[x.tid + '|' + x.path];
+  const el = $('#epx'), pr0 = prog[x.tid + '|' + x.path], pr = pr0 && pr0.t ? pr0 : null;
   const when = m.air ? new Date(m.air + 'T12:00').toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' }) : '';
   el.innerHTML = `<div class="epc glass">${m.still ? `<img src="${IMG}w780${m.still}" alt="">` : ''}<div class="epcb">
     <small>${x.ep.s ? 'S' + x.ep.s + ' E' + x.ep.e : 'Episode ' + x.ep.e}</small><h4>${esc(m.name || 'Episode ' + x.ep.e)}</h4>
