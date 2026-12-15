@@ -32,10 +32,11 @@ jobs:
         run: |
           # the screens are the published Lumen page, so the app and the web version always match
           cp ../lumen/index.html ../lumen/manifest.json ../lumen/icon-192.png ../lumen/icon-512.png ../lumen/apple-touch-icon.png www/
+          cp -r ../lumen/css ../lumen/js www/
           sed -i 's#<head>#<head>\n<script src="capacitor.js"></script>#' www/index.html
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
-          sed -i "s/__BUILDNUM__/${GITHUB_RUN_NUMBER}/g" www/index.html
-          sed -i "s/__BUILD__/${GITHUB_RUN_NUMBER} · $(TZ=America/Chicago date '+%b %-d, %-I:%M %p')/" www/index.html
+          sed -i "s/__BUILDNUM__/${GITHUB_RUN_NUMBER}/g" www/index.html www/js/*.js
+          sed -i "s/__BUILD__/${GITHUB_RUN_NUMBER} · $(TZ=America/Chicago date '+%b %-d, %-I:%M %p')/" www/index.html www/js/*.js
           echo "{\"build\": ${GITHUB_RUN_NUMBER}}" > version.json
           npx cap add android
           ./scripts/patch-android.sh
