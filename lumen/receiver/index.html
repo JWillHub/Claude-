@@ -248,7 +248,7 @@ function applyAudio(say){
 }
 const SUBPX = { s:26, m:34, l:42, xl:50 };
 function subSize(k){ $('subT').style.fontSize = (SUBPX[k] || 34) + 'px'; }
-function toast(t){ $('toast').textContent = t; show('toastL', true); clearTimeout(toastT); toastT = setTimeout(() => show('toastL', false), 2600); }
+function toast(t, ms){ $('toast').textContent = t; show('toastL', true); clearTimeout(toastT); toastT = setTimeout(() => show('toastL', false), ms || 2600); }
 
 /* ---- the season row ---- */
 let rowKey = '', rowList = [], scrollX = -1;
@@ -340,8 +340,16 @@ function checkAudio(){
     if (vol && (vol.muted || vol.level === 0)) { toast('Cast volume is off \u00b7 turn it up with your phone\u2019s volume buttons'); return; }
     if (vol && vol.level < 0.08) toast('Cast volume is very low \u00b7 turn it up with your phone\u2019s volume buttons');
   } catch (e) {}
+  // a short sound report on the TV, so it's clear what the TV is getting
+  try {
+    const atm = pm.getAudioTracksManager(), tr = (atm && atm.getTracks && atm.getTracks()) || [];
+    const vol = ctx.getSystemVolume && ctx.getSystemVolume();
+    const bytes = typeof v.webkitAudioDecodedByteCount === 'number' ? v.webkitAudioDecodedByteCount : -1;
+    const mi = pm.getMediaInformation && pm.getMediaInformation();
+    const kind = mi && mi.contentType ? String(mi.contentType).split(';')[0] : '';
+    toast('Sound: ' + (bytes > 0 ? 'playing' : bytes === 0 ? 'none received' : 'unknown') + ' \u00b7 ' + (tr.length ? tr.length + ' audio track' + (tr.length > 1 ? 's' : '') : 'no audio tracks') + (vol ? ' \u00b7 volume ' + Math.round((vol.level || 0) * 100) + '%' + (vol.muted ? ' (muted)' : '') : '') + (kind ? ' \u00b7 ' + kind : '') + (bytes === 0 && !v.paused && v.currentTime > 2 ? ' \u00b7 trying another way\u2026' : ''), 9000);
+  } catch (e) {}
   if (typeof v.webkitAudioDecodedByteCount === 'number' && v.webkitAudioDecodedByteCount === 0 && !v.paused && v.currentTime > 2) {
-    toast('No sound \u00b7 trying another way\u2026');
     try { ctx.sendCustomMessage(NS, undefined, { type:'noaudio' }); } catch (e) {}
   }
 }

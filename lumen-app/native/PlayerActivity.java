@@ -1518,10 +1518,13 @@ public class PlayerActivity extends AppCompatActivity {
                     com.google.android.gms.cast.framework.CastSession cs = castCtx.getSessionManager().getCurrentCastSession();
                     double v = cs.getVolume() + (k == android.view.KeyEvent.KEYCODE_VOLUME_UP ? 0.05 : -0.05);
                     v = Math.max(0, Math.min(1, Math.round(v * 20) / 20.0));
+                    show("TV volume", (float) v, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
                     if (cs.isMute() && k == android.view.KeyEvent.KEYCODE_VOLUME_UP) cs.setMute(false);
                     cs.setVolume(v);
-                    show("TV volume", (float) v, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-                } catch (Exception ignored) {}
+                } catch (Exception ex) {
+                    // some TVs (VIZIO's built-in Chromecast among them) only take volume from their own remote
+                    show("Use your TV remote for volume", -1, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+                }
             }
             return true;
         }
