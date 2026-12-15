@@ -123,7 +123,7 @@ const qualOf = n => { const m = String(n).match(/2160p|1080p|720p|480p|\b4k\b/i)
 let lib = store.get(K_LIB, null) || { synced:0, items:{} };
 let prog = store.get(K_PROG, {}), done = store.get(K_DONE, {});
 const saveLib = () => store.set(K_LIB, lib);
-function saveProg(){ Object.keys(prog).sort((a, b) => prog[b].at - prog[a].at).slice(60).forEach(k => delete prog[k]); store.set(K_PROG, prog); store.set(K_DONE, done); }
+function saveProg(){ Object.keys(prog).sort((a, b) => prog[b].at - prog[a].at).slice(60).forEach(k => delete prog[k]); store.set(K_PROG, prog); store.set(K_DONE, done); if(typeof widgetSoon === 'function') widgetSoon(); }
 // An episode was watched to the end. seq: the show's episodes in order ({ key, tid, link, label }), or null for a film.
 // Continue Watching then points at the next episode, from its start, instead of falling back to an older
 // half-watched one (or dropping the show); episodes before this one that were left part-way are dropped.

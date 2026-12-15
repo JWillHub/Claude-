@@ -28,6 +28,28 @@ function drawLib(quiet){
   $$('.pt', b).forEach(x => { x.onclick = () => openTitle(x.dataset.id, $('.pf', x)); holdable(x, () => { const t = titles().find(y => String(y.id) === x.dataset.id); if(t) titleActions(t, $('.pf', x)); }); });
 }
 /* ================= watching ================= */
+/* Android home screen widget: the same list as Watching (one per show, newest first), up to four, sent to the
+   native widget whenever progress is saved. Tapping one on the home screen opens Lumen and resumes it. */
+let widgetT = 0;
+const widgetArt = new Set();
+function widgetSoon(){ if(!NATIVE) return; clearTimeout(widgetT); widgetT = setTimeout(widgetPush, 1200); }
+function widgetPush(){
+  if(!NATIVE) return;
+  const tFor = tid => titles().find(t => t.tors.includes(tid)), seen = new Set(), items = [];
+  Object.entries(prog).sort((a, c) => c[1].at - a[1].at).forEach(([k, p]) => {
+    const t = tFor(p.tid), g = t ? 't:' + t.id : 'f:' + k;
+    if(seen.has(g) || items.length >= 4) return;
+    seen.add(g);
+    const d = t && store.get(P + 'd.' + t.id, null);
+    if(t && !(d && d.backdrop) && !widgetArt.has(t.id)){ widgetArt.add(t.id); details(t).then(x => { if(x && x.backdrop) widgetSoon(); }).catch(() => {}); }
+    const art = d && d.backdrop ? IMG + 'w780' + d.backdrop : poster(p.poster || (t && t.poster), 'w342');
+    const what = (p.label || '').split(' · ')[0] || (t && t.year ? String(t.year) : '');
+    items.push({ k, title:t ? t.title : p.name || p.title || '', sub:[what, p.t ? left(p) : 'Up next'].filter(Boolean).join(' · '),
+      pct:p.d > 0 ? Math.min(1, p.t / p.d) : 0, art });
+  });
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--lc').trim();
+  callNative('RCWidget', 'update', { items, accent }).catch(() => {});
+}
 const wantArt = new Set();
 function drawWatch(){
   const b = $('#watchbody');
