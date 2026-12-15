@@ -32,6 +32,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RCPlayerPlugin.class);   // the page opens the native player through this
         registerPlugin(RCUpdatePlugin.class);   // and installs app updates through this
         registerPlugin(RCFilesPlugin.class);    // and saves backups through this
+        registerPlugin(RCWidgetPlugin.class);   // and keeps the home screen widget up to date through this
         installCrashRecorder();
         super.onCreate(savedInstanceState);
 

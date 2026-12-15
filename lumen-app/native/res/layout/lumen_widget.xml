@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumen's Continue Watching home screen widget (filled in by LumenWidget.java) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/lw_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/lumen_widget_bg" android:clipToOutline="true">
+
+    <FrameLayout android:id="@+id/lw_hero" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1">
+        <ImageView android:id="@+id/lw_img" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="centerCrop" />
+        <ImageView android:layout_width="match_parent" android:layout_height="match_parent"
+            android:scaleType="fitXY" android:src="@drawable/lumen_widget_scrim" />
+        <ImageView android:id="@+id/lw_play" android:layout_width="34dp" android:layout_height="34dp"
+            android:layout_gravity="top|end" android:layout_margin="12dp" android:src="@drawable/lumen_widget_play" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+            android:orientation="vertical" android:gravity="bottom" android:padding="14dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="CONTINUE WATCHING" android:letterSpacing="0.14" android:textSize="9.5sp"
+                android:textColor="#A6FFFFFF" android:fontFamily="sans-serif-medium" />
+            <TextView android:id="@+id/lw_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="3dp" android:maxLines="1" android:ellipsize="end" android:text="Lumen"
+                android:textColor="#FFFFFFFF" android:textSize="18sp" android:fontFamily="sans-serif-medium"
+                android:shadowColor="#80000000" android:shadowRadius="6" />
+            <TextView android:id="@+id/lw_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="1dp" android:maxLines="1" android:ellipsize="end"
+                android:text="Anything you start playing shows up here"
+                android:textColor="#CCFFFFFF" android:textSize="12sp" />
+            <ProgressBar android:id="@+id/lw_bar" style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="9dp"
+                android:max="1000" android:progress="0" android:progressDrawable="@drawable/lumen_widget_bar" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout android:id="@+id/lw_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:paddingTop="10dp" android:paddingBottom="10dp" android:visibility="gone">
+        <LinearLayout android:id="@+id/lw_t0" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" >
+            <ImageView android:id="@+id/lw_t0_img" android:layout_width="match_parent" android:layout_height="58dp"
+                android:scaleType="centerCrop" android:background="@drawable/lumen_widget_tile" android:clipToOutline="true" />
+            <ProgressBar android:id="@+id/lw_t0_bar" style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="5dp"
+                android:max="1000" android:progressDrawable="@drawable/lumen_widget_bar" />
+            <TextView android:id="@+id/lw_t0_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end"
+                android:textColor="#E6FFFFFF" android:textSize="11sp" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/lw_t1" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="10dp">
+            <ImageView android:id="@+id/lw_t1_img" android:layout_width="match_parent" android:layout_height="58dp"
+                android:scaleType="centerCrop" android:background="@drawable/lumen_widget_tile" android:clipToOutline="true" />
+            <ProgressBar android:id="@+id/lw_t1_bar" style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="5dp"
+                android:max="1000" android:progressDrawable="@drawable/lumen_widget_bar" />
+            <TextView android:id="@+id/lw_t1_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end"
+                android:textColor="#E6FFFFFF" android:textSize="11sp" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/lw_t2" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="10dp">
+            <ImageView android:id="@+id/lw_t2_img" android:layout_width="match_parent" android:layout_height="58dp"
+                android:scaleType="centerCrop" android:background="@drawable/lumen_widget_tile" android:clipToOutline="true" />
+            <ProgressBar android:id="@+id/lw_t2_bar" style="@android:style/Widget.ProgressBar.Horizontal"
+                android:layout_width="match_parent" android:layout_height="3dp" android:layout_marginTop="5dp"
+                android:max="1000" android:progressDrawable="@drawable/lumen_widget_bar" />
+            <TextView android:id="@+id/lw_t2_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:maxLines="1" android:ellipsize="end"
+                android:textColor="#E6FFFFFF" android:textSize="11sp" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

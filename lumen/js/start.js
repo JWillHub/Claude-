@@ -12,3 +12,12 @@ drawHome(); indexAll();
 if(store.get(K_RD, '') && Date.now() - lib.synced > 10 * 60e3) sync().catch(e => { if(!titles().length) $('#hint').textContent = errMsg(e); });
 document.addEventListener('visibilitychange', () => { if(!document.hidden && !pl && store.get(K_RD, '') && Date.now() - lib.synced > 30 * 60e3) sync().catch(() => {}); });
 if(!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// Home screen widget: refresh it on start and whenever Lumen goes to the background; a tap on it opens what was tapped
+if(NATIVE){
+  widgetSoon();
+  document.addEventListener('visibilitychange', () => { if(document.hidden) widgetPush(); });
+  try{
+    const C = window.Capacitor, W = (C.Plugins && C.Plugins.RCWidget) || C.registerPlugin('RCWidget');
+    W.addListener('open', e => { const k = e && e.k; setTimeout(() => { if(k && prog[k]) resume(k); else openSheet('watch'); }, 450); });
+  }catch(e){}
+}

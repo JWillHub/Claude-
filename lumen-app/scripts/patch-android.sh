@@ -7,6 +7,11 @@ mkdir -p "$SRC"
 cp native/*.java "$SRC/"
 mkdir -p android/app/src/main/res/xml
 cp native/res/xml/update_paths.xml android/app/src/main/res/xml/
+# Continue Watching home screen widget: its layout, pictures, size rules and description
+cp native/res/xml/lumen_widget_info.xml android/app/src/main/res/xml/
+mkdir -p android/app/src/main/res/layout android/app/src/main/res/values
+cp native/res/layout/*.xml android/app/src/main/res/layout/
+cp native/res/values/lumen_widget.xml android/app/src/main/res/values/
 
 # Player libraries: Media3 ExoPlayer + UI, and Jellyfin's prebuilt FFmpeg audio decoder for DTS / TrueHD
 cat >> android/app/build.gradle <<'GRADLE'
@@ -60,7 +65,12 @@ prov = ('        <provider android:name="io.github.jwillhub.lumen.UpdateFileProv
 assert '</application>' in s and '<application' in s
 cast = ('        <meta-data android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"\n'
         '            android:value="io.github.jwillhub.lumen.CastOptionsProvider" />\n')
-s = s.replace('</application>', act + prov + cast + '    </application>', 1)
+widget = ('        <receiver android:name="io.github.jwillhub.lumen.LumenWidget" android:label="Continue Watching"\n'
+          '            android:exported="true">\n'
+          '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
+          '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/lumen_widget_info" />\n'
+          '        </receiver>\n')
+s = s.replace('</application>', act + prov + cast + widget + '    </application>', 1)
 s = s.replace('<application', '<application android:largeHeap="true"', 1) if 'largeHeap' not in s else s
 # plain-http calls to the Roku on the home network (Settings, Roku)
 s = s.replace('<application', '<application android:usesCleartextTraffic="true"', 1) if 'usesCleartextTraffic' not in s else s
