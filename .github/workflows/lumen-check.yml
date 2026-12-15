@@ -1,0 +1,39 @@
+# Builds the Lumen Android app from a work branch (claude/*) to check it compiles. Publishes nothing.
+name: Lumen app check
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['lumen/**', 'lumen-app/**', '.github/workflows/lumen-check.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: lumen-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+      - name: Create the Android project (same steps as lumen-app.yml)
+        run: |
+          cp ../lumen/index.html ../lumen/manifest.json ../lumen/icon-192.png ../lumen/icon-512.png ../lumen/apple-touch-icon.png www/
+          cp -r ../lumen/css ../lumen/js www/
+          sed -i 's#<head>#<head>\n<script src="capacitor.js"></script>#' www/index.html
+          cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
+          sed -i "s/__BUILDNUM__/${GITHUB_RUN_NUMBER}/g" www/index.html www/js/*.js
+          npx cap add android
+          ./scripts/patch-android.sh
+          npx cap sync android
+      - name: Build APK (public debug key; this build is never installed)
+        working-directory: lumen-app/android
+        run: ./gradlew --no-daemon assembleDebug
