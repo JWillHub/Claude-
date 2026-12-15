@@ -45,21 +45,24 @@ test('parseName never returns an empty title', () => {
   assert.equal(parseName('1080p.mkv').title, '1080p');
 });
 
-// Names Lumen reads wrongly today. They run but don't fail the suite; when one is fixed,
-// node reports it as passing and it can move up into NAMES.
-const KNOWN_WRONG = [
-  // a release-tag word inside the title cuts the title short and loses the year
+// Regressions: names Lumen used to read wrongly.
+const FIXED = [
+  // a release-tag word inside the title used to cut it short and lose the year
   ['Friends.The.Complete.Series.1080p', show('Friends')],
   ['The.Web.2010.1080p.mkv', film('The Web', '2010')],
   ['The.Complete.Works.2019.mkv', film('The Complete Works', '2019')],
-  // a release-tag word as the title's first word stops the cut altogether
+  // a release-tag word as the title's first word used to stop the cut altogether
   ['Multi.Show.S01E01.mkv', show('Multi Show')],
   ['Extended.Family.S01E01.mkv', show('Extended Family')],
-  // multi-episode files aren't seen as TV
+  // multi-episode files used to be read as films
   ['Show.S01E01E02.mkv', show('Show')],
+  ['Show.S01E01-E02.mkv', show('Show')],
+  // tag words still end a title when there's no year
+  ['Movie.EXTENDED.1080p.mkv', film('Movie', null)],
+  ['Movie.WEB.H264.mkv', film('Movie', null)],
+  ['Movie.2019.PROPER.1080p.mkv', film('Movie', '2019')],
 ];
-for(const [name, want] of KNOWN_WRONG)
-  test(`parseName (known wrong): ${name}`, { todo:'title parser bug' }, () => assert.deepEqual(parseName(name), want));
+for(const [name, want] of FIXED) test(`parseName (fixed): ${name}`, () => assert.deepEqual(parseName(name), want));
 
 test('epOf reads SxxEyy, sXeY, SxxEyy with a space and NxNN', () => {
   assert.deepEqual(epOf('Breaking.Bad.S01E01.mkv'), { s:1, e:1 });
@@ -141,7 +144,20 @@ test('titles: a torrent with no added date does not break the entry', () => {
 
 test('titles: an empty library gives no titles', () => assert.deepEqual(titles({}), []));
 
-test('titles (known wrong): unmatched copies of one film show twice', { todo:'unmatched torrents are not grouped' }, () => {
-  const out = titles({ a:{ name:'The.Matrix.1999.1080p.mkv', m:null }, b:{ name:'The.Matrix.1999.2160p.mkv', m:null } });
-  assert.equal(out.length, 1);
+test('titles: unmatched copies of one title group together, different titles do not', () => {
+  const out = titles({
+    a:{ name:'The.Matrix.1999.1080p.mkv', added:'2026-01-01', m:null },
+    b:{ name:'The.Matrix.1999.2160p.mkv', added:'2026-03-01', m:null },
+    c:{ name:'The.Matrix.Reloaded.2003.mkv', m:null },
+    d:{ name:'Show.S01.1080p', m:null },
+    e:{ name:'Show.S02.1080p', m:null },
+  });
+  assert.equal(out.length, 3);
+  assert.deepEqual(out.find(t => t.title === 'The Matrix'), { id:'rd:a', title:'The Matrix', year:'1999', tv:false, poster:null, raw:true, tors:['a', 'b'], added:'2026-03-01' });
+  assert.deepEqual(out.find(t => t.title === 'Show').tors, ['d', 'e']);
+});
+
+test('titles: an unmatched torrent never joins a matched title', () => {
+  const out = titles({ a:{ name:'The.Matrix.1999.mkv', m:MATRIX }, b:{ name:'The.Matrix.1999.mkv', m:null } });
+  assert.equal(out.length, 2);
 });
