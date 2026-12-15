@@ -29,7 +29,7 @@ function fn(name){
   throw new Error(`function ${name} has unbalanced braces`);
 }
 
-const src = [constLine('VIDEO'), constLine('CUT'), fn('parseName'), constLine('epOf'), constLine('qualOf'),
+const src = [constLine('VIDEO'), constLine('CUT'), constLine('SOFT'), fn('parseName'), constLine('epOf'), constLine('qualOf'),
   fn('epList'), fn('titles'),
   'globalThis.lumen = { VIDEO, parseName, epOf, qualOf, epList, titles, setLib: l => { lib = l; } };'].join('\n');
 
