@@ -104,13 +104,17 @@ const errMsg = e => ({ rdnokey:'Add your Real-Debrid token in Settings.', rdbadk
   nokey:'Add your TMDB key in Settings.', badkey:'TMDB rejected the key. Check it in Settings.', blocked:'Could not reach TMDB.' })[e.message] || 'Something went wrong (' + e.message + ').';
 
 const VIDEO = /\.(mkv|mp4|m4v|avi|mov|webm|ts|wmv)$/i;
-const CUT = /\b(S\d{1,2}(E\d{1,3})?|Season\s*\d+|\d{1,2}x\d{2}|2160p|1080p|720p|480p|4k|uhd|blu ?ray|brrip|bdrip|web ?dl|webrip|web|hdtv|dvdrip|remux|x26[45]|h ?26[45]|hevc|10bit|complete|proper|repack|extended|unrated|imax|hdr|multi)\b/i;
+// CUT: tags that end a title wherever they are. SOFT: tag words that can also be part of a title
+// ("The Web", "Extended Family"), so they end it only when no year does and never as its first word.
+const CUT = /\b(S\d{1,2}(E\d{1,3})*|Season\s*\d+|\d{1,2}x\d{2}|(the )?complete series|2160p|1080p|720p|480p|4k|uhd|blu ?ray|brrip|bdrip|web ?dl|webrip|hdtv|dvdrip|remux|x26[45]|h ?26[45]|hevc|10bit)\b/i;
+const SOFT = /\b(web|complete|proper|repack|extended|unrated|imax|hdr|multi)\b/gi;
 function parseName(n){
   let t = String(n || '').replace(VIDEO, '').replace(/^\s*(\[[^\]]*\]|www\.\S+)\s*[-–]?\s*/i, '').replace(/[._]+/g, ' ').replace(/\s+/g, ' ').trim();
-  const tv = /\bS\d{1,2}(E\d{1,3})?\b|\bSeason\s*\d+|\b\d{1,2}x\d{2}\b|\bComplete Series\b/i.test(t);
+  const tv = /\bS\d{1,2}(E\d{1,3})*\b|\bSeason\s*\d+|\b\d{1,2}x\d{2}\b|\bComplete Series\b/i.test(t);
   const c = t.search(CUT); let head = c > 0 ? t.slice(0, c) : t, year = null, at = -1;
   for(const m of head.matchAll(/(?:^|[\s(\[])((?:19|20)\d{2})(?=[\s)\]]|$)/g)) if(m.index > 0){ year = m[1]; at = m.index; }
   if(at > 0) head = head.slice(0, at);
+  else for(const m of head.matchAll(SOFT)) if(m.index > 0){ head = head.slice(0, m.index); break; }
   return { title:head.replace(/[\[(][^\])]*[\])]/g, ' ').replace(/[\s\-–:(\[]+$/, '').replace(/\s+/g, ' ').trim() || t, year, tv };
 }
 const epOf = p => { const m = String(p).match(/S(\d{1,2})\s?E(\d{1,3})/i) || String(p).match(/\b(\d{1,2})x(\d{2})\b/); return m ? { s:+m[1], e:+m[2] } : null; };
@@ -158,9 +162,11 @@ function titles(){
   const at = new Map();
   Object.entries(lib.items).forEach(([tid, it]) => {
     const m = it.m || (() => { const q = parseName(it.name); return { id:'rd:' + tid, title:q.title, year:q.year || '', tv:q.tv, poster:null, raw:true }; })();
-    const t = at.get(m.id) || { ...m, tors:[], added:'' };
+    // unmatched copies of one title (same name, year and kind) group together too
+    const key = m.raw ? 'raw|' + m.title.toLowerCase() + '|' + m.year + '|' + (m.tv ? 1 : 0) : m.id;
+    const t = at.get(key) || { ...m, tors:[], added:'' };
     t.tors.push(tid); if((it.added || '') > t.added) t.added = it.added || '';
-    at.set(m.id, t);
+    at.set(key, t);
   });
   return [...at.values()];
 }
