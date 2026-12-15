@@ -26,7 +26,8 @@ const store = {
 
 // appearance: the colour of the light, and the background
 const K_THEME = P + 'theme';
-const K_ROKU = P + 'roku';
+// the Roku app was retired: forget the TV address it kept
+try{ localStorage.removeItem(P + 'roku'); }catch(e){}
 // accent: [name, on dark backgrounds, on the light background]
 const LIGHTS = [['Mono', '255,255,255', '28,28,34'], ['Charcoal', '135,138,148', '60,62,70'], ['Cyan', '80,215,255', '0,125,170'], ['Blue', '95,145,255', '30,85,215'], ['Purple', '170,130,255', '105,60,215'],
   ['Pink', '255,105,195', '195,25,130'], ['Red', '255,85,95', '205,30,45'], ['Gold', '255,205,80', '170,115,0'],
