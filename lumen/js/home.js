@@ -13,7 +13,11 @@ const safeTop = () => { const d = document.createElement('div'); d.style.cssText
 const GEN = { 'sci fi':'science fiction', 'scifi':'science fiction', 'sf':'science fiction', 'rom com':'romance', 'romcom':'romance', 'romantic':'romance',
   'doc':'documentary', 'docs':'documentary', 'animated':'animation', 'anime':'animation', 'cartoon':'animation', 'scary':'horror', 'funny':'comedy',
   'kids':'family', 'thrillers':'thriller', 'war movies':'war', 'crime drama':'crime', 'detective':'mystery', 'western':'western' };
-const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+// titles, genres and cast names are tidied once and remembered, so each letter typed doesn't redo the whole library
+const normMem = new Map();
+const norm = s => { s = String(s || ''); let n = normMem.get(s);
+  if(n === undefined){ n = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); if(normMem.size > 20000) normMem.clear(); normMem.set(s, n); }
+  return n; };
 function drawHome(){
   const all = titles(), key = store.get(K_RD, '');
   $('#hint').textContent = !key ? 'Add your Real-Debrid token in Settings to begin' : all.length ? '' : syncing ? 'Reading your library…' : 'Your library is empty';
@@ -27,17 +31,19 @@ function drawHome(){
     let h = '';
     for(let r = 0; r < reps; r++) h += list.map((t, i) => `<button class="ci" data-i="${r * carN + i}">${t.poster ? `<img src="${poster(t.poster, 'w342')}" alt="" ${Math.abs(r * carN + i - carN) > 8 && Math.abs(r * carN + i - 2 * carN) > 8 ? 'loading="lazy"' : ''}>` : `<div class="np">${esc(t.title)}</div>`}</button>`).join('');
     tr.innerHTML = h; carLoop = reps === 3;
-    $$('.ci', tr).forEach(c => c.onclick = () => {
-      const i = +c.dataset.i;
-      if(i === carMid) openTitle(carList[i % carN].id); else tr.scrollTo({ left:i * CAR_STEP, behavior:'smooth' });
-    });
-    $$('.ci', tr).forEach(c => holdable(c, () => titleActions(carList[+c.dataset.i % carN], c)));
     carMid = -1;
     requestAnimationFrame(() => { tr.scrollLeft = (carLoop ? carN : 0) * CAR_STEP; carPaint(); carGlow(); });
   }
   $('#car').style.display = list.length ? '' : 'none';
   requestAnimationFrame(carPaint);
 }
+// taps and holds on carousel posters, handled once for the whole row (it can hold three copies of the library)
+$('#ctrack').addEventListener('click', e => {
+  const c = e.target.closest('.ci'); if(!c) return;
+  const i = +c.dataset.i;
+  if(i === carMid) openTitle(carList[i % carN].id); else $('#ctrack').scrollTo({ left:i * CAR_STEP, behavior:'smooth' });
+});
+holdIn($('#ctrack'), '.ci', c => titleActions(carList[+c.dataset.i % carN], c));
 // posters grow and brighten toward the middle, and fade out evenly on both sides
 const CAR_STEP = 120 + 30;
 let carList = [], carN = 0, carLoop = false, carMid = -1, carRaf = 0, capT, carSettle;
@@ -126,7 +132,8 @@ function drawResults(){
     : `<div class="empty">${indexing ? 'Still learning your library’s cast and genres…' : `Nothing in your library matches “${esc(qi.value.trim())}”.`}</div>`;
   $$('.ri').forEach(b => b.onclick = () => { qi.blur(); openTitle(b.dataset.id, $('img', b)); });
 }
-qi.addEventListener('input', drawResults);
+let resRaf = 0;
+qi.addEventListener('input', () => { if(!resRaf) resRaf = requestAnimationFrame(() => { resRaf = 0; drawResults(); }); });
 qi.addEventListener('keydown', e => { if(e.key === 'Enter'){ qi.blur(); const f = $('.ri'); if(f && $$('.ri').length === 1) f.click(); } });
 qi.addEventListener('focus', () => document.body.classList.add('kb'));
 qi.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('kb'), 120));

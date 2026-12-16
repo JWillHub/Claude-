@@ -24,19 +24,26 @@ async function openTitle(id, src){
     <div id="tmore"></div></div>`;
   $('#tback').onclick = back;
   b.style.setProperty('--tdim', 0);
-  b.onscroll = () => { b.style.setProperty('--tdim', Math.min(.7, b.scrollTop / (innerHeight * .9)).toFixed(3)); };
+  let dimRaf = 0;   // the picture darkens as you scroll: worked out once per frame, not on every scroll event
+  b.onscroll = () => { if(!dimRaf) dimRaf = requestAnimationFrame(() => { dimRaf = 0; b.style.setProperty('--tdim', Math.min(.7, b.scrollTop / (innerHeight * .9)).toFixed(3)); }); };
   if(!el.classList.contains('open')){
     el.classList.add('open'); document.body.classList.add('tp'); coverState();
     pushLayer('title', () => { el.classList.remove('open'); document.body.classList.remove('tp'); cur = null; coverState(); document.documentElement.style.setProperty('--tamb', 'rgba(0,0,0,0)'); });
   }
   if(false){ const tg = $('#tglow'), im = new Image(); im.onload = () => { if(!cur || cur.t !== t) return; tg.style.backgroundImage = `url(${im.src})`; tg.classList.add('in'); }; im.src = poster(t.poster, 'w154'); }
-  const art = src => { const im = new Image(); im.onload = () => { if(!cur || cur.t !== t) return; const a = $('#tart'); a.style.backgroundImage = `url(${src})`; a.classList.add('in'); }; im.src = src; };
+  // src may be a list: the next one is tried if a picture won't load
+  const art = src => { const list = [].concat(src), u = list.shift(), im = new Image();
+    im.onload = () => { if(!cur || cur.t !== t) return; const a = $('#tart'); a.style.backgroundImage = `url(${u})`; a.classList.add('in'); };
+    im.onerror = () => { if(list.length && cur && cur.t === t) art(list); };
+    im.src = u; };
   // the poster fills the top at its natural shape (sharp, nothing cropped); the wide backdrop is only a fallback
   // textless key art at full quality (falls back to the normal poster); shown once, never swapped
   if(t.raw || !store.get(K_TM, '')){ if(t.poster) art(poster(t.poster, 'w780')); }
   else details(t).then(d => {
     if(!d || !cur || cur.t !== t) return;
-    if(d.art) art(IMG + 'original' + d.art); else if(t.poster) art(poster(t.poster, 'original')); else if(d.backdrop) art(IMG + 'w1280' + d.backdrop);
+    // 1280 pixels wide is as sharp as a phone or iPad screen shows here, at a fraction of the full-size file
+    const big = p => [IMG + 'w1280' + p, IMG + 'original' + p];
+    if(d.art) art(big(d.art)); else if(t.poster) art(big(t.poster)); else if(d.backdrop) art(IMG + 'w1280' + d.backdrop);
     if(d.logo){
       const lg = new Image(); lg.className = 'tlogo' + (d.logoAr && d.logoAr < 1.6 ? ' tall' : ''); lg.alt = t.title;
       lg.onload = () => { if(!cur || cur.t !== t) return; const n = $('#tname'); n.innerHTML = ''; n.appendChild(lg); requestAnimationFrame(() => lg.classList.add('in')); };
@@ -225,7 +232,7 @@ function playEp(x){
 }
 function resume(k){
   const p = prog[k]; if(!p) return;
-  const t = titles().find(x => x.tors.includes(p.tid));
+  const t = titleOfTor(p.tid);
   const path = k.slice(k.indexOf('|') + 1);
   const o = { f:{ tid:p.tid, path, link:p.link }, title:t ? t.title : p.title, id:t ? t.id : p.id, poster:t ? t.poster : p.poster, label:p.label || '' };
   const ep = epOf(path);

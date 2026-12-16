@@ -114,7 +114,7 @@ async function rtScore(tt){
   } catch(e){ return null; }
 }
 async function castInfo(o){
-  const t = titles().find(x => String(x.id) === String(o.id)); if(!t) return { art:o.poster ? IMG + 'w780' + o.poster : '' };
+  const t = titleById(o.id); if(!t) return { art:o.poster ? IMG + 'w780' + o.poster : '' };
   const d = await details(t).catch(() => null);
   const art = d && (d.art || d.backdrop) ? IMG + 'w1280' + (d.art || d.backdrop) : t.poster ? IMG + 'w780' + t.poster : '';
   let sub = t.year ? String(t.year) : '', names = {};
@@ -138,7 +138,7 @@ async function castInfo(o){
 }
 // every episode of the show for the player's All episodes row: name, small still and runtime from TMDB (cached), watched or not
 async function allEps(o){
-  const t = titles().find(x => String(x.id) === String(o.id)), list = (o.all || []).filter(y => y.ep && y.ep.s);
+  const t = titleById(o.id), list = (o.all || []).filter(y => y.ep && y.ep.s);
   if(!list.length) return null;
   const meta = {};
   if(t && t.tid){
@@ -153,7 +153,7 @@ async function allEps(o){
       name:m.name || '', still:m.still ? IMG + 'w300' + m.still : '', rt:m.rt || 0, ov:(m.ov || '').slice(0, 320), w:!!done[k] }; });
 }
 function showVeil(o){
-  const v = $('#veil'), t = titles().find(x => String(x.id) === String(o.id)), d = t && store.get(P + 'd.' + t.id, null);
+  const v = $('#veil'), t = titleById(o.id), d = t && store.get(P + 'd.' + t.id, null);
   const art = d && d.backdrop ? IMG + 'w780' + d.backdrop : o.poster ? poster(o.poster, 'w500') : '';
   $('i', v).style.backgroundImage = art ? `url('${art}')` : 'none';
   const b = v.querySelector('b, img'), lg = d && d.logo ? IMG + 'w500' + d.logo : '';
@@ -243,7 +243,7 @@ function islDraw(){
   const el = $('#isl');
   el.querySelector('b').textContent = isl.title || 'On the TV';
   el.querySelector('.bar i').style.width = (isl.durMs > 0 ? Math.min(100, isl.posMs / isl.durMs * 100) : 0) + '%';
-  const pp = el.querySelector('.pp'); pp.innerHTML = isl.playing ? ISL_PAUSE : ISL_PLAY; pp.setAttribute('aria-label', isl.playing ? 'Pause' : 'Play');
+  const pp = el.querySelector('.pp'); if(pp.dataset.on !== String(!!isl.playing)){ pp.dataset.on = String(!!isl.playing); pp.innerHTML = isl.playing ? ISL_PAUSE : ISL_PLAY; pp.setAttribute('aria-label', isl.playing ? 'Pause' : 'Play'); }
   el.classList.toggle('paused', !isl.playing);
 }
 async function islPoll(){
@@ -268,7 +268,9 @@ if(NATIVE){
     if(e.target.closest('.pp')){ e.stopPropagation(); if(!isl) return; isl.playing = !isl.playing; islHeld = Date.now(); islDraw(); callNative('RCPlayer', 'castToggle', {}).catch(() => {}); return; }
     islOpen();
   };
-  setInterval(islPoll, 1000); islPoll();
+  // every second while something is on the TV, every 5 seconds otherwise (coming back to the app checks straight away)
+  let islLast = 0;
+  setInterval(() => { if((isl && isl.on) || Date.now() - islLast >= 5000){ islLast = Date.now(); islPoll(); } }, 1000); islPoll();
   document.addEventListener('visibilitychange', () => { if(!document.hidden) islPoll(); });
 }
 if(NATIVE){ setTimeout(recoverSpot, 1500); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(recoverSpot, 1500); }); }
@@ -282,7 +284,7 @@ function fillVersion(){
   if(!newer){ const b = $('#updbtn'); b.onclick = async () => {
     b.disabled = true; b.classList.add('busy'); b.textContent = 'Checking…';
     updating = true; await checkForUpdate(); updating = false; if(latestBuild > APP_BUILD) return fillVersion();
-    b.classList.remove('busy'); b.textContent = latestBuild ? 'Up to date' : 'Couldn\'t check'; setTimeout(() => { if(b.isConnected) fillVersion(); }, 1800); };
+    b.classList.remove('busy'); b.textContent = latestBuild ? 'Up to date' : 'Couldn\'t check'; if(!latestBuild && updErr) toast('Update check failed: ' + updErr); setTimeout(() => { if(b.isConnected) fillVersion(); }, 1800); };
     return; }
   const btn = $('#updbtn'); if(!btn) return;
   btn.onclick = async () => {
@@ -295,7 +297,7 @@ function fillVersion(){
       const r = await callNative('RCUpdate', 'install', { url });
       if(r && r.needsPermission){ toast('Turn on "Allow from this source", come back, then tap Update again'); btn.textContent = 'Update to ' + latestBuild; btn.disabled = false; }
       else btn.textContent = 'Installing…';
-    }catch(e){ btn.textContent = 'Download in browser'; btn.disabled = false; btn.onclick = () => callNative('RCUpdate', 'openInBrowser', { url }).catch(() => { location.href = url; }); }
+    }catch(e){ toast(((e && e.message) || 'Update failed') + '. You can download it in the browser instead.'); btn.textContent = 'Download in browser'; btn.disabled = false; btn.onclick = () => callNative('RCUpdate', 'openInBrowser', { url }).catch(() => { location.href = url; }); }
     finally{ updating = false; btn.classList.remove('busy'); h && h.remove && h.remove(); }
   };
 }

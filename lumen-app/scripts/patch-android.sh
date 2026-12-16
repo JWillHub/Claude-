@@ -31,6 +31,11 @@ GRADLE
 cat >> android/app/build.gradle <<'GRADLE'
 
 android {
+    // each build gets its own version number, so Android treats every download as a real update
+    defaultConfig {
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName("1." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0"))
+    }
     signingConfigs {
         debug {
             storeFile file("../../debug.keystore")
@@ -41,7 +46,14 @@ android {
     }
     buildTypes {
         debug { signingConfig signingConfigs.debug }
+        // the app you install: a normal (release) build, so Android runs it at full speed. Same key, so it updates over the old one.
+        release {
+            signingConfig signingConfigs.debug
+            debuggable false
+            minifyEnabled false
+        }
     }
+    lint { checkReleaseBuilds false }
 }
 GRADLE
 

@@ -1,9 +1,9 @@
 // Lumen offline support for the app's own files only. Library data, posters and streams always come live.
 const PREFIX = 'lumen-';
-const CACHE = PREFIX + 'v1:' + self.registration.scope;
+const CACHE = PREFIX + 'v2:' + self.registration.scope;
 const ASSETS = ['./', './index.html', './css/lumen.css',
   ...['core', 'data', 'nav', 'home', 'library', 'title', 'player', 'settings', 'start'].map(n => './js/' + n + '.js'),
-  './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+  './fonts/sora-latin.woff2', './fonts/sora-latin-ext.woff2', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

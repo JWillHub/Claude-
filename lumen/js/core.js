@@ -68,6 +68,21 @@ const poster = (p, w = 'w342') => p ? IMG + w + p : '';
 const buzz = ms => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
 document.addEventListener('click', e => { if(e.target.closest('.dk,.play,.navrow,.seg button,.chip,.swc')) buzz(5); }, true);
 
+// the same press and hold for every tile in a grid or row, watched from the one container (no listeners per tile)
+function holdIn(root, sel, fn){
+  let tm = 0, sx = 0, sy = 0, el = null;
+  root.addEventListener('pointerdown', e => {
+    el = e.target.closest(sel); clearTimeout(tm); if(!el || !root.contains(el)){ el = null; return; }
+    const t = el; t._held = false; sx = e.clientX; sy = e.clientY;
+    tm = setTimeout(() => { t._held = true; setTimeout(() => { t._held = false; }, 900); buzz(12); fn(t); }, 420);
+  });
+  root.addEventListener('pointermove', e => { if(el && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 10) clearTimeout(tm); });
+  ['pointerup', 'pointercancel'].forEach(n => root.addEventListener(n, () => clearTimeout(tm)));
+  root.addEventListener('pointerout', e => { if(el && !el.contains(e.relatedTarget)) clearTimeout(tm); });
+  root.addEventListener('click', e => { const t = e.target.closest(sel); if(t && t._held){ t._held = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  root.addEventListener('contextmenu', e => { if(e.target.closest(sel)) e.preventDefault(); });
+}
+
 /* ================= Android app ================= */
 // Inside the Lumen Android app: Real-Debrid is called directly and Play opens the native player.
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
@@ -83,9 +98,10 @@ const playerPrefs = () => ({ autoSkip:!!store.get(K_PL_SKIP, false), audioLang:s
 const APP_BUILD = parseInt('__BUILDNUM__', 10) || 0;
 const REL = 'https://github.com/JWillHub/Claude-/releases/download/lumen-latest/';
 let latestBuild = 0;
+let updErr = '';   // why the last check or download failed, shown on the button's toast
 async function checkForUpdate(){
   if(!NATIVE || !APP_BUILD) return;
-  try{ const r = await fetch(REL + 'version.json?t=' + Date.now()); latestBuild = +JSON.parse(await r.text()).build || 0; }catch(e){ return; }
+  try{ const r = await fetch(REL + 'version.json?t=' + Date.now()); latestBuild = +JSON.parse(await r.text()).build || 0; updErr = ''; }catch(e){ updErr = (e && e.message) || String(e); return; }
   const d = $('.dk[data-sheet=set]'); if(d) d.classList.toggle('upd', latestBuild > APP_BUILD);
   if($('#set').classList.contains('open') && $('#appver')) fillVersion();
 }

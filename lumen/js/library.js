@@ -8,12 +8,13 @@ function drawLib(quiet){
   $('#libn').textContent = list.length ? list.length : '';
   if(kind !== 'all') list = list.filter(t => kind === 'tv' ? t.tv : !t.tv);
   list.sort(sort === 'az' ? (a, b) => a.title.localeCompare(b.title, undefined, { numeric:true })
-    : sort === 'watched' ? (a, b) => lastWatched(b) - lastWatched(a) || b.added.localeCompare(a.added)
+    : sort === 'watched' ? ((lw = new Map(list.map(t => [t, lastWatched(t)]))) => (a, b) => lw.get(b) - lw.get(a) || b.added.localeCompare(a.added))()
     : (a, b) => b.added.localeCompare(a.added));
   const SORTS = { added:'Recent', watched:'Watched', az:'A–Z' };
   const b = $('#libbody');
   const key = store.get(K_RD, '');
-  const sig = [kind, sort, list.map(t => t.id + ':' + (progOf(t) ? Math.round(progOf(t).t) : '')).join(','), key ? 1 : 0, !list.length && syncing ? 1 : 0].join('|');
+  const pr = list.map(progOf);   // each title's progress, worked out once for the check below and the tiles
+  const sig = [kind, sort, list.map((t, i) => t.id + ':' + (pr[i] ? Math.round(pr[i].t) : '')).join(','), key ? 1 : 0, !list.length && syncing ? 1 : 0].join('|');
   if(quiet && sig === libSig) return;           // nothing changed: leave the grid alone
   libSig = sig;
   b.classList.toggle('quiet', !!quiet);
@@ -21,12 +22,14 @@ function drawLib(quiet){
     <button class="sortb glass press" id="sortb"><svg class="ico" viewBox="0 0 24 24"><path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3"/></svg>${SORTS[sort]}</button></div>
     ${!key ? '<div class="empty">Add your Real-Debrid token in Settings and your library appears here.</div>'
       : !list.length ? `<div class="empty">${syncing ? 'Reading your library…' : 'Nothing here yet.'}</div>`
-      : `<div class="pg">${list.map((t, i) => { const p = progOf(t);
+      : `<div class="pg">${list.map((t, i) => { const p = pr[i];
         return `<button class="pt press" data-id="${esc(t.id)}" style="animation-delay:${Math.min(i, 15) * 20}ms"><div class="pf">${t.poster ? `<img src="${poster(t.poster)}" alt="" loading="lazy" decoding="async">` : `<div class="np">${esc(t.title)}</div>`}${p ? `<div class="pb"><i style="width:${(p.t / p.d * 100).toFixed(1)}%"></i></div>` : ''}</div></button>`; }).join('')}</div>`}`;
   $$('.seg button', b).forEach(x => x.onclick = () => { store.set(K_KIND, x.dataset.k); drawLib(); });
   $('#sortb').onclick = () => { const ks = Object.keys(SORTS); store.set(K_SORT, ks[(ks.indexOf(sort) + 1) % ks.length]); drawLib(); };
-  $$('.pt', b).forEach(x => { x.onclick = () => openTitle(x.dataset.id, $('.pf', x)); holdable(x, () => { const t = titles().find(y => String(y.id) === x.dataset.id); if(t) titleActions(t, $('.pf', x)); }); });
 }
+// taps and holds on library posters, handled once for the whole grid
+$('#libbody').addEventListener('click', e => { const x = e.target.closest('.pt'); if(x) openTitle(x.dataset.id, $('.pf', x)); });
+holdIn($('#libbody'), '.pt', x => { const t = titleById(x.dataset.id); if(t) titleActions(t, $('.pf', x)); });
 /* ================= watching ================= */
 /* Android home screen widget: the same list as Watching (one per show, newest first), up to four, sent to the
    native widget whenever progress is saved. Tapping one on the home screen opens Lumen and resumes it. */
@@ -35,7 +38,7 @@ const widgetArt = new Set();
 function widgetSoon(){ if(!NATIVE) return; clearTimeout(widgetT); widgetT = setTimeout(widgetPush, 1200); }
 function widgetPush(){
   if(!NATIVE) return;
-  const tFor = tid => titles().find(t => t.tors.includes(tid)), seen = new Set(), items = [];
+  const tFor = titleOfTor, seen = new Set(), items = [];
   Object.entries(prog).sort((a, c) => c[1].at - a[1].at).forEach(([k, p]) => {
     const t = tFor(p.tid), g = t ? 't:' + t.id : 'f:' + k;
     if(seen.has(g) || items.length >= 4) return;
@@ -53,7 +56,7 @@ function widgetPush(){
 const wantArt = new Set();
 function drawWatch(){
   const b = $('#watchbody');
-  const tFor = tid => titles().find(t => t.tors.includes(tid));
+  const tFor = titleOfTor;
   // one row per show: only the most recently played episode
   const showOf = (k, p) => { const t = tFor(p.tid); return t ? 't:' + t.id : 'f:' + k; };
   const seenShow = new Set(), inProg = [];

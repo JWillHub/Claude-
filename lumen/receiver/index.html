@@ -2,8 +2,11 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Lumen</title>
 <meta name="viewport" content="width=1280">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>/* Sora, from Lumen's own files */
+@font-face{font-family:'Sora';font-style:normal;font-weight:200 600;font-display:swap;src:url(../fonts/sora-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sora';font-style:normal;font-weight:200 600;font-display:swap;src:url(../fonts/sora-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
 <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
 <style>
 /* Lumen on the TV: what a Chromecast (or a TV with casting built in) shows while you cast from the Lumen app.
@@ -48,8 +51,8 @@ video{position:absolute;inset:0;width:100%;height:100%;background:#000;transform
 #loadS{margin-top:16px;font-size:18px;font-weight:400;color:rgba(242,242,242,.88);text-shadow:0 1px 3px rgba(0,0,0,.9)}
 #loadS:empty{display:none}
 .lline{margin:28px 0 0;width:420px;height:2px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;position:relative}
-.lline i{position:absolute;top:0;bottom:0;width:18%;background:#fff;box-shadow:0 0 8px #fff;animation:ll 1.4s ease-in-out infinite}
-@keyframes ll{from{left:-20%}to{left:100%}}
+.lline i{position:absolute;top:0;bottom:0;left:0;width:18%;will-change:transform;background:#fff;box-shadow:0 0 8px #fff;animation:ll 1.4s ease-in-out infinite}
+@keyframes ll{from{transform:translateX(-111.11%)}to{transform:translateX(555.56%)}}   /* same path as moving left from -20% to 100%, without relaying out the page */
 /* now playing */
 #np{position:absolute;left:64px;top:44px;border-radius:22px;padding:18px 24px;min-width:340px;max-width:560px}
 #npT{font-size:22px;margin-top:8px}
@@ -184,6 +187,10 @@ addEventListener('resize', fit); fit();
 document.querySelectorAll('.mark').forEach(m => { m.innerHTML = $('markT').innerHTML; m.firstChild.style.width = m.dataset.w + 'px'; });
 
 const show = (id, on) => $(id).classList.toggle('on', !!on);
+// text and sizes are only written when they change (paint runs twice a second)
+const drawn = {};
+const setT = (id, v) => { if(drawn['t' + id] !== v){ drawn['t' + id] = v; $(id).textContent = v; } };
+const setW = (id, prop, v) => { const k = prop + id; if(drawn[k] !== v){ drawn[k] = v; $(id).style[prop] = v; } };
 let info = {}, meta = {}, state = 'IDLE', loaded = false, started = false, playingSince = 0, readyT = 0, focus = -1, browsing = null, credits = false, seekUntil = 0, seekFrom = 0, toastT, npT;
 
 /* ---- what the phone tells us ---- */
@@ -191,7 +198,7 @@ function setInfo(d){
   info = d || {};
   $('pT').textContent = info.show || meta.title || '';
   const ep = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '');
-  $('pS').textContent = ep; $('npT').textContent = info.show || meta.title || ''; $('npS').textContent = ep + (ep ? ' · ' : '') + 'from your phone';
+  setT('pS', ep); $('npT').textContent = info.show || meta.title || ''; $('npS').textContent = ep + (ep ? ' · ' : '') + 'from your phone';
   $('loadT').textContent = info.show || meta.title || ''; $('loadS').textContent = ep;
   $('pO').textContent = info.ov || '';
   if (Array.isArray(info.idle) && info.idle.length) { idleList = info.idle; try { localStorage.setItem('lumen.idle', JSON.stringify(info.idle)); } catch (e) {} }
@@ -204,7 +211,7 @@ function setInfo(d){
   $('pM').innerHTML = $('loadM').innerHTML = parts.map(x => `<span>${x}</span>`).join('');
   $('pC').textContent = m.cast && m.cast.length ? 'Starring ' + m.cast.join(', ') : '';
   // a movie's year is in the line above, so the plain year line goes
-  if (movie && parts.length) { $('pS').textContent = ''; $('loadS').textContent = ''; }
+  if (movie && parts.length) { setT('pS', ''); $('loadS').textContent = ''; }
   const pl = $('pLogo');
   if (info.logo && pl.dataset.u !== info.logo) { pl.dataset.u = info.logo; pl.onload = () => pl.classList.add('on'); pl.onerror = () => pl.classList.remove('on'); pl.src = info.logo; }
   if (!info.logo) pl.classList.remove('on');
@@ -369,6 +376,7 @@ opts.disableIdleTimeout = false;
 ctx.start(opts);
 
 /* ---- drawing, a few times a second ---- */
+// what's on screen is redrawn twice a second; only the parts that changed are touched, so the TV's video never waits on the page
 function paint(){
   const st = pm.getPlayerState ? pm.getPlayerState() : 'IDLE';
   const dur = pm.getDurationSec() || 0, pos = pm.getCurrentTimeSec() || 0;
@@ -376,23 +384,27 @@ function paint(){
   const seeking = Date.now() < seekUntil && started && !credits;
   const row = browsing && (info.eps || []).length > 0 && !credits;
   document.body.classList.toggle('with-row', !!row);
-  $('rowshade').style.display = row ? '' : 'none';
+  setW('rowshade', 'display', row ? '' : 'none');
   $('row').classList.toggle('show', !!row);
   show('paused', (paused || browsing) && started && !credits);
   if (paused || browsing) show('npL', false);
-  $('pLab').textContent = browsing ? 'Browsing on your phone' : ''; $('pLab').style.display = browsing ? '' : 'none';
+  setT('pLab', browsing ? 'Browsing on your phone' : ''); setW('pLab', 'display', browsing ? '' : 'none');
   const barOn = (paused || seeking || browsing) && started && !credits;
   show('barL', barOn); document.body.classList.toggle('with-bar', barOn);
   show('seekL', false);
-  if (false) { $('seekT').textContent = fmt(pos); const d = pos - seekFrom; $('seekD').textContent = (d >= 0 ? '+' : '−') + fmt(Math.abs(d)); }
-  $('pIco').setAttribute('d', st === 'PLAYING' || st === 'BUFFERING' ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M7 4.5v15l12.5-7.5z');
-  const p = dur > 0 ? pos / dur * 100 : 0;
-  $('fill').style.width = p + '%'; $('knob').style.left = p + '%';
-  try { const b = $('v').buffered; $('buf').style.width = (b.length && dur > 0 ? Math.min(100, b.end(b.length - 1) / dur * 100) : p) + '%'; } catch (e) {}
-  $('segs').innerHTML = dur > 0 ? (info.segs || []).map(s => `<div class="seg" style="left:${s[0] / 1000 / dur * 100}%;width:${(s[1] - s[0]) / 1000 / dur * 100}%"></div>`).join('') : '';
-  $('tCur').textContent = fmt(pos); $('tRem').textContent = dur > 0 ? '−' + fmt(dur - pos) : '';
-  const now = new Date(); $('clock').textContent = clockTxt(now);
-  if (!(info.s > 0) && (info.meta || {}).year) $('pS').textContent = ''; else $('pS').textContent = info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || '');
+  const ico = st === 'PLAYING' || st === 'BUFFERING' ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M7 4.5v15l12.5-7.5z';
+  if (drawn.ico !== ico) { drawn.ico = ico; $('pIco').setAttribute('d', ico); }
+  if (barOn || drawn.barOn) {   // the bar's numbers only while it can be seen (and once more as it hides)
+    const p = dur > 0 ? pos / dur * 100 : 0;
+    setW('fill', 'width', p + '%'); setW('knob', 'left', p + '%');
+    try { const b = $('v').buffered; setW('buf', 'width', (b.length && dur > 0 ? Math.min(100, b.end(b.length - 1) / dur * 100) : p) + '%'); } catch (e) {}
+    const sg = dur > 0 ? (info.segs || []).map(s => `<div class="seg" style="left:${s[0] / 1000 / dur * 100}%;width:${(s[1] - s[0]) / 1000 / dur * 100}%"></div>`).join('') : '';
+    if (drawn.segs !== sg) { drawn.segs = sg; $('segs').innerHTML = sg; }
+    setT('tCur', fmt(pos)); setT('tRem', dur > 0 ? '−' + fmt(dur - pos) : '');
+  }
+  drawn.barOn = barOn;
+  setT('clock', clockTxt(new Date()));
+  if (!(info.s > 0) && (info.meta || {}).year) setT('pS', ''); else setT('pS', info.s > 0 ? `S${info.s} · E${info.e}${info.name ? '  —  ' + info.name : ''}` : (info.name || meta.subtitle || ''));
 }
 let idleList = [], idleI = 0, idleTimer = 0, idleFront = 'idleA';
 try { idleList = JSON.parse(localStorage.getItem('lumen.idle') || '[]'); } catch (e) {}

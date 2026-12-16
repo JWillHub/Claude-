@@ -27,7 +27,7 @@ jobs:
       - name: Create the Android project (same steps as lumen-app.yml)
         run: |
           cp ../lumen/index.html ../lumen/manifest.json ../lumen/icon-192.png ../lumen/icon-512.png ../lumen/apple-touch-icon.png www/
-          cp -r ../lumen/css ../lumen/js www/
+          cp -r ../lumen/css ../lumen/js ../lumen/fonts www/
           sed -i 's#<head>#<head>\n<script src="capacitor.js"></script>#' www/index.html
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
           sed -i "s/__BUILDNUM__/${GITHUB_RUN_NUMBER}/g" www/index.html www/js/*.js
@@ -36,4 +36,4 @@ jobs:
           npx cap sync android
       - name: Build APK (public debug key; this build is never installed)
         working-directory: lumen-app/android
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleRelease

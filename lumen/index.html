@@ -10,9 +10,7 @@
 <title>Lumen</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500;600&family=Orbitron:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/lumen.css">
 </head>
 <body>
@@ -28,8 +26,8 @@
         <rect x="-1.5" y="-26" width="3" height="87.5" rx="1.5" fill="url(#lray)" stroke="none" clip-path="url(#lgrow)"/><path d="M16 24V44A16 16 0 0 0 48 44"/><path d="M48 24V60"/><path d="M64 60V24M64 40A16 16 0 0 1 96 40V60M96 40A16 16 0 0 1 128 40V60"/>
         <path d="M144 42H180A18 18 0 1 0 174 55"/><path d="M196 60V24M196 40A16 16 0 0 1 228 40V60"/></g></svg></div>
     <div class="sw">
-      <div class="halo"></div>
-      <label class="sbar glass">
+      <div class="halo"><span class="lring"><i></i></span></div>
+      <label class="sbar glass"><span class="lring"><i></i></span>
         <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
         <input id="q" type="search" placeholder="Search your library" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <button class="clr" id="clr" aria-label="Clear"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>

@@ -1,3 +1,8 @@
+/* Sora, kept with the app (no trip to Google's servers at launch; works offline). One variable file covers weights 200 to 600. */
+@font-face{font-family:'Sora';font-style:normal;font-weight:200 600;font-display:swap;src:url(../fonts/sora-latin-ext.woff2) format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Sora';font-style:normal;font-weight:200 600;font-display:swap;src:url(../fonts/sora-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{
   color-scheme:dark;
   --bg:#000;--lc:255,255,255;--bgc:#000;--bgr:0,0,0;--text:#f2f2f2;--tr:242,242,242;--muted:rgba(var(--tr),.52);--faint:rgba(var(--tr),.3);
@@ -569,3 +574,24 @@ html.mono .acc.busy{background:#cfcfd4!important}
 html.mono .acc,html.mono .fld button.sv,html.mono .seg button.on,html.mono .chip.on,html.mono .chip.glass.on,html.mono .dkind{
   background:radial-gradient(120% 75% at 50% -10%,#fff,rgba(255,255,255,.6) 55%,rgba(255,255,255,0) 72%),linear-gradient(180deg,#f4f4f6,#c9c9cf)!important;
   box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.6),inset 0 -10px 16px rgba(150,150,160,.35),0 6px 16px rgba(0,0,0,.4),0 0 14px rgba(255,255,255,.1)!important}
+
+/* ================= lighter on the phone (Dec 2026) ================= */
+/* the light that travels round the search bar and its halo: a still picture that the graphics chip turns,
+   instead of the whole ring being repainted 60 times a second. Looks the same. */
+.sbar.glass::before,.halo::before{display:none!important}
+.lring{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;overflow:hidden;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.sbar .lring{padding:1.2px}
+.halo .lring{padding:5px}
+.lring i{position:absolute;left:50%;top:50%;width:calc(100% + 80px);aspect-ratio:1;transform:translate(-50%,-50%);will-change:transform;animation:lspin 10s linear infinite}
+.sbar .lring i{background:conic-gradient(rgba(var(--lc),.24) 0deg,rgba(var(--lc),.24) 190deg,rgba(var(--lc),.7) 275deg,rgb(var(--lc)) 312deg,rgba(var(--lc),.24) 356deg)}
+.halo .lring i{background:conic-gradient(transparent 0deg,transparent 210deg,rgba(var(--lc),.55) 285deg,rgb(var(--lc)) 314deg,transparent 356deg)}
+@keyframes lspin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.sw.busy .lring i{animation-duration:2s}
+body.launch .lring i{animation:lspin 1.3s .3s cubic-bezier(.55,0,.25,1) 1 both}
+/* nothing on the home screen moves while a page or the video covers it */
+body.covered .lring i,body.playing .lring i,body.playing .orb{animation-play-state:paused}
+/* no blur behind pieces that sit on a plain background anyway (the tab bar keeps its own) */
+.fld button.sv,.seg button.on,.chip.on,.chip.glass.on,.dkind{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* the library only draws the posters near the screen; the rest wait until you scroll to them */
+.pg .pt{content-visibility:auto;contain-intrinsic-size:auto 90px auto 160px}

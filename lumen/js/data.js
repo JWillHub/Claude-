@@ -170,8 +170,11 @@ function sync(){
   syncing.finally(() => { syncing = null; $('#sync').classList.remove('spin'); busy(); refresh(); indexAll(); }).catch(() => {});
   return syncing;
 }
-// One entry per title; a film or show with several torrents (copies, seasons) shows once
+// One entry per title; a film or show with several torrents (copies, seasons) shows once.
+// Worked out once and reused until the library changes (a sync swaps lib.items and stamps lib.synced).
 function titles(){
+  const c = titles._c;
+  if(c && c.items === lib.items && c.synced === lib.synced) return c.list.slice();
   const at = new Map();
   Object.entries(lib.items).forEach(([tid, it]) => {
     const m = it.m || (() => { const q = parseName(it.name); return { id:'rd:' + tid, title:q.title, year:q.year || '', tv:q.tv, poster:null, raw:true }; })();
@@ -181,9 +184,14 @@ function titles(){
     t.tors.push(tid); if((it.added || '') > t.added) t.added = it.added || '';
     at.set(key, t);
   });
-  return [...at.values()];
+  const list = [...at.values()], byId = new Map(), byTor = new Map();
+  list.forEach(t => { byId.set(String(t.id), t); t.tors.forEach(x => byTor.set(x, t)); });
+  titles._c = { items:lib.items, synced:lib.synced, list, byId, byTor };
+  return list.slice();
 }
-const titleById = id => titles().find(t => String(t.id) === String(id));
+const titleById = id => (titles(), titles._c.byId.get(String(id)));
+// the title a torrent belongs to
+const titleOfTor = tid => (titles(), titles._c.byTor.get(tid));
 const progOf = t => Object.values(prog).filter(p => t.tors.includes(p.tid)).sort((a, b) => b.at - a.at)[0] || null;
 const lastWatched = t => Math.max(0, ...Object.values(prog).filter(p => t.tors.includes(p.tid)).map(p => p.at),
   ...Object.entries(done).filter(([k]) => t.tors.includes(k.split('|')[0])).map(([, v]) => v));
