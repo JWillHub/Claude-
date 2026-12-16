@@ -69,39 +69,72 @@ public class RCUpdatePlugin extends Plugin {
                 File dir = new File(getContext().getCacheDir(), "updates");
                 if (!dir.exists() && !dir.mkdirs()) throw new IOException("can't make the download folder");
                 File apk = new File(dir, "lumen.apk");
-                URL u = new URL(url);
-                for (int hop = 0; hop < 6; hop++) {   // GitHub redirects to its file host
-                    c = (HttpURLConnection) u.openConnection();
-                    c.setInstanceFollowRedirects(false);
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(30000);
-                    c.setRequestProperty("User-Agent", "Lumen-Android");
-                    c.setRequestProperty("Accept", "application/octet-stream");
-                    int code = c.getResponseCode();
-                    if (code >= 300 && code < 400) { u = new URL(u, c.getHeaderField("Location")); c.disconnect(); c = null; continue; }
-                    if (code != 200) throw new IOException("HTTP " + code);
-                    break;
-                }
-                if (c == null) throw new IOException("too many redirects");
-                long total = c.getContentLengthLong(), got = 0;
+                long total = -1, got = 0;
                 int lastPct = -1;
-                try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(apk)) {
-                    byte[] buf = new byte[65536];
-                    int n;
-                    while ((n = in.read(buf)) > 0) {
-                        out.write(buf, 0, n);
-                        got += n;
-                        int pct = total > 0 ? (int) (got * 100 / total) : -1;
-                        if (pct != lastPct) {   // tell the page how far along the download is
-                            lastPct = pct;
-                            JSObject p = new JSObject();
-                            p.put("pct", pct);
-                            p.put("mb", Math.round(got / 104857.6) / 10.0);
-                            notifyListeners("progress", p);
+                // A slow or dropped connection used to end the update. Now it picks up where it stopped, up to 8 times.
+                // Each try starts from the release address again, because GitHub's file link expires after a few minutes.
+                IOException last = null;
+                for (int attempt = 0; attempt < 8; attempt++) {
+                    if (attempt > 0) { try { Thread.sleep(Math.min(8000, 1500L * attempt)); } catch (InterruptedException ie) { break; } }
+                    try {
+                        URL u = new URL(url);
+                        int code = 0;
+                        for (int hop = 0; ; hop++) {   // GitHub redirects to its file host
+                            if (hop >= 6) throw new IOException("too many redirects");
+                            c = (HttpURLConnection) u.openConnection();
+                            c.setInstanceFollowRedirects(false);
+                            c.setConnectTimeout(20000);
+                            c.setReadTimeout(60000);
+                            c.setRequestProperty("User-Agent", "Lumen-Android");
+                            c.setRequestProperty("Accept", "application/octet-stream");
+                            c.setRequestProperty("Accept-Encoding", "identity");
+                            if (got > 0) c.setRequestProperty("Range", "bytes=" + got + "-");
+                            code = c.getResponseCode();
+                            if (code >= 300 && code < 400) { u = new URL(u, c.getHeaderField("Location")); c.disconnect(); c = null; continue; }
+                            break;
                         }
+                        boolean append;
+                        if (code == 206 && got > 0) {
+                            append = true;
+                            String cr = c.getHeaderField("Content-Range");   // "bytes 1000-1999/2000"
+                            int slash = cr == null ? -1 : cr.lastIndexOf('/');
+                            if (slash > 0) { try { total = Long.parseLong(cr.substring(slash + 1).trim()); } catch (NumberFormatException ignored) {} }
+                            else if (c.getContentLengthLong() > 0) total = got + c.getContentLengthLong();
+                        } else if (code == 200) {
+                            append = false; got = 0;   // the server sent the whole file again
+                            total = c.getContentLengthLong();
+                        } else if (code == 416 && total > 0 && got >= total) {
+                            last = null; break;   // already have all of it
+                        } else {
+                            throw new IOException("HTTP " + code);
+                        }
+                        try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(apk, append)) {
+                            byte[] buf = new byte[65536];
+                            int n;
+                            while ((n = in.read(buf)) > 0) {
+                                out.write(buf, 0, n);
+                                got += n;
+                                int pct = total > 0 ? (int) (got * 100 / total) : -1;
+                                if (pct != lastPct) {   // tell the page how far along the download is
+                                    lastPct = pct;
+                                    JSObject p = new JSObject();
+                                    p.put("pct", pct);
+                                    p.put("mb", Math.round(got / 104857.6) / 10.0);
+                                    notifyListeners("progress", p);
+                                }
+                            }
+                        }
+                        if (total > 0 && got < total) throw new IOException("download was cut off");
+                        last = null;
+                        break;
+                    } catch (IOException e) {
+                        last = e;
+                    } finally {
+                        if (c != null) { c.disconnect(); c = null; }
                     }
                 }
-                if (total > 0 && got < total) throw new IOException("download was cut off");
+                if (last != null) throw last;
+                if (got == 0) throw new IOException("nothing was downloaded");
                 Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".updates", apk);
                 Intent i = new Intent(Intent.ACTION_VIEW);
                 i.setDataAndType(uri, "application/vnd.android.package-archive");
