@@ -38,12 +38,14 @@ async function openTitle(id, src){
     im.src = u; };
   // the poster fills the top at its natural shape (sharp, nothing cropped); the wide backdrop is only a fallback
   // textless key art at full quality (falls back to the normal poster); shown once, never swapped
+  const WIDE = matchMedia('(min-width:900px) and (orientation:landscape)');
   if(t.raw || !store.get(K_TM, '')){ if(t.poster) art(poster(t.poster, 'w780')); }
   else details(t).then(d => {
     if(!d || !cur || cur.t !== t) return;
     // 1280 pixels wide is as sharp as a phone or iPad screen shows here, at a fraction of the full-size file
     const big = p => [IMG + 'w1280' + p, IMG + 'original' + p];
-    if(d.art) art(big(d.art)); else if(t.poster) art(big(t.poster)); else if(d.backdrop) art(IMG + 'w1280' + d.backdrop);
+    if(WIDE.matches && d.backdrop) art(big(d.backdrop));   // landscape iPad: the wide picture fits the screen without cropping
+    else if(d.art) art(big(d.art)); else if(t.poster) art(big(t.poster)); else if(d.backdrop) art(IMG + 'w1280' + d.backdrop);
     if(d.logo){
       const lg = new Image(); lg.className = 'tlogo' + (d.logoAr && d.logoAr < 1.6 ? ' tall' : ''); lg.alt = t.title;
       lg.onload = () => { if(!cur || cur.t !== t) return; const n = $('#tname'); n.innerHTML = ''; n.appendChild(lg); requestAnimationFrame(() => lg.classList.add('in')); };

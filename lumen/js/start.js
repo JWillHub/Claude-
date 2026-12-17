@@ -21,3 +21,8 @@ if(NATIVE){
     W.addListener('open', e => { const k = e && e.k; setTimeout(() => { if(k && prog[k]) resume(k); else openSheet('watch'); }, 450); });
   }catch(e){}
 }
+// iPad and iPhone in Safari: a one-time tip for installing Lumen as a Home Screen app (full screen, its own icon)
+if(!NATIVE && IS_IOS && !navigator.standalone && Date.now() - store.get(P + 'a2hs', 0) > 14 * 864e5){
+  store.set(P + 'a2hs', Date.now());
+  setTimeout(() => { const t = $('#toast'); t.textContent = 'Tip: tap Share, then Add to Home Screen, to keep Lumen as an app'; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 7000); }, 2600);
+}
