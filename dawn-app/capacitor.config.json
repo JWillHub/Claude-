@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.jwillhub.dawn",
+  "appName": "Dawn",
+  "webDir": "www",
+  "android": { "backgroundColor": "#000000" },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}

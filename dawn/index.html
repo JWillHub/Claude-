@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Dawn</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="css/dawn.css">
+</head>
+<body>
+<div class="bg"><div class="orb a"></div><div class="orb b"></div></div>
+
+<main id="app">
+  <header class="top">
+    <div class="brand">Dawn</div>
+    <button class="round glass" id="setBtn" aria-label="Settings">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <section class="clock">
+    <div class="time" id="time">--:--</div>
+    <div class="date" id="date"></div>
+    <button class="next glass" id="next" hidden></button>
+  </section>
+
+  <section id="setup" class="setup glass" hidden></section>
+
+  <div class="listhead"><span>Alarms</span><span id="count"></span></div>
+  <section id="list"></section>
+  <div class="foot" id="foot"></div>
+</main>
+
+<button class="fab glass" id="addBtn" aria-label="New alarm">
+  <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+</button>
+
+<!-- alarm editor -->
+<div class="scrim" id="ed">
+  <div class="sheet glass">
+    <div class="grab"></div>
+    <div class="shead"><button class="txt" id="edCancel">Cancel</button><b id="edTitle">New alarm</b><button class="txt strong" id="edSave">Save</button></div>
+    <div class="wheels" id="wheels">
+      <div class="wheel" id="wH"></div><div class="colon">:</div><div class="wheel" id="wM"></div><div class="wheel ap" id="wA"></div>
+      <div class="band"></div>
+    </div>
+    <div class="inwhen" id="inWhen"></div>
+
+    <div class="field"><input id="edLabel" maxlength="40" placeholder="Label" autocomplete="off"></div>
+
+    <div class="lab">Repeat</div>
+    <div class="days" id="edDays"></div>
+    <div class="chips" id="edQuick"><button data-q="12345">Weekdays</button><button data-q="06">Weekends</button><button data-q="0123456">Every day</button><button data-q="">Once</button></div>
+
+    <div class="lab">Sound</div>
+    <div class="sounds" id="edSounds"></div>
+
+    <div class="lab">Snooze</div>
+    <div class="chips seg" id="edSnooze"></div>
+
+    <div class="opt"><div><b>Sunrise wake</b><span>Sound fades in and the screen brightens over a minute</span></div><label class="sw"><input type="checkbox" id="edFade"><i></i></label></div>
+    <div class="opt"><div><b>Vibrate</b><span>Vibrates along with the sound</span></div><label class="sw"><input type="checkbox" id="edVib"><i></i></label></div>
+    <div class="opt"><div><b>Solve to dismiss</b><span>Answer a quick sum before it stops. For heavy sleepers</span></div><label class="sw"><input type="checkbox" id="edChal"><i></i></label></div>
+
+    <div class="sheetbtns">
+      <button class="pill" id="edTest">Test it now</button>
+      <button class="pill danger" id="edDel">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="scrim" id="st">
+  <div class="sheet glass">
+    <div class="grab"></div>
+    <div class="shead"><span></span><b>Settings</b><button class="txt strong" id="stClose">Done</button></div>
+    <div class="opt"><div><b>Pause all alarms</b><span>Nothing rings until you turn this off</span></div><label class="sw"><input type="checkbox" id="stPause"><i></i></label></div>
+    <div class="opt"><div><b>24-hour time</b></div><label class="sw"><input type="checkbox" id="st24"><i></i></label></div>
+    <div class="opt"><div><b>Show seconds</b></div><label class="sw"><input type="checkbox" id="stSec"><i></i></label></div>
+    <div class="lab">Check it works</div>
+    <button class="pill wide" id="stTest">Ring a test alarm in 10 seconds</button>
+    <div class="lab">Phone settings</div>
+    <div id="stPerms"></div>
+    <div class="lab">About</div>
+    <div class="about"><span id="appver">Dawn</span><button class="pill" id="updBtn" hidden>Update</button></div>
+  </div>
+</div>
+
+<div class="toast glass" id="toast"></div>
+<script src="js/dawn.js"></script>
+</body>
+</html>

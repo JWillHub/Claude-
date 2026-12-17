@@ -1,0 +1,287 @@
+package io.github.jwillhub.dawn;
+
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import org.json.JSONObject;
+
+// Rings an alarm: plays its sound on the alarm volume (fading in for a gentle wake), vibrates, keeps the phone awake
+// and shows the alarm screen over the lock screen. Snooze and Dismiss (from the screen or the notification) end it.
+public class RingService extends Service {
+    static final String ACTION_RING = "ring", ACTION_SNOOZE = "snooze", ACTION_DISMISS = "dismiss", ACTION_PREVIEW = "preview", ACTION_STOP_PREVIEW = "stopPreview";
+    static final String STOPPED = "io.github.jwillhub.dawn.STOPPED";
+    static final int NOTE_RING = 41, NOTE_SNOOZE = 42, NOTE_MISSED = 43;
+    static final long FADE_MS = 60_000, TIMEOUT_MS = 10 * 60_000;
+
+    // what's ringing now (read by the alarm screen)
+    static volatile List<String> ringingIds = null;
+    static volatile long ringStart = 0;
+    static volatile boolean ringFade = false;
+
+    private MediaPlayer player;
+    private Vibrator vib;
+    private PowerManager.WakeLock wake;
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private Runnable fadeStep, timeout;
+    private boolean previewOnly = false;
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String a = intent == null ? null : intent.getAction();
+        if (ACTION_RING.equals(a)) {
+            List<String> ids = new ArrayList<>(Arrays.asList(intent.getStringExtra("ids").split(",")));
+            ring(ids, intent.getLongExtra("when", System.currentTimeMillis()));
+        } else if (ACTION_SNOOZE.equals(a)) {
+            snooze();
+        } else if (ACTION_DISMISS.equals(a)) {
+            dismiss(false);
+        } else if (ACTION_PREVIEW.equals(a)) {
+            preview(intent.getStringExtra("sound"));
+        } else if (ACTION_STOP_PREVIEW.equals(a)) {
+            if (previewOnly) { stopSound(); stopSelf(); }
+        } else if (ringingIds == null) {
+            stopSelf();
+        }
+        return START_NOT_STICKY;
+    }
+
+    static JSONObject first(Context c, List<String> ids) {
+        if (ids != null) for (String id : ids) { JSONObject o = AlarmStore.find(c, id); if (o != null) return o; }
+        return null;
+    }
+
+    // ---------------- ringing ----------------
+    private void ring(List<String> ids, long when) {
+        Scheduler.channels(this);
+        if (ringingIds != null) {   // a second alarm while one rings: the new one takes over
+            stopSound();
+            if (timeout != null) h.removeCallbacks(timeout);
+            if (wake != null && wake.isHeld()) try { wake.release(); } catch (Exception ignored) {}
+        }
+        previewOnly = false;
+        AlarmStore.markFired(this, ids, when);
+        ringingIds = ids;
+        ringStart = System.currentTimeMillis();
+        JSONObject al = first(this, ids);
+        if (al == null) { ringingIds = null; Scheduler.schedule(this); stopSelf(); return; }
+        ringFade = al.optBoolean("fade", true);
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(NOTE_SNOOZE);
+
+        Notification n = ringNote(al);
+        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE_RING, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        else startForeground(NOTE_RING, n);
+
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dawn:ring");
+        wake.acquire(TIMEOUT_MS + 30_000);
+
+        ensureAudible();
+        playSound(al.optString("sound", "glass"), ringFade);
+        if (al.optBoolean("vibrate", true)) vibrate();
+        timeout = () -> dismiss(true);
+        h.postDelayed(timeout, TIMEOUT_MS);
+        Scheduler.schedule(this);   // line up the next one now, in case the phone restarts while this rings
+        // when the phone is in use, the alarm shows as a banner; this opens the full screen too if Android allows it
+        try { startActivity(new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)); } catch (Exception ignored) {}
+    }
+
+    private Notification ringNote(JSONObject al) {
+        String label = al.optString("label", "").trim();
+        String title = AlarmStore.fmtHM(this, al.optInt("h"), al.optInt("m"), true);
+        Intent screen = new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+        PendingIntent full = PendingIntent.getActivity(this, 10, screen, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent snz = PendingIntent.getService(this, 11, new Intent(this, RingService.class).setAction(ACTION_SNOOZE), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent dis = PendingIntent.getService(this, 12, new Intent(this, RingService.class).setAction(ACTION_DISMISS), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, Scheduler.CH_RING) : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.dawn_note)
+            .setContentTitle(label.isEmpty() ? "Alarm" : label)
+            .setContentText(title)
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setPriority(Notification.PRIORITY_MAX)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setColor(0xFFFFFFFF)
+            .setFullScreenIntent(full, true)
+            .setContentIntent(full)
+            .addAction(new Notification.Action.Builder(null, "Snooze " + al.optInt("snooze", 9) + " min", snz).build());
+        // with "solve to dismiss" on, Dismiss opens the alarm screen so the problem still has to be solved
+        if (al.optBoolean("challenge", false)) b.addAction(new Notification.Action.Builder(null, "Dismiss", full).build());
+        else b.addAction(new Notification.Action.Builder(null, "Dismiss", dis).build());
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        return b.build();
+    }
+
+    // An alarm on a muted alarm volume wakes nobody: bring it up to a low-middle level for this ring
+    private void ensureAudible() {
+        try {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            if (am.getStreamVolume(AudioManager.STREAM_ALARM) < Math.max(1, max / 5)) am.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, max * 2 / 5), 0);
+        } catch (Exception ignored) {}
+    }
+
+    static Uri soundUri(Context c, String sound) {
+        if ("phone".equals(sound)) {
+            Uri u = RingtoneManager.getActualDefaultRingtoneUri(c, RingtoneManager.TYPE_ALARM);
+            if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (u != null) return u;
+            sound = "glass";
+        }
+        int res;
+        switch (sound == null ? "" : sound) {
+            case "pulse": res = R.raw.dawn_pulse; break;
+            case "rise": res = R.raw.dawn_rise; break;
+            case "beacon": res = R.raw.dawn_beacon; break;
+            case "orbit": res = R.raw.dawn_orbit; break;
+            default: res = R.raw.dawn_glass;
+        }
+        return Uri.parse("android.resource://" + c.getPackageName() + "/" + res);
+    }
+
+    private void playSound(String sound, boolean fade) {
+        stopSound();
+        try {
+            player = new MediaPlayer();
+            player.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            try { player.setDataSource(this, soundUri(this, sound)); }
+            catch (Exception bad) { player.reset(); player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()); player.setDataSource(this, soundUri(this, "glass")); }
+            player.setLooping(true);
+            player.prepare();
+            final float startVol = fade ? 0.04f : 1f;
+            player.setVolume(startVol, startVol);
+            player.start();
+            if (fade) {
+                final long t0 = System.currentTimeMillis();
+                fadeStep = new Runnable() {
+                    @Override public void run() {
+                        if (player == null) return;
+                        float p = Math.min(1f, (System.currentTimeMillis() - t0) / (float) FADE_MS);
+                        float v = startVol + (1f - startVol) * p * p;   // slow at first, then fuller
+                        try { player.setVolume(v, v); } catch (Exception ignored) {}
+                        if (p < 1f) h.postDelayed(this, 250);
+                    }
+                };
+                h.post(fadeStep);
+            }
+        } catch (Exception e) {
+            // last resort: the phone's own alarm tone through the system
+            try {
+                android.media.Ringtone r = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
+                if (r != null) { r.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()); r.play(); fallback = r; }
+            } catch (Exception ignored) {}
+        }
+    }
+    private android.media.Ringtone fallback;
+
+    private void vibrate() {
+        try {
+            vib = Build.VERSION.SDK_INT >= 31 ? ((VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
+                : (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            long[] pattern = { 0, 700, 600, 700, 600, 1200, 1400 };
+            AudioAttributes aa = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build();
+            vib.vibrate(VibrationEffect.createWaveform(pattern, 1), aa);
+        } catch (Exception ignored) {}
+    }
+
+    private void stopSound() {
+        if (fadeStep != null) h.removeCallbacks(fadeStep);
+        if (player != null) { try { player.stop(); } catch (Exception ignored) {} try { player.release(); } catch (Exception ignored) {} player = null; }
+        if (fallback != null) { try { fallback.stop(); } catch (Exception ignored) {} fallback = null; }
+        if (vib != null) { try { vib.cancel(); } catch (Exception ignored) {} vib = null; }
+    }
+
+    private void finishRing() {
+        stopSound();
+        if (timeout != null) h.removeCallbacks(timeout);
+        ringingIds = null;
+        if (wake != null && wake.isHeld()) try { wake.release(); } catch (Exception ignored) {}
+        sendBroadcast(new Intent(STOPPED).setPackage(getPackageName()));
+        Scheduler.schedule(this);
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true);
+        stopSelf();
+    }
+
+    private void snooze() {
+        List<String> ids = ringingIds;
+        if (ids == null) { stopSelf(); return; }
+        JSONObject al = first(this, ids);
+        int mins = al == null ? 9 : Math.max(1, al.optInt("snooze", 9));
+        long until = System.currentTimeMillis() / 60_000 * 60_000 + mins * 60_000L;   // on the minute, like a clock
+        if (until - System.currentTimeMillis() < (mins - 1) * 60_000L) until += 60_000;
+        AlarmStore.snooze(this, ids, until);
+        finishRing();
+        // a quiet notification with the snooze time and a way to turn it off before it rings again
+        Intent off = new Intent(this, AlarmReceiver.class).setAction(AlarmReceiver.ACTION_CANCEL_SNOOZE).putExtra("ids", String.join(",", ids));
+        PendingIntent offPi = PendingIntent.getBroadcast(this, 13, off, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent open = PendingIntent.getActivity(this, 14, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        String label = al == null ? "" : al.optString("label", "").trim();
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, Scheduler.CH_INFO) : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.dawn_note).setContentTitle("Snoozed until " + AlarmStore.fmtTime(this, until))
+            .setContentText(label.isEmpty() ? "Alarm" : label).setOngoing(true).setColor(0xFFFFFFFF)
+            .setContentIntent(open).addAction(new Notification.Action.Builder(null, "Turn off", offPi).build());
+        try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTE_SNOOZE, b.build()); } catch (Exception ignored) {}
+    }
+
+    private void dismiss(boolean timedOut) {
+        List<String> ids = ringingIds;
+        if (ids == null) { stopSelf(); return; }
+        JSONObject al = first(this, ids);
+        AlarmStore.dismiss(this, ids);
+        finishRing();
+        if (timedOut) {   // nobody stopped it in 10 minutes: leave a note so it isn't a mystery
+            String label = al == null ? "" : al.optString("label", "").trim();
+            Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, Scheduler.CH_INFO) : new Notification.Builder(this);
+            b.setSmallIcon(R.drawable.dawn_note).setContentTitle("Missed alarm")
+                .setContentText((al == null ? "" : AlarmStore.fmtHM(this, al.optInt("h"), al.optInt("m"), true)) + (label.isEmpty() ? "" : " · " + label)
+                    + " rang for 10 minutes and stopped")
+                .setColor(0xFFFFFFFF).setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(this, 15, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTE_MISSED, b.build()); } catch (Exception ignored) {}
+        }
+    }
+
+    // ---------------- sound preview from the editor ----------------
+    private void preview(String sound) {
+        if (ringingIds != null) return;
+        Scheduler.channels(this);
+        previewOnly = true;
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, Scheduler.CH_INFO) : new Notification.Builder(this);
+        b.setSmallIcon(R.drawable.dawn_note).setContentTitle("Playing a sound preview");
+        if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE_RING, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        else startForeground(NOTE_RING, b.build());
+        playSound(sound, false);
+        h.postDelayed(() -> { if (previewOnly && ringingIds == null) { stopSound(); if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); } }, 6000);
+    }
+
+    @Override
+    public void onDestroy() {
+        stopSound();
+        h.removeCallbacksAndMessages(null);
+        if (wake != null && wake.isHeld()) try { wake.release(); } catch (Exception ignored) {}
+        super.onDestroy();
+    }
+}

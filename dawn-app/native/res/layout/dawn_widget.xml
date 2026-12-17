@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dawn's home screen widget (filled in by DawnWidget.java): the next alarm, and an On / Off switch for all alarms -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dw_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="@drawable/dawn_widget_bg" android:paddingStart="20dp" android:paddingEnd="16dp"
+    android:paddingTop="12dp" android:paddingBottom="12dp">
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:orientation="vertical">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="NEXT ALARM" android:letterSpacing="0.16" android:textSize="9.5sp"
+            android:textColor="#80FFFFFF" android:fontFamily="sans-serif-medium" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="bottom">
+            <TextView android:id="@+id/dw_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="7:00" android:textSize="40sp" android:textColor="#FFFFFFFF" android:includeFontPadding="false"
+                android:fontFamily="sans-serif-thin" android:shadowColor="#59FFFFFF" android:shadowRadius="14" />
+            <TextView android:id="@+id/dw_ampm" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="5dp" android:layout_marginBottom="5dp" android:text="AM"
+                android:textSize="12sp" android:textColor="#99FFFFFF" android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+        <TextView android:id="@+id/dw_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:maxLines="1" android:ellipsize="end" android:text="Tomorrow"
+            android:textSize="12sp" android:textColor="#A6FFFFFF" android:fontFamily="sans-serif-light" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/dw_toggle" android:layout_width="58dp" android:layout_height="34dp"
+        android:gravity="center" android:text="On" android:textSize="13sp" android:textColor="#FF000000"
+        android:fontFamily="sans-serif-medium" android:background="@drawable/dawn_pill_on" />
+</LinearLayout>
