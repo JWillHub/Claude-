@@ -36,20 +36,85 @@ async function play(o, fresh){
   if(pl !== me) return;
   me.link = link; me.s = s;
   const start = prog[key] && prog[key].t > 20 ? prog[key].t : 0;
+  me.start = start;
   const vlc = vlcLink(s.url, full, start);
   $('#pvlc').href = vlc;
-  $('#pvlc').onclick = () => { saveNow(); };
+  $('#pvlc').onclick = e => { if(IS_IOS){ e.preventDefault(); toVLC(me); } else saveNow(); };
   if((IS_ANDROID || IS_IOS) && (store.get(K_VLC, false) || needsVLC(s.name))){
+    if(IS_IOS){ askVLC(me, needsVLC(s.name) ? 'This file plays best in VLC.' : 'Lumen is set to open videos in VLC.', true); return; }
     $('#pmsg').innerHTML = `Opening in VLC${start ? ' at ' + clock(start) : ''}…<br><small style="font-size:12px">${esc(s.name || '')}</small>`;
     location.href = vlc; return;
   }
+  startHere(me);
+}
+// Safari can't open MKV, AVI or WMV files at all, so on iPad and iPhone those go straight to Real-Debrid's converted stream
+const noSafari = n => IS_IOS && /\.(mkv|avi|wmv)$/i.test(n || '');
+const DEV = /iPhone/.test(navigator.userAgent) ? 'iPhone' : 'iPad';
+async function startHere(me){
+  const s = me.s;
   const hlsOk = !!v.canPlayType('application/vnd.apple.mpegurl');
-  me.srcs = (isDirect(s.name) || isH264(s.name)) ? [s.url] : [];
+  me.srcs = (isDirect(s.name) || (isH264(s.name) && !noSafari(s.name))) ? [s.url] : [];
   me.tried = new Set();
-  if(!me.srcs.length){ const tc = await transcode(s); if(pl !== me) return; me.srcs = [hlsOk ? tc.hls : null, tc.mp4, s.url].filter(Boolean); }
-  me.start = start;
+  if(!me.srcs.length){
+    if(IS_IOS){ $('#pmsg').style.display = ''; $('#pmsg').innerHTML = `<div class="dots"></div><br>Getting a version your ${DEV} can play<br><small style="font-size:12px">${esc(s.name || '')}</small>`; }
+    const tc = await transcode(s); if(pl !== me) return;
+    me.srcs = [hlsOk ? tc.hls : null, tc.mp4, s.url].filter(Boolean);
+  }
   nextSrc();
 }
+
+/* iPad and iPhone: VLC there starts from the beginning and can't tell Lumen where you stopped,
+   so Lumen asks before it goes, says so if VLC didn't open, and asks again when you come back */
+const VLC_STORE = 'https://apps.apple.com/app/vlc-media-player/id650377962';
+function pcard(title, text, btns){
+  const c = $('#pcard');
+  if(!title){ c.classList.remove('show'); c.innerHTML = ''; return; }
+  c.innerHTML = `<div class="pc glass"><b>${esc(title)}</b>${text ? `<p>${esc(text)}</p>` : ''}<div class="pr">${btns.map((b, i) =>
+    b.href ? `<a class="pill glass press${i ? '' : ' on'}" data-i="${i}" href="${esc(b.href)}" target="_blank" rel="noopener">${esc(b.label)}</a>`
+           : `<button class="pill glass press${i ? '' : ' on'}" data-i="${i}">${esc(b.label)}</button>`).join('')}</div></div>`;
+  c.querySelectorAll('[data-i]').forEach(el => el.addEventListener('click', e => { const b = btns[+el.dataset.i]; if(b.go){ e.preventDefault(); b.go(); } }));
+  c.classList.add('show'); $('#pmsg').style.display = 'none';
+}
+const resumeNote = at => at > 20 ? ` VLC starts from the beginning, and you were at ${clock(at)}.` : '';
+const here = me => v.currentTime > 1 ? v.currentTime : (me.start || 0);
+function askVLC(me, why, canTry){
+  pcard('Open in VLC?', why + resumeNote(here(me)), [
+    { label:'Open in VLC', go:() => toVLC(me) },
+    canTry ? { label:'Try here', go:() => tryHere(me) } : { label:'Close', go:() => { pcard(); back(); } }]);
+}
+function toVLC(me){
+  if(pl !== me || !me.s) return;
+  saveNow();
+  const at = here(me);
+  pcard(); v.pause();
+  me.vlc = { at, left:false };
+  location.href = vlcLink(me.s.url, me.full, at);
+  setTimeout(() => {
+    if(pl !== me || !me.vlc || me.vlc.left || document.hidden) return;
+    me.vlc = null;
+    pcard("VLC didn't open", `It may not be installed on this ${DEV}.`, [
+      { label:'Get VLC', href:VLC_STORE },
+      me.failed ? { label:'Close', go:() => { pcard(); back(); } } : { label:'Try here', go:() => tryHere(me) }]);
+  }, 3000);
+}
+function tryHere(me){
+  if(pl !== me) return;
+  pcard(); me.vlc = null;
+  $('#pmsg').style.display = ''; $('#pmsg').innerHTML = '<div class="dots"></div><br>Getting the stream';
+  startHere(me);
+}
+document.addEventListener('visibilitychange', () => {
+  const me = pl; if(!IS_IOS || !me || !me.vlc) return;
+  if(document.hidden){ me.vlc.left = true; pcard(); return; }
+  if(!me.vlc.left) return;
+  const at = me.vlc.at; me.vlc = null;
+  pcard('Back from VLC', me.full, [
+    { label:'Finished it', go:() => {
+      pcard(); me.finished = true;
+      finishEp(me.key, webSeq(me), (v.duration && isFinite(v.duration)) ? v.duration : ((prog[me.key] && prog[me.key].d) || 0), me);
+      saveProg(); toast('Marked as watched'); back(); } },
+    { label:at > 20 ? 'Keep ' + clock(at) : 'Not finished', go:() => { pcard(); back(); } }]);
+});
 async function nextSrc(why){
   const me = pl; if(!me || me.busy) return; me.busy = true;
   if(!me.srcs.length && me.s && !me.s.tc){ const tc = await transcode(me.s); [v.canPlayType('application/vnd.apple.mpegurl') ? tc.hls : null, tc.mp4].filter(x => x && !me.tried.has(x)).forEach(x => me.srcs.push(x)); }
@@ -58,8 +123,9 @@ async function nextSrc(why){
   if(!src){
     me.busy = false;
     if(!me.retried && Date.now() - me.s.at > 10000){ me.retried = true; delete linkMem[me.link]; return play(me, true); }   // link may have expired
+    if(IS_IOS){ me.failed = true; askVLC(me, why || "This file can't play here.", false); return; }
     $('#pmsg').style.display = ''; $('#pmsg').innerHTML = esc(why || "This file can't play here.") + '<br><br>Tap VLC at the top to open it there.';
-    if(IS_ANDROID || IS_IOS){ saveNow(); location.href = vlcLink(me.s.url, me.full, v.currentTime || me.start); }
+    if(IS_ANDROID){ saveNow(); location.href = vlcLink(me.s.url, me.full, v.currentTime || me.start); }
     return;
   }
   me.tried.add(src);
@@ -93,6 +159,8 @@ addEventListener('pagehide', saveNow);
 document.addEventListener('visibilitychange', () => { if(document.hidden) saveNow(); });
 function stopPlayer(keepLayer){
   saveNow(); v.pause(); v.removeAttribute('src'); v.load();
+  if(pl) pl.vlc = null;
+  pcard();
   pl = null; document.body.classList.remove('playing');
   if(!keepLayer){ refresh(); }
 }

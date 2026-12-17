@@ -270,6 +270,15 @@ body.playing #player{display:block}
 .pmsg .dots{display:inline-block;width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(var(--lc),.2);border-top-color:rgb(var(--lc));animation:spin 1s linear infinite;margin-bottom:14px}
 .pnext{position:absolute;right:16px;bottom:calc(var(--sb) + 80px);z-index:2;height:46px;padding:0 20px;border-radius:999px;font-size:13px;display:none}
 .pnext.show{display:block}
+/* iPad and iPhone: a small card over the player (open in VLC, VLC didn't open, back from VLC). Pills size to their words and wrap to a new row rather than squeeze them. */
+.pcard{position:absolute;inset:0;z-index:4;display:none;place-items:center;padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 20px);background:rgba(0,0,0,.6)}
+.pcard.show{display:grid}
+.pcard .pc{width:min(400px,100%);border-radius:24px;padding:24px 20px 20px;text-align:center;background:rgba(var(--bgr),.88)}
+.pcard b{display:block;font-weight:400;font-size:17px;margin-bottom:8px}
+.pcard p{margin:0 0 20px;font-size:13.5px;font-weight:300;line-height:1.6;color:var(--muted)}
+.pcard .pr{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.pcard .pill{flex:1 0 auto;min-width:max-content;display:inline-grid;place-items:center;height:46px;padding:0 22px;border-radius:999px;
+  font-size:13.5px;letter-spacing:.02em;white-space:nowrap;text-decoration:none;color:var(--text)}
 
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(var(--sb) + 92px);transform:translate(-50%,20px);z-index:60;padding:12px 20px;border-radius:999px;font-size:13px;font-weight:300;
