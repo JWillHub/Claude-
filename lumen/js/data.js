@@ -89,9 +89,11 @@ const RD_API = NATIVE ? 'https://api.real-debrid.com/rest/1.0' : 'https://rc-rel
 async function rd(path, opt = {}){
   const key = store.get(K_RD, ''); if(!key) throw new Error('rdnokey');
   const u = new URL(RD_API + path); Object.entries(opt.q || {}).forEach(([k, v]) => u.searchParams.set(k, v));
-  u.searchParams.set('auth_token', key);
+  // the app calls Real-Debrid directly with the token in the address; in a browser the relay that is live only reads
+  // the token from the Authorization header (it answers 401 "No token" otherwise), so send it there
   const init = {};
-  if(opt.form){ init.method = 'POST'; init.body = new URLSearchParams(opt.form).toString(); init.headers = { 'Content-Type':'application/x-www-form-urlencoded' }; }
+  if(NATIVE) u.searchParams.set('auth_token', key); else init.headers = { Authorization:'Bearer ' + key };
+  if(opt.form){ init.method = 'POST'; init.body = new URLSearchParams(opt.form).toString(); init.headers = { ...(init.headers || {}), 'Content-Type':'application/x-www-form-urlencoded' }; }
   let r; try{ r = await fetch(u, init); }catch(e){ throw new Error('rdblocked'); }
   if(r.status === 401) throw new Error('rdbadkey');
   if(r.status === 403) throw new Error('rddenied');
