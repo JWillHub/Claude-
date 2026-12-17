@@ -42,8 +42,6 @@ const FONTS = [
   ['sora', 'Sora', "'Sora'"], ['outfit', 'Outfit', "'Outfit'"], ['grotesk', 'Grotesk', "'Space Grotesk'"],
   ['mono', 'Mono', "'JetBrains Mono'"], ['orbitron', 'Orbitron', "'Orbitron'"], ['system', 'Phone', 'system-ui'],
 ];
-const WEIGHTS = [[200, 'Thin'], [300, 'Light'], [400, 'Regular'], [600, 'Bold']];
-const SIZES = [[0.82, 'Small'], [1, 'Medium'], [1.16, 'Large']];
 const ACCENTS = [
   ['white', 'White', '255,255,255'], ['ice', 'Ice', '196,228,255'], ['sky', 'Sky', '108,178,255'], ['mint', 'Mint', '112,232,186'],
   ['amber', 'Amber', '255,188,96'], ['rose', 'Rose', '255,138,172'], ['violet', 'Violet', '176,150,255'], ['red', 'Red', '255,92,92'],
@@ -144,6 +142,7 @@ function tick(){
   const d = new Date(), f = fmt(d.getHours(), d.getMinutes());
   $('time').innerHTML = f.t + (set().sec ? '<span class="s">' + pad(d.getSeconds()) + '</span>' : '') + (f.ap ? '<span class="ap">' + f.ap + '</span>' : '');
   $('date').textContent = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  $('date').hidden = !!set().hideDate;
   if (d.getSeconds() === 0) renderNext();
 }
 
@@ -241,7 +240,7 @@ function renderSetup(){
 }
 $('setupPill').onclick = () => { renderSetup(); open('su'); };
 $('stSu').onclick = () => { renderSetup(); open('su'); };
-$('suClose').onclick = () => close('su');
+
 
 // ---------- editor ----------
 let ed = null;
@@ -351,20 +350,22 @@ function stopPlaying(){ if (playing){ playing = null; api.stopPreview(); } }
 
 // ---------- settings ----------
 $('setBtn').onclick = () => {
-  $('stPause').checked = !!set().paused; $('st24').checked = s24(); $('stSec').checked = !!set().sec;
+  $('stPause').checked = !!set().paused; $('st24').checked = s24(); $('stSec').checked = !!set().sec; $('stDate').checked = !!set().hideDate;
   renderSetup(); fillVersion(); apSub(); open('st');
 };
-$('stClose').onclick = () => close('st');
+$('stDate').onchange = e => { change(api.setSettings({ hideDate: e.target.checked })); };
 $('stPause').onchange = e => change(api.setSettings({ paused: e.target.checked }), e.target.checked ? 'All alarms paused' : 'Alarms are back on');
 $('st24').onchange = e => change(api.setSettings({ s24: e.target.checked }));
 $('stSec').onchange = e => change(api.setSettings({ sec: e.target.checked }));
-$('stTest').onclick = () => { close('st'); change(api.test({ label: 'Test alarm', sound: 'glass', fade: false, vibrate: true, snooze: 9 }), NATIVE ? 'Test rings in 10 seconds. Lock the phone to see it' : ''); };
+$('stTest').onclick = () => { closePages(); change(api.test({ label: 'Test alarm', sound: 'glass', fade: false, vibrate: true, snooze: 9 }), NATIVE ? 'Test rings in 10 seconds. Lock the phone to see it' : ''); };
 
 // ---------- sheets ----------
 function open(id){ $(id).classList.add('open'); }
 function close(id){ $(id).classList.remove('open'); }
-const SHEETS = ['ap', 'su', 'calm', 'ed', 'st'];   // top-most first
-SHEETS.forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)){ stopPlaying(); close(id); } }));
+const SHEETS = ['ap', 'su', 'calm', 'ed', 'st'];   // top-most first; ap, su and st are full pages, the rest slide up
+['calm', 'ed'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)){ stopPlaying(); close(id); } }));
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => close(b.dataset.back));
+function closePages(){ ['ap', 'su', 'st'].forEach(close); }
 $('addBtn').onclick = () => openEditor();
 window.rcBack = () => {   // Android's back: close the top sheet first
   for (const id of SHEETS) if ($(id).classList.contains('open')){ stopPlaying(); close(id); return true; }
@@ -383,7 +384,7 @@ function applyLook(L){
   const r = document.documentElement.style, a = pick(ACCENTS, L.accent), b = pick(BGS, L.bg), f = pick(FONTS, L.font);
   r.setProperty('--ac', a[2]);
   r.setProperty('--bg', b[2]); r.setProperty('--orb1', b[3]); r.setProperty('--orb2', b[4]);
-  r.setProperty('--font', f[2] + ",'Sora',system-ui,-apple-system,Roboto,sans-serif");
+  r.setProperty('--cf', f[2] + ",'Sora',system-ui,-apple-system,Roboto,sans-serif");
   r.setProperty('--cw', L.weight); r.setProperty('--cs', L.size);
   r.setProperty('--glow', L.glow ? (L.accent === 'white' ? .18 : .32) : 0);
   r.setProperty('--clk', L.tint ? 'color-mix(in srgb, rgb(' + a[2] + ') 70%, #fff)' : '#f2f2f2');
@@ -392,12 +393,18 @@ function applyLook(L){
   try { localStorage.setItem(LOOKKEY, JSON.stringify(L)); } catch(e){}
 }
 try { const c = JSON.parse(localStorage.getItem(LOOKKEY)); if (c) applyLook(Object.assign({}, LOOK0, c)); } catch(e){}
-function setLook(k, v){
+function setLook(k, v, quiet){
   const L = look(); L[k] = v; applyLook(L);
   S.settings = Object.assign({}, set(), { ['look_' + k]: v });
+  if (quiet) return;   // while a slider is moving: show it, save when it's let go
   drawAppearance();
   api.setSettings({ ['look_' + k]: v }).then(st => { S = st; }).catch(() => {});
 }
+const fillP = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
+[['apWeight', 'weight'], ['apSize', 'size']].forEach(([id, k]) => {
+  $(id).oninput = e => { fillP(e.target); setLook(k, +e.target.value, true); };
+  $(id).onchange = e => setLook(k, +e.target.value);
+});
 function apSub(){ const L = look(); $('stApSub').textContent = pick(FONTS, L.font)[1] + ' · ' + pick(ACCENTS, L.accent)[1] + ' on ' + pick(BGS, L.bg)[1].toLowerCase(); }
 function seg(el, list, cur, fn){
   el.innerHTML = '';
@@ -412,8 +419,9 @@ function drawAppearance(){
     b.innerHTML = '<b style="font-family:' + fam + ',system-ui">7:30</b><span>' + name + '</span>';
     b.onclick = () => setLook('font', k); fe.appendChild(b);
   });
-  seg($('apWeight'), WEIGHTS, +L.weight, v => setLook('weight', v));
-  seg($('apSize'), SIZES, +L.size, v => setLook('size', v));
+  $('apWeight').value = L.weight; fillP($('apWeight'));
+  $('apSize').value = L.size; fillP($('apSize'));
+  $('pvDate').textContent = set().hideDate ? '' : d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const sw = (el, list, cur, key, color) => {
     el.innerHTML = '';
     list.forEach(x => { const b = document.createElement('button'); b.className = x[0] === cur ? 'on' : ''; b.innerHTML = '<i style="background:' + color(x) + '"></i>' + x[1]; b.onclick = () => setLook(key, x[0]); el.appendChild(b); });
@@ -427,7 +435,6 @@ $('apTint').onchange = e => setLook('tint', e.target.checked);
 $('apGlow').onchange = e => setLook('glow', e.target.checked);
 $('apOrbs').onchange = e => setLook('orbs', e.target.checked);
 $('stAp').onclick = () => { drawAppearance(); open('ap'); };
-$('apClose').onclick = () => close('ap');
 $('apReset').onclick = () => {
   const x = {}; Object.keys(LOOK0).forEach(k => x['look_' + k] = LOOK0[k]);
   S.settings = Object.assign({}, set(), x); applyLook(LOOK0); drawAppearance();
@@ -448,9 +455,8 @@ function calmWhen(){
 }
 function renderCalm(){
   const on = calmOn(), c = calm(), pr = calmPrefs(), name = k => pick(CALMS, k)[1];
-  $('calmCard').classList.toggle('on', on);
-  $('calmSub').textContent = on ? name(c.kind) + ' · ' + calmWhen().replace('Plays until you stop it', 'playing') : 'Rain, thunderstorm, brown noise and more';
-  const t = $('calmToggle'); t.innerHTML = on ? ICON_STOP : ICON_PLAY; t.classList.toggle('on', on); t.setAttribute('aria-label', on ? 'Stop' : 'Play ' + name(pr.kind));
+  $('calmBtn').classList.toggle('on', on);
+  $('calmName').hidden = !on; $('calmName').textContent = on ? name(c.kind) : '';
   if (!$('calm').classList.contains('open')) return;
   $('calmNowT').textContent = on ? name(c.kind) : 'Nothing playing';
   $('calmNowS').textContent = on ? calmWhen() : 'Tap a sound, or play ' + name(pr.kind).toLowerCase() + ' again';
@@ -475,8 +481,7 @@ async function calmPlay(kind){
 async function calmStop(){ await change(api.calmStop()); S.calm = { kind: null }; renderCalm(); }
 let calmT;
 function calmPoll(){ clearInterval(calmT); calmT = setInterval(() => { if (!calmOn()) { clearInterval(calmT); return; } refresh(); }, 15000); }
-$('calmOpen').onclick = () => { open('calm'); renderCalm(); };
-$('calmToggle').onclick = () => calmOn() ? calmStop() : calmPlay(calmPrefs().kind);
+$('calmBtn').onclick = () => { open('calm'); renderCalm(); };
 $('calmBig').onclick = () => calmOn() ? calmStop() : calmPlay(calmPrefs().kind);
 $('calmClose').onclick = () => close('calm');
 $('calmVol').oninput = e => { const v = +e.target.value; e.target.style.setProperty('--p', ((v - 5) / 95 * 100) + '%'); if (calmOn()) api.calmVolume(v / 100).catch(() => {}); };
