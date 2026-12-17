@@ -16,7 +16,7 @@ import org.json.JSONObject;
 public final class Scheduler {
     private Scheduler() {}
     static final String ACTION_FIRE = "io.github.jwillhub.dawn.FIRE";
-    static final String CH_RING = "ring2", CH_INFO = "info";
+    static final String CH_RING = "ring2", CH_INFO = "info", CH_CALM = "calm";
 
     static PendingIntent fireIntent(Context c, long when, String ids) {
         Intent i = new Intent(c, AlarmReceiver.class).setAction(ACTION_FIRE);
@@ -65,5 +65,9 @@ public final class Scheduler {
         NotificationChannel info = new NotificationChannel(CH_INFO, "Snoozes and missed alarms", NotificationManager.IMPORTANCE_LOW);
         info.setDescription("Shows a snoozed alarm with a button to turn it off, and alarms nobody stopped");
         nm.createNotificationChannel(info);
+        NotificationChannel calm = new NotificationChannel(CH_CALM, "Calming sounds", NotificationManager.IMPORTANCE_LOW);
+        calm.setDescription("Shows the calming sound that's playing, with a Stop button");
+        calm.setShowBadge(false);
+        nm.createNotificationChannel(calm);
     }
 }

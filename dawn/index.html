@@ -26,7 +26,15 @@
     <button class="next glass" id="next" hidden></button>
   </section>
 
-  <section id="setup" class="setup glass" hidden></section>
+  <button id="setupPill" class="setpill glass" hidden></button>
+
+  <section class="calmcard glass" id="calmCard">
+    <div class="cc-main" id="calmOpen">
+      <div class="wave"><i></i><i></i><i></i><i></i><i></i></div>
+      <div><b>Calming sounds</b><span id="calmSub">Rain, thunderstorm, brown noise and more</span></div>
+    </div>
+    <button class="round play" id="calmToggle" aria-label="Play"></button>
+  </section>
 
   <div class="listhead"><span>Alarms</span><span id="count"></span></div>
   <section id="list"></section>
@@ -79,12 +87,65 @@
     <div class="opt"><div><b>Pause all alarms</b><span>Nothing rings until you turn this off</span></div><label class="sw"><input type="checkbox" id="stPause"><i></i></label></div>
     <div class="opt"><div><b>24-hour time</b></div><label class="sw"><input type="checkbox" id="st24"><i></i></label></div>
     <div class="opt"><div><b>Show seconds</b></div><label class="sw"><input type="checkbox" id="stSec"><i></i></label></div>
+    <button class="navrow" id="stAp"><div><b>Appearance</b><span id="stApSub">Clock, font, colors</span></div><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="navrow" id="stSu"><div><b>Set up</b><span id="stSuSub">Permissions so alarms always ring</span></div><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <div class="lab">Check it works</div>
     <button class="pill wide" id="stTest">Ring a test alarm in 10 seconds</button>
-    <div class="lab">Phone settings</div>
-    <div id="stPerms"></div>
     <div class="lab">About</div>
     <div class="about"><span id="appver">Dawn</span><button class="pill" id="updBtn" hidden>Update</button></div>
+  </div>
+</div>
+
+<!-- appearance -->
+<div class="scrim sub" id="ap">
+  <div class="sheet glass">
+    <div class="grab"></div>
+    <div class="shead"><button class="txt" id="apReset">Reset</button><b>Appearance</b><button class="txt strong" id="apClose">Done</button></div>
+    <div class="preview glass" id="apPrev">
+      <div class="pv-time" id="pvTime">7:00</div>
+      <div class="pv-row"><span class="pv-dot"></span><span>Tomorrow 7:00 AM</span><label class="sw"><input type="checkbox" checked disabled><i></i></label></div>
+    </div>
+    <div class="lab">Font</div>
+    <div class="fonts" id="apFont"></div>
+    <div class="lab">Clock weight</div>
+    <div class="chips seg" id="apWeight"></div>
+    <div class="lab">Clock size</div>
+    <div class="chips seg" id="apSize"></div>
+    <div class="lab">Accent</div>
+    <div class="swatches" id="apAccent"></div>
+    <div class="lab">Background</div>
+    <div class="swatches bgs" id="apBg"></div>
+    <div class="opt"><div><b>Tint the clock</b><span>Colors the clock with your accent</span></div><label class="sw"><input type="checkbox" id="apTint"><i></i></label></div>
+    <div class="opt"><div><b>Clock glow</b><span>A soft light around the time</span></div><label class="sw"><input type="checkbox" id="apGlow"><i></i></label></div>
+    <div class="opt"><div><b>Ambient light</b><span>Slow drifting light behind the glass</span></div><label class="sw"><input type="checkbox" id="apOrbs"><i></i></label></div>
+  </div>
+</div>
+
+<!-- set up -->
+<div class="scrim sub" id="su">
+  <div class="sheet glass">
+    <div class="grab"></div>
+    <div class="shead"><span></span><b>Set up</b><button class="txt strong" id="suClose">Done</button></div>
+    <p class="note">So your alarms always ring. Each button opens the right Android setting.</p>
+    <div id="suRows"></div>
+  </div>
+</div>
+
+<!-- calming sounds -->
+<div class="scrim" id="calm">
+  <div class="sheet glass">
+    <div class="grab"></div>
+    <div class="shead"><span></span><b>Calming sounds</b><button class="txt strong" id="calmClose">Done</button></div>
+    <div class="nowplay" id="calmNow">
+      <div><b id="calmNowT">Nothing playing</b><span id="calmNowS">Pick a sound to start</span></div>
+      <button class="round big" id="calmBig" aria-label="Play"></button>
+    </div>
+    <div class="calms" id="calmGrid"></div>
+    <div class="lab">Volume</div>
+    <div class="vol"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input type="range" id="calmVol" min="5" max="100" step="1"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></div>
+    <div class="lab">Sleep timer</div>
+    <div class="chips seg tight" id="calmTimer"></div>
+    <p class="note small">Plays with the screen off. It fades out on its own when an alarm rings, so the alarm is the only thing you hear.</p>
   </div>
 </div>
 

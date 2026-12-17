@@ -9,13 +9,51 @@ const APP_BUILD = parseInt('__BUILDNUM__', 10) || 0;
 const REL = 'https://github.com/JWillHub/Claude-/releases/download/dawn-latest/';
 const DAYS = ['S','M','T','W','T','F','S'], DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const SOUNDS = [
-  ['glass', 'Glass', 'Bright chime'],
   ['orbit', 'Orbit', 'Slow, warm swell'],
+  ['glass', 'Glass', 'Bright chime'],
+  ['musicbox', 'Music box', 'Gentle wind-up melody'],
+  ['chimes', 'Chimes', 'Wind chimes on a breeze'],
+  ['harp', 'Harp', 'Soft plucked rise'],
+  ['birds', 'Birds', 'Morning birdsong'],
+  ['marimba', 'Marimba', 'Warm wooden notes'],
   ['rise', 'Rise', 'Climbing notes'],
+  ['bells', 'Bells', 'Deep ringing bells'],
   ['pulse', 'Pulse', 'Soft double tap'],
+  ['retro', 'Retro', '8-bit wake-up'],
+  ['digital', 'Digital', 'Classic clock beeps'],
   ['beacon', 'Beacon', 'Loud classic beep'],
   ['phone', 'Phone', "Your phone's alarm tone"],
 ];
+const CALMS = [
+  ['rain', 'Rain', 'Steady rainfall'],
+  ['storm', 'Thunderstorm', 'Rain with distant thunder'],
+  ['brown', 'Brown noise', 'Deep, soft rumble'],
+  ['pink', 'Pink noise', 'Balanced, gentle hiss'],
+  ['white', 'White noise', 'Bright, even hiss'],
+  ['ocean', 'Ocean waves', 'Slow rolling surf'],
+  ['fan', 'Fan', 'Box fan hum'],
+  ['wind', 'Wind', 'Gusts through trees'],
+  ['fire', 'Fireplace', 'Crackling logs'],
+  ['stream', 'Stream', 'Bubbling creek'],
+];
+const TIMERS = [[0, 'Off'], [30, '30 min'], [60, '1 hr'], [120, '2 hr'], [-1, 'Until alarm']];
+// appearance choices
+const FONTS = [
+  ['sora', 'Sora', "'Sora'"], ['outfit', 'Outfit', "'Outfit'"], ['grotesk', 'Grotesk', "'Space Grotesk'"],
+  ['mono', 'Mono', "'JetBrains Mono'"], ['orbitron', 'Orbitron', "'Orbitron'"], ['system', 'Phone', 'system-ui'],
+];
+const WEIGHTS = [[200, 'Thin'], [300, 'Light'], [400, 'Regular'], [600, 'Bold']];
+const SIZES = [[0.82, 'Small'], [1, 'Medium'], [1.16, 'Large']];
+const ACCENTS = [
+  ['white', 'White', '255,255,255'], ['ice', 'Ice', '196,228,255'], ['sky', 'Sky', '108,178,255'], ['mint', 'Mint', '112,232,186'],
+  ['amber', 'Amber', '255,188,96'], ['rose', 'Rose', '255,138,172'], ['violet', 'Violet', '176,150,255'], ['red', 'Red', '255,92,92'],
+];
+const BGS = [
+  ['black', 'Black', '#000000', '255,255,255', '255,236,214'], ['graphite', 'Graphite', '#0f1012', '210,215,225', '255,255,255'],
+  ['midnight', 'Midnight', '#04060f', '90,120,255', '150,110,255'], ['forest', 'Forest', '#030a07', '80,200,150', '200,230,170'],
+  ['plum', 'Plum', '#0b050f', '200,110,255', '255,120,180'], ['ember', 'Ember', '#0d0705', '255,140,70', '255,200,140'],
+];
+const LOOK0 = { font: 'sora', weight: 200, size: 1, accent: 'white', bg: 'black', tint: false, glow: true, orbs: true };
 const SNOOZES = [5, 9, 10, 15];
 
 function callNative(method, opts){
@@ -42,6 +80,9 @@ const api = NATIVE ? {
   preview: sound => callNative('preview', { sound }),
   stopPreview: () => callNative('stopPreview'),
   allow: what => callNative('allow', { what }),
+  calmPlay: o => callNative('calmPlay', o),
+  calmStop: () => callNative('calmStop'),
+  calmVolume: volume => callNative('calmVolume', { volume }),
 } : {
   async getState(){ return mock.state(mock.load()); },
   async saveAlarm(a){ const s = mock.load(); a = Object.assign({}, a, { snoozeUntil: 0, lastFired: 0, skip: 0 }); const i = s.alarms.findIndex(x => x.id === a.id); if (i >= 0) s.alarms[i] = a; else s.alarms.push(a); mock.save(s); return mock.state(s); },
@@ -53,6 +94,9 @@ const api = NATIVE ? {
   async preview(sound){ try { if (audio) audio.pause(); if (sound === 'phone') sound = 'glass'; audio = new Audio('sounds/' + sound + '.wav'); audio.loop = true; audio.play(); setTimeout(() => audio && audio.pause(), 6000); } catch(e){} },
   async stopPreview(){ if (audio) audio.pause(); },
   async allow(){},
+  async calmPlay(o){ const s = mock.load(); s.calm = { kind: o.kind, volume: o.volume, endsAt: o.minutes > 0 ? Date.now() + o.minutes * 60000 : 0, untilAlarm: !!o.untilAlarm }; mock.save(s); toast('Calming sounds play in the Android app'); return mock.state(s); },
+  async calmStop(){ const s = mock.load(); s.calm = { kind: null }; mock.save(s); return mock.state(s); },
+  async calmVolume(){},
 };
 
 // ---------- state ----------
@@ -151,6 +195,7 @@ function render(){
   });
   renderNext();
   renderSetup();
+  renderCalm();
 }
 
 function setToast(a){
@@ -159,7 +204,7 @@ function setToast(a){
   return t ? 'Rings in ' + untilText(t - Date.now()) : 'Saved';
 }
 
-async function refresh(){ try { S = await api.getState(); } catch(e){} render(); tick(); }
+async function refresh(){ try { S = await api.getState(); } catch(e){} applyLook(look()); render(); tick(); if (calmOn()) calmPoll(); }
 async function change(p, msg){ try { S = await p; } catch(e){ toast('That didn\'t work: ' + ((e && e.message) || e)); return; } render(); if (msg) toast(msg); }
 
 // ---------- what Android needs allowed ----------
@@ -180,42 +225,60 @@ function permRows(showOk){
   if ((p.alarmVolume ?? 100) < 25) html += '<div class="prow"><div><b>Alarm volume is ' + (p.alarmVolume === 0 ? 'off' : 'low') + '</b><span>Dawn raises it a little when an alarm rings, but setting it yourself is better</span></div><button class="pill small" data-allow="sound">Sound</button></div>';
   return html;
 }
-function renderSetup(){
-  const el = $('setup');
-  if (!NATIVE){ el.hidden = true; $('foot').textContent = 'This is a preview. Alarms ring from the Android app.'; return; }
-  const rows = permRows(false);
-  el.hidden = !rows;
-  if (rows) el.innerHTML = '<h3>So your alarms always ring</h3><p>Android needs a few things allowed. Each opens the right setting.</p>' + rows;
-  el.querySelectorAll('[data-allow]').forEach(b => b.onclick = () => api.allow(b.dataset.allow));
-  $('stPerms').innerHTML = permRows(true);
-  $('stPerms').querySelectorAll('[data-allow]').forEach(b => b.onclick = () => api.allow(b.dataset.allow));
+function needCount(){
+  const p = S.perms || {};
+  return NEEDS.filter(([k]) => !p[k]).length + ((p.alarmVolume ?? 100) < 25 ? 1 : 0);
 }
+function renderSetup(){
+  if (!NATIVE) $('foot').textContent = 'This is a preview. Alarms ring from the Android app.';
+  const n = needCount(), pill = $('setupPill'), sub = $('stSuSub');
+  pill.hidden = !n;
+  if (n) pill.innerHTML = '<span class="warn"></span>Finish setup · ' + n + ' left<svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>';
+  sub.textContent = n ? n + ' to allow so alarms always ring' : 'All set';
+  sub.classList.toggle('need', !!n);
+  $('suRows').innerHTML = permRows(true);
+  $('suRows').querySelectorAll('[data-allow]').forEach(b => b.onclick = () => api.allow(b.dataset.allow));
+}
+$('setupPill').onclick = () => { renderSetup(); open('su'); };
+$('stSu').onclick = () => { renderSetup(); open('su'); };
+$('suClose').onclick = () => close('su');
 
 // ---------- editor ----------
 let ed = null;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const ITEM = 56;
 
-function buildWheel(el, items, value, onPick){
-  el.innerHTML = '<div class="pad"></div>' + items.map(i => '<div>' + i[1] + '</div>').join('') + '<div class="pad"></div>';
-  const kids = [...el.children].slice(1, -1);
-  const idx = Math.max(0, items.findIndex(i => i[0] === value));
-  const mark = () => {
-    const i = Math.min(items.length - 1, Math.max(0, Math.round(el.scrollTop / ITEM)));
-    kids.forEach((k, j) => k.classList.toggle('sel', j === i));
-    return i;
-  };
-  requestAnimationFrame(() => { el.scrollTop = idx * ITEM; mark(); });
+// loop: the numbers repeat above and below, so the wheel turns forever with no blank space at either end
+const REP = 7;
+function buildWheel(el, items, value, onPick, loop){
+  const n = items.length, idx = Math.max(0, items.findIndex(i => i[0] === value));
+  const rows = loop ? Array.from({ length: n * REP }, (_, j) => items[j % n]) : items;
+  el.innerHTML = (loop ? '' : '<div class="pad"></div>') + rows.map(i => '<div>' + i[1] + '</div>').join('') + (loop ? '' : '<div class="pad"></div>');
+  const kids = loop ? [...el.children] : [...el.children].slice(1, -1);
+  const off = loop ? 1 : 0;   // with no pad on top, the row in the band is one below the top row
+  const rowAt = () => Math.min(kids.length - 1, Math.max(0, Math.round(el.scrollTop / ITEM) + off));
+  const topFor = r => (r - off) * ITEM;
+  let last = -1;
+  const mark = () => { const r = rowAt(); if (r !== last){ if (kids[last]) kids[last].classList.remove('sel'); kids[r].classList.add('sel'); last = r; } return r; };
+  const start = loop ? Math.floor(REP / 2) * n + idx : idx;
+  requestAnimationFrame(() => { el.scrollTop = topFor(start); mark(); });
   let t;
-  el.onscroll = () => { mark(); clearTimeout(t); t = setTimeout(() => { const i = mark(); onPick(items[i][0]); }, 90); };
-  kids.forEach((k, j) => k.onclick = () => el.scrollTo({ top: j * ITEM, behavior: 'smooth' }));
+  el.onscroll = () => {
+    mark(); clearTimeout(t);
+    t = setTimeout(() => {
+      let r = mark();
+      if (loop && (r < 2 * n || r >= (REP - 2) * n)){ r = Math.floor(REP / 2) * n + (r % n); el.scrollTop = topFor(r); mark(); }
+      onPick(rows[r][0]);
+    }, 110);
+  };
+  kids.forEach((k, j) => k.onclick = () => el.scrollTo({ top: topFor(j), behavior: 'smooth' }));
 }
 function drawWheels(){
   const h24 = s24();
   const hours = h24 ? [...Array(24)].map((_, i) => [i, pad(i)]) : [...Array(12)].map((_, i) => [i + 1, String(i + 1)]);
   const hv = h24 ? ed.h : (ed.h % 12 || 12);
-  buildWheel($('wH'), hours, hv, v => { ed.h = h24 ? v : (v % 12) + (ed.h >= 12 ? 12 : 0); inWhen(); });
-  buildWheel($('wM'), [...Array(60)].map((_, i) => [i, pad(i)]), ed.m, v => { ed.m = v; inWhen(); });
+  buildWheel($('wH'), hours, hv, v => { ed.h = h24 ? v : (v % 12) + (ed.h >= 12 ? 12 : 0); inWhen(); }, true);
+  buildWheel($('wM'), [...Array(60)].map((_, i) => [i, pad(i)]), ed.m, v => { ed.m = v; inWhen(); }, true);
   $('wA').style.display = h24 ? 'none' : '';
   if (!h24) buildWheel($('wA'), [['AM', 'AM'], ['PM', 'PM']], ed.h >= 12 ? 'PM' : 'AM', v => { const pm = v === 'PM'; if (pm && ed.h < 12) ed.h += 12; if (!pm && ed.h >= 12) ed.h -= 12; inWhen(); });
   inWhen();
@@ -289,7 +352,7 @@ function stopPlaying(){ if (playing){ playing = null; api.stopPreview(); } }
 // ---------- settings ----------
 $('setBtn').onclick = () => {
   $('stPause').checked = !!set().paused; $('st24').checked = s24(); $('stSec').checked = !!set().sec;
-  renderSetup(); fillVersion(); open('st');
+  renderSetup(); fillVersion(); apSub(); open('st');
 };
 $('stClose').onclick = () => close('st');
 $('stPause').onchange = e => change(api.setSettings({ paused: e.target.checked }), e.target.checked ? 'All alarms paused' : 'Alarms are back on');
@@ -300,12 +363,124 @@ $('stTest').onclick = () => { close('st'); change(api.test({ label: 'Test alarm'
 // ---------- sheets ----------
 function open(id){ $(id).classList.add('open'); }
 function close(id){ $(id).classList.remove('open'); }
-['ed', 'st'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)){ stopPlaying(); close(id); } }));
+const SHEETS = ['ap', 'su', 'calm', 'ed', 'st'];   // top-most first
+SHEETS.forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)){ stopPlaying(); close(id); } }));
 $('addBtn').onclick = () => openEditor();
-window.rcBack = () => {   // Android's back: close an open sheet first
-  for (const id of ['ed', 'st']) if ($(id).classList.contains('open')){ stopPlaying(); close(id); return true; }
+window.rcBack = () => {   // Android's back: close the top sheet first
+  for (const id of SHEETS) if ($(id).classList.contains('open')){ stopPlaying(); close(id); return true; }
   return false;
 };
+
+// ---------- appearance ----------
+const LOOKKEY = 'dawn.look';
+const pick = (list, k) => list.find(x => x[0] === k) || list[0];
+function look(){
+  const s = set(), o = {};
+  Object.keys(LOOK0).forEach(k => { const v = s['look_' + k]; o[k] = v === undefined ? LOOK0[k] : v; });
+  return o;
+}
+function applyLook(L){
+  const r = document.documentElement.style, a = pick(ACCENTS, L.accent), b = pick(BGS, L.bg), f = pick(FONTS, L.font);
+  r.setProperty('--ac', a[2]);
+  r.setProperty('--bg', b[2]); r.setProperty('--orb1', b[3]); r.setProperty('--orb2', b[4]);
+  r.setProperty('--font', f[2] + ",'Sora',system-ui,-apple-system,Roboto,sans-serif");
+  r.setProperty('--cw', L.weight); r.setProperty('--cs', L.size);
+  r.setProperty('--glow', L.glow ? (L.accent === 'white' ? .18 : .32) : 0);
+  r.setProperty('--clk', L.tint ? 'color-mix(in srgb, rgb(' + a[2] + ') 70%, #fff)' : '#f2f2f2');
+  document.querySelector('.bg').style.display = L.orbs ? '' : 'none';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = b[2];
+  try { localStorage.setItem(LOOKKEY, JSON.stringify(L)); } catch(e){}
+}
+try { const c = JSON.parse(localStorage.getItem(LOOKKEY)); if (c) applyLook(Object.assign({}, LOOK0, c)); } catch(e){}
+function setLook(k, v){
+  const L = look(); L[k] = v; applyLook(L);
+  S.settings = Object.assign({}, set(), { ['look_' + k]: v });
+  drawAppearance();
+  api.setSettings({ ['look_' + k]: v }).then(st => { S = st; }).catch(() => {});
+}
+function apSub(){ const L = look(); $('stApSub').textContent = pick(FONTS, L.font)[1] + ' · ' + pick(ACCENTS, L.accent)[1] + ' on ' + pick(BGS, L.bg)[1].toLowerCase(); }
+function seg(el, list, cur, fn){
+  el.innerHTML = '';
+  list.forEach(([v, name]) => { const b = document.createElement('button'); b.textContent = name; b.className = v === cur ? 'on' : ''; b.onclick = () => fn(v); el.appendChild(b); });
+}
+function drawAppearance(){
+  const L = look(), d = new Date(), f = fmt(d.getHours(), d.getMinutes());
+  $('pvTime').innerHTML = f.t + (f.ap ? '<small>' + f.ap + '</small>' : '');
+  const fe = $('apFont'); fe.innerHTML = '';
+  FONTS.forEach(([k, name, fam]) => {
+    const b = document.createElement('button'); b.className = L.font === k ? 'on' : '';
+    b.innerHTML = '<b style="font-family:' + fam + ',system-ui">7:30</b><span>' + name + '</span>';
+    b.onclick = () => setLook('font', k); fe.appendChild(b);
+  });
+  seg($('apWeight'), WEIGHTS, +L.weight, v => setLook('weight', v));
+  seg($('apSize'), SIZES, +L.size, v => setLook('size', v));
+  const sw = (el, list, cur, key, color) => {
+    el.innerHTML = '';
+    list.forEach(x => { const b = document.createElement('button'); b.className = x[0] === cur ? 'on' : ''; b.innerHTML = '<i style="background:' + color(x) + '"></i>' + x[1]; b.onclick = () => setLook(key, x[0]); el.appendChild(b); });
+  };
+  sw($('apAccent'), ACCENTS, L.accent, 'accent', x => 'rgb(' + x[2] + ')');
+  sw($('apBg'), BGS, L.bg, 'bg', x => 'radial-gradient(circle at 35% 30%,rgba(' + x[3] + ',.35),' + x[2] + ' 70%)');
+  $('apTint').checked = !!L.tint; $('apGlow').checked = !!L.glow; $('apOrbs').checked = !!L.orbs;
+  apSub();
+}
+$('apTint').onchange = e => setLook('tint', e.target.checked);
+$('apGlow').onchange = e => setLook('glow', e.target.checked);
+$('apOrbs').onchange = e => setLook('orbs', e.target.checked);
+$('stAp').onclick = () => { drawAppearance(); open('ap'); };
+$('apClose').onclick = () => close('ap');
+$('apReset').onclick = () => {
+  const x = {}; Object.keys(LOOK0).forEach(k => x['look_' + k] = LOOK0[k]);
+  S.settings = Object.assign({}, set(), x); applyLook(LOOK0); drawAppearance();
+  api.setSettings(x).then(st => { S = st; }).catch(() => {}); toast('Back to the original look');
+};
+
+// ---------- calming sounds ----------
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>';
+const ICON_STOP = '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>';
+const calm = () => S.calm || {};
+const calmOn = () => !!calm().kind;
+const calmPrefs = () => ({ kind: set().calmKind || 'rain', vol: set().calmVol ?? 60, timer: set().calmTimer ?? 0 });
+function calmWhen(){
+  const c = calm();
+  if (!c.endsAt) return c.untilAlarm ? 'Plays until your next alarm' : 'Plays until you stop it';
+  const d = new Date(c.endsAt), f = fmt(d.getHours(), d.getMinutes());
+  return (c.untilAlarm ? 'Stops when your alarm rings, ' : 'Stops at ') + f.t + (f.ap ? ' ' + f.ap : '');
+}
+function renderCalm(){
+  const on = calmOn(), c = calm(), pr = calmPrefs(), name = k => pick(CALMS, k)[1];
+  $('calmCard').classList.toggle('on', on);
+  $('calmSub').textContent = on ? name(c.kind) + ' · ' + calmWhen().replace('Plays until you stop it', 'playing') : 'Rain, thunderstorm, brown noise and more';
+  const t = $('calmToggle'); t.innerHTML = on ? ICON_STOP : ICON_PLAY; t.classList.toggle('on', on); t.setAttribute('aria-label', on ? 'Stop' : 'Play ' + name(pr.kind));
+  if (!$('calm').classList.contains('open')) return;
+  $('calmNowT').textContent = on ? name(c.kind) : 'Nothing playing';
+  $('calmNowS').textContent = on ? calmWhen() : 'Tap a sound, or play ' + name(pr.kind).toLowerCase() + ' again';
+  const big = $('calmBig'); big.innerHTML = on ? ICON_STOP : ICON_PLAY; big.classList.toggle('on', on);
+  const g = $('calmGrid'); g.innerHTML = '';
+  CALMS.forEach(([k, n, sub]) => {
+    const b = document.createElement('button'); b.className = on && c.kind === k ? 'on' : '';
+    b.innerHTML = '<b>' + n + '</b><span>' + sub + '</span>';
+    b.onclick = () => (on && c.kind === k) ? calmStop() : calmPlay(k);
+    g.appendChild(b);
+  });
+  seg($('calmTimer'), TIMERS, pr.timer, v => { saveCalm({ calmTimer: v }); if (calmOn()) calmPlay(calm().kind); else renderCalm(); });
+  const vol = $('calmVol'); if (document.activeElement !== vol) vol.value = pr.vol; vol.style.setProperty('--p', ((vol.value - 5) / 95 * 100) + '%');
+}
+function saveCalm(x){ S.settings = Object.assign({}, set(), x); api.setSettings(x).then(st => { S = st; renderCalm(); }).catch(() => {}); }
+async function calmPlay(kind){
+  const pr = calmPrefs();
+  saveCalm({ calmKind: kind });
+  await change(api.calmPlay({ kind, volume: pr.vol / 100, minutes: pr.timer > 0 ? pr.timer : 0, untilAlarm: pr.timer === -1 }));
+  renderCalm(); calmPoll(); setTimeout(refresh, 700);
+}
+async function calmStop(){ await change(api.calmStop()); S.calm = { kind: null }; renderCalm(); }
+let calmT;
+function calmPoll(){ clearInterval(calmT); calmT = setInterval(() => { if (!calmOn()) { clearInterval(calmT); return; } refresh(); }, 15000); }
+$('calmOpen').onclick = () => { open('calm'); renderCalm(); };
+$('calmToggle').onclick = () => calmOn() ? calmStop() : calmPlay(calmPrefs().kind);
+$('calmBig').onclick = () => calmOn() ? calmStop() : calmPlay(calmPrefs().kind);
+$('calmClose').onclick = () => close('calm');
+$('calmVol').oninput = e => { const v = +e.target.value; e.target.style.setProperty('--p', ((v - 5) / 95 * 100) + '%'); if (calmOn()) api.calmVolume(v / 100).catch(() => {}); };
+$('calmVol').onchange = e => saveCalm({ calmVol: +e.target.value });
 
 // ---------- updates ----------
 let latest = 0;

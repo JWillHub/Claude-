@@ -36,6 +36,12 @@ public class DawnPlugin extends Plugin {
         }
         r.put("perms", perms());
         r.put("ringing", RingService.ringingIds != null);
+        JSObject calm = new JSObject();
+        calm.put("kind", NoiseService.kind);
+        calm.put("volume", (double) NoiseService.volume);
+        calm.put("endsAt", NoiseService.endsAt);
+        calm.put("untilAlarm", NoiseService.untilAlarm);
+        r.put("calm", calm);
         return r;
     }
 
@@ -151,6 +157,36 @@ public class DawnPlugin extends Plugin {
             Scheduler.schedule(getContext());
         } catch (Exception e) { call.reject("Couldn't set the test"); return; }
         call.resolve(state());
+    }
+
+    // ---------- calming sounds ----------
+    @PluginMethod
+    public void calmPlay(PluginCall call) {
+        Intent i = new Intent(getContext(), NoiseService.class).setAction(NoiseService.ACTION_PLAY)
+            .putExtra("kind", call.getString("kind", "rain"))
+            .putExtra("volume", call.getFloat("volume", 0.6f))
+            .putExtra("minutes", call.getInt("minutes", 0))
+            .putExtra("untilAlarm", Boolean.TRUE.equals(call.getBoolean("untilAlarm", false)));
+        try {
+            if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(i); else getContext().startService(i);
+        } catch (Exception e) { call.reject("Couldn't play: " + e.getMessage()); return; }
+        // the service fills in what's playing a moment later; say so now so the screen doesn't flicker
+        NoiseService.kind = call.getString("kind", "rain");
+        call.resolve(state());
+    }
+
+    @PluginMethod
+    public void calmStop(PluginCall call) {
+        if (NoiseService.playing()) {
+            try { getContext().startService(new Intent(getContext(), NoiseService.class).setAction(NoiseService.ACTION_STOP).putExtra("fadeMs", 900L)); } catch (Exception ignored) {}
+        }
+        call.resolve(state());
+    }
+
+    @PluginMethod
+    public void calmVolume(PluginCall call) {
+        NoiseService.volume = NoiseService.clamp(call.getFloat("volume", NoiseService.volume));
+        call.resolve();
     }
 
     @PluginMethod

@@ -97,6 +97,7 @@ public class RingService extends Service {
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dawn:ring");
         wake.acquire(TIMEOUT_MS + 30_000);
 
+        NoiseService.stopForAlarm(this);   // calming sounds give way to the alarm
         ensureAudible();
         playSound(al.optString("sound", "glass"), ringFade);
         if (al.optBoolean("vibrate", true)) vibrate();
@@ -150,14 +151,9 @@ public class RingService extends Service {
             if (u != null) return u;
             sound = "glass";
         }
-        int res;
-        switch (sound == null ? "" : sound) {
-            case "pulse": res = R.raw.dawn_pulse; break;
-            case "rise": res = R.raw.dawn_rise; break;
-            case "beacon": res = R.raw.dawn_beacon; break;
-            case "orbit": res = R.raw.dawn_orbit; break;
-            default: res = R.raw.dawn_glass;
-        }
+        // every Dawn sound is res/raw/dawn_<name>; an unknown name falls back to Glass
+        int res = c.getResources().getIdentifier("dawn_" + (sound == null ? "" : sound.replaceAll("[^a-z0-9_]", "")), "raw", c.getPackageName());
+        if (res == 0) res = R.raw.dawn_glass;
         return Uri.parse("android.resource://" + c.getPackageName() + "/" + res);
     }
 

@@ -57,9 +57,25 @@ public class RingActivity extends Activity {
 
     private int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics())); }
 
+    // the accent and background chosen in Appearance (rgb, no alpha)
+    static int ACC = 0xFFFFFF, BG = 0x000000;
+    static void readLook(Context c) {
+        org.json.JSONObject s = AlarmStore.settings(c);
+        switch (s.optString("look_accent", "white")) {
+            case "ice": ACC = 0xC4E4FF; break; case "sky": ACC = 0x6CB2FF; break; case "mint": ACC = 0x70E8BA; break;
+            case "amber": ACC = 0xFFBC60; break; case "rose": ACC = 0xFF8AAC; break; case "violet": ACC = 0xB096FF; break;
+            case "red": ACC = 0xFF5C5C; break; default: ACC = 0xFFFFFF;
+        }
+        switch (s.optString("look_bg", "black")) {
+            case "graphite": BG = 0x0F1012; break; case "midnight": BG = 0x04060F; break; case "forest": BG = 0x030A07; break;
+            case "plum": BG = 0x0B050F; break; case "ember": BG = 0x0D0705; break; default: BG = 0x000000;
+        }
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        readLook(this);
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
@@ -68,7 +84,7 @@ public class RingActivity extends Activity {
         w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
             | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
         w.setStatusBarColor(Color.TRANSPARENT);
-        w.setNavigationBarColor(Color.BLACK);
+        w.setNavigationBarColor(0xFF000000 | BG);
         w.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
 
         thin = Typeface.create("sans-serif-thin", Typeface.NORMAL);
@@ -76,7 +92,7 @@ public class RingActivity extends Activity {
         medium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.BLACK);
+        root.setBackgroundColor(0xFF000000 | BG);
         glow = new Glow(this);
         root.addView(glow, new FrameLayout.LayoutParams(-1, -1));
 
@@ -91,7 +107,7 @@ public class RingActivity extends Activity {
         labelV.setAllCaps(true);
         col.addView(labelV);
         timeV = text(92, 0xFFFFFFFF, thin);
-        timeV.setShadowLayer(dp(18), 0, 0, 0x66FFFFFF);
+        timeV.setShadowLayer(dp(18), 0, 0, 0x66000000 | ACC);
         timeV.setIncludeFontPadding(false);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-2, -2);
         tl.topMargin = dp(18);
@@ -321,7 +337,7 @@ public class RingActivity extends Activity {
             // a faint halo behind the time
             float r2 = w * 0.62f;
             int a2 = (int) (255 * 0.07f * L);
-            p.setShader(new RadialGradient(w / 2f, hgt * 0.3f, r2, new int[] { Color.argb(a2, 255, 255, 255), Color.argb(0, 255, 255, 255) }, null, Shader.TileMode.CLAMP));
+            p.setShader(new RadialGradient(w / 2f, hgt * 0.3f, r2, new int[] { Color.argb(Math.min(255, a2 * (ACC == 0xFFFFFF ? 1 : 2)), Color.red(ACC), Color.green(ACC), Color.blue(ACC)), Color.argb(0, Color.red(ACC), Color.green(ACC), Color.blue(ACC)) }, null, Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, hgt, p);
         }
         @Override protected void onDetachedFromWindow() { if (anim != null) anim.cancel(); super.onDetachedFromWindow(); }
@@ -335,7 +351,7 @@ public class RingActivity extends Activity {
         HoldButton(Context c) {
             super(c);
             bg.setColor(0x14FFFFFF);
-            fill.setColor(0xE6FFFFFF);
+            fill.setColor(0xE6000000 | ACC);
             line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(dp(1)); line.setColor(0x40FFFFFF);
             txt.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 16, getResources().getDisplayMetrics()));
             txt.setTypeface(medium); txt.setTextAlign(Paint.Align.CENTER);

@@ -57,6 +57,8 @@ parts = (
     '            android:exported="false" />\n'
     f'        <service android:name="{P}RingService" android:exported="false"\n'
     '            android:foregroundServiceType="mediaPlayback" />\n'
+    f'        <service android:name="{P}NoiseService" android:exported="false"\n'
+    '            android:foregroundServiceType="mediaPlayback" />\n'
     f'        <receiver android:name="{P}AlarmReceiver" android:exported="true">\n'
     '            <intent-filter>\n'
     '                <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
