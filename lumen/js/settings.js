@@ -18,6 +18,10 @@ function drawSettings(){
     <div class="sub">Background</div><div class="seg glass" id="swb">${BGS.map(([n]) => `<button data-n="${n}" class="${(BGS.some(b => b[0] === store.get(K_THEME, {}).bg) ? store.get(K_THEME, {}).bg : 'Midnight') === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
   </div>
   <div id="sp-conn" hidden>
+  <div class="card glass"><h3>Move to another device</h3><p>Copy a setup link with your keys, watch progress and settings, then send it to yourself by text or email. On the other device, paste it below, or open it. Anyone with this link can use your Real-Debrid account, so keep it to yourself.</p>
+    <button class="wide glass press" id="mvcopy">Copy setup link</button>
+    <textarea id="mvout" readonly hidden></textarea>
+    <div class="fld" style="margin-top:12px"><input id="mvin" type="text" placeholder="Paste setup link" autocomplete="off" autocorrect="off" spellcheck="false"><button class="sv" id="mvuse">Use</button></div></div>
   <div class="card glass"><h3>Real-Debrid</h3><p>Your API token from <a href="https://real-debrid.com/apitoken" target="_blank" rel="noopener">real-debrid.com/apitoken</a>. It stays on this device.</p>
     <div class="fld"><input id="rdk" type="password" placeholder="Paste token" value="${esc(rk)}" autocomplete="off"><button id="rdshow">Show</button><button class="sv" id="rdsave">Save</button></div>
     <div class="stat" id="rdstat">${rk ? (n ? n + ' titles · ' : '') + (lib.synced ? 'synced ' + ago(lib.synced) : 'not synced yet') : 'Not connected'}</div></div>
@@ -63,6 +67,7 @@ function drawSettings(){
   $$('#swl .swc').forEach(x => x.onclick = () => { store.set(K_THEME, { ...store.get(K_THEME, {}), light:x.dataset.n }); applyTheme(); if(document.documentElement.classList.contains('tinted')) return drawSettings(); $$('#swl .swc').forEach(y => y.classList.toggle('on', y === x)); });
   $$('#swb button').forEach(x => x.onclick = () => { store.set(K_THEME, { ...store.get(K_THEME, {}), bg:x.dataset.n }); applyTheme(); drawSettings(); });
   const show = (i, btn) => { const x = $(i); x.type = x.type === 'password' ? 'text' : 'password'; $(btn).textContent = x.type === 'password' ? 'Show' : 'Hide'; };
+  moveCard();
   $('#rdshow').onclick = () => show('#rdk', '#rdshow'); $('#tmshow').onclick = () => show('#tmk', '#tmshow');
   $('#rdsave').onclick = () => {
     const k = $('#rdk').value.trim(); store.set(K_RD, k); if(!k){ drawSettings(); return; }
@@ -126,6 +131,50 @@ function dataCard(){
     }catch(err){ toast("That file isn't a Lumen backup"); }
   };
 }
+// moving to another device (an iPad, a new phone): one link carries the keys, progress and settings.
+// The data sits after the # so it is never sent to any server when the link is opened.
+const MOVE_KEYS = [K_RD, K_TM, K_OMDB, ...BACKUP_KEYS];
+const SETUP_URL = 'https://jwillhub.github.io/Claude-/lumen/';
+function setupLink(){
+  const keys = {}; MOVE_KEYS.forEach(k => { const v = localStorage.getItem(k); if(v != null) keys[k] = v; });
+  const bytes = new TextEncoder().encode(JSON.stringify({ app:'lumen', v:1, keys }));
+  let bin = ''; bytes.forEach(b => bin += String.fromCharCode(b));
+  return SETUP_URL + '#setup=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+// takes a whole setup link (or just the part after setup=); false if it isn't one
+function useSetup(text){
+  const m = String(text || '').trim().match(/setup=([A-Za-z0-9_-]+)/); if(!m) return false;
+  try{
+    const bin = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')), d = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
+    if(d.app !== 'lumen' || !d.keys) return false;
+    Object.entries(d.keys).forEach(([k, v]) => { if(MOVE_KEYS.includes(k) && typeof v === 'string') localStorage.setItem(k, v); });
+  }catch(e){ return false; }
+  prog = store.get(K_PROG, {}); done = store.get(K_DONE, {}); applyTheme();
+  lib.synced = 0; refresh();
+  if(store.get(K_RD, '')) sync().catch(() => {});
+  return true;
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+  let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+  ta.remove(); return ok;
+}
+function moveCard(){
+  $('#mvcopy').onclick = async () => {
+    if(!store.get(K_RD, '')){ toast('Add your Real-Debrid token first'); return; }
+    const link = setupLink(), out = $('#mvout');
+    if(await copyText(link)){ out.hidden = true; toast('Setup link copied. Send it to yourself.'); return; }
+    // copying was blocked: show it so it can be selected by hand
+    out.value = link; out.hidden = false; out.focus(); out.select(); toast('Hold the text, then Select all and Copy');
+  };
+  $('#mvuse').onclick = () => {
+    if(useSetup($('#mvin').value)){ toast('All set. Syncing your library…'); drawSettings(); }
+    else toast("That isn't a Lumen setup link");
+  };
+}
+
 // a second tap confirms (no pop-up dialogs)
 function confirmTap(sel){ const el = $(sel); if(el.dataset.arm){ delete el.dataset.arm; return true; } el.dataset.arm = 1; const s = $('span', el).firstChild; const old = s.textContent; s.textContent = 'Tap again to confirm'; setTimeout(() => { delete el.dataset.arm; if(s.isConnected) s.textContent = old; }, 2600); return false; }
 
