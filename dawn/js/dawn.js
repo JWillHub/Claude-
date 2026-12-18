@@ -153,7 +153,7 @@ const visible = () => (S.alarms || []).filter(a => !a.test);
 function fit(el){
   if (!el || !el.offsetParent) return;
   el.style.fontSize = '';
-  const room = el.parentElement.clientWidth - 6, w = el.getBoundingClientRect().width;
+  const room = el.parentElement.clientWidth - 6, w = el.offsetWidth;   // offsetWidth ignores the press and swap animations' scaling
   if (w > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / w) + 'px';
 }
 let fitKey = '';
@@ -168,7 +168,8 @@ function tick(){
   const d = new Date(), f = fmt(d.getHours(), d.getMinutes()), stk = stacked();
   const html = stk ? '<span>' + pad(s24() ? d.getHours() : (d.getHours() % 12 || 12)) + '</span><span>' + pad(d.getMinutes()) + '</span>'
     : f.t + (set().sec ? '<span class="s">' + pad(d.getSeconds()) + '</span>' : '') + (f.ap ? '<span class="ap">' + f.ap + '</span>' : '');
-  $('time').classList.toggle('stk', stk);
+  const te = $('time');
+  if (te.classList.contains('stk') !== stk){ te.classList.toggle('stk', stk); te.classList.remove('swap'); void te.offsetWidth; te.classList.add('swap'); }
   if ($('time').innerHTML !== html) $('time').innerHTML = html;
   fitClock();
   $('date').textContent = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -739,22 +740,31 @@ let cEdit = false;
   let t = null, x0 = 0, y0 = 0;
   clk.addEventListener('pointerdown', e => {
     if (cEdit || document.body.classList.contains('cover')) return;
-    x0 = e.clientX; y0 = e.clientY; clearTimeout(t);
-    t = setTimeout(() => { t = null; clockEdit(true); }, 480);
+    x0 = e.clientX; y0 = e.clientY; clearTimeout(t); clk.classList.add('pressing');
+    t = setTimeout(() => { t = null; clk.classList.remove('pressing'); clockEdit(true); }, 480);
   });
-  const stop = () => { clearTimeout(t); t = null; };
+  const stop = () => { clearTimeout(t); t = null; clk.classList.remove('pressing'); };
   clk.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => clk.addEventListener(n, stop));
   clk.addEventListener('contextmenu', e => e.preventDefault());
   // the corner handle: down and to the right grows it, up and to the left shrinks it
-  const h = $('cHdl'); let s0 = 1, hx = 0, hy = 0, drag = false, last = 1;
-  h.addEventListener('pointerdown', e => { if (!cEdit) return; e.preventDefault(); e.stopPropagation(); drag = true; h.setPointerCapture(e.pointerId); hx = e.clientX; hy = e.clientY; s0 = last = look().size; clk.classList.add('sizing'); });
+  // the size eases toward the finger every frame, so it grows and shrinks smoothly instead of in steps
+  const h = $('cHdl'); let s0 = 1, hx = 0, hy = 0, drag = false, cur = 1, goal = 1, raf = 0;
+  const step = () => {
+    const d = goal - cur;
+    if (Math.abs(d) < .002){ cur = goal; raf = 0; } else { cur += d * .22; raf = requestAnimationFrame(step); }
+    const was = look().size > STACK;
+    setLook('size', Math.round(cur * 1000) / 1000, true);
+    if (was !== cur > STACK) try { navigator.vibrate && navigator.vibrate(8); } catch(_){}
+    if (!raf && !drag) setLook('size', Math.round(cur * 100) / 100);
+  };
+  h.addEventListener('pointerdown', e => { if (!cEdit) return; e.preventDefault(); e.stopPropagation(); drag = true; h.setPointerCapture(e.pointerId); hx = e.clientX; hy = e.clientY; s0 = cur = goal = look().size; clk.classList.add('sizing'); });
   h.addEventListener('pointermove', e => {
     if (!drag) return;
-    const v = Math.round(Math.max(SMIN, Math.min(SMAX, s0 + ((e.clientX - hx) + (e.clientY - hy)) / 260)) * 100) / 100;
-    if (v !== last){ const was = last > STACK; last = v; setLook('size', v, true); if (was !== v > STACK) try { navigator.vibrate && navigator.vibrate(8); } catch(_){} }
+    goal = Math.max(SMIN, Math.min(SMAX, s0 + ((e.clientX - hx) + (e.clientY - hy)) / 260));
+    if (!raf) raf = requestAnimationFrame(step);
   });
-  const up = () => { if (!drag) return; drag = false; clk.classList.remove('sizing'); setLook('size', last); };
+  const up = () => { if (!drag) return; drag = false; clk.classList.remove('sizing'); if (!raf) setLook('size', Math.round(cur * 100) / 100); };
   h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
   $('cDone').onclick = () => clockEdit(false);
   // a tap anywhere outside the clock also finishes
