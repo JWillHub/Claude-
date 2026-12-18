@@ -463,6 +463,23 @@ details.ga .gb ul,details.ga .gb ol{margin:0;padding-left:20px;display:flex;flex
 :root:not([data-theme="dark"]) .thm .tmoon{transform:rotate(90deg) scale(.3);opacity:0}
 html.thx,html.thx *,html.thx *::before,html.thx *::after{transition:background-color .45s ease,color .45s ease,border-color .45s ease,fill .45s ease,stroke .45s ease,box-shadow .45s ease!important}
 
+/* flat library list */
+.groups.flat{display:block}
+.lgrp{margin-top:20px}
+.lgrp:first-child{margin-top:4px}
+.lgrp .lab{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 4px;font:800 12.5px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lgrp .lab span+span{font-weight:600;font-size:13px;letter-spacing:0;text-transform:none;color:var(--muted)}
+.lrow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:13px 2px;color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lgrp .lab+.lrow{border-top:0}
+.lrow:active{opacity:.7}
+.lrow .lt{flex:1;min-width:0;display:flex;flex-direction:column}
+.lrow .ln{font:700 16px var(--f-body);letter-spacing:-.01em}
+.lrow .ls{font-size:14px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .lm{font-size:13px;color:var(--muted);opacity:.75;margin-top:4px}
+.lrow .fav{color:var(--muted);margin:0;flex:none}
+.lrow .fav.on{color:var(--accent)}
+.lrow .chev{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.lmore{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;font:700 14px var(--f-body);color:var(--accent);cursor:pointer}
 /* search bars removed */
 input[type="search"],.srch{display:none!important}
 
@@ -1296,7 +1313,7 @@ const TABC={tools:"#E8553D",research:"#0F8A7E",guide:"#C98A0B",notes:"#7C3AED"};
 const TABN={tools:"Common Ground",research:"Research",guide:"Guide",notes:"Notes"};
 const PAL=["#E8553D","#0F8A7E","#7C3AED","#2563EB","#DB2777","#C98A0B"];
 const LEVN={Strong:3,Moderate:2,Emerging:1,Practice:0};
-let catSel="All",spotId=null;
+let catSel="All",spotId=null;const libOpenG=new Set();
 let FAV=[];try{FAV=JSON.parse(localStorage.getItem("cg-favs")||"[]")}catch(e){}
 const isFav=id=>FAV.includes(id);
 const favBtn=(id,name)=>`<span class="fav${isFav(id)?" on":""}" data-fav="${id}" role="button" tabindex="0" aria-pressed="${isFav(id)}" aria-label="Favorite ${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>`;
@@ -1369,11 +1386,11 @@ function drawLib(anim){
   dr.style.setProperty("--tc",TABC[libTab]);T.textContent=TABN[libTab];
   if(libTab==="tools"){
     const pool=TECH.filter(t=>t.ev==="Strong"||t.ev==="Moderate").map(t=>t.id);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}let stack=pool.slice(0,8);
-    const SRCC={DBT:"#0EA5E9",CBT:"#16A34A",ACT:"#9333EA"};const cats=["All",...Object.keys(SRCC).filter(c=>TECH.some(t=>t.src===c)),...Object.keys(CATCOL).filter(c=>TECH.some(t=>t.cat===c))];if(!cats.includes(catSel))catSel="All";
+    const SRCC={DBT:"#0EA5E9",CBT:"#16A34A",ACT:"#9333EA"};const cats=["All",...Object.keys(SRCC).filter(c=>TECH.some(t=>t.src===c)),...Object.keys(CATCOL).filter(c=>TECH.some(t=>t.cat===c))];catSel="All";
     D.innerHTML=`<div id="spotW"></div><div class="srch">${SRCH}<input type="search" id="ls" placeholder="Search ${TECH.length} skills..." aria-label="Search skills"></div>
-    <div class="fchips">${cats.map(c=>`<button class="chip${c==="All"?" all":""}" data-cat="${c}" style="--c:${CATCOL[c]||SRCC[c]||"var(--ink)"}" aria-pressed="${c===catSel}">${c==="All"?"":'<span class="dt"></span>'}${CL(c)}</button>`).join("")}</div><span id="srcHint" hidden></span><div id="ll" class="mason"></div>`;
+    <span id="srcHint" hidden></span><div id="ll" class="mason"></div>`;
     const spot=()=>{const W=$("spotW");
-      W.innerHTML=`<div class="spotstack" id="spotStack">${stack.map(id=>{const t=byId[id],c=CATCOL[t.cat];return `<div class="spot" data-id="${id}" data-open="${t.id}" role="button" tabindex="0" style="--c:${c}"><span class="k">Try this today · ${t.min} min</span><h3>${esc(t.name)}</h3><p>${esc(t.sum)}</p><div class="acts"><span class="swh">Swipe for another</span></div></div>`;}).join("")}</div>`;
+      W.innerHTML=`<div class="spotstack" id="spotStack">${stack.map(id=>{const t=byId[id],c=CATCOL[t.cat];return `<div class="spot" data-id="${id}" data-open="${t.id}" role="button" tabindex="0" style="--c:${c}"><span class="k">Try this today, ${t.min} minute${t.min==1?"":"s"}</span><h3>${esc(t.name)}</h3><p>${esc(t.sum)}</p><div class="acts"><span class="swh">Swipe for another</span></div></div>`;}).join("")}</div>`;
       const cards=[...W.querySelectorAll(".spot")];
       const lay=()=>{cards.forEach(el=>{const k=stack.indexOf(el.dataset.id);el.style.zIndex=String(20-k);el.classList.toggle("top",k===0);
         el.style.transform=k===0?"":`translateY(${k*9}px) scale(${1-k*.05})`;el.style.opacity=k>2?"0":"1";el.style.filter=k?`brightness(${1-k*.12})`:"";el.style.visibility=k>2?"hidden":"";el.style.pointerEvents=k===0?"":"none";});};
@@ -1394,13 +1411,17 @@ function drawLib(anim){
     const gcol=t=>SRCC[t.src]||CATCOL[t.cat];
     const card=(t,i,compact)=>`<button class="tc${compact?" mini":(i%5===0?" solid big":i%5===3?" solid":"")}" data-open="${t.id}" style="--c:${gcol(t)};--i:${i}"><span class="tk"><span>${CL(t.cat)}</span>${favBtn(t.id,t.name)}</span><h3>${esc(t.name)}</h3>${!compact&&(i%5===0||i%2)?`<p>${esc(t.sum)}</p>`:""}${dots(t.ev)}</button>`;
     const draw=()=>{const q=$("ls").value.toLowerCase().trim();$("spotW").hidden=!!q;
-      if(!q&&catSel==="All"){$("ll").className="groups";
-        const favSec=()=>{const L=FAV.map(id=>byId[id]).filter(Boolean);return L.length?`<section class="grp" id="favGrp" style="--c:#E11D48"><div class="gh"><div><h3>Favorites <span>${L.length}</span></h3><p>Your most-used skills</p></div><button class="gall" data-gall="FAV">See all</button></div><div class="hrow">${L.map((t,i)=>card(t,i,true)).join("")}</div></section>`:"";};
-        favRefresh=()=>{if($("ll").className!=="groups"){if(catSel==="FAV")draw();return;}const old=$("favGrp"),h=favSec();const tmp=document.createElement("div");tmp.innerHTML=h;const n=tmp.firstElementChild;
-          if(old&&n){const sl=old.querySelector(".hrow").scrollLeft;old.replaceWith(n);n.querySelector(".hrow").scrollLeft=sl;}else if(old)old.remove();else if(n)$("ll").prepend(n);bindGall();};
-        $("ll").innerHTML=favSec()+GRP.map(([k,lab,sub],gi)=>{const L=TECH.filter(t=>inGrp(t,k,true));if(!L.length)return"";const c=SRCC[k]||CATCOL[k];
-          return `<section class="grp" style="--c:${c};--i:${gi}"><div class="gh"><div><h3>${lab} <span>${L.length}</span></h3><p>${sub}</p></div><button class="gall" data-gall="${k}">See all</button></div><div class="hrow">${L.map((t,i)=>card(t,i,true)).join("")}</div></section>`;}).join("");
-        const bindGall=()=>$("ll").querySelectorAll("[data-gall]").forEach(b=>b.onclick=()=>{catSel=b.dataset.gall;D.querySelectorAll("[data-cat]").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.cat===catSel)));draw();$("dBody").scrollTo({top:0,behavior:"smooth"});});bindGall();return;}
+      if(!q&&catSel==="All"){$("ll").className="groups flat";
+        const mins=t=>`${t.min} minute${t.min==1?"":"s"}`;
+        const evl=t=>{const v=EVLABEL[t.ev]||"";return v.charAt(0).toLowerCase()+v.slice(1);};
+        const row=t=>`<button class="lrow" data-open="${t.id}"><span class="lt"><span class="ln">${esc(t.name)}</span><span class="ls">${esc(t.sum)}</span><span class="lm">${mins(t)}, ${evl(t)}</span></span>${favBtn(t.id,t.name)}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
+        const sec=(k,lab,L,gi)=>{const open=libOpenG.has(k)||L.length<=5,shown=open?L:L.slice(0,4);
+          return `<section class="lgrp" data-g="${k}" style="--i:${gi}"><div class="lab"><span>${lab}</span><span>${L.length} skill${L.length==1?"":"s"}</span></div>${shown.map(row).join("")}${open?"":`<button class="lmore" data-more="${k}">Show all ${L.length}</button>`}</section>`;};
+        const favL=()=>FAV.map(id=>byId[id]).filter(Boolean);
+        $("ll").innerHTML=(favL().length?sec("FAV","Favorites",favL(),0):"")+GRP.map(([k,lab],gi)=>{const L=TECH.filter(t=>inGrp(t,k,true));return L.length?sec(k,lab,L,gi+1):"";}).join("");
+        $("ll").querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{libOpenG.add(b.dataset.more);draw();});
+        favRefresh=()=>{if($("ll").className==="groups flat")draw();else if(catSel==="FAV")draw();};
+        return;}
       favRefresh=()=>{if(catSel==="FAV")draw();};
       $("ll").className="mason";
       const L=TECH.filter(t=>(catSel==="All"||inGrp(t,catSel,true))&&(!q||(t.name+" "+(t.src||"")+" "+t.sum+bestFor(t,9).join(" ")).toLowerCase().includes(q)));
