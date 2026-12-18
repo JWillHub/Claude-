@@ -1,0 +1,13 @@
+{
+  "name": "ledger-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android app build of Ledger, a dark one-day work calendar",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

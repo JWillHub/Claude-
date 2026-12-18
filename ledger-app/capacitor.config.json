@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.jwillhub.ledger",
+  "appName": "Ledger",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0A0A0A" }
+}
