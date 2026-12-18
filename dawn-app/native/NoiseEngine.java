@@ -6,7 +6,12 @@ package io.github.jwillhub.dawn;
  * Pure Java: render() fills a stereo block. NoiseService plays it on the media volume.
  */
 public final class NoiseEngine {
-    public static final String[] KINDS = { "rain", "storm", "brown", "pink", "white", "ocean", "fan", "wind", "fire", "stream" };
+    public static final String[] KINDS = { "rain", "storm", "brown", "deep", "heavy", "thunder", "ocean", "falls", "cabin", "fan" };
+    /** Older picks that were swapped for deeper sounds play as their nearest low one. */
+    static String migrate(String k) {
+        if (k == null) return "rain";
+        switch (k) { case "pink": case "white": return "brown"; case "wind": return "falls"; case "fire": return "cabin"; case "stream": return "falls"; default: return k; }
+    }
 
     final String kind;
     final float fs;
@@ -17,13 +22,15 @@ public final class NoiseEngine {
         switch (k) {
             case "rain": return 1.06f; case "storm": return 1.0f; case "brown": return 0.90f; case "pink": return 0.47f;
             case "white": return 0.73f; case "ocean": return 1.24f; case "fan": return 0.41f; case "wind": return 1.40f;
-            case "fire": return 1.0f; case "stream": return 1.80f; default: return 1f;
+            case "fire": return 1.0f; case "stream": return 1.80f;
+            case "deep": return TRIM_DEEP; case "heavy": return TRIM_HEAVY; case "thunder": return TRIM_THUNDER; case "falls": return TRIM_FALLS; case "cabin": return TRIM_CABIN;
+            default: return 1f;
         }
     }
     final float trim;
 
     public NoiseEngine(String kind, int rate) {
-        this.kind = kind == null ? "rain" : kind;
+        this.kind = migrate(kind);
         this.trim = trimFor(this.kind);
         this.fs = rate;
         this.seed = System.nanoTime() | 1L;
@@ -136,6 +143,11 @@ public final class NoiseEngine {
                 case "fire": { float[] s = fire(); a = s[0]; b = s[1]; break; }
                 case "stream": { float[] s = stream(); a = s[0]; b = s[1]; break; }
                 case "storm": { float[] s = rain(true); a = s[0]; b = s[1]; break; }
+                case "deep": { float[] s = deep(); a = s[0]; b = s[1]; break; }
+                case "heavy": { float[] s = heavy(); a = s[0]; b = s[1]; break; }
+                case "thunder": { float[] s = farThunder(); a = s[0]; b = s[1]; break; }
+                case "falls": { float[] s = falls(); a = s[0]; b = s[1]; break; }
+                case "cabin": { float[] s = cabin(); a = s[0]; b = s[1]; break; }
                 default: { float[] s = rain(false); a = s[0]; b = s[1]; }
             }
             outL[i] = soft(a * trim); outR[i] = soft(b * trim);
@@ -279,6 +291,82 @@ public final class NoiseEngine {
             bb.env *= bb.decay; if (bb.env < 0.002f) bb.on = false;
         }
         pair[0] = a; pair[1] = b;
+        return pair;
+    }
+
+    // ---------- deeper sounds (nothing much above a few hundred Hz, so they mask without any hiss) ----------
+    static final float TRIM_DEEP = 0.82f, TRIM_HEAVY = 0.40f, TRIM_THUNDER = 0.65f, TRIM_FALLS = 0.37f, TRIM_CABIN = 0.385f;
+    float dl1, dl2, dr1, dr2; double humA, humB;
+
+    private float[] deep() {
+        // brown noise with its upper end rolled off twice: a dark, round rumble
+        float k = onePole(140, fs);
+        dl1 += (l.brown(rnd()) - dl1) * k; dr1 += (r.brown(rnd()) - dr1) * k;
+        dl2 += (dl1 - dl2) * k; dr2 += (dr1 - dr2) * k;
+        pair[0] = dl2; pair[1] = dr2;
+        return pair;
+    }
+
+    private float[] heavy() {
+        // a downpour heard from indoors: a thick low wash and dull, heavy drops, none of the bright patter
+        if (rnd01() < 140f / fs) spawn(0.25f + 0.6f * rnd01(), 180 + 650 * rnd01(), 1.2f + rnd01(), 8 + 20 * rnd01());
+        float bed = 0.8f + 0.4f * bedMod.step();
+        float k = onePole(650, fs);
+        l.lp1 += (l.pink(rnd()) - l.lp1) * k; r.lp1 += (r.pink(rnd()) - r.lp1) * k;
+        float a = (l.lp1 * 0.9f + l.brown(rnd()) * 0.35f) * bed, b = (r.lp1 * 0.9f + r.brown(rnd()) * 0.35f) * bed;
+        for (Drop d : drops) {
+            if (!d.on) continue;
+            d.f.run(rnd()); float s = d.f.band * d.amp * d.env;
+            a += s * (1 - d.pan) * 1.2f; b += s * d.pan * 1.2f;
+            d.env *= d.decay; if (d.env < 0.001f) d.on = false;
+        }
+        pair[0] = a; pair[1] = b;
+        return pair;
+    }
+
+    private float[] farThunder() {
+        // far-off thunder rolling every so often over a soft, low rain
+        if (t >= nextThunder && thEnv < 0.01f && !thRising) {
+            thAmp = 0.5f + 0.5f * rnd01();
+            thCut = 200 + 220 * rnd01();
+            thCutDecay = (float) Math.exp(-1.0 / (fs * 1.6));
+            thAttack = 1f / (fs * (0.6f + 0.9f * rnd01()));
+            thDecay = (float) Math.exp(-1.0 / (fs * (4 + 4 * rnd01())));
+            thRising = true;
+            nextThunder = t + (long) (fs * (9 + 16 * rnd01()));
+        }
+        if (thRising) { thEnv += thAttack; if (thEnv >= 1) { thEnv = 1; thRising = false; } }
+        else thEnv *= thDecay;
+        thCut = Math.max(60, thCut * thCutDecay + 60 * (1 - thCutDecay));
+        thFlutterT += 1;
+        if (thFlutterT > fs / 5) { thFlutterT = 0; thFlutter = 0.5f + 0.5f * rnd01(); }
+        float th = 0;
+        if (thEnv > 0.0005f) { thunderF.set(thCut, 0.8f, fs); th = thunderF.run(rnd()) * thEnv * thAmp * (0.6f + 0.4f * thFlutter) * 4.2f; }
+        float k = onePole(420, fs);
+        l.lp1 += (l.pink(rnd()) - l.lp1) * k; r.lp1 += (r.pink(rnd()) - r.lp1) * k;
+        pair[0] = l.lp1 * 0.55f + l.brown(rnd()) * 0.22f + th;
+        pair[1] = r.lp1 * 0.55f + r.brown(rnd()) * 0.22f + th * 0.92f;
+        return pair;
+    }
+
+    private float[] falls() {
+        // a waterfall in the distance: a deep, steady roar that swells a little
+        float m = 0.82f + 0.36f * swell.step();
+        surfL.set(380, 0.6f, fs); surfR.set(350, 0.6f, fs);
+        surfL.run(l.pink(rnd()) + l.brown(rnd()) * 0.6f); surfR.run(r.pink(rnd()) + r.brown(rnd()) * 0.6f);
+        pair[0] = surfL.low * m; pair[1] = surfR.low * m;
+        return pair;
+    }
+
+    private float[] cabin() {
+        // inside a plane at night: a steady low engine drone
+        humA += 96.0 / fs; if (humA > 1) humA -= 1; humB += 192.6 / fs; if (humB > 1) humB -= 1;
+        float k = onePole(300, fs);
+        l.lp1 += (l.pink(rnd()) - l.lp1) * k; r.lp1 += (r.pink(rnd()) - r.lp1) * k;
+        l.lp2 += (l.lp1 - l.lp2) * k; r.lp2 += (r.lp1 - r.lp2) * k;
+        float hum = (float) (Math.sin(2 * Math.PI * humA) + 0.5 * Math.sin(2 * Math.PI * humB)) * 0.018f * (0.85f + 0.3f * bedMod.step());
+        pair[0] = l.lp2 * 1.1f + l.brown(rnd()) * 0.25f + hum;
+        pair[1] = r.lp2 * 1.1f + r.brown(rnd()) * 0.25f + hum;
         return pair;
     }
 }

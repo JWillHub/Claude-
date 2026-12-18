@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- one alarm in the stretched widget -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="52dp"
+    android:orientation="horizontal" android:gravity="center_vertical">
+    <TextView android:id="@+id/row_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="7:00" android:textSize="22sp" android:textColor="#FFFFFFFF" android:includeFontPadding="false"
+        android:fontFamily="sans-serif-light" />
+    <TextView android:id="@+id/row_ampm" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="4dp" android:text="AM" android:textSize="10sp" android:letterSpacing="0.06"
+        android:textColor="#80FFFFFF" android:fontFamily="sans-serif-medium" />
+    <TextView android:id="@+id/row_sub" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:layout_marginStart="12dp" android:maxLines="1" android:ellipsize="end" android:text="Weekdays"
+        android:textSize="12sp" android:textColor="#80FFFFFF" android:fontFamily="sans-serif" />
+    <ImageView android:id="@+id/row_sw" android:layout_width="52dp" android:layout_height="44dp"
+        android:scaleType="center" android:src="@drawable/dawn_sw_on" android:contentDescription="Alarm on or off" />
+</LinearLayout>

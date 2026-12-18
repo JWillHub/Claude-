@@ -53,7 +53,7 @@ public class NoiseService extends Service {
             volume = clamp(intent.getFloatExtra("volume", volume));
             int minutes = intent.getIntExtra("minutes", 0);
             untilAlarm = intent.getBooleanExtra("untilAlarm", false);
-            if (intent.hasExtra("kind2")) { String k2 = intent.getStringExtra("kind2"); kind2 = k2 == null || k2.isEmpty() ? null : k2; }
+            if (intent.hasExtra("kind2")) { String k2 = intent.getStringExtra("kind2"); kind2 = k2 == null || k2.isEmpty() ? null : NoiseEngine.migrate(k2); }
             volume2 = clamp(intent.getFloatExtra("volume2", volume2));
             long now = System.currentTimeMillis();
             endsAt = minutes > 0 ? now + minutes * 60_000L : 0;
@@ -77,7 +77,7 @@ public class NoiseService extends Service {
 
     private void start(String k) {
         self = this;
-        kind = k == null ? "rain" : k;
+        kind = NoiseEngine.migrate(k);
         fadeOutFrom = 0;
         Scheduler.channels(this);
         startForegroundNote();
@@ -196,17 +196,17 @@ public class NoiseService extends Service {
     }
 
     static String title(String k) {
-        switch (k == null ? "" : k) {
-            case "storm": return "Thunderstorm"; case "brown": return "Brown noise"; case "pink": return "Pink noise";
-            case "white": return "White noise"; case "ocean": return "Ocean waves"; case "fan": return "Fan";
-            case "wind": return "Wind"; case "fire": return "Fireplace"; case "stream": return "Stream";
+        switch (NoiseEngine.migrate(k == null ? "" : k)) {
+            case "storm": return "Thunderstorm"; case "brown": return "Brown noise"; case "deep": return "Deep brown noise";
+            case "heavy": return "Heavy rain"; case "thunder": return "Distant thunder"; case "ocean": return "Ocean waves";
+            case "falls": return "Waterfall"; case "cabin": return "Plane cabin"; case "fan": return "Fan";
             default: return "Rain";
         }
     }
 
     /** Change the mixed-in sound while playing, and the notification with it. */
     static void mix(Context c, String k2, float v2) {
-        kind2 = k2 == null || k2.isEmpty() ? null : k2;
+        kind2 = k2 == null || k2.isEmpty() ? null : NoiseEngine.migrate(k2);
         volume2 = clamp(v2);
         NoiseService s = self;
         if (s != null && kind != null) try { s.startForegroundNote(); } catch (Exception ignored) {}

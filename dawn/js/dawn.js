@@ -28,14 +28,16 @@ const CALMS = [
   ['rain', 'Rain', 'Steady rainfall'],
   ['storm', 'Thunderstorm', 'Rain with distant thunder'],
   ['brown', 'Brown noise', 'Deep, soft rumble'],
-  ['pink', 'Pink noise', 'Balanced, gentle hiss'],
-  ['white', 'White noise', 'Bright, even hiss'],
+  ['deep', 'Deep brown noise', 'Darker, lower rumble'],
+  ['heavy', 'Heavy rain', 'Downpour heard from indoors'],
+  ['thunder', 'Distant thunder', 'Far-off rolls over soft rain'],
   ['ocean', 'Ocean waves', 'Slow rolling surf'],
+  ['falls', 'Waterfall', 'Deep, steady roar'],
+  ['cabin', 'Plane cabin', 'Low engine drone'],
   ['fan', 'Fan', 'Box fan hum'],
-  ['wind', 'Wind', 'Gusts through trees'],
-  ['fire', 'Fireplace', 'Crackling logs'],
-  ['stream', 'Stream', 'Bubbling creek'],
 ];
+const CALM_OLD = { pink: 'brown', white: 'brown', wind: 'falls', fire: 'cabin', stream: 'falls' };   // sounds that were swapped for deeper ones
+const calmKey = k => CALM_OLD[k] || k;
 const TIMERS = [[0, 'Off'], [30, '30 min'], [60, '1 hr'], [120, '2 hr'], [-1, 'Until alarm']];
 // appearance choices
 const FONTS = [
@@ -567,7 +569,7 @@ $('apReset').onclick = () => {
 // ---------- calming sounds ----------
 const calm = () => S.calm || {};
 const calmOn = () => !!calm().kind;
-const calmPrefs = () => ({ kind: set().calmKind || 'rain', vol: set().calmVol ?? 60, timer: set().calmTimer ?? 0, kind2: set().calmKind2 || '', vol2: set().calmVol2 ?? 50 });
+const calmPrefs = () => ({ kind: calmKey(set().calmKind || 'rain'), vol: set().calmVol ?? 60, timer: set().calmTimer ?? 0, kind2: calmKey(set().calmKind2 || ''), vol2: set().calmVol2 ?? 50 });
 function calmWhen(){
   const c = calm();
   if (!c.endsAt) return c.untilAlarm ? 'Plays until your next alarm' : 'Plays until you stop it';
@@ -583,11 +585,11 @@ function renderCalm(){
   const on = calmOn(), c = calm(), pr = calmPrefs();
   calmSub();
   if (!$('calm').classList.contains('open')) return;
-  const cur = on ? c.kind : pr.kind;
+  const cur = on ? calmKey(c.kind) : pr.kind;
   dropdown($('calmGrid'), {
-    items: CALMS, cur, stay: true, live: on, active: k => on && c.kind === k, liveText: 'Playing · tap to stop',
+    items: CALMS, cur, stay: true, live: on, active: k => on && calmKey(c.kind) === k, liveText: 'Playing · tap to stop',
     sub: on ? 'Playing · ' + calmWhen().replace(/^./, x => x.toLowerCase()) : 'Not playing. Open to choose and play',
-    onPick: k => (on && c.kind === k) ? calmStop() : calmPlay(k),
+    onPick: k => (on && calmKey(c.kind) === k) ? calmStop() : calmPlay(k),
   });
   seg($('calmTimer'), TIMERS, pr.timer, v => { saveCalm({ calmTimer: v }); if (calmOn()) calmPlay(calm().kind); else renderCalm(); });
   dropdown($('calmMix'), {

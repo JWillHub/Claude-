@@ -37,7 +37,7 @@ public class CalmTile extends TileService {
                 .putExtra("volume2", (float) (s.optDouble("calmVol2", 50) / 100.0));
             try {
                 if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
-                NoiseService.kind = s.optString("calmKind", "rain");
+                NoiseService.kind = NoiseEngine.migrate(s.optString("calmKind", "rain"));
             } catch (Exception e) {
                 // Android wouldn't let it start from here: open the app instead
                 openApp();
