@@ -414,21 +414,37 @@ function drawSnooze(){
   });
 }
 function drawLimits(){   // snooze limit and ring length are app-wide settings
-  // each limit has a switch; when it's on, its choices show as a dropdown under it (the last pick is kept while it's off)
+  // each row: a switch, and its value in the accent color under the name; tapping the value opens a small pop-up of choices
   const snz = set().maxSnooze || 0, snzPick = snz || set().maxSnoozePick || 3;
   const ring = set().ringFor ?? 10, ringPick = ring || set().ringForPick || 10;
+  const name = (list, v) => (list.find(x => x[0] === v) || list[0])[1];
   $('stSnzOn').checked = snz > 0; $('stRingOn').checked = ring > 0;
-  $('stSnzSub').textContent = snz > 0 ? 'Snooze stops being offered after the limit' : 'Snooze as many times as you like';
-  $('stRingSub').textContent = ring > 0 ? 'Goes quiet if you sleep through it' : 'Rings until you stop it';
-  $('stMaxSnz').hidden = !(snz > 0); $('stRingFor').hidden = !(ring > 0);
-  const keepOpen = id => $(id).classList.contains('open');
-  const o1 = keepOpen('stMaxSnz'), o2 = keepOpen('stRingFor');
-  dropdown($('stMaxSnz'), { items: MAXSNZ, cur: snzPick, onPick: v => change(api.setSettings({ maxSnooze: v, maxSnoozePick: v })).then(drawLimits) });
-  dropdown($('stRingFor'), { items: RINGFOR, cur: ringPick, onPick: v => change(api.setSettings({ ringFor: v, ringForPick: v })).then(drawLimits) });
-  if (o1) $('stMaxSnz').classList.add('open'); if (o2) $('stRingFor').classList.add('open');
+  $('stSnzSub').textContent = snz > 0 ? name(MAXSNZ, snz) : 'Off, snooze as often as you like';
+  $('stRingSub').textContent = ring > 0 ? name(RINGFOR, ring) : 'Off, rings until you stop it';
+  $('stSnzSub').classList.toggle('val', snz > 0); $('stRingSub').classList.toggle('val', ring > 0);
+  $('stSnzPk').onclick = () => popMenu($('stSnzSub'), MAXSNZ, snzPick, v => change(api.setSettings({ maxSnooze: v, maxSnoozePick: v })).then(drawLimits));
+  $('stRingPk').onclick = () => popMenu($('stRingSub'), RINGFOR, ringPick, v => change(api.setSettings({ ringFor: v, ringForPick: v })).then(drawLimits));
 }
 $('stSnzOn').onchange = e => { const p = set().maxSnoozePick || 3; change(api.setSettings({ maxSnooze: e.target.checked ? p : 0, maxSnoozePick: p })).then(drawLimits); };
 $('stRingOn').onchange = e => { const p = set().ringForPick || set().ringFor || 10; change(api.setSettings({ ringFor: e.target.checked ? p : 0, ringForPick: p })).then(drawLimits); };
+// small pop-up of choices beside the tapped text; a tap anywhere outside closes it
+function popMenu(anchor, items, cur, onPick){
+  const pop = $('pop'); pop.innerHTML = '';
+  items.forEach(([k, label]) => {
+    const b = document.createElement('button'); b.textContent = label; if (k === cur) b.className = 'on';
+    b.onclick = () => { popClose(); onPick(k); };
+    pop.appendChild(b);
+  });
+  const r = anchor.getBoundingClientRect();
+  pop.style.left = Math.max(16, Math.min(r.left - 6, innerWidth - 16 - 180)) + 'px';
+  pop.classList.add('show'); document.body.classList.add('popping');
+  const h = pop.offsetHeight, below = r.bottom + 8;
+  pop.style.top = (below + h > innerHeight - 16 ? Math.max(16, r.top - 8 - h) : below) + 'px';
+  pop.style.transformOrigin = (below + h > innerHeight - 16 ? 'bottom' : 'top') + ' left';
+  requestAnimationFrame(() => pop.classList.add('in'));
+}
+function popClose(){ const pop = $('pop'); pop.classList.remove('in', 'show'); document.body.classList.remove('popping'); }
+$('popBg').addEventListener('pointerdown', e => { e.preventDefault(); popClose(); });
 function openEditor(id){
   const src = id ? visible().find(a => a.id === id) : null;
   ed = src ? JSON.parse(JSON.stringify(src)) : { id: uid(), h: 7, m: 0, label: '', days: [1,2,3,4,5], sound: 'bowl', snooze: 10, challenge: false, on: true };
@@ -506,6 +522,7 @@ $('lbl').addEventListener('click', e => { if (e.target === $('lbl') && Date.now(
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => close(b.dataset.back));
 $('addBtn').onclick = () => openEditor();
 window.rcBack = () => {   // Android's back: close the top sheet first
+  if ($('pop').classList.contains('show')){ popClose(); return true; }
   for (const id of SHEETS) if ($(id).classList.contains('open')){ stopPlaying(); close(id); return true; }
   return false;
 };

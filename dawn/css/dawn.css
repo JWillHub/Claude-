@@ -336,7 +336,16 @@ body.cover main,body.cover .fab{visibility:hidden}
 #ed .pbody>.lab:first-of-type{margin-top:18px}
 #ed .pill.wide{width:100%;margin-top:26px}
 
-/* a limit's choices, under its switch */
-.optdd{margin:0 0 14px}
-.optdd[hidden]{display:none}
-.optdd:not(.open) .ddhead span{display:none}
+/* a setting row whose value opens a small pop-up: the value in the accent color, a thin line before the switch */
+.opt.pick>div{cursor:pointer}
+.opt.pick span.val{color:rgb(var(--ac));font-weight:500}
+.vsep{width:1px;align-self:stretch;margin:6px 0;background:rgba(var(--lc),.14);flex:none}
+#popBg{position:fixed;inset:0;z-index:90;display:none}
+body.popping #popBg{display:block}
+.pop{position:fixed;z-index:91;min-width:140px;max-width:180px;padding:5px;border-radius:18px;display:none;opacity:0;transform:scale(.94);
+  transition:opacity .18s var(--ease),transform .22s var(--float);background:linear-gradient(150deg,rgba(var(--lc),.13),rgba(var(--lc),.06)),var(--bg)}
+.pop.show{display:block}
+.pop.in{opacity:1;transform:none}
+.pop button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:13px;font:inherit;font-size:13.5px;color:var(--text);background:none;border:0}
+.pop button.on{color:rgb(var(--ac));font-weight:500;background:rgba(var(--ac),.08)}
+.pop button:active{background:rgba(var(--lc),.08)}

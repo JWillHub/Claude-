@@ -78,10 +78,8 @@
     <div class="group glass">
     <div class="opt"><div><b>Sunrise wake</b><span>Alarms fade in and the screen brightens over a minute</span></div><label class="sw"><input type="checkbox" id="stSunrise"><i></i></label></div>
     <div class="opt"><div><b>Vibrate</b><span>Alarms vibrate along with the sound</span></div><label class="sw"><input type="checkbox" id="stVib"><i></i></label></div>
-    <div class="opt"><div><b>Snooze limit</b><span id="stSnzSub"></span></div><label class="sw"><input type="checkbox" id="stSnzOn"><i></i></label></div>
-    <div class="dd optdd" id="stMaxSnz"></div>
-    <div class="opt"><div><b>Stop ringing after</b><span id="stRingSub"></span></div><label class="sw"><input type="checkbox" id="stRingOn"><i></i></label></div>
-    <div class="dd optdd" id="stRingFor"></div>
+    <div class="opt pick"><div id="stSnzPk"><b>Snooze limit</b><span id="stSnzSub"></span></div><i class="vsep"></i><label class="sw"><input type="checkbox" id="stSnzOn"><i></i></label></div>
+    <div class="opt pick"><div id="stRingPk"><b>Stop ringing after</b><span id="stRingSub"></span></div><i class="vsep"></i><label class="sw"><input type="checkbox" id="stRingOn"><i></i></label></div>
     </div>
     <div class="lab">Tinnitus relief</div>
     <div class="group glass">
@@ -165,6 +163,7 @@
 </div>
 
 <div class="toast glass" id="toast"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
+<div id="popBg"></div><div class="pop glass" id="pop"></div>
 <script src="js/dawn.js"></script>
 </body>
 </html>
