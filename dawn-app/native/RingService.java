@@ -37,6 +37,14 @@ public class RingService extends Service {
     static volatile List<String> ringingIds = null;
     static volatile long ringStart = 0;
     static volatile boolean ringFade = false;
+    private long ringMs = TIMEOUT_MS;
+
+    /** Snoozes this alarm still has: -1 means no limit. */
+    static int snoozesLeft(JSONObject al) {
+        if (al == null) return -1;
+        int max = al.optInt("maxSnooze", 0);
+        return max <= 0 ? -1 : Math.max(0, max - al.optInt("snoozes", 0));
+    }
 
     private MediaPlayer player;
     private Vibrator vib;
@@ -95,14 +103,15 @@ public class RingService extends Service {
 
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dawn:ring");
-        wake.acquire(TIMEOUT_MS + 30_000);
+        wake.acquire(Math.max(1, al.optInt("ringFor", 10)) * 60_000L + 30_000);
 
         NoiseService.stopForAlarm(this);   // calming sounds give way to the alarm
         ensureAudible();
         playSound(al.optString("sound", "glass"), ringFade);
         if (al.optBoolean("vibrate", true)) vibrate();
+        ringMs = Math.max(1, al.optInt("ringFor", 10)) * 60_000L;
         timeout = () -> dismiss(true);
-        h.postDelayed(timeout, TIMEOUT_MS);
+        h.postDelayed(timeout, ringMs);
         Scheduler.schedule(this);   // line up the next one now, in case the phone restarts while this rings
         // when the phone is in use, the alarm shows as a banner; this opens the full screen too if Android allows it
         try { startActivity(new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)); } catch (Exception ignored) {}
@@ -126,8 +135,8 @@ public class RingService extends Service {
             .setAutoCancel(false)
             .setColor(0xFFFFFFFF)
             .setFullScreenIntent(full, true)
-            .setContentIntent(full)
-            .addAction(new Notification.Action.Builder(null, "Snooze " + al.optInt("snooze", 9) + " min", snz).build());
+            .setContentIntent(full);
+        if (snoozesLeft(al) != 0) b.addAction(new Notification.Action.Builder(null, "Snooze " + al.optInt("snooze", 9) + " min", snz).build());
         // with "solve to dismiss" on, Dismiss opens the alarm screen so the problem still has to be solved
         if (al.optBoolean("challenge", false)) b.addAction(new Notification.Action.Builder(null, "Dismiss", full).build());
         else b.addAction(new Notification.Action.Builder(null, "Dismiss", dis).build());
@@ -225,6 +234,7 @@ public class RingService extends Service {
         List<String> ids = ringingIds;
         if (ids == null) { stopSelf(); return; }
         JSONObject al = first(this, ids);
+        if (snoozesLeft(al) == 0) return;   // out of snoozes: it keeps ringing until it's dismissed
         int mins = al == null ? 9 : Math.max(1, al.optInt("snooze", 9));
         long until = System.currentTimeMillis() / 60_000 * 60_000 + mins * 60_000L;   // on the minute, like a clock
         if (until - System.currentTimeMillis() < (mins - 1) * 60_000L) until += 60_000;
@@ -253,7 +263,7 @@ public class RingService extends Service {
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, Scheduler.CH_INFO) : new Notification.Builder(this);
             b.setSmallIcon(R.drawable.dawn_note).setContentTitle("Missed alarm")
                 .setContentText((al == null ? "" : AlarmStore.fmtHM(this, al.optInt("h"), al.optInt("m"), true)) + (label.isEmpty() ? "" : " · " + label)
-                    + " rang for 10 minutes and stopped")
+                    + " rang for " + (ringMs / 60_000) + (ringMs == 60_000 ? " minute" : " minutes") + " and stopped")
                 .setColor(0xFFFFFFFF).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(this, 15, new Intent(this, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
             try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTE_MISSED, b.build()); } catch (Exception ignored) {}

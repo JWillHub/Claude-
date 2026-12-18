@@ -145,7 +145,7 @@ public final class AlarmStore {
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
             if (o == null || !ids.contains(o.optString("id"))) continue;
-            try { o.put("snoozeUntil", until); o.put("on", true); } catch (Exception ignored) {}
+            try { o.put("snoozeUntil", until); o.put("on", true); o.put("snoozes", o.optInt("snoozes", 0) + 1); } catch (Exception ignored) {}
         }
         saveAll(c, a);
     }
@@ -157,10 +157,11 @@ public final class AlarmStore {
             JSONObject o = a.optJSONObject(i);
             if (o == null) continue;
             if (!ids.contains(o.optString("id"))) { out.put(o); continue; }
-            if (o.optBoolean("test", false)) continue;   // a test alarm is gone once it's done
+            if (o.optBoolean("test", false) || o.optBoolean("nap", false)) continue;   // a test alarm or a nap is gone once it's done
             out.put(o);
             try {
                 o.put("snoozeUntil", 0);
+                o.put("snoozes", 0);
                 if (!repeats(o)) o.put("on", false);
             } catch (Exception ignored) {}
         }

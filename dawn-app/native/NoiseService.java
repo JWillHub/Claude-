@@ -25,6 +25,8 @@ public class NoiseService extends Service {
     static volatile float volume = 0.6f;
     static volatile long endsAt = 0;          // 0 = no timer
     static volatile boolean untilAlarm = false;
+    static volatile String kind2 = null;     // a second sound mixed in, or null
+    static volatile float volume2 = 0.5f;
     private static NoiseService self;
 
     private volatile Thread worker;
@@ -51,6 +53,8 @@ public class NoiseService extends Service {
             volume = clamp(intent.getFloatExtra("volume", volume));
             int minutes = intent.getIntExtra("minutes", 0);
             untilAlarm = intent.getBooleanExtra("untilAlarm", false);
+            if (intent.hasExtra("kind2")) { String k2 = intent.getStringExtra("kind2"); kind2 = k2 == null || k2.isEmpty() ? null : k2; }
+            volume2 = clamp(intent.getFloatExtra("volume2", volume2));
             long now = System.currentTimeMillis();
             endsAt = minutes > 0 ? now + minutes * 60_000L : 0;
             if (untilAlarm) {
@@ -85,6 +89,7 @@ public class NoiseService extends Service {
         long hold = endsAt > 0 ? Math.max(60_000, endsAt - System.currentTimeMillis() + 120_000) : 12 * 3600_000L;
         wake.acquire(hold);
         // swap the sound in place if one is already playing
+        CalmTile.refresh(this);
         if (worker != null && worker.isAlive() && running) { engineSwap = kind; return; }
         running = true;
         final int myGen = ++gen;
@@ -107,8 +112,10 @@ public class NoiseService extends Service {
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build();
         } catch (Exception e) { if (gen == myGen) stopAll(); return; }
-        NoiseEngine eng = new NoiseEngine(kind, RATE), next = null;
-        float[] L = new float[frames], R = new float[frames], Ln = new float[frames], Rn = new float[frames], out = new float[frames * 2];
+        NoiseEngine eng = new NoiseEngine(kind, RATE), next = null, eng2 = null;
+        String eng2Kind = null;
+        float g2 = 0f;
+        float[] L = new float[frames], R = new float[frames], Ln = new float[frames], Rn = new float[frames], L2 = new float[frames], R2 = new float[frames], out = new float[frames * 2];
         float swap = 0;   // crossfade position when changing sounds
         gain = 0f;
         track.play();
@@ -131,6 +138,15 @@ public class NoiseService extends Service {
                 target *= 1 - p;
             }
             float g0 = gain, g1 = g0 + (target - g0) * (fadeOutFrom > 0 ? 0.5f : 0.02f);   // eases in over about 3 s
+            // the mixed-in sound: fades out before it changes, then fades the new one in
+            String want2 = kind2;
+            if (want2 != null && eng2 == null) { eng2 = new NoiseEngine(want2, RATE); eng2Kind = want2; g2 = 0; }
+            float t2 = (want2 != null && want2.equals(eng2Kind)) ? volume2 * volume2 : 0f;
+            float h0 = g2, h1 = h0 + (t2 - h0) * 0.03f;
+            if (eng2 != null) {
+                eng2.render(L2, R2, frames);
+                if (t2 == 0f && h1 < 0.0005f) { eng2 = null; eng2Kind = null; h1 = 0; }
+            }
             for (int i = 0; i < frames; i++) {
                 float g = g0 + (g1 - g0) * i / frames;
                 float a = L[i], b = R[i];
@@ -138,10 +154,18 @@ public class NoiseService extends Service {
                     float x = Math.min(1f, swap + i / (RATE * 1.5f));
                     a = a * (1 - x) + Ln[i] * x; b = b * (1 - x) + Rn[i] * x;
                 }
-                out[2 * i] = a * g; out[2 * i + 1] = b * g;
+                if (eng2 != null || h0 > 0) {
+                    float m = (h0 + (h1 - h0) * i / frames);
+                    a += L2[i] * m; b += R2[i] * m;
+                }
+                a *= g; b *= g;
+                // two sounds together can get loud: round off the peaks softly
+                if (a > 0.8f || a < -0.8f) a = (float) Math.tanh(a);
+                if (b > 0.8f || b < -0.8f) b = (float) Math.tanh(b);
+                out[2 * i] = a; out[2 * i + 1] = b;
             }
             if (next != null) { swap += frames / (RATE * 1.5f); if (swap >= 1) { eng = next; next = null; } }
-            gain = g1;
+            gain = g1; g2 = h1;
             track.write(out, 0, out.length, AudioTrack.WRITE_BLOCKING);
         }
         try { track.pause(); track.flush(); track.release(); } catch (Exception ignored) {}
@@ -158,6 +182,7 @@ public class NoiseService extends Service {
         running = false;
         kind = null; endsAt = 0; untilAlarm = false;
         if (self == this) self = null;
+        CalmTile.refresh(this);
         if (wake != null && wake.isHeld()) try { wake.release(); } catch (Exception ignored) {}
         try { stopForeground(true); } catch (Exception ignored) {}
         stopSelf();
@@ -179,13 +204,21 @@ public class NoiseService extends Service {
         }
     }
 
+    /** Change the mixed-in sound while playing, and the notification with it. */
+    static void mix(Context c, String k2, float v2) {
+        kind2 = k2 == null || k2.isEmpty() ? null : k2;
+        volume2 = clamp(v2);
+        NoiseService s = self;
+        if (s != null && kind != null) try { s.startForegroundNote(); } catch (Exception ignored) {}
+    }
+
     private void startForegroundNote() {
         Intent openI = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent open = PendingIntent.getActivity(this, 20, openI, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 21, new Intent(this, NoiseService.class).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String sub = endsAt > 0 ? (untilAlarm ? "Stops when your alarm rings, " : "Stops at ") + AlarmStore.fmtTime(this, endsAt) : "Plays until you stop it";
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, Scheduler.CH_CALM) : new Notification.Builder(this);
-        b.setSmallIcon(R.drawable.dawn_note).setContentTitle(title(kind)).setContentText(sub)
+        b.setSmallIcon(R.drawable.dawn_note).setContentTitle(title(kind) + (kind2 != null ? " + " + title(kind2).toLowerCase() : "")).setContentText(sub)
             .setOngoing(true).setColor(0xFFFFFFFF).setContentIntent(open).setShowWhen(false)
             .setCategory(Notification.CATEGORY_SERVICE)
             .addAction(new Notification.Action.Builder(null, "Stop", stop).build());

@@ -41,6 +41,8 @@ public class DawnPlugin extends Plugin {
         calm.put("volume", (double) NoiseService.volume);
         calm.put("endsAt", NoiseService.endsAt);
         calm.put("untilAlarm", NoiseService.untilAlarm);
+        calm.put("kind2", NoiseService.kind2);
+        calm.put("volume2", (double) NoiseService.volume2);
         r.put("calm", calm);
         return r;
     }
@@ -166,7 +168,9 @@ public class DawnPlugin extends Plugin {
             .putExtra("kind", call.getString("kind", "rain"))
             .putExtra("volume", call.getFloat("volume", 0.6f))
             .putExtra("minutes", call.getInt("minutes", 0))
-            .putExtra("untilAlarm", Boolean.TRUE.equals(call.getBoolean("untilAlarm", false)));
+            .putExtra("untilAlarm", Boolean.TRUE.equals(call.getBoolean("untilAlarm", false)))
+            .putExtra("kind2", call.getString("kind2", ""))
+            .putExtra("volume2", call.getFloat("volume2", 0.5f));
         try {
             if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(i); else getContext().startService(i);
         } catch (Exception e) { call.reject("Couldn't play: " + e.getMessage()); return; }
@@ -180,6 +184,38 @@ public class DawnPlugin extends Plugin {
         if (NoiseService.playing()) {
             try { getContext().startService(new Intent(getContext(), NoiseService.class).setAction(NoiseService.ACTION_STOP).putExtra("fadeMs", 900L)); } catch (Exception ignored) {}
         }
+        call.resolve(state());
+    }
+
+    @PluginMethod
+    public void calmMix(PluginCall call) {
+        NoiseService.mix(getContext(), call.getString("kind2", ""), call.getFloat("volume2", NoiseService.volume2));
+        call.resolve(state());
+    }
+
+    // A one-time nap alarm, a set number of minutes from now; it's removed once it's done
+    @PluginMethod
+    public void nap(PluginCall call) {
+        int mins = Math.max(1, call.getInt("minutes", 20));
+        JSObject a = call.getObject("alarm");
+        try {
+            JSONObject o = a != null ? new JSONObject(a.toString()) : new JSONObject();
+            java.util.Calendar cal = java.util.Calendar.getInstance();
+            cal.add(java.util.Calendar.MINUTE, mins);
+            o.put("id", "nap");
+            o.put("nap", true);
+            o.put("h", cal.get(java.util.Calendar.HOUR_OF_DAY));
+            o.put("m", cal.get(java.util.Calendar.MINUTE));
+            o.put("days", new JSONArray());
+            o.put("on", true);
+            o.put("label", "Nap");
+            o.put("lastFired", 0);
+            o.put("snoozes", 0);
+            o.put("snoozeUntil", cal.getTimeInMillis());   // rings at exactly now + minutes
+            if (AlarmStore.paused(getContext())) AlarmStore.setPaused(getContext(), false);
+            AlarmStore.upsert(getContext(), o);
+            Scheduler.schedule(getContext());
+        } catch (Exception e) { call.reject("Couldn't set the nap"); return; }
         call.resolve(state());
     }
 

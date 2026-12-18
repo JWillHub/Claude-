@@ -189,14 +189,16 @@ public class RingActivity extends Activity {
     private void showButtons() {
         bottom.removeAllViews();
         int snz = alarm == null ? 9 : alarm.optInt("snooze", 9);
+        int left = RingService.snoozesLeft(alarm);
         TextView snooze = text(20, 0xFFFFFFFF, medium);
-        snooze.setText("Snooze");
+        snooze.setText(left == 0 ? "No snoozes left" : "Snooze");
+        if (left == 0) snooze.setAlpha(0.45f);
         snooze.setBackground(glass(dp(40)));
         snooze.setPadding(0, dp(26), 0, dp(26));
-        snooze.setOnClickListener(v -> act(RingService.ACTION_SNOOZE));
+        snooze.setOnClickListener(v -> { if (left != 0) act(RingService.ACTION_SNOOZE); });
         bottom.addView(snooze, new LinearLayout.LayoutParams(-1, -2));
         TextView sub = text(13, 0x80FFFFFF, regular);
-        sub.setText(snz + " minutes");
+        sub.setText(left == 0 ? "Hold below to turn it off" : left > 0 ? snz + " minutes · " + left + (left == 1 ? " snooze left" : " snoozes left") : snz + " minutes");
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
         sl.topMargin = dp(8);
         bottom.addView(sub, sl);
@@ -258,7 +260,7 @@ public class RingActivity extends Activity {
         back.setText("Snooze instead");
         back.setPadding(dp(16), dp(14), dp(16), dp(4));
         back.setOnClickListener(v -> act(RingService.ACTION_SNOOZE));
-        bottom.addView(back);
+        if (RingService.snoozesLeft(alarm) != 0) bottom.addView(back);
     }
 
     private void press(String k) {
