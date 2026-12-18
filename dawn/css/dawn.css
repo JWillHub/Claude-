@@ -349,3 +349,5 @@ body.popping #popBg{display:block}
 .pop button{display:block;width:100%;text-align:left;padding:9px 12px;border-radius:13px;font:inherit;font-size:13.5px;color:var(--text);background:none;border:0}
 .pop button.on{color:rgb(var(--ac));font-weight:500;background:rgba(var(--ac),.08)}
 .pop button:active{background:rgba(var(--lc),.08)}
+/* a lone setting row on the alarm page: no divider line above it */
+.opt.solo{border-top:0;margin-top:14px}
