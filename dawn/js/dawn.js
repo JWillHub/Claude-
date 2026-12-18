@@ -357,15 +357,13 @@ $('stDate').onchange = e => { change(api.setSettings({ hideDate: e.target.checke
 $('stPause').onchange = e => change(api.setSettings({ paused: e.target.checked }), e.target.checked ? 'All alarms paused' : 'Alarms are back on');
 $('st24').onchange = e => change(api.setSettings({ s24: e.target.checked }));
 $('stSec').onchange = e => change(api.setSettings({ sec: e.target.checked }));
-$('stTest').onclick = () => { closePages(); change(api.test({ label: 'Test alarm', sound: 'glass', fade: false, vibrate: true, snooze: 9 }), NATIVE ? 'Test rings in 10 seconds. Lock the phone to see it' : ''); };
 
 // ---------- sheets ----------
 function open(id){ $(id).classList.add('open'); }
 function close(id){ $(id).classList.remove('open'); }
 const SHEETS = ['ap', 'su', 'calm', 'ed', 'st'];   // top-most first; ap, su and st are full pages, the rest slide up
-['calm', 'ed'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)){ stopPlaying(); close(id); } }));
+['ed'].forEach(id => $(id).addEventListener('click', e => { if (e.target === $(id)){ stopPlaying(); close(id); } }));
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => close(b.dataset.back));
-function closePages(){ ['ap', 'su', 'st'].forEach(close); }
 $('addBtn').onclick = () => openEditor();
 window.rcBack = () => {   // Android's back: close the top sheet first
   for (const id of SHEETS) if ($(id).classList.contains('open')){ stopPlaying(); close(id); return true; }
@@ -442,8 +440,6 @@ $('apReset').onclick = () => {
 };
 
 // ---------- calming sounds ----------
-const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>';
-const ICON_STOP = '<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5"/></svg>';
 const calm = () => S.calm || {};
 const calmOn = () => !!calm().kind;
 const calmPrefs = () => ({ kind: set().calmKind || 'rain', vol: set().calmVol ?? 60, timer: set().calmTimer ?? 0 });
@@ -458,13 +454,10 @@ function renderCalm(){
   $('calmBtn').classList.toggle('on', on);
   $('calmName').hidden = !on; $('calmName').textContent = on ? name(c.kind) : '';
   if (!$('calm').classList.contains('open')) return;
-  $('calmNowT').textContent = on ? name(c.kind) : 'Nothing playing';
-  $('calmNowS').textContent = on ? calmWhen() : 'Tap a sound, or play ' + name(pr.kind).toLowerCase() + ' again';
-  const big = $('calmBig'); big.innerHTML = on ? ICON_STOP : ICON_PLAY; big.classList.toggle('on', on);
   const g = $('calmGrid'); g.innerHTML = '';
   CALMS.forEach(([k, n, sub]) => {
     const b = document.createElement('button'); b.className = on && c.kind === k ? 'on' : '';
-    b.innerHTML = '<b>' + n + '</b><span>' + sub + '</span>';
+    b.innerHTML = '<b>' + n + '</b><span>' + (on && c.kind === k ? calmWhen() : sub) + '</span>';
     b.onclick = () => (on && c.kind === k) ? calmStop() : calmPlay(k);
     g.appendChild(b);
   });
@@ -482,8 +475,6 @@ async function calmStop(){ await change(api.calmStop()); S.calm = { kind: null }
 let calmT;
 function calmPoll(){ clearInterval(calmT); calmT = setInterval(() => { if (!calmOn()) { clearInterval(calmT); return; } refresh(); }, 15000); }
 $('calmBtn').onclick = () => { open('calm'); renderCalm(); };
-$('calmBig').onclick = () => calmOn() ? calmStop() : calmPlay(calmPrefs().kind);
-$('calmClose').onclick = () => close('calm');
 $('calmVol').oninput = e => { const v = +e.target.value; e.target.style.setProperty('--p', ((v - 5) / 95 * 100) + '%'); if (calmOn()) api.calmVolume(v / 100).catch(() => {}); };
 $('calmVol').onchange = e => saveCalm({ calmVol: +e.target.value });
 
