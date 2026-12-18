@@ -13,15 +13,6 @@
 <div class="bg"><div class="orb c"></div><div class="orb a"></div><div class="orb b"></div></div>
 
 <main id="app">
-  <header class="top">
-    <div class="brand">Dawn</div>
-    <div class="hbtns">
-    <button class="round glass" id="napBtn" aria-label="Nap"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M10 3h4M12 13.5V9.5M12 13.5l2.6 1.6M18.5 6.5l1.2-1.2"/></svg></button>
-    <button class="round glass" id="setBtn" aria-label="Settings">
-      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
-    </div>
-  </header>
 
   <section class="clock">
     <div class="time" id="time">--:--</div>
@@ -31,14 +22,17 @@
   <button id="setupPill" class="setpill glass" hidden></button>
 
 
-  <div class="listhead"><span>Alarms</span></div>
+  <div class="listhead"><span>Alarms</span><div class="lbtns">
+    <button class="ibtn" id="napBtn" aria-label="Nap"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M10 3h4M12 13.5V9.5M12 13.5l2.6 1.6M18.5 6.5l1.2-1.2"/></svg></button>
+    <button class="ibtn" id="addBtn" aria-label="New alarm"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="ibtn" id="setBtn" aria-label="Settings"><svg class="ico dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="18.5" r="1.6"/></svg></button>
+  </div></div>
   <section id="list"></section>
   <div class="foot" id="foot"></div>
 </main>
 
-<button class="fab glass" id="addBtn" aria-label="New alarm">
-  <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-</button>
+<!-- calming sounds, as a small floating island at the bottom; tap to open the page -->
+<button class="island" id="island" aria-label="Calming sounds"><span class="eq"><i></i><i></i><i></i><i></i></span><b id="islandTxt">Calming sounds</b></button>
 
 <!-- alarm editor -->
 <div class="page" id="ed">

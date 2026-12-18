@@ -177,6 +177,7 @@ function tick(){
 function renderNext(){}   // the next-alarm pill is gone; the list shows each alarm
 
 function render(){
+  island();
   const list = $('list'); list.innerHTML = '';
   const all = visible().sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
   if (!all.length) list.innerHTML = '<div class="empty">No alarms yet. Tap + to set one.</div>';
@@ -643,6 +644,13 @@ async function calmPlay(kind){
 async function calmStop(){ await change(api.calmStop()); S.calm = { kind: null }; renderCalm(); }
 let calmT;
 function calmPoll(){ clearInterval(calmT); calmT = setInterval(() => { if (!calmOn()) { clearInterval(calmT); return; } refresh(); }, 15000); }
+$('island').onclick = () => $('stCalm').onclick();
+// the island shows what's playing, or just its name when nothing is
+function island(){
+  const on = calmOn(), el = $('island');
+  el.classList.toggle('live', on);
+  $('islandTxt').textContent = on ? pick(CALMS, calm().kind)[1] + (calm().kind2 ? ' + ' + pick(CALMS, calm().kind2)[1].toLowerCase() : '') : 'Calming sounds';
+}
 $('stCalm').onclick = () => { document.querySelectorAll('#calm .dd').forEach(d => d.classList.remove('open')); open('calm'); renderCalm(); };
 $('calmVol').oninput = e => { const v = +e.target.value; e.target.style.setProperty('--p', ((v - 5) / 95 * 100) + '%'); if (calmOn()) api.calmVolume(v / 100).catch(() => {}); };
 $('calmVol').onchange = e => saveCalm({ calmVol: +e.target.value });
