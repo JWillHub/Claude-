@@ -9,7 +9,7 @@ const DEFAULTS = () => ({
   settings: {
     start: 480, end: 1140, label: 'title',
     clock24: false, zoom: 'normal', vibrate: true,
-    presets: [15, 30, 45, 60, 90, 120],
+    presets: [60, 120, 180, 240],
     types: [
       { id: 'appt', name: 'Appointment', color: '#F5F5F5' },
       { id: 'paper', name: 'Paperwork', color: '#9CA3AF' },
@@ -30,6 +30,8 @@ S.settings = Object.assign(DEFAULTS().settings, S.settings);
 S.repeats = S.repeats || [];
 // the day always runs 8 AM to 7 PM, and every new slot starts at 30 minutes
 S.settings.start = 480; S.settings.end = 1140;
+// lengths now default to whole hours
+if (S.settings.presets.join() === '15,30,45,60,90,120') S.settings.presets = [60, 120, 180, 240];
 ['mode', 'minGap', 'workdays', 'startAt', 'weekFoot'].forEach((k) => delete S.settings[k]);
 const NEW_LEN = 30;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -221,9 +223,6 @@ function go(delta) {
     p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: (it.s - layout.r0) * layout.PX + 1, h0: (it.e - it.s) * layout.PX - 2, ns: it.s, ne: it.e, active: false, lastY: t.clientY, ghost: null };
     timer = setTimeout(() => {
       if (!p) return; p.active = true; dragOn = true; b.classList.add('dragging'); buzz();
-      const g = document.createElement('div'); g.className = 'dropmark'; g.style.top = b.style.top; g.style.height = b.style.height;
-      g.style.left = b.style.left; g.style.width = b.style.width;
-      b.parentElement.appendChild(g); p.ghost = g;
     }, p.rz ? 90 : 260);
   }, { passive: true });
   const draw = (q) => {
@@ -537,6 +536,7 @@ $('next').onclick = () => go(1);
 
 // ---------- settings: a list, and each row opens its own page ----------
 let palOpen = -1, sPage = 'main';
+const TRASH = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 const PAGES = { look: 'Appearance', types: 'Slot types', lens: 'Slot lengths', backup: 'Backup' };
 function openSettings() { palOpen = -1; sPage = 'main'; drawSettings(); const p = $('settings'); p.hidden = false; requestAnimationFrame(() => p.classList.add('show')); }
 function closeSettings() { const p = $('settings'); if (p.hidden) return; p.classList.remove('show'); setTimeout(() => { p.hidden = true; }, 220); scrolledFor = ''; render(); }
@@ -565,20 +565,19 @@ function drawSettings() {
       + '<div class="card" style="margin-top:22px">' + sw('vibrate', st.vibrate, 'Vibrate', 'A short buzz when you add or move a slot') + '</div>'
       + '<div class="note">Press and hold a slot to move it. Drag its top or bottom edge to change how long it is.</div>';
   } else if (sPage === 'types') {
-    const rows = st.types.map((t, i) => '<div class="qa">'
+    const rows = st.types.map((t, i) => '<div class="srow" data-sdel="t' + i + '"><div class="sdel">' + TRASH + '</div><div class="sfg qa">'
       + '<button class="swbtn" data-pal="' + i + '" style="background:' + t.color + '" aria-label="Change color for ' + esc(t.name) + '"></button>'
       + '<input data-tname="' + i + '" value="' + esc(t.name) + '" maxlength="24" aria-label="Name">'
-      + '<button class="xbtn" data-tdel="' + i + '" aria-label="Remove ' + esc(t.name) + '"' + (st.types.length < 2 ? ' disabled' : '') + '>×</button>'
       + (palOpen === i ? '<div class="palette">' + PALETTE.map((p) => '<button data-color="' + p + '" data-ti="' + i + '" class="' + (p === t.color ? 'sel' : '') + '" style="background:' + p + '" aria-label="Color ' + p + '"></button>').join('') + '</div>' : '')
-      + '</div>').join('');
+      + '</div></div>').join('');
     body = '<h3>COLOR AND NAME</h3><div class="card">' + rows
       + '<div class="addrow"><button class="addbtn" id="tAdd" style="width:100%">Add a slot type</button></div></div>'
-      + '<div class="note">These show when you tap open time. Tap a color to change it.</div>';
+      + '<div class="note">These show when you tap open time. Tap a color to change it, or swipe a row left to remove it.</div>';
   } else if (sPage === 'lens') {
-    const rows = st.presets.map((m) => '<div class="rowi"><div class="grow"><div class="rt">' + dur(m) + '</div></div><button class="xbtn" data-pdel="' + m + '" aria-label="Remove ' + dur(m) + '"' + (st.presets.length < 2 ? ' disabled' : '') + '>×</button></div>').join('');
+    const rows = st.presets.map((m) => '<div class="srow" data-sdel="p' + m + '"><div class="sdel">' + TRASH + '</div><div class="sfg rowi"><div class="grow"><div class="rt">' + dur(m) + '</div></div></div></div>').join('');
     body = '<h3>LENGTHS TO PICK FROM</h3><div class="card">' + rows
       + '<div class="addrow"><input id="pNew" type="number" inputmode="numeric" min="5" max="480" step="5" placeholder="Minutes, for example 20"><button class="addbtn" id="pAdd">Add</button></div></div>'
-      + '<div class="note">These show when you tap Length in Expanded details.</div>';
+      + '<div class="note">These show when you tap Length on a slot. Swipe a row left to remove it.</div>';
   } else if (sPage === 'backup') {
     body = '<div class="card" style="margin-top:16px">'
       + '<div class="rowi"><div class="grow"><div class="rt">Copy a backup</div><div class="rs">Copies everything as text you can paste into a note or a message to yourself</div></div><button class="addbtn" id="bCopy">Copy</button></div>'
@@ -612,6 +611,53 @@ $('settings').addEventListener('click', (e) => {
   if (b.dataset.pdel) { if (st.presets.length > 1) { st.presets = st.presets.filter((m) => m !== +b.dataset.pdel); save(); drawSettings(); } return; }
   if (b.id === 'pAdd') { const v = Math.round(+$('pNew').value); if (v >= 5 && v <= 480 && !st.presets.includes(v)) { st.presets.push(v); st.presets.sort((a, c) => a - c); save(); drawSettings(); } else { toast('Pick a length from 5 to 480 minutes that isn\'t already listed'); } return; }
 });
+// swipe a row left to remove it, like the alarm app
+(function settingsSwipe() {
+  const pg = $('settings');
+  let g = null;
+  pg.addEventListener('touchstart', (e) => {
+    const fg = e.target.closest('.sfg'); g = null; if (!fg) return;
+    g = { fg, row: fg.parentElement, del: fg.parentElement.querySelector('.sdel'), x0: e.touches[0].clientX, y0: e.touches[0].clientY, t0: Date.now(), dx: 0, mode: null };
+  }, { passive: true });
+  pg.addEventListener('touchmove', (e) => {
+    if (!g || g.mode === 'none') return;
+    const mx = e.touches[0].clientX - g.x0, my = e.touches[0].clientY - g.y0;
+    if (!g.mode) {
+      if (Math.abs(mx) < 9 && Math.abs(my) < 9) return;
+      g.mode = (mx < 0 && Math.abs(mx) > Math.abs(my) * 1.2) ? 'swipe' : 'none';
+      if (g.mode === 'swipe') { g.fg.classList.add('drag'); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+      else return;
+    }
+    g.dx = Math.min(0, mx);
+    g.fg.style.transform = 'translateX(' + g.dx + 'px)';
+    g.del.style.opacity = Math.min(1, -g.dx / 90);
+    g.del.classList.toggle('arm', -g.dx > g.fg.offsetWidth * 0.38);
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const end = () => {
+    if (!g) return; const q = g; g = null;
+    if (q.mode !== 'swipe') return;
+    q.fg.classList.remove('drag');
+    const fast = -q.dx > 50 && -q.dx / Math.max(1, Date.now() - q.t0) > 0.7;
+    if (-q.dx > q.fg.offsetWidth * 0.38 || fast) {
+      q.fg.style.transform = 'translateX(-110%)'; q.fg.style.opacity = '0'; q.row.classList.add('gone');
+      setTimeout(() => removeSetting(q.row.dataset.sdel), 300);
+    } else { q.fg.style.transform = ''; q.del.style.opacity = ''; }
+  };
+  pg.addEventListener('touchend', end); pg.addEventListener('touchcancel', end);
+})();
+function removeSetting(id) {
+  const st = S.settings, kind = id[0], v = id.slice(1);
+  const list = kind === 't' ? 'types' : 'presets';
+  if (st[list].length < 2) { drawSettings(); toast(kind === 't' ? 'Keep at least one slot type' : 'Keep at least one length'); return; }
+  const before = JSON.stringify(st[list]);
+  let name;
+  if (kind === 't') { name = st.types[+v].name; st.types.splice(+v, 1); palOpen = -1; }
+  else { name = dur(+v); st.presets = st.presets.filter((m) => m !== +v); }
+  save(); drawSettings(); buzz();
+  toast('Removed ' + name, true);
+  $('undoBtn').onclick = () => { st[list] = JSON.parse(before); save(); drawSettings(); $('toast').hidden = true; };
+}
 $('settings').addEventListener('change', (e) => {
   const t = e.target, st = S.settings;
   if (t.dataset.tname != null) { const v = t.value.trim(); if (v) { st.types[+t.dataset.tname].name = v; save(); } else drawSettings(); }

@@ -116,7 +116,7 @@ main{flex:1;position:relative;overflow:hidden}
 .blk .rz{position:absolute;left:0;right:0;bottom:0;height:16px}
 .blk .rz::after{content:'';position:absolute;left:50%;bottom:4px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:currentColor;opacity:.3}
 .blk.short .rz{height:10px}.blk.short .rz::after{display:none}
-.blk.dragging{z-index:5;opacity:1!important;box-shadow:0 10px 28px rgba(0,0,0,.6),0 0 0 2px var(--accent);transform:scale(1.02)}
+.blk.dragging{z-index:5}
 .dayoff{position:absolute;left:66px;right:10px;height:96px;border:1.5px dashed #3A3A3A;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .dayoff .dt{font-size:18px;font-weight:800}
 .dayoff .ds{font-size:13px;color:var(--muted)}
@@ -174,7 +174,7 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .gap{border:0;background:transparent;color:transparent}
 .gap:active{border:0;background:transparent}
 /* dragging: the slot sits on your finger, a dashed outline shows where it will land */
-.blk.dragging{transform:none;will-change:top,height;transition:none;box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 0 2px var(--accent);opacity:.96!important}
+.blk.dragging{transform:none;will-change:top,height;transition:none;box-shadow:0 14px 34px rgba(0,0,0,.65);outline:2px dashed var(--accent);outline-offset:3px;opacity:.96!important}
 .blk.settle{transition:top .15s cubic-bezier(.2,.8,.2,1),height .15s cubic-bezier(.2,.8,.2,1)}
 .dropmark{position:absolute;z-index:3;border-radius:10px;border:2px dashed var(--accent);background:rgba(251,146,60,.08);pointer-events:none}
 .blk .rz{height:22px}
@@ -206,3 +206,15 @@ button.erow:active{background:rgba(255,255,255,.04)}
 .ebtn{flex:1;height:52px;border-radius:26px;font-weight:800;font-size:16px;background:#262626}
 .ebtn.go{background:var(--text);color:#0A0A0A}
 .pop button.danger{color:var(--danger)}
+
+/* settings rows: swipe left to remove, like the alarm app */
+.srow{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+.srow:last-of-type{border-bottom:0}
+.srow .sfg{position:relative;z-index:1;background:var(--panel);border-bottom:0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.srow .sfg.drag{transition:none}
+.srow .sdel{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;color:#ff8a8a;background:linear-gradient(90deg,transparent,rgba(255,80,80,.18));opacity:0;transition:opacity .25s}
+.srow .sdel svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.srow .sdel.arm svg{transform:scale(1.25)}
+.srow.gone{animation:sgone .3s .05s ease forwards}
+@keyframes sgone{to{opacity:0}}
+.qa{grid-template-columns:40px 1fr}
