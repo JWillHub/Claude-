@@ -3,6 +3,8 @@ name: Beam screenshots
 on:
   push:
     branches: [claude/beam-shots]
+permissions:
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -44,7 +46,6 @@ jobs:
           asyncio.run(main())
           PY
           mkdir -p out && python shots.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: beam-shots
-          path: out/
+      - run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add -f out && git commit -qm "shots [skip ci]" && git push -q origin HEAD:claude/beam-shots
