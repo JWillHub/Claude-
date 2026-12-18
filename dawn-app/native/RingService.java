@@ -94,7 +94,8 @@ public class RingService extends Service {
         ringStart = System.currentTimeMillis();
         JSONObject al = first(this, ids);
         if (al == null) { ringingIds = null; Scheduler.schedule(this); stopSelf(); return; }
-        ringFade = al.optBoolean("fade", true);
+        JSONObject prefs = AlarmStore.settings(this);   // sunrise wake and vibrate are app-wide settings now
+        ringFade = prefs.optBoolean("sunrise", true);
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(NOTE_SNOOZE);
 
         Notification n = ringNote(al);
@@ -108,7 +109,7 @@ public class RingService extends Service {
         NoiseService.stopForAlarm(this);   // calming sounds give way to the alarm
         ensureAudible();
         playSound(al.optString("sound", "glass"), ringFade);
-        if (al.optBoolean("vibrate", true)) vibrate();
+        if (prefs.optBoolean("vibrate", true)) vibrate();
         ringMs = Math.max(1, al.optInt("ringFor", 10)) * 60_000L;
         timeout = () -> dismiss(true);
         h.postDelayed(timeout, ringMs);

@@ -13,7 +13,7 @@
   --lc:255,255,255;--text:#f2f2f2;--tr:242,242,242;--muted:rgba(var(--tr),.52);--faint:rgba(var(--tr),.28);
   --font:'Sora',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
-  --ease:cubic-bezier(.22,.9,.24,1);
+  --ease:cubic-bezier(.22,.9,.24,1);--float:cubic-bezier(.16,1,.3,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -90,13 +90,17 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(
 .fab .ico{width:26px;height:26px;stroke-width:1.5}
 
 /* sheets */
-.scrim{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);display:flex;align-items:flex-end;justify-content:center}
-.scrim.open{opacity:1;pointer-events:auto}
-.sheet{width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:30px 30px 0 0;padding:8px 18px calc(var(--sb) + 26px);transform:translateY(40px);transition:transform .35s var(--ease);
-  background:linear-gradient(160deg,rgba(20,20,22,.62),rgba(4,4,5,.74))}
-.sheet.drag{transition:none}
+.scrim{position:fixed;inset:0;z-index:10;pointer-events:none;visibility:hidden;transition:visibility 0s linear .62s;display:flex;align-items:flex-end;justify-content:center}
+/* the dimming is its own layer, so the card itself never fades: it slides up whole, already covering what's behind it */
+.scrim::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .5s var(--float)}
+.scrim.open{pointer-events:auto;visibility:visible;transition:none}
+.scrim.open::before{opacity:1}
+.sheet{position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:30px 30px 0 0;padding:8px 18px calc(var(--sb) + 26px);
+  transform:translateY(calc(100% + 30px));transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform;
+  background:linear-gradient(160deg,rgba(16,16,18,.9),rgba(3,3,4,.95))}
+.scrim.open .sheet{transform:none;transition:transform .72s var(--float)}
+.sheet.drag,.scrim.open .sheet.drag{transition:none}
 .scrim.sub{z-index:12}
-.scrim.open .sheet{transform:none}
 /* the sheet scrolls, so its glass edge is a plain hairline (the drawn edge would scroll away and leave a line mid-sheet) */
 .sheet.glass::before{display:none}
 .sheet.glass{box-shadow:inset 0 1px 0 rgba(var(--lc),.28),0 -10px 40px rgba(0,0,0,.6);border:1px solid rgba(var(--lc),.14);border-bottom:0}
@@ -106,6 +110,7 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(
 .shead span{width:60px}
 .txt{color:var(--muted);font-size:15px;padding:8px 4px;min-width:60px;text-align:left}
 .txt.strong{color:rgb(var(--ac));font-weight:500;text-align:right}
+.lab.first{margin-top:6px}
 .lab{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin:22px 4px 10px}
 
 /* time wheels */
@@ -265,3 +270,28 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(
 .naps button b{display:block;font-size:34px;font-weight:250;letter-spacing:-.03em;line-height:1}
 .naps button span{display:block;font-size:11.5px;color:var(--muted);margin-top:6px}
 .naps button:active{transform:scale(.96);background:rgba(var(--ac),.12)}
+
+/* dropdowns */
+.dd{border-radius:20px;background:rgba(var(--lc),.025);box-shadow:inset 0 0 0 1px rgba(var(--lc),.1);overflow:hidden;transition:box-shadow .3s var(--ease)}
+.dd.open{box-shadow:inset 0 0 0 1px rgba(var(--lc),.16),0 0 28px rgba(var(--ac),.05)}
+.ddhead{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 16px}
+.ddhead div{flex:1;min-width:0}
+.ddhead b{display:block;font-weight:500;font-size:14.5px}
+.ddhead span{display:block;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd.live .ddhead span{color:rgba(var(--ac),.95)}
+.ddhead .chev{width:18px;height:18px;opacity:.55;transition:transform .5s var(--float)}
+.dd.open .ddhead .chev{transform:rotate(180deg)}
+.ddwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--float)}
+.dd.open .ddwrap{grid-template-rows:1fr}
+.ddlist{overflow:hidden;min-height:0}
+.ddlist button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 16px;border-top:1px solid rgba(var(--lc),.06);opacity:0;transform:translateY(-4px);transition:opacity .35s var(--ease),transform .45s var(--float),background .2s}
+.dd.open .ddlist button{opacity:1;transform:none}
+.ddlist button i{flex:none;width:6px;height:6px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1px rgba(var(--lc),.2)}
+.ddlist button b{font-weight:500;font-size:14px;flex:none}
+.ddlist button span{flex:1;min-width:0;text-align:right;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddlist button.on i{background:rgb(var(--ac));box-shadow:0 0 8px rgba(var(--ac),.6)}
+.ddlist button.on{background:rgba(var(--ac),.05)}
+.ddlist button.live span{color:rgba(var(--ac),.95)}
+.ddlist button.live i{animation:blink 1.4s infinite}
+.ddlist button:active{background:rgba(var(--lc),.05)}
+.navrow span.live{color:rgba(var(--ac),.95)}

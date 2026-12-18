@@ -16,7 +16,6 @@
   <header class="top">
     <div class="brand">Dawn</div>
     <div class="hbtns">
-    <button class="calmbtn glass" id="calmBtn" aria-label="Calming sounds"><span class="wave"><i></i><i></i><i></i><i></i></span><span id="calmName" hidden></span></button>
     <button class="round glass" id="napBtn" aria-label="Nap"><svg class="ico" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
     <button class="round glass" id="setBtn" aria-label="Settings">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -27,13 +26,12 @@
   <section class="clock">
     <div class="time" id="time">--:--</div>
     <div class="date" id="date"></div>
-    <button class="next glass" id="next" hidden></button>
   </section>
 
   <button id="setupPill" class="setpill glass" hidden></button>
 
 
-  <div class="listhead"><span>Alarms</span><span id="count"></span></div>
+  <div class="listhead"><span>Alarms</span></div>
   <section id="list"></section>
   <div class="foot" id="foot"></div>
 </main>
@@ -57,10 +55,9 @@
 
     <div class="lab">Repeat</div>
     <div class="days" id="edDays"></div>
-    <div class="chips" id="edQuick"><button data-q="12345">Weekdays</button><button data-q="06">Weekends</button><button data-q="0123456">Every day</button><button data-q="">Once</button></div>
 
     <div class="lab">Sound</div>
-    <div class="sounds" id="edSounds"></div>
+    <div class="dd" id="edSounds"></div>
 
     <div class="lab">Snooze</div>
     <div class="chips seg" id="edSnooze"></div>
@@ -69,12 +66,9 @@
     <div class="lab">Stop ringing after</div>
     <div class="chips seg" id="edRingFor"></div>
 
-    <div class="opt"><div><b>Sunrise wake</b><span>Sound fades in and the screen brightens over a minute</span></div><label class="sw"><input type="checkbox" id="edFade"><i></i></label></div>
-    <div class="opt"><div><b>Vibrate</b><span>Vibrates along with the sound</span></div><label class="sw"><input type="checkbox" id="edVib"><i></i></label></div>
     <div class="opt"><div><b>Solve to dismiss</b><span>Answer a quick sum before it stops. For heavy sleepers</span></div><label class="sw"><input type="checkbox" id="edChal"><i></i></label></div>
 
     <div class="sheetbtns">
-      <button class="pill" id="edTest">Test it now</button>
       <button class="pill danger" id="edDel">Delete</button>
     </div>
   </div>
@@ -89,8 +83,14 @@
     <div class="opt"><div><b>24-hour time</b></div><label class="sw"><input type="checkbox" id="st24"><i></i></label></div>
     <div class="opt"><div><b>Show seconds</b></div><label class="sw"><input type="checkbox" id="stSec"><i></i></label></div>
     <div class="opt"><div><b>Hide the date</b><span>Shows just the time on the home screen</span></div><label class="sw"><input type="checkbox" id="stDate"><i></i></label></div>
+    <div class="opt"><div><b>Sunrise wake</b><span>Alarms fade in and the screen brightens over a minute</span></div><label class="sw"><input type="checkbox" id="stSunrise"><i></i></label></div>
+    <div class="opt"><div><b>Vibrate</b><span>Alarms vibrate along with the sound</span></div><label class="sw"><input type="checkbox" id="stVib"><i></i></label></div>
     <button class="navrow" id="stAp"><div><b>Appearance</b><span id="stApSub">Clock, font, colors</span></div><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="navrow" id="stSu"><div><b>Set up</b><span id="stSuSub">Permissions so alarms always ring</span></div><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="lab">Tinnitus relief</div>
+    <div class="group glass">
+    <button class="navrow" id="stCalm"><div><b>Calming sounds</b><span id="stCalmSub">Rain, brown noise and more to mask ringing</span></div><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <div class="lab">About</div>
     <div class="about"><span id="appver">Dawn</span><button class="pill" id="updBtn" hidden>Update</button></div>
@@ -135,18 +135,19 @@
 </div>
 
 <!-- calming sounds -->
-<div class="page" id="calm">
+<div class="page sub" id="calm">
   <header class="phead"><button class="back round glass" data-back="calm" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Calming sounds</b><span></span></header>
   <div class="pbody">
-    <div class="calms" id="calmGrid"></div>
+    <div class="lab first">Sound</div>
+    <div class="dd" id="calmGrid"></div>
     <div class="lab">Volume</div>
     <div class="vol"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input type="range" id="calmVol" min="5" max="100" step="1"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></div>
     <div class="lab">Mix in a second sound</div>
-    <div class="chips mix" id="calmMix"></div>
+    <div class="dd" id="calmMix"></div>
     <div class="vol" id="calmVol2Row"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/></svg><input type="range" id="calmVol2" min="5" max="100" step="1"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></div>
     <div class="lab">Sleep timer</div>
     <div class="chips seg tight" id="calmTimer"></div>
-    <p class="note small">Tap a sound to play it, and tap it again to stop. It keeps playing with the screen off and fades out when an alarm rings.</p>
+    <p class="note small">Open the list and tap a sound to play it, and tap it again to stop. You can also stop it from the notification or the Quick Settings tile. It keeps playing with the screen off and fades out when an alarm rings.</p>
   </div>
 </div>
 

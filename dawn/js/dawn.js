@@ -52,7 +52,7 @@ const BGS = [
   ['plum', 'Plum', '#0b050f', '200,110,255', '255,120,180'], ['ember', 'Ember', '#0d0705', '255,140,70', '255,200,140'],
 ];
 const LOOK0 = { font: 'sora', weight: 200, size: 1, accent: 'white', bg: 'black', tint: false, glow: true, orbs: true };
-const SNOOZES = [5, 9, 10, 15];
+const SNOOZES = [5, 10, 15];
 const MAXSNZ = [[0, 'No limit'], [1, '1'], [2, '2'], [3, '3'], [5, '5']];
 const RINGFOR = [[1, '1 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']];
 const NAPS = [20, 30, 45];
@@ -153,23 +153,11 @@ function tick(){
   if (d.getSeconds() === 0) renderNext();
 }
 
-function renderNext(){
-  const el = $('next'), now = Date.now();
-  let best = 0;
-  visible().forEach(a => { const t = nextFire(a, now); if (t && (!best || t < best)) best = t; });
-  el.classList.toggle('paused', !!set().paused);
-  if (set().paused){ el.hidden = false; el.innerHTML = '<span class="dot"></span>Alarms paused. Tap to turn them back on'; el.onclick = () => change(api.setSettings({ paused: false }), 'Alarms are back on'); return; }
-  if (!best){ el.hidden = true; return; }
-  el.hidden = false;
-  const f = fmt(new Date(best).getHours(), new Date(best).getMinutes());
-  el.innerHTML = '<span class="dot"></span>' + dayWord(best) + ' ' + f.t + (f.ap ? ' ' + f.ap : '') + ' · in ' + untilText(best - now);
-  el.onclick = null;
-}
+function renderNext(){}   // the next-alarm pill is gone; the list shows each alarm
 
 function render(){
   const list = $('list'); list.innerHTML = '';
   const all = visible().sort((a, b) => (a.h * 60 + a.m) - (b.h * 60 + b.m));
-  $('count').textContent = all.length ? all.filter(a => a.on).length + ' on' : '';
   if (!all.length) list.innerHTML = '<div class="empty">No alarms yet. Tap + to set one.</div>';
   const now = Date.now();
   all.forEach(a => {
@@ -300,23 +288,40 @@ function drawDays(){
     b.onclick = () => { ed.days = ed.days.includes(i) ? ed.days.filter(x => x !== i) : [...ed.days, i].sort(); drawDays(); inWhen(); };
     c.appendChild(b);
   });
-  const k = [...ed.days].sort().join('');
-  $('edQuick').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.q === k));
 }
 let playing = null;
-function drawSounds(){
-  const c = $('edSounds'); c.innerHTML = '';
-  SOUNDS.forEach(([k, name, sub]) => {
+// a dropdown: the chosen item on top, the rest folding open underneath it
+function dropdown(el, o){
+  const cur = o.items.find(i => i[0] === o.cur) || o.items[0];
+  el.innerHTML = '<button class="ddhead"><div><b></b><span></span></div><svg class="ico chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="ddwrap"><div class="ddlist"></div></div>';
+  el.querySelector('.ddhead b').textContent = o.name || cur[1];
+  const hs = el.querySelector('.ddhead span'); hs.textContent = o.sub !== undefined ? o.sub : (cur[2] || '');
+  el.classList.toggle('live', !!o.live);
+  const list = el.querySelector('.ddlist');
+  o.items.forEach(([k, name, sub]) => {
     const b = document.createElement('button');
-    b.className = (ed.sound === k ? 'on' : '') + (playing === k ? ' playing' : '');
-    b.innerHTML = '<b>' + name + '</b><span>' + sub + '</span>';
-    b.onclick = () => {
+    const live = o.active && o.active(k);
+    b.className = (k === o.cur ? 'on' : '') + (live ? ' live' : '');
+    b.innerHTML = '<i></i><b></b><span></span>';
+    b.querySelector('b').textContent = name; b.querySelector('span').textContent = live ? (o.liveText || 'Playing') : (sub || '');
+    b.onclick = () => { if (!o.stay) el.classList.remove('open'); o.onPick(k); };
+    list.appendChild(b);
+  });
+  el.querySelector('.ddhead').onclick = () => {
+    const opening = !el.classList.contains('open');
+    document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open'));
+    if (opening) el.classList.add('open');
+  };
+}
+function drawSounds(){
+  dropdown($('edSounds'), {
+    items: SOUNDS, cur: ed.sound, stay: true, active: k => playing === k, liveText: 'Playing a sample',
+    onPick: k => {
       ed.sound = k;
       if (playing === k){ playing = null; api.stopPreview(); }
-      else { playing = k; api.preview(k).catch(() => {}); clearTimeout(drawSounds.t); drawSounds.t = setTimeout(() => { playing = null; drawSounds(); }, 6000); }
+      else { playing = k; api.preview(k).catch(() => {}); clearTimeout(drawSounds.t); drawSounds.t = setTimeout(() => { playing = null; if (ed) drawSounds(); }, 6000); }
       drawSounds();
-    };
-    c.appendChild(b);
+    },
   });
 }
 function drawSnooze(){
@@ -333,22 +338,23 @@ function drawLimits(){
 }
 function openEditor(id){
   const src = id ? visible().find(a => a.id === id) : null;
-  ed = src ? JSON.parse(JSON.stringify(src)) : { id: uid(), h: 7, m: 0, label: '', days: [1,2,3,4,5], sound: 'glass', snooze: 9, fade: true, vibrate: true, challenge: false, on: true };
+  ed = src ? JSON.parse(JSON.stringify(src)) : { id: uid(), h: 7, m: 0, label: '', days: [1,2,3,4,5], sound: 'glass', snooze: 10, challenge: false, on: true };
+  if (!SNOOZES.includes(ed.snooze)) ed.snooze = 10;
+  $('edSounds').classList.remove('open'); $('ed').querySelector('.sheet').scrollTop = 0;
   if (!ed.days) ed.days = [];
   $('edTitle').textContent = src ? 'Edit alarm' : 'New alarm';
   $('edDel').style.display = src ? '' : 'none';
   $('edLabel').value = ed.label || '';
-  $('edFade').checked = ed.fade !== false; $('edVib').checked = ed.vibrate !== false; $('edChal').checked = !!ed.challenge;
+  $('edChal').checked = !!ed.challenge;
   drawDays(); drawSounds(); drawSnooze(); drawLimits();
   open('ed');
   drawWheels();
 }
 function readEditor(){
   ed.label = $('edLabel').value.trim();
-  ed.fade = $('edFade').checked; ed.vibrate = $('edVib').checked; ed.challenge = $('edChal').checked;
+  ed.challenge = $('edChal').checked;
   return ed;
 }
-$('edQuick').querySelectorAll('button').forEach(b => b.onclick = () => { ed.days = b.dataset.q ? b.dataset.q.split('').map(Number) : []; drawDays(); inWhen(); });
 $('edSave').onclick = () => {
   const a = { ...readEditor(), on: true };
   stopPlaying(); close('ed');
@@ -356,15 +362,17 @@ $('edSave').onclick = () => {
 };
 $('edCancel').onclick = () => { stopPlaying(); close('ed'); };
 $('edDel').onclick = () => { stopPlaying(); close('ed'); change(api.deleteAlarm(ed.id), 'Alarm deleted'); };
-$('edTest').onclick = () => { stopPlaying(); const a = readEditor(); change(api.test({ ...a }), NATIVE ? 'Test rings in 10 seconds. Lock the phone to see it' : ''); };
 function stopPlaying(){ if (playing){ playing = null; api.stopPreview(); } }
 
 // ---------- settings ----------
 $('setBtn').onclick = () => {
   $('stPause').checked = !!set().paused; $('st24').checked = s24(); $('stSec').checked = !!set().sec; $('stDate').checked = !!set().hideDate;
+  $('stSunrise').checked = set().sunrise !== false; $('stVib').checked = set().vibrate !== false; calmSub();
   renderSetup(); fillVersion(); apSub(); open('st');
 };
 $('stDate').onchange = e => { change(api.setSettings({ hideDate: e.target.checked })); };
+$('stSunrise').onchange = e => change(api.setSettings({ sunrise: e.target.checked }));
+$('stVib').onchange = e => change(api.setSettings({ vibrate: e.target.checked }));
 $('stPause').onchange = e => change(api.setSettings({ paused: e.target.checked }), e.target.checked ? 'All alarms paused' : 'Alarms are back on');
 $('st24').onchange = e => change(api.setSettings({ s24: e.target.checked }));
 $('stSec').onchange = e => change(api.setSettings({ sec: e.target.checked }));
@@ -379,7 +387,7 @@ const SHEETS = ['nap', 'ap', 'su', 'calm', 'ed', 'st'];   // top-most first; ap,
   // swipe the sheet down to close it (from its top, or anywhere once it's scrolled to the top)
   let y0 = null, dy = 0, t0 = 0;
   sh.addEventListener('touchstart', e => {
-    if (e.target.closest('.wheel, input[type=range], .sounds, .chips')) { y0 = null; return; }
+    if (e.target.closest('.wheel, input[type=range], .ddlist, .chips')) { y0 = null; return; }
     if (sh.scrollTop > 0 && !e.target.closest('.grab, .shead')) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
   }, { passive: true });
@@ -482,27 +490,28 @@ function calmWhen(){
   const d = new Date(c.endsAt), f = fmt(d.getHours(), d.getMinutes());
   return (c.untilAlarm ? 'Stops when your alarm rings, ' : 'Stops at ') + f.t + (f.ap ? ' ' + f.ap : '');
 }
+function calmSub(){
+  const on = calmOn(), el = $('stCalmSub');
+  el.textContent = on ? pick(CALMS, calm().kind)[1] + (calm().kind2 ? ' + ' + pick(CALMS, calm().kind2)[1].toLowerCase() : '') + ' playing' : 'Rain, brown noise and more to mask ringing';
+  el.classList.toggle('live', on);
+}
 function renderCalm(){
-  const on = calmOn(), c = calm(), pr = calmPrefs(), name = k => pick(CALMS, k)[1];
-  $('calmBtn').classList.toggle('on', on);
-  $('calmName').hidden = !on; $('calmName').textContent = on ? name(c.kind) : '';
+  const on = calmOn(), c = calm(), pr = calmPrefs();
+  calmSub();
   if (!$('calm').classList.contains('open')) return;
-  const g = $('calmGrid'); g.innerHTML = '';
-  CALMS.forEach(([k, n, sub]) => {
-    const b = document.createElement('button'); b.className = on && c.kind === k ? 'on' : '';
-    b.innerHTML = '<b>' + n + '</b><span>' + (on && c.kind === k ? calmWhen() : sub) + '</span>';
-    b.onclick = () => (on && c.kind === k) ? calmStop() : calmPlay(k);
-    g.appendChild(b);
+  const cur = on ? c.kind : pr.kind;
+  dropdown($('calmGrid'), {
+    items: CALMS, cur, stay: true, live: on, active: k => on && c.kind === k, liveText: 'Playing · tap to stop',
+    sub: on ? 'Playing · ' + calmWhen().replace(/^./, x => x.toLowerCase()) : 'Not playing. Open to choose and play',
+    onPick: k => (on && c.kind === k) ? calmStop() : calmPlay(k),
   });
   seg($('calmTimer'), TIMERS, pr.timer, v => { saveCalm({ calmTimer: v }); if (calmOn()) calmPlay(calm().kind); else renderCalm(); });
-  const mx = $('calmMix'); mx.innerHTML = '';
-  [['', 'None'], ...CALMS.filter(x => x[0] !== (on ? c.kind : pr.kind))].forEach(([k, n]) => {
-    const b = document.createElement('button'); b.textContent = n; b.className = pr.kind2 === k ? 'on' : '';
-    b.onclick = () => { saveCalm({ calmKind2: k }); if (calmOn()) api.calmMix(k, pr.vol2 / 100).then(st => { S = st; renderCalm(); }).catch(() => {}); renderCalm(); };
-    mx.appendChild(b);
+  dropdown($('calmMix'), {
+    items: [['', 'None', 'Just one sound'], ...CALMS.filter(x => x[0] !== cur)], cur: pr.kind2 === cur ? '' : pr.kind2,
+    onPick: k => { saveCalm({ calmKind2: k }); if (calmOn()) api.calmMix(k, pr.vol2 / 100).then(st => { S = st; renderCalm(); }).catch(() => {}); renderCalm(); },
   });
   const v2 = $('calmVol2'); if (document.activeElement !== v2) v2.value = pr.vol2; v2.style.setProperty('--p', ((v2.value - 5) / 95 * 100) + '%');
-  $('calmVol2Row').classList.toggle('off', !pr.kind2);
+  $('calmVol2Row').classList.toggle('off', !pr.kind2 || pr.kind2 === cur);
   const vol = $('calmVol'); if (document.activeElement !== vol) vol.value = pr.vol; vol.style.setProperty('--p', ((vol.value - 5) / 95 * 100) + '%');
 }
 function saveCalm(x){ S.settings = Object.assign({}, set(), x); api.setSettings(x).then(st => { S = st; renderCalm(); }).catch(() => {}); }
@@ -516,7 +525,7 @@ async function calmPlay(kind){
 async function calmStop(){ await change(api.calmStop()); S.calm = { kind: null }; renderCalm(); }
 let calmT;
 function calmPoll(){ clearInterval(calmT); calmT = setInterval(() => { if (!calmOn()) { clearInterval(calmT); return; } refresh(); }, 15000); }
-$('calmBtn').onclick = () => { open('calm'); renderCalm(); };
+$('stCalm').onclick = () => { document.querySelectorAll('#calm .dd').forEach(d => d.classList.remove('open')); open('calm'); renderCalm(); };
 $('calmVol').oninput = e => { const v = +e.target.value; e.target.style.setProperty('--p', ((v - 5) / 95 * 100) + '%'); if (calmOn()) api.calmVolume(v / 100).catch(() => {}); };
 $('calmVol').onchange = e => saveCalm({ calmVol: +e.target.value });
 $('calmVol2').oninput = e => { const v = +e.target.value; e.target.style.setProperty('--p', ((v - 5) / 95 * 100) + '%'); if (calmOn() && calmPrefs().kind2) api.calmMix(calmPrefs().kind2, v / 100).catch(() => {}); };
@@ -531,7 +540,7 @@ function drawNap(){
     b.innerHTML = '<b>' + n + '</b><span>min · ' + f.t + (f.ap ? ' ' + f.ap : '') + '</span>';
     b.onclick = () => {
       close('nap');
-      const base = { sound: set().napSound || 'orbit', snooze: 5, fade: true, vibrate: true, challenge: false, maxSnooze: 0, ringFor: 10 };
+      const base = { sound: set().napSound || 'orbit', snooze: 5, challenge: false, maxSnooze: 0, ringFor: 10 };
       change(api.nap(n, base), 'Nap alarm set for ' + f.t + (f.ap ? ' ' + f.ap : ''));
     };
     c.appendChild(b);
