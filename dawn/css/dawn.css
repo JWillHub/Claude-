@@ -335,3 +335,8 @@ body.cover main,body.cover .fab{visibility:hidden}
 .edhead .txt.strong{justify-self:end;padding-right:2px}
 #ed .pbody>.lab:first-of-type{margin-top:18px}
 #ed .pill.wide{width:100%;margin-top:26px}
+
+/* a limit's choices, under its switch */
+.optdd{margin:0 0 14px}
+.optdd[hidden]{display:none}
+.optdd:not(.open) .ddhead span{display:none}

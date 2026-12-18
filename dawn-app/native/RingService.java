@@ -104,15 +104,15 @@ public class RingService extends Service {
 
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dawn:ring");
-        wake.acquire(Math.max(1, prefs.optInt("ringFor", 10)) * 60_000L + 30_000);
+        int ringFor = prefs.optInt("ringFor", 10);   // 0: the "Stop ringing after" switch is off, so it rings until it is stopped
+        wake.acquire(ringFor > 0 ? ringFor * 60_000L + 30_000 : 3 * 3_600_000L);
 
         NoiseService.stopForAlarm(this);   // calming sounds give way to the alarm
         ensureAudible();
         playSound(al.optString("sound", "bowl"), ringFade);
         if (prefs.optBoolean("vibrate", true)) vibrate();
-        ringMs = Math.max(1, prefs.optInt("ringFor", 10)) * 60_000L;
         timeout = () -> dismiss(true);
-        h.postDelayed(timeout, ringMs);
+        if (ringFor > 0) { ringMs = ringFor * 60_000L; h.postDelayed(timeout, ringMs); }
         Scheduler.schedule(this);   // line up the next one now, in case the phone restarts while this rings
         // when the phone is in use, the alarm shows as a banner; this opens the full screen too if Android allows it
         try { startActivity(new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)); } catch (Exception ignored) {}

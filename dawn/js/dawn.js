@@ -57,8 +57,8 @@ const BGS = [
 ];
 const LOOK0 = { font: 'sora', weight: 200, size: 1, accent: 'white', bg: 'black', tint: false, glow: true, orbs: true };
 const SNOOZES = [5, 10, 15];
-const MAXSNZ = [[0, 'No limit'], [1, '1'], [2, '2'], [3, '3'], [5, '5']];
-const RINGFOR = [[1, '1 min'], [5, '5 min'], [10, '10 min'], [15, '15 min'], [30, '30 min']];
+const MAXSNZ = [[1, '1 snooze', ''], [2, '2 snoozes', ''], [3, '3 snoozes', ''], [5, '5 snoozes', '']];
+const RINGFOR = [[1, '1 minute', ''], [5, '5 minutes', ''], [10, '10 minutes', ''], [15, '15 minutes', ''], [30, '30 minutes', '']];
 const NAPS = [20, 30, 45];
 
 function callNative(method, opts){
@@ -414,9 +414,21 @@ function drawSnooze(){
   });
 }
 function drawLimits(){   // snooze limit and ring length are app-wide settings
-  seg($('stMaxSnz'), MAXSNZ, set().maxSnooze || 0, v => { change(api.setSettings({ maxSnooze: v })).then(drawLimits); });
-  seg($('stRingFor'), RINGFOR, set().ringFor || 10, v => { change(api.setSettings({ ringFor: v })).then(drawLimits); });
+  // each limit has a switch; when it's on, its choices show as a dropdown under it (the last pick is kept while it's off)
+  const snz = set().maxSnooze || 0, snzPick = snz || set().maxSnoozePick || 3;
+  const ring = set().ringFor ?? 10, ringPick = ring || set().ringForPick || 10;
+  $('stSnzOn').checked = snz > 0; $('stRingOn').checked = ring > 0;
+  $('stSnzSub').textContent = snz > 0 ? 'Snooze stops being offered after the limit' : 'Snooze as many times as you like';
+  $('stRingSub').textContent = ring > 0 ? 'Goes quiet if you sleep through it' : 'Rings until you stop it';
+  $('stMaxSnz').hidden = !(snz > 0); $('stRingFor').hidden = !(ring > 0);
+  const keepOpen = id => $(id).classList.contains('open');
+  const o1 = keepOpen('stMaxSnz'), o2 = keepOpen('stRingFor');
+  dropdown($('stMaxSnz'), { items: MAXSNZ, cur: snzPick, onPick: v => change(api.setSettings({ maxSnooze: v, maxSnoozePick: v })).then(drawLimits) });
+  dropdown($('stRingFor'), { items: RINGFOR, cur: ringPick, onPick: v => change(api.setSettings({ ringFor: v, ringForPick: v })).then(drawLimits) });
+  if (o1) $('stMaxSnz').classList.add('open'); if (o2) $('stRingFor').classList.add('open');
 }
+$('stSnzOn').onchange = e => { const p = set().maxSnoozePick || 3; change(api.setSettings({ maxSnooze: e.target.checked ? p : 0, maxSnoozePick: p })).then(drawLimits); };
+$('stRingOn').onchange = e => { const p = set().ringForPick || set().ringFor || 10; change(api.setSettings({ ringFor: e.target.checked ? p : 0, ringForPick: p })).then(drawLimits); };
 function openEditor(id){
   const src = id ? visible().find(a => a.id === id) : null;
   ed = src ? JSON.parse(JSON.stringify(src)) : { id: uid(), h: 7, m: 0, label: '', days: [1,2,3,4,5], sound: 'bowl', snooze: 10, challenge: false, on: true };
