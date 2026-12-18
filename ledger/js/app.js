@@ -32,7 +32,7 @@ S.repeats = S.repeats || [];
 S.settings.start = 480; S.settings.end = 1140;
 // lengths now default to whole hours
 if (S.settings.presets.join() === '15,30,45,60,90,120') S.settings.presets = [60, 120, 180, 240];
-S.settings.types.forEach((t) => { if (t.color.toUpperCase() === '#F5F5F5') { const used = S.settings.types.map((x) => x.color); t.color = ['#2DD4BF', '#FB923C', '#F472B6', '#4ADE80', '#FACC15'].find((c) => !used.includes(c)) || '#2DD4BF'; } });
+S.settings.types.forEach((t) => { if (t.color.toUpperCase() === '#F5F5F5') { const used = S.settings.types.map((x) => x.color); t.color = ['#2DD4BF', '#F472B6', '#4ADE80', '#FACC15', '#C08457'].find((c) => !used.includes(c)) || '#2DD4BF'; } });
 ['mode', 'minGap', 'workdays', 'startAt', 'weekFoot'].forEach((k) => delete S.settings[k]);
 const NEW_LEN = 60;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -152,8 +152,9 @@ function renderDay() {
     const sub = (it.rep ? '↻ ' : '') + range(it.s, it.e) + ((st.label === 'title' && it.title) ? ' · ' + t.name : (it.title ? ' · ' + it.title : ''));
     const past = today ? it.e <= now : cur < midnight(new Date());
     const curNow = today && it.s <= now && it.e > now;
-    const w = 'calc((100% - 56px) / ' + it._n + ' - ' + (it._n > 1 ? 3 : 0) + 'px)';
-    const left = 'calc(56px + (100% - 56px) * ' + it._col + ' / ' + it._n + ')';
+    const lw = '((100% - 56px - ' + (it._n - 1) * 3 + 'px) / ' + it._n + ')';
+    const w = 'calc' + lw;
+    const left = 'calc(56px + (' + lw + ' + 3px) * ' + it._col + ')';
     h += '<button class="blk' + (hh < 44 ? ' short' : '') + (past ? ' past' : '') + (curNow ? ' cur' : '') + '" data-item="' + esc(it.id) + '" style="top:' + top + 'px;height:' + hh + 'px;left:' + left + ';width:' + w + ';background:' + t.color + ';color:' + inkFor(t.color) + '">'
       + '<span class="rzt" aria-hidden="true"></span><span class="t">' + esc(label) + '</span><span class="s">' + esc(sub) + '</span><span class="rz" aria-hidden="true"></span></button>';
   });
@@ -535,9 +536,9 @@ $('day').addEventListener('click', (e) => {
     if (!p) return; const t = e.touches[0];
     if (Math.abs(t.clientX - p.x0) > 10 || Math.abs(t.clientY - p.y0) > 10 || Math.abs(day.scrollTop - p.sc0) > 6) clear();
   }, { passive: true });
-  day.addEventListener('touchend', () => {
+  day.addEventListener('touchend', (e) => {
     if (!p) return;
-    if (p.on) { const q = p; q.keep = true; clear(); suppressClick = Date.now(); quickSheet(q.gs, q.ge, q.s0); return; }
+    if (p.on) { e.preventDefault(); const q = p; q.keep = true; clear(); suppressClick = Date.now(); quickSheet(q.gs, q.ge, q.s0); return; }
     clear();
   });
   day.addEventListener('touchcancel', clear);
@@ -593,7 +594,7 @@ function drawSettings() {
       + '</div></div>').join('');
     body = '<h3>COLOR AND NAME</h3><div class="card">' + rows
       + '<div class="addrow"><button class="addbtn" id="tAdd" style="width:100%">Add a slot type</button></div></div>'
-      + '<div class="note">These show when you tap open time. Tap a color to change it, or swipe a row left to remove it.</div>';
+      + '<div class="note">These show when you press and hold open time. Tap a color to change it, or swipe a row left to remove it.</div>';
   } else if (sPage === 'lens') {
     const rows = st.presets.map((m) => '<div class="srow" data-sdel="p' + m + '"><div class="sdel">' + TRASH + '</div><div class="sfg rowi"><div class="grow"><div class="rt">' + dur(m) + '</div></div></div></div>').join('');
     body = '<h3>LENGTHS TO PICK FROM</h3><div class="card">' + rows
