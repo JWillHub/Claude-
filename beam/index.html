@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Beam</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="css/beam.css">
+</head>
+<body>
+<div class="bg"><div class="glow"></div></div>
+
+<main id="app">
+  <header class="top">
+    <div class="brand">Beam</div>
+    <button class="round glass sm" id="setBtn" aria-label="Settings">
+      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <!-- which TV -->
+  <div class="tvbar">
+    <div class="seg glass" id="tvSeg"></div>
+    <button class="round glass sm" id="tvsBtn" aria-label="Your TVs"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
+  </div>
+  <div class="status" id="status"><i></i><span id="statusTxt"></span></div>
+
+  <!-- first run -->
+  <section class="welcome glass" id="welcome" hidden>
+    <svg class="big" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="4.5" class="f"/></svg>
+    <h2>Let's find your TVs</h2>
+    <p>Make sure your phone is on the home Wi-Fi and the TVs are on. Beam looks for the Roku and the VIZIO by itself.</p>
+    <button class="pill solid" id="welcomeFind">Find my TVs</button>
+  </section>
+
+  <section id="remote">
+    <div class="row top3">
+      <button class="key round glass power" data-k="power" aria-label="Power"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
+      <button class="lumen" id="lumenBtn" aria-label="Open Lumen on the TV"><span class="lmark"></span><span>Lumen</span></button>
+      <button class="round glass" id="kbBtn" aria-label="Keyboard"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8"/></svg></button>
+    </div>
+
+    <div class="dpad glass" id="dpad">
+      <button class="key wedge up" data-k="up" data-rep="1" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button>
+      <button class="key wedge right" data-k="right" data-rep="1" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></button>
+      <button class="key wedge down" data-k="down" data-rep="1" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
+      <button class="key wedge left" data-k="left" data-rep="1" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M14 7l-5 5 5 5"/></svg></button>
+      <button class="key ok" data-k="ok" aria-label="OK"><span>OK</span></button>
+    </div>
+
+    <div class="row three">
+      <button class="key round glass" data-k="back" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="key round glass" data-k="home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/></svg></button>
+      <button class="key round glass" data-k="options" aria-label="Options"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7"/></svg></button>
+    </div>
+
+    <div class="row three media">
+      <button class="key round glass" data-k="rew" data-rep="1" aria-label="Rewind"><svg class="ico" viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
+      <button class="key round glass play" data-k="play" aria-label="Play or pause"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5l8 7-8 7z"/><path d="M16 5.5v13M20 5.5v13"/></svg></button>
+      <button class="key round glass" data-k="fwd" data-rep="1" aria-label="Fast forward"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
+    </div>
+
+    <div class="row bottom">
+      <button class="round glass" id="appsBtn" aria-label="Apps and inputs"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></button>
+      <div class="vol glass">
+        <button class="key" data-k="voldown" data-rep="1" aria-label="Volume down"><svg class="ico" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+        <button class="key mute" data-k="mute" aria-label="Mute"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+        <button class="key" data-k="volup" data-rep="1" aria-label="Volume up"><svg class="ico" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- your TVs -->
+<div class="scrim" id="tvs"><div class="sheet glass">
+  <div class="grab"></div>
+  <div class="shead"><span></span><b>Your TVs</b><button class="txt strong" data-close>Done</button></div>
+  <div id="tvList"></div>
+  <div class="lab">On this Wi-Fi</div>
+  <div id="foundList"><div class="note" id="foundNote">Tap Find to look for TVs.</div></div>
+  <div class="btnrow">
+    <button class="pill solid" id="findBtn">Find TVs</button>
+    <button class="pill" id="ipBtn">Add by address</button>
+  </div>
+  <div class="ipbox" id="ipBox" hidden>
+    <input id="ipIn" inputmode="decimal" placeholder="192.168.1.50" autocomplete="off" spellcheck="false">
+    <button class="pill solid" id="ipGo">Add</button>
+    <p class="note">The TV's address is in its network settings. On the Roku: Settings, Network, About. On the VIZIO: Menu, Network, Network Information.</p>
+  </div>
+</div></div>
+
+<!-- VIZIO pairing -->
+<div class="scrim center sub" id="pair"><div class="sheet small glass">
+  <div class="shead"><button class="txt" data-close>Cancel</button><b>Pair with the VIZIO</b><span></span></div>
+  <p class="note big" id="pairNote">Look at the TV. It's showing a 4-digit PIN.</p>
+  <input class="pin" id="pinIn" inputmode="numeric" maxlength="6" placeholder="• • • •" autocomplete="one-time-code">
+  <button class="pill solid wide" id="pinGo">Pair</button>
+  <button class="pill wide ghost" id="pinAgain">Show a new PIN</button>
+</div></div>
+
+<!-- rename -->
+<div class="scrim center sub" id="ren"><div class="sheet small glass">
+  <div class="shead"><button class="txt" data-close>Cancel</button><b>Name this TV</b><button class="txt strong" id="renGo">Save</button></div>
+  <input class="field" id="renIn" maxlength="24" autocomplete="off">
+</div></div>
+
+<!-- apps and inputs -->
+<div class="scrim" id="apps"><div class="sheet glass">
+  <div class="grab"></div>
+  <div class="shead"><span></span><b id="appsTitle">Apps and inputs</b><button class="txt strong" data-close>Done</button></div>
+  <div id="appsBody"></div>
+</div></div>
+
+<!-- keyboard -->
+<div class="scrim" id="kb"><div class="sheet glass kbsheet">
+  <div class="grab"></div>
+  <div class="shead"><span></span><b>Type on the TV</b><button class="txt strong" data-close>Done</button></div>
+  <div id="kbOn">
+    <p class="note">Open a search box on the TV first. What you type here appears there, letter by letter.</p>
+    <input class="field" id="kbIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search">
+    <div class="btnrow">
+      <button class="pill" id="kbSearch">Roku search</button>
+      <button class="pill" id="kbClear">Clear</button>
+      <button class="pill solid" id="kbEnter">Enter</button>
+    </div>
+  </div>
+  <p class="note big" id="kbOff" hidden>The VIZIO's phone controls don't include typing. To search on it, use the arrows and OK on its on-screen keyboard, or search in Lumen or YouTube on your phone and cast.</p>
+</div></div>
+
+<!-- settings -->
+<div class="scrim" id="set"><div class="sheet glass">
+  <div class="grab"></div>
+  <div class="shead"><span></span><b>Settings</b><button class="txt strong" data-close>Done</button></div>
+  <div class="prow"><div><b>Phone volume buttons</b><span>Turn the TV up and down while Beam is open</span></div><label class="sw"><input type="checkbox" id="optVol"><i></i></label></div>
+  <div class="prow"><div><b>Tap feel</b><span>A light buzz on every press</span></div><label class="sw"><input type="checkbox" id="optHap"><i></i></label></div>
+  <div class="lab">If a TV doesn't answer</div>
+  <p class="note">Roku: Settings, System, Advanced system settings, Control by mobile apps. Set Network access to Default or Permissive.</p>
+  <p class="note">VIZIO: it only answers while it's on or in Quick Start mode (Menu, System, Power Mode). If you reset the TV, pair again from Your TVs.</p>
+  <div class="ver"><span id="appver"></span><button class="pill solid" id="updBtn" hidden>Update</button></div>
+</div></div>
+
+<div class="toast glass" id="toast"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
+
+<script src="js/beam.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.jwillhub.beam",
+  "appName": "Beam",
+  "webDir": "www",
+  "android": { "backgroundColor": "#000000" }
+}
