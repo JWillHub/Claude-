@@ -599,7 +599,7 @@ function calmSub(){
 function renderCalm(){
   const on = calmOn(), c = calm(), pr = calmPrefs();
   calmSub();
-  if (!$('calm').classList.contains('open')) return;
+  if (!$('calm').matches('.open, .pre')) return;   // the page gets .open a couple of frames after .pre, so count both
   const cur = on ? calmKey(c.kind) : pr.kind;
   dropdown($('calmGrid'), {
     items: CALMS, cur, stay: true, live: on, active: k => on && calmKey(c.kind) === k, liveText: 'Playing · tap to stop',
