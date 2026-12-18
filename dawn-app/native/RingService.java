@@ -108,7 +108,7 @@ public class RingService extends Service {
 
         NoiseService.stopForAlarm(this);   // calming sounds give way to the alarm
         ensureAudible();
-        playSound(al.optString("sound", "glass"), ringFade);
+        playSound(al.optString("sound", "bowl"), ringFade);
         if (prefs.optBoolean("vibrate", true)) vibrate();
         ringMs = Math.max(1, prefs.optInt("ringFor", 10)) * 60_000L;
         timeout = () -> dismiss(true);
@@ -154,16 +154,26 @@ public class RingService extends Service {
         } catch (Exception ignored) {}
     }
 
+    /** The high-pitched sounds were swapped for deeper ones; alarms saved with an old one play its replacement. */
+    static String migrate(String k) {
+        if (k == null) return "bowl";
+        switch (k) {
+            case "glass": return "bowl"; case "chimes": return "gong"; case "musicbox": return "organ"; case "birds": return "cello";
+            case "retro": return "drums"; case "digital": return "lowbeep"; case "beacon": return "horn"; default: return k;
+        }
+    }
+
     static Uri soundUri(Context c, String sound) {
         if ("phone".equals(sound)) {
             Uri u = RingtoneManager.getActualDefaultRingtoneUri(c, RingtoneManager.TYPE_ALARM);
             if (u == null) u = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
             if (u != null) return u;
-            sound = "glass";
+            sound = "bowl";
         }
-        // every Dawn sound is res/raw/dawn_<name>; an unknown name falls back to Glass
+        sound = migrate(sound);
+        // every Dawn sound is res/raw/dawn_<name>; an unknown name falls back to the singing bowl
         int res = c.getResources().getIdentifier("dawn_" + (sound == null ? "" : sound.replaceAll("[^a-z0-9_]", "")), "raw", c.getPackageName());
-        if (res == 0) res = R.raw.dawn_glass;
+        if (res == 0) res = R.raw.dawn_bowl;
         return Uri.parse("android.resource://" + c.getPackageName() + "/" + res);
     }
 
@@ -174,7 +184,7 @@ public class RingService extends Service {
             player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             try { player.setDataSource(this, soundUri(this, sound)); }
-            catch (Exception bad) { player.reset(); player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()); player.setDataSource(this, soundUri(this, "glass")); }
+            catch (Exception bad) { player.reset(); player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()); player.setDataSource(this, soundUri(this, "bowl")); }
             player.setLooping(true);
             player.prepare();
             final float startVol = fade ? 0.04f : 1f;

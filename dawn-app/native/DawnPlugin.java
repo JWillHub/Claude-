@@ -227,7 +227,7 @@ public class DawnPlugin extends Plugin {
 
     @PluginMethod
     public void preview(PluginCall call) {
-        Intent i = new Intent(getContext(), RingService.class).setAction(RingService.ACTION_PREVIEW).putExtra("sound", call.getString("sound", "glass"));
+        Intent i = new Intent(getContext(), RingService.class).setAction(RingService.ACTION_PREVIEW).putExtra("sound", call.getString("sound", "bowl"));
         try {
             if (Build.VERSION.SDK_INT >= 26) getContext().startForegroundService(i); else getContext().startService(i);
         } catch (Exception e) { call.reject("Couldn't play"); return; }

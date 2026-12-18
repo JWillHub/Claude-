@@ -9,21 +9,23 @@ const APP_BUILD = parseInt('__BUILDNUM__', 10) || 0;
 const REL = 'https://github.com/JWillHub/Claude-/releases/download/dawn-latest/';
 const DAYS = ['S','M','T','W','T','F','S'], DAYN = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const SOUNDS = [
+  ['bowl', 'Singing bowl', 'Low, humming bowl'],
   ['orbit', 'Orbit', 'Slow, warm swell'],
-  ['glass', 'Glass', 'Bright chime'],
-  ['musicbox', 'Music box', 'Gentle wind-up melody'],
-  ['chimes', 'Chimes', 'Wind chimes on a breeze'],
+  ['cello', 'Cello', 'Slow bowed tune'],
+  ['organ', 'Organ', 'Warm, low chords'],
+  ['gong', 'Gong', 'Deep, swelling strikes'],
+  ['bells', 'Bells', 'Deep ringing bells'],
   ['harp', 'Harp', 'Soft plucked rise'],
-  ['birds', 'Birds', 'Morning birdsong'],
   ['marimba', 'Marimba', 'Warm wooden notes'],
   ['rise', 'Rise', 'Climbing notes'],
-  ['bells', 'Bells', 'Deep ringing bells'],
   ['pulse', 'Pulse', 'Soft double tap'],
-  ['retro', 'Retro', '8-bit wake-up'],
-  ['digital', 'Digital', 'Classic clock beeps'],
-  ['beacon', 'Beacon', 'Loud classic beep'],
+  ['drums', 'Drums', 'Low, steady march'],
+  ['horn', 'Horn', 'Deep horn calls'],
+  ['lowbeep', 'Low beep', 'Classic alarm beep, low pitched'],
   ['phone', 'Phone', "Your phone's alarm tone"],
 ];
+const SND_OLD = { glass: 'bowl', chimes: 'gong', musicbox: 'organ', birds: 'cello', retro: 'drums', digital: 'lowbeep', beacon: 'horn' };   // high sounds swapped for deeper ones
+const sndKey = k => SND_OLD[k] || k;
 const CALMS = [
   ['rain', 'Rain', 'Steady rainfall'],
   ['storm', 'Thunderstorm', 'Rain with distant thunder'],
@@ -96,7 +98,7 @@ const api = NATIVE ? {
   async deleteAlarm(id){ const s = mock.load(); s.alarms = s.alarms.filter(x => x.id !== id); mock.save(s); return mock.state(s); },
   async setSettings(x){ const s = mock.load(); s.settings = Object.assign(s.settings || {}, x); mock.save(s); return mock.state(s); },
   async test(){ toast('Test alarms ring in the Android app'); return mock.state(mock.load()); },
-  async preview(sound){ try { if (audio) audio.pause(); if (sound === 'phone') sound = 'glass'; audio = new Audio('sounds/' + sound + '.wav'); audio.loop = true; audio.play(); setTimeout(() => audio && audio.pause(), 6000); } catch(e){} },
+  async preview(sound){ try { if (audio) audio.pause(); sound = sndKey(sound); if (sound === 'phone') sound = 'bowl'; audio = new Audio('sounds/' + sound + '.wav'); audio.loop = true; audio.play(); setTimeout(() => audio && audio.pause(), 6000); } catch(e){} },
   async stopPreview(){ if (audio) audio.pause(); },
   async allow(){},
   async calmPlay(o){ const s = mock.load(); s.calm = { kind: o.kind, volume: o.volume, endsAt: o.minutes > 0 ? Date.now() + o.minutes * 60000 : 0, untilAlarm: !!o.untilAlarm }; mock.save(s); toast('Calming sounds play in the Android app'); return mock.state(s); },
@@ -417,8 +419,9 @@ function drawLimits(){   // snooze limit and ring length are app-wide settings
 }
 function openEditor(id){
   const src = id ? visible().find(a => a.id === id) : null;
-  ed = src ? JSON.parse(JSON.stringify(src)) : { id: uid(), h: 7, m: 0, label: '', days: [1,2,3,4,5], sound: 'glass', snooze: 10, challenge: false, on: true };
+  ed = src ? JSON.parse(JSON.stringify(src)) : { id: uid(), h: 7, m: 0, label: '', days: [1,2,3,4,5], sound: 'bowl', snooze: 10, challenge: false, on: true };
   if (!SNOOZES.includes(ed.snooze)) ed.snooze = 10;
+  ed.sound = sndKey(ed.sound || 'bowl');
   $('edSounds').classList.remove('open'); $('ed').scrollTop = 0;
   if (!ed.days) ed.days = [];
   $('edTitle').textContent = src ? 'Edit alarm' : 'New alarm';
