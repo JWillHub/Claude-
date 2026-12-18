@@ -141,9 +141,7 @@ function renderDay() {
   }
   gapsFor(items, k).forEach((g) => {
     const top = y(g.s) + 2, hh = Math.max(22, y(g.e) - y(g.s) - 4);
-    const past = today ? g.e <= now : cur < midnight(new Date());
-    h += '<button class="gap' + (past ? ' past' : '') + (hh < 34 ? ' tiny' : '') + '" data-gap="' + g.s + '-' + g.e + '" style="top:' + top + 'px;height:' + hh + 'px" aria-label="Open time ' + esc(range(g.s, g.e)) + ', tap to fill">'
-      + '<span class="plus">+</span>' + (hh < 18 ? '' : hh < 34 ? '<span class="len">' + dur(g.e - g.s) + '</span>' : '<span class="gr">' + esc(range(g.s, g.e)) + '</span><span class="len">' + dur(g.e - g.s) + '</span>') + '</button>';
+    h += '<button class="gap" data-gap="' + g.s + '-' + g.e + '" style="top:' + top + 'px;height:' + hh + 'px" aria-label="Open time ' + esc(range(g.s, g.e)) + ', tap to fill"></button>';
   });
   lanes(items).forEach((it) => {
     const t = typeOf(it.type), top = y(it.s) + 1, hh = Math.max(24, y(it.e) - y(it.s) - 2);
@@ -209,59 +207,85 @@ function go(delta) {
   });
 })();
 
-// ---------- drag a slot: hold to move it, drag the bottom edge to change its length ----------
+// ---------- drag a slot: hold to move it, drag its top or bottom edge to change its length ----------
 (function dragSlots() {
+  // the slot follows your finger exactly; its time snaps to 5 minutes, and it glides there when you let go
   const day = $('day');
-  let p = null, timer = null, scrollTimer = null;
-  const stop = () => { clearTimeout(timer); clearInterval(scrollTimer); scrollTimer = null; };
+  let p = null, timer = null, raf = 0, scrollRaf = 0, scrollV = 0;
+  const stop = () => { clearTimeout(timer); cancelAnimationFrame(scrollRaf); scrollRaf = 0; scrollV = 0; };
   day.addEventListener('touchstart', (e) => {
     stop(); p = null;
     const b = e.target.closest('.blk'); if (!b || e.touches.length > 1) return;
     const it = itemsFor(keyOf(cur)).find((i) => i.id === b.dataset.item); if (!it) return;
     const t = e.touches[0];
-    p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: b.offsetTop, h0: b.offsetHeight, ns: it.s, ne: it.e, active: false, lastY: t.clientY };
-    timer = setTimeout(() => { if (!p) return; p.active = true; dragOn = true; b.classList.add('dragging'); buzz(); }, p.rz ? 160 : 380);
+    p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: (it.s - layout.r0) * layout.PX + 1, h0: (it.e - it.s) * layout.PX - 2, ns: it.s, ne: it.e, active: false, lastY: t.clientY, ghost: null };
+    timer = setTimeout(() => {
+      if (!p) return; p.active = true; dragOn = true; b.classList.add('dragging'); buzz();
+      const g = document.createElement('div'); g.className = 'ghost'; g.style.top = b.style.top; g.style.height = b.style.height;
+      g.style.left = b.style.left; g.style.width = b.style.width;
+      b.parentElement.appendChild(g); p.ghost = g;
+    }, p.rz ? 90 : 260);
   }, { passive: true });
-  const update = () => {
-    const dy = (p.lastY - p.y0) + (day.scrollTop - p.sc0);
-    const dm = Math.round(dy / layout.PX / 5) * 5;
-    const len = p.it.e - p.it.s;
-    if (p.rz === 'end') { p.ns = p.it.s; p.ne = Math.min(1440, Math.max(p.it.s + 5, p.it.e + dm)); }
-    else if (p.rz === 'start') { p.ne = p.it.e; p.ns = Math.max(0, Math.min(p.it.e - 5, p.it.s + dm)); }
-    else { p.ns = Math.min(1440 - len, Math.max(0, p.it.s + dm)); p.ne = p.ns + len; }
-    p.b.style.top = ((p.ns - layout.r0) * layout.PX + 1) + 'px';
-    p.b.style.height = Math.max(24, (p.ne - p.ns) * layout.PX - 2) + 'px';
-    const sEl = p.b.querySelector('.s'); if (sEl) sEl.textContent = range(p.ns, p.ne) + ' · ' + dur(p.ne - p.ns);
+  const draw = (q) => {
+    if (!q || !q.active) return;
+    const PX = layout.PX, dy = (q.lastY - q.y0) + (day.scrollTop - q.sc0);
+    const minH = 5 * PX, len = q.it.e - q.it.s;
+    let top = q.top0, h = q.h0;
+    if (q.rz === 'end') h = Math.max(minH, q.h0 + dy);
+    else if (q.rz === 'start') { const d = Math.min(dy, q.h0 - minH); top = q.top0 + d; h = q.h0 - d; }
+    else top = q.top0 + dy;
+    q.b.style.top = top + 'px'; q.b.style.height = h + 'px';
+    // the time it will land on
+    const snap = (px) => Math.round((layout.r0 + (px - 1) / PX) / 5) * 5;
+    if (q.rz === 'end') { q.ns = q.it.s; q.ne = Math.min(1440, Math.max(q.ns + 5, snap(top + h + 2))); }
+    else if (q.rz === 'start') { q.ne = q.it.e; q.ns = Math.max(0, Math.min(q.ne - 5, snap(top))); }
+    else { q.ns = Math.min(1440 - len, Math.max(0, snap(top))); q.ne = q.ns + len; }
+    if (q.ghost) { q.ghost.style.top = ((q.ns - layout.r0) * PX + 1) + 'px'; q.ghost.style.height = Math.max(20, (q.ne - q.ns) * PX - 2) + 'px'; }
+    const sEl = q.b.querySelector('.s'); if (sEl) sEl.textContent = range(q.ns, q.ne) + ' · ' + dur(q.ne - q.ns);
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(p); }); };
+  const scrollLoop = () => {
+    if (!p || !scrollV) { scrollRaf = 0; return; }
+    day.scrollTop += scrollV; draw(p);
+    scrollRaf = requestAnimationFrame(scrollLoop);
   };
   day.addEventListener('touchmove', (e) => {
     if (!p) return;
     const t = e.touches[0];
-    if (!p.active) { if (Math.abs(t.clientY - p.y0) > 8 || Math.abs(t.clientX - p.x0) > 8) { stop(); p = null; } return; }
+    if (!p.active) { if (Math.abs(t.clientY - p.y0) > 10 || Math.abs(t.clientX - p.x0) > 10) { stop(); p = null; } return; }
     e.preventDefault();
-    p.lastY = t.clientY; update();
-    // scroll the day when dragging near the top or bottom edge
-    const r = day.getBoundingClientRect(), edge = 56;
-    const v = t.clientY < r.top + edge ? -8 : t.clientY > r.bottom - edge ? 8 : 0;
-    clearInterval(scrollTimer); scrollTimer = null;
-    if (v) scrollTimer = setInterval(() => { day.scrollTop += v; if (p) update(); }, 16);
+    p.lastY = t.clientY; queue();
+    // scroll the day when you drag near the top or bottom, faster the closer you get
+    const r = day.getBoundingClientRect(), edge = 72;
+    const into = t.clientY < r.top + edge ? -(r.top + edge - t.clientY) : t.clientY > r.bottom - edge ? t.clientY - (r.bottom - edge) : 0;
+    scrollV = Math.max(-16, Math.min(16, into / 5));
+    if (scrollV && !scrollRaf) scrollRaf = requestAnimationFrame(scrollLoop);
   }, { passive: false });
   const end = () => {
-    stop();
+    stop(); cancelAnimationFrame(raf); raf = 0;
     if (!p) return;
     const q = p; p = null;
     if (!q.active) return;
+    draw(q);
     dragOn = false; suppressClick = Date.now();
-    q.b.classList.remove('dragging');
-    if (q.ns === q.it.s && q.ne === q.it.e) { render(); return; }
-    const k = keyOf(cur); snapshot(k);
-    if (q.it.rep) {
-      const r = S.repeats.find((x) => x.id === q.it.rep);
-      if (r) { const copy = restOf(r, k, { s: q.ns, e: q.ne }); endSeries(r, k); S.repeats.push(copy); }
-    } else {
-      const it = dayRef(k).items.find((i) => i.id === q.it.id); if (it) { it.s = q.ns; it.e = q.ne; }
-    }
-    save(); render(); buzz();
-    toast((q.rz ? 'Now ' : 'Moved to ') + range(q.ns, q.ne) + (q.it.rep ? ', every ' + WEEKDAYS[cur.getDay()] : ''), true);
+    // glide into the snapped spot, then save
+    q.b.classList.add('settle');
+    q.b.style.top = ((q.ns - layout.r0) * layout.PX + 1) + 'px';
+    q.b.style.height = Math.max(24, (q.ne - q.ns) * layout.PX - 2) + 'px';
+    setTimeout(() => {
+      if (q.ghost) q.ghost.remove();
+      q.b.classList.remove('dragging', 'settle');
+      if (q.ns === q.it.s && q.ne === q.it.e) { render(); return; }
+      const k = keyOf(cur); snapshot(k);
+      if (q.it.rep) {
+        const r = S.repeats.find((x) => x.id === q.it.rep);
+        if (r) { const copy = restOf(r, k, { s: q.ns, e: q.ne }); endSeries(r, k); S.repeats.push(copy); }
+      } else {
+        const it = dayRef(k).items.find((i) => i.id === q.it.id); if (it) { it.s = q.ns; it.e = q.ne; }
+      }
+      save(); render(); buzz();
+      toast((q.rz ? 'Now ' : 'Moved to ') + range(q.ns, q.ne) + (q.it.rep ? ', every ' + WEEKDAYS[cur.getDay()] : ''), true);
+    }, 150);
   };
   day.addEventListener('touchend', end);
   day.addEventListener('touchcancel', end);

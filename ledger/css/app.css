@@ -170,3 +170,13 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .navrow .rs{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .navrow .chev{font-size:26px;color:var(--dim);line-height:1}
 .navrow:active{background:var(--panel2)}
+/* open time is just empty space you can tap */
+.gap{border:0;background:transparent;color:transparent}
+.gap:active{border:0;background:transparent}
+/* dragging: the slot sits on your finger, a dashed outline shows where it will land */
+.blk.dragging{transform:none;will-change:top,height;transition:none;box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 0 2px var(--accent);opacity:.96!important}
+.blk.settle{transition:top .15s cubic-bezier(.2,.8,.2,1),height .15s cubic-bezier(.2,.8,.2,1)}
+.ghost{position:absolute;z-index:3;border-radius:10px;border:2px dashed var(--accent);background:rgba(251,146,60,.08);pointer-events:none}
+.blk .rz{height:22px}
+.blk .rzt{height:18px}
+.blk.short .rz,.blk.short .rzt{height:10px}
