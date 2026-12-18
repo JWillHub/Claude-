@@ -145,9 +145,26 @@ function dayWord(t){
 const visible = () => (S.alarms || []).filter(a => !a.test);
 
 // ---------- clock ----------
+// shrink the clock (AM/PM and seconds included) so it always fits the screen, whatever font, size and weight are picked
+function fit(el){
+  if (!el || !el.offsetParent) return;
+  el.style.fontSize = '';
+  const room = el.parentElement.clientWidth - 6, w = el.getBoundingClientRect().width;
+  if (w > room) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * room / w) + 'px';
+}
+let fitKey = '';
+function fitClock(force){
+  const el = $('time'), r = document.documentElement.style;
+  const k = el.innerHTML.replace(/\d/g, '0') + '|' + r.getPropertyValue('--cf') + r.getPropertyValue('--cw') + r.getPropertyValue('--cs') + '|' + innerWidth;
+  if (force || k !== fitKey){ fitKey = k; fit(el); }
+}
+addEventListener('resize', () => { fitClock(true); fit($('pvTime')); });
+if (document.fonts){ document.fonts.ready.then(() => fitClock(true)); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { fitClock(true); fit($('pvTime')); }); }
 function tick(){
   const d = new Date(), f = fmt(d.getHours(), d.getMinutes());
-  $('time').innerHTML = f.t + (set().sec ? '<span class="s">' + pad(d.getSeconds()) + '</span>' : '') + (f.ap ? '<span class="ap">' + f.ap + '</span>' : '');
+  const html = f.t + (set().sec ? '<span class="s">' + pad(d.getSeconds()) + '</span>' : '') + (f.ap ? '<span class="ap">' + f.ap + '</span>' : '');
+  if ($('time').innerHTML !== html) $('time').innerHTML = html;
+  fitClock();
   $('date').textContent = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   $('date').hidden = !!set().hideDate;
   if (d.getSeconds() === 0) renderNext();
@@ -490,6 +507,7 @@ function applyLook(L){
   r.setProperty('--bg', b[2]); r.setProperty('--orb1', b[3]); r.setProperty('--orb2', b[4]);
   r.setProperty('--cf', f[2] + ",'Sora',system-ui,-apple-system,Roboto,sans-serif");
   r.setProperty('--cw', L.weight); r.setProperty('--cs', L.size);
+  fitClock(true); fit($('pvTime'));
   r.setProperty('--glow', L.glow ? (L.accent === 'white' ? .18 : .32) : 0);
   r.setProperty('--clk', L.tint ? 'color-mix(in srgb, rgb(' + a[2] + ') 70%, #fff)' : '#f2f2f2');
   document.querySelector('.bg').style.display = L.orbs ? '' : 'none';
@@ -517,6 +535,7 @@ function seg(el, list, cur, fn){
 function drawAppearance(){
   const L = look(), d = new Date(), f = fmt(d.getHours(), d.getMinutes());
   $('pvTime').innerHTML = f.t + (f.ap ? '<small>' + f.ap + '</small>' : '');
+  requestAnimationFrame(() => fit($('pvTime')));
   const fe = $('apFont'); fe.innerHTML = '';
   FONTS.forEach(([k, name, fam]) => {
     const b = document.createElement('button'); b.className = L.font === k ? 'on' : '';
