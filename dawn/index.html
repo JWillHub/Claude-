@@ -41,10 +41,9 @@
 </button>
 
 <!-- alarm editor -->
-<div class="scrim" id="ed">
-  <div class="sheet glass">
-    <div class="grab"></div>
-    <div class="shead"><button class="txt" id="edCancel">Cancel</button><b id="edTitle">New alarm</b><button class="txt strong" id="edSave">Save</button></div>
+<div class="page" id="ed">
+  <header class="phead edhead"><button class="back round glass" id="edCancel" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="edTitle">New alarm</b><button class="txt strong" id="edSave">Save</button></header>
+  <div class="pbody">
     <div class="wheels" id="wheels">
       <div class="wheel" id="wH"></div><div class="colon">:</div><div class="wheel" id="wM"></div><div class="wheel ap" id="wA"></div>
       <div class="band"></div>
@@ -59,10 +58,7 @@
     <div class="chips seg" id="edSnooze"></div>
 
     <div class="opt"><div><b>Solve to dismiss</b><span>Answer a quick sum before it stops. For heavy sleepers</span></div><label class="sw"><input type="checkbox" id="edChal"><i></i></label></div>
-
-    <div class="sheetbtns">
-      <button class="pill danger" id="edDel">Delete</button>
-    </div>
+    <button class="pill danger wide" id="edDel">Delete alarm</button>
   </div>
 </div>
 

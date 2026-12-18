@@ -37,8 +37,7 @@ button{background:none;border:0;padding:0;cursor:pointer}
 
 /* liquid glass */
 .glass{position:relative;isolation:isolate;
-  background:linear-gradient(150deg,rgba(var(--lc),.12),rgba(var(--lc),.03) 42%,rgba(var(--lc),.065));
-  -webkit-backdrop-filter:blur(24px) saturate(170%) brightness(1.08);backdrop-filter:blur(24px) saturate(170%) brightness(1.08);
+  background:linear-gradient(150deg,rgba(var(--lc),.11),rgba(var(--lc),.035) 42%,rgba(var(--lc),.06));
   box-shadow:inset 0 1px 0 rgba(var(--lc),.28),inset 0 -1px 0 rgba(var(--lc),.04),inset 0 0 24px rgba(var(--lc),.03),0 14px 40px rgba(0,0,0,.55)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:-1;
   background:linear-gradient(135deg,rgba(var(--lc),.38),rgba(var(--lc),.06) 40%,rgba(var(--lc),.02) 60%,rgba(var(--lc),.2));
@@ -97,12 +96,11 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(
 /* sheets */
 /* sheets fade in and out (like Lumen): opacity and a small lift only, so the phone never has to repaint a sliding blur */
 .scrim{position:fixed;inset:0;z-index:10;pointer-events:none;visibility:hidden;opacity:0;display:flex;align-items:flex-end;justify-content:center;
-  background:rgba(0,0,0,.6);transition:opacity .3s cubic-bezier(.4,0,.2,1),visibility 0s linear .3s}
+  background:rgba(0,0,0,.6);will-change:opacity;transition:opacity .28s cubic-bezier(.4,0,.2,1),visibility 0s linear .28s}
 .scrim.open{pointer-events:auto;visibility:visible;opacity:1;transition:opacity .34s cubic-bezier(.4,0,.2,1)}
 .sheet{position:relative;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:30px 30px 0 0;padding:8px 18px calc(var(--sb) + 26px);
-  transform:translateY(22px);transition:transform .3s cubic-bezier(.4,0,.2,1);
+  transform:translateY(16px);transition:transform .28s cubic-bezier(.4,0,.2,1);
   background:linear-gradient(160deg,#111113,#030304)}
-.sheet.glass{-webkit-backdrop-filter:none;backdrop-filter:none}
 .scrim.open .sheet{transform:none;transition:transform .46s var(--float)}
 .sheet.drag,.scrim.open .sheet.drag{transition:none}
 .scrim.center{align-items:center;padding:0 18px}
@@ -248,10 +246,11 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(
 @keyframes wv{50%{transform:scaleY(.4)}}
 
 /* full pages (settings and its pages) */
-.page{position:fixed;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;transform:scale(.985);
-  transition:opacity .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1),visibility 0s linear .28s;
+.page{position:fixed;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;visibility:hidden;opacity:0;will-change:opacity;
+  transition:opacity .26s cubic-bezier(.4,0,.2,1),visibility 0s linear .26s;
   background:radial-gradient(120vmax 70vmax at 0% -10%,rgba(var(--orb1),.07),transparent 60%),radial-gradient(90vmax 60vmax at 110% 110%,rgba(var(--orb2),.06),transparent 60%),var(--bg)}
-.page.open{visibility:visible;opacity:1;transform:none;transition:opacity .34s cubic-bezier(.4,0,.2,1),transform .42s var(--float)}
+.page.open{visibility:visible;opacity:1;transition:opacity .32s cubic-bezier(.4,0,.2,1)}
+.page.pre,.scrim.pre{visibility:visible}
 .page.sub{z-index:21}
 .phead{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;max-width:560px;margin:0 auto;padding:calc(var(--st) + 14px) 18px 10px;
   background:linear-gradient(var(--bg) 55%,transparent)}
@@ -295,11 +294,12 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(
 .dd.live .ddhead span{color:rgba(var(--ac),.95)}
 .ddhead .chev{width:18px;height:18px;opacity:.55;transition:transform .5s var(--float)}
 .dd.open .ddhead .chev{transform:rotate(180deg)}
-.ddwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s var(--float)}
-.dd.open .ddwrap{grid-template-rows:1fr}
-.ddlist{overflow:hidden;min-height:0}
+.ddwrap{display:none}
+.dd.open .ddwrap{display:block}
+.ddlist{overflow:hidden}
 .ddlist button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 16px;border-top:1px solid rgba(var(--lc),.06);opacity:0;transform:translateY(-4px);transition:opacity .35s var(--ease),transform .45s var(--float),background .2s}
-.dd.open .ddlist button{opacity:1;transform:none}
+.dd.open .ddlist button{opacity:1;transform:none;animation:rise .3s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
 .ddlist button i{flex:none;width:6px;height:6px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1px rgba(var(--lc),.2)}
 .ddlist button b{font-weight:500;font-size:14px;flex:none}
 .ddlist button span{flex:1;min-width:0;text-align:right;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -325,3 +325,13 @@ main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:calc(var(
 .optcol{padding:14px 0;border-top:1px solid rgba(var(--lc),.07)}
 .optcol b{display:block;font-weight:500;font-size:14.5px;margin-bottom:10px}
 .optcol .chips.seg button{padding:9px 0;font-size:13px}
+
+/* while a full page covers the home screen, the light behind it stops drifting */
+body.cover .orb{animation-play-state:paused}
+body.cover main,body.cover .fab{visibility:hidden}
+
+/* alarm editor as a page */
+.edhead{grid-template-columns:60px 1fr 60px}
+.edhead .txt.strong{justify-self:end;padding-right:2px}
+#ed .pbody>.lab:first-of-type{margin-top:18px}
+#ed .pill.wide{width:100%;margin-top:26px}

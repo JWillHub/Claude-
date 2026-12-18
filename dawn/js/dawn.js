@@ -400,14 +400,14 @@ function openEditor(id){
   const src = id ? visible().find(a => a.id === id) : null;
   ed = src ? JSON.parse(JSON.stringify(src)) : { id: uid(), h: 7, m: 0, label: '', days: [1,2,3,4,5], sound: 'glass', snooze: 10, challenge: false, on: true };
   if (!SNOOZES.includes(ed.snooze)) ed.snooze = 10;
-  $('edSounds').classList.remove('open'); $('ed').querySelector('.sheet').scrollTop = 0;
+  $('edSounds').classList.remove('open'); $('ed').scrollTop = 0;
   if (!ed.days) ed.days = [];
   $('edTitle').textContent = src ? 'Edit alarm' : 'New alarm';
   $('edDel').style.display = src ? '' : 'none';
   $('edChal').checked = !!ed.challenge;
   drawDays(); drawSounds(); drawSnooze();
-  open('ed');
   drawWheels();
+  open('ed');
 }
 function readEditor(){
   ed.challenge = $('edChal').checked;
@@ -436,11 +436,17 @@ $('st24').onchange = e => change(api.setSettings({ s24: e.target.checked }));
 $('stSec').onchange = e => change(api.setSettings({ sec: e.target.checked }));
 
 // ---------- sheets ----------
-function open(id){ $(id).classList.add('open'); }
-function close(id){ $(id).classList.remove('open'); }
-const SHEETS = ['lbl', 'nap', 'ap', 'su', 'calm', 'ed', 'st'];   // top-most first; ap, su, calm and st are full pages, the rest slide up
+// open on a fresh frame, after the content is built and laid out, so the fade starts smoothly instead of dropping its first frames
+const PAGES = ['ed', 'st', 'ap', 'su', 'calm'];
+function cover(){ document.body.classList.toggle('cover', PAGES.some(p => $(p).classList.contains('open'))); }
+function open(id){
+  const el = $(id); el.classList.add('pre');
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!el.classList.contains('pre')) return; el.classList.remove('pre'); el.classList.add('open'); setTimeout(cover, 380); }));
+}
+function close(id){ $(id).classList.remove('open', 'pre'); cover(); }
+const SHEETS = ['lbl', 'nap', 'ap', 'su', 'calm', 'ed', 'st'];   // top-most first; ed, ap, su, calm and st are full pages, the rest slide up
 $('lbl').addEventListener('click', e => { if (e.target === $('lbl') && Date.now() - lblAt > 500){ $('lblIn').blur(); close('lbl'); } });
-['ed', 'nap'].forEach(id => {
+['nap'].forEach(id => {
   const scrim = $(id), sh = scrim.querySelector('.sheet');
   scrim.addEventListener('click', e => { if (e.target === scrim){ stopPlaying(); close(id); } });
   // swipe the sheet down to close it (from its top, or anywhere once it's scrolled to the top)
