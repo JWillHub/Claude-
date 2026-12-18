@@ -376,4 +376,13 @@ body.cover .island{visibility:hidden}
 .ibtn .ico{width:25px;height:25px;opacity:.9;stroke-width:1.5}
 .ibtn .ico.dots{fill:currentColor;stroke:none;width:24px;height:24px}
 .ibtn:active{transform:scale(.88);opacity:.6}
-.clock{padding-top:112px}   /* keeps the clock where it sat with the top icons, now that they moved down to the list */
+.clock{padding-top:84px}   /* shifted up a little (Dec 18) */
+/* island: a dark grey glass, lighter than black, darker than the alarm cards */
+.island{background:linear-gradient(150deg,rgba(var(--lc),.06),rgba(var(--lc),.03)),var(--bg);box-shadow:inset 0 1px 0 rgba(var(--lc),.16),inset 0 0 0 1px rgba(var(--lc),.08),0 10px 30px rgba(0,0,0,.6),0 0 24px rgba(var(--ac),.07)}
+/* slightly slower, softer page and sheet fades */
+.page{transition:opacity .36s cubic-bezier(.4,0,.2,1),visibility 0s linear .36s}
+.page.open{transition:opacity .44s cubic-bezier(.4,0,.2,1)}
+.scrim{transition:opacity .36s cubic-bezier(.4,0,.2,1),visibility 0s linear .36s}
+.scrim.open{transition:opacity .44s cubic-bezier(.4,0,.2,1)}
+.sheet{transition:transform .36s cubic-bezier(.4,0,.2,1)}
+.scrim.open .sheet{transition:transform .58s var(--float)}

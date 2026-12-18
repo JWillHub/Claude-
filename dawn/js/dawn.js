@@ -492,7 +492,7 @@ const PAGES = ['ed', 'st', 'ap', 'su', 'calm'];
 function cover(){ document.body.classList.toggle('cover', PAGES.some(p => $(p).classList.contains('open'))); }
 function open(id){
   const el = $(id); el.classList.add('pre');
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (!el.classList.contains('pre')) return; el.classList.remove('pre'); el.classList.add('open'); setTimeout(cover, 380); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!el.classList.contains('pre')) return; el.classList.remove('pre'); el.classList.add('open'); setTimeout(cover, 480); }));
 }
 function close(id){ $(id).classList.remove('open', 'pre'); cover(); }
 const SHEETS = ['lbl', 'nap', 'ap', 'su', 'calm', 'ed', 'st'];   // top-most first; ed, ap, su, calm and st are full pages, the rest slide up
