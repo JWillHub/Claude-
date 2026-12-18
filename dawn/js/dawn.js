@@ -162,35 +162,95 @@ function render(){
   const now = Date.now();
   all.forEach(a => {
     const f = fmt(a.h, a.m);
+    const row = document.createElement('div'); row.className = 'arow';
+    row.innerHTML = '<div class="del"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div>';
     const el = document.createElement('div');
     el.className = 'alarm glass' + (a.on && !set().paused ? '' : ' off');
-    let extra = '';
-    if (a.on && a.snoozeUntil > now && !a.nap){ const s = new Date(a.snoozeUntil), sf = fmt(s.getHours(), s.getMinutes()); extra = ' · <i>Snoozed to ' + sf.t + (sf.ap ? ' ' + sf.ap : '') + '</i>'; }
-    const nf = nextFire(a, now);
-    const canSkip = a.on && a.days && a.days.length && !(a.snoozeUntil > now);
-    const skipping = a.skip && a.skip > now;
-    el.innerHTML = '<div class="main"><div class="t">' + f.t + '<small>' + f.ap + '</small></div><div class="meta"></div>' +
-      (canSkip ? '<button class="skip' + (skipping ? ' on' : '') + '"></button>' : '') + '</div><label class="sw"><input type="checkbox"' + (a.on ? ' checked' : '') + '><i></i></label>';
+    el.innerHTML = '<div class="main"><div class="t">' + f.t + '<small>' + f.ap + '</small></div><div class="meta"></div></div><label class="sw"><input type="checkbox"' + (a.on ? ' checked' : '') + '><i></i></label>';
     const meta = el.querySelector('.meta');
-    meta.innerHTML = '';
-    meta.append(document.createTextNode(a.nap ? 'Nap · rings in ' + untilText(Math.max(0, (a.snoozeUntil || nf) - now)) : (a.label || 'Alarm') + ' · ' + repeatText(a.days)));
-    if (extra) meta.insertAdjacentHTML('beforeend', extra);
-    if (canSkip){
-      const b = el.querySelector('.skip');
-      b.textContent = skipping ? 'Skipping ' + DAYN[new Date(a.skip).getDay()] + ' · undo' : 'Skip ' + (nf ? dayWord(nf).replace('Today', 'today').replace('Tomorrow', 'tomorrow') : 'next');
-      b.onclick = e => { e.stopPropagation(); change(api.skipNext(a.id), skipping ? 'Back on for ' + DAYN[new Date(a.skip).getDay()] : 'Skipping just that one'); };
-    }
-    el.querySelector('.main').onclick = () => openEditor(a.id);
+    let txt = a.nap ? 'Nap · rings in ' + untilText(Math.max(0, (a.snoozeUntil || nextFire(a, now)) - now)) : (a.label || '');
+    if (a.on && a.snoozeUntil > now && !a.nap){ const sn = new Date(a.snoozeUntil), sf = fmt(sn.getHours(), sn.getMinutes()); txt = (txt ? txt + ' · ' : '') + 'Snoozed to ' + sf.t + (sf.ap ? ' ' + sf.ap : ''); }
+    meta.textContent = txt; meta.hidden = !txt;
+    el.querySelector('.main').onclick = () => { if (gest.block) return; openEditor(a.id); };
     el.querySelector('input').onchange = e => {
       const on = e.target.checked;
       change(api.setOn(a.id, on), on ? setToast({ ...a, on: true, snoozeUntil: 0, skip: 0, lastFired: 0 }) : 'Alarm off');
     };
-    list.appendChild(el);
+    cardGestures(row, el, a);
+    row.appendChild(el);
+    list.appendChild(row);
   });
-  renderNext();
   renderSetup();
   renderCalm();
 }
+
+// on an alarm: hold to add a label, swipe left to delete
+const gest = { block: false };
+function cardGestures(row, el, a){
+  let x0, y0, dx = 0, t0, mode = null, hold;
+  const del = row.querySelector('.del');
+  el.addEventListener('touchstart', e => {
+    if (e.target.closest('.sw')) { mode = 'none'; return; }
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); mode = null; gest.block = false;
+    clearTimeout(hold);
+    hold = setTimeout(() => { if (mode === null){ mode = 'hold'; gest.block = true; try { navigator.vibrate && navigator.vibrate(12); } catch(_){} el.classList.add('held'); openLabel(a); } }, 480);
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (mode === 'none' || mode === 'hold') return;
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (mode === null){
+      if (Math.abs(mx) < 9 && Math.abs(my) < 9) return;
+      clearTimeout(hold);
+      mode = (mx < 0 && Math.abs(mx) > Math.abs(my) * 1.2) ? 'swipe' : 'none';
+      if (mode === 'swipe'){ gest.block = true; el.classList.add('drag'); }
+    }
+    if (mode === 'swipe'){
+      dx = Math.min(0, mx);
+      el.style.transform = 'translateX(' + dx + 'px)';
+      del.style.opacity = Math.min(1, -dx / 90);
+      del.classList.toggle('arm', -dx > el.offsetWidth * 0.38);
+      if (e.cancelable) e.preventDefault();
+    }
+  }, { passive: false });
+  const end = e => {
+    clearTimeout(hold); el.classList.remove('held');
+    if (mode === 'hold' && e && e.cancelable) e.preventDefault();   // no tap lands on the label card that just opened
+    if (mode === 'swipe'){
+      el.classList.remove('drag');
+      const fast = -dx > 50 && -dx / Math.max(1, Date.now() - t0) > 0.7;
+      if (-dx > el.offsetWidth * 0.38 || fast){
+        el.style.transform = 'translateX(-110%)'; el.style.opacity = '0'; row.classList.add('gone');
+        setTimeout(() => deleteWithUndo(a), 320);
+      } else { el.style.transform = ''; del.style.opacity = ''; }
+    }
+    setTimeout(() => { gest.block = false; }, 60);
+    mode = null;
+  };
+  el.addEventListener('touchend', end, { passive: false }); el.addEventListener('touchcancel', end);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+function deleteWithUndo(a){
+  const keep = JSON.parse(JSON.stringify(a));
+  change(api.deleteAlarm(a.id));
+  toast('Alarm deleted', 'Undo', () => change(api.saveAlarm(keep), 'Alarm restored'));
+}
+
+// label: added by holding an alarm
+let lblFor = null, lblAt = 0;
+function openLabel(a){
+  lblFor = a; lblAt = Date.now(); $('lblIn').value = a.label || ''; open('lbl');
+  setTimeout(() => { $('lblIn').focus(); }, 260);
+}
+function saveLabel(){
+  if (!lblFor) return;
+  const a = { ...lblFor, label: $('lblIn').value.trim() };
+  $('lblIn').blur(); close('lbl');
+  change(api.saveAlarm(a), a.label ? 'Label saved' : 'Label removed');
+  lblFor = null;
+}
+$('lblSave').onclick = saveLabel;
+$('lblIn').onkeydown = e => { if (e.key === 'Enter') saveLabel(); };
+$('lblCancel').onclick = () => { $('lblIn').blur(); close('lbl'); lblFor = null; };
 
 function setToast(a){
   if (set().paused) return 'Saved. Alarms are paused';
@@ -277,7 +337,7 @@ function drawWheels(){
   if (!h24) buildWheel($('wA'), [['AM', 'AM'], ['PM', 'PM']], ed.h >= 12 ? 'PM' : 'AM', v => { const pm = v === 'PM'; if (pm && ed.h < 12) ed.h += 12; if (!pm && ed.h >= 12) ed.h -= 12; inWhen(); });
   inWhen();
 }
-function inWhen(){
+function inWhen(){ return;
   const t = nextFire({ ...ed, on: true, snoozeUntil: 0, lastFired: 0, skip: 0 }, Date.now());
   $('inWhen').textContent = t ? 'Rings ' + dayWord(t).replace('Today', 'today').replace('Tomorrow', 'tomorrow') + ', in ' + untilText(t - Date.now()) : '';
 }
@@ -332,9 +392,9 @@ function drawSnooze(){
     c.appendChild(b);
   });
 }
-function drawLimits(){
-  seg($('edMaxSnz'), MAXSNZ, ed.maxSnooze || 0, v => { ed.maxSnooze = v; drawLimits(); });
-  seg($('edRingFor'), RINGFOR, ed.ringFor || 10, v => { ed.ringFor = v; drawLimits(); });
+function drawLimits(){   // snooze limit and ring length are app-wide settings
+  seg($('stMaxSnz'), MAXSNZ, set().maxSnooze || 0, v => { change(api.setSettings({ maxSnooze: v })).then(drawLimits); });
+  seg($('stRingFor'), RINGFOR, set().ringFor || 10, v => { change(api.setSettings({ ringFor: v })).then(drawLimits); });
 }
 function openEditor(id){
   const src = id ? visible().find(a => a.id === id) : null;
@@ -344,14 +404,12 @@ function openEditor(id){
   if (!ed.days) ed.days = [];
   $('edTitle').textContent = src ? 'Edit alarm' : 'New alarm';
   $('edDel').style.display = src ? '' : 'none';
-  $('edLabel').value = ed.label || '';
   $('edChal').checked = !!ed.challenge;
-  drawDays(); drawSounds(); drawSnooze(); drawLimits();
+  drawDays(); drawSounds(); drawSnooze();
   open('ed');
   drawWheels();
 }
 function readEditor(){
-  ed.label = $('edLabel').value.trim();
   ed.challenge = $('edChal').checked;
   return ed;
 }
@@ -367,7 +425,7 @@ function stopPlaying(){ if (playing){ playing = null; api.stopPreview(); } }
 // ---------- settings ----------
 $('setBtn').onclick = () => {
   $('stPause').checked = !!set().paused; $('st24').checked = s24(); $('stSec').checked = !!set().sec; $('stDate').checked = !!set().hideDate;
-  $('stSunrise').checked = set().sunrise !== false; $('stVib').checked = set().vibrate !== false; calmSub();
+  $('stSunrise').checked = set().sunrise !== false; $('stVib').checked = set().vibrate !== false; calmSub(); drawLimits();
   renderSetup(); fillVersion(); apSub(); open('st');
 };
 $('stDate').onchange = e => { change(api.setSettings({ hideDate: e.target.checked })); };
@@ -380,7 +438,8 @@ $('stSec').onchange = e => change(api.setSettings({ sec: e.target.checked }));
 // ---------- sheets ----------
 function open(id){ $(id).classList.add('open'); }
 function close(id){ $(id).classList.remove('open'); }
-const SHEETS = ['nap', 'ap', 'su', 'calm', 'ed', 'st'];   // top-most first; ap, su, calm and st are full pages, the rest slide up
+const SHEETS = ['lbl', 'nap', 'ap', 'su', 'calm', 'ed', 'st'];   // top-most first; ap, su, calm and st are full pages, the rest slide up
+$('lbl').addEventListener('click', e => { if (e.target === $('lbl') && Date.now() - lblAt > 500){ $('lblIn').blur(); close('lbl'); } });
 ['ed', 'nap'].forEach(id => {
   const scrim = $(id), sh = scrim.querySelector('.sheet');
   scrim.addEventListener('click', e => { if (e.target === scrim){ stopPlaying(); close(id); } });
@@ -573,7 +632,13 @@ function fillVersion(){
 
 // ---------- toast ----------
 let tt;
-function toast(msg){ if (!msg) return; const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg, act, fn){
+  if (!msg) return; const t = $('toast'), b = $('toastAct');
+  $('toastMsg').textContent = msg;
+  b.hidden = !act; b.textContent = act || ''; b.onclick = () => { t.classList.remove('show'); clearTimeout(tt); if (fn) fn(); };
+  t.classList.toggle('act', !!act); t.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), act ? 5000 : 2600);
+}
 
 // ---------- start ----------
 if (NATIVE){

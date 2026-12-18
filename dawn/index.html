@@ -49,10 +49,6 @@
       <div class="wheel" id="wH"></div><div class="colon">:</div><div class="wheel" id="wM"></div><div class="wheel ap" id="wA"></div>
       <div class="band"></div>
     </div>
-    <div class="inwhen" id="inWhen"></div>
-
-    <div class="field"><input id="edLabel" maxlength="40" placeholder="Label" autocomplete="off"></div>
-
     <div class="lab">Repeat</div>
     <div class="days" id="edDays"></div>
 
@@ -61,10 +57,6 @@
 
     <div class="lab">Snooze</div>
     <div class="chips seg" id="edSnooze"></div>
-    <div class="lab">Snooze limit</div>
-    <div class="chips seg" id="edMaxSnz"></div>
-    <div class="lab">Stop ringing after</div>
-    <div class="chips seg" id="edRingFor"></div>
 
     <div class="opt"><div><b>Solve to dismiss</b><span>Answer a quick sum before it stops. For heavy sleepers</span></div><label class="sw"><input type="checkbox" id="edChal"><i></i></label></div>
 
@@ -83,10 +75,15 @@
     <div class="opt"><div><b>24-hour time</b></div><label class="sw"><input type="checkbox" id="st24"><i></i></label></div>
     <div class="opt"><div><b>Show seconds</b></div><label class="sw"><input type="checkbox" id="stSec"><i></i></label></div>
     <div class="opt"><div><b>Hide the date</b><span>Shows just the time on the home screen</span></div><label class="sw"><input type="checkbox" id="stDate"><i></i></label></div>
-    <div class="opt"><div><b>Sunrise wake</b><span>Alarms fade in and the screen brightens over a minute</span></div><label class="sw"><input type="checkbox" id="stSunrise"><i></i></label></div>
-    <div class="opt"><div><b>Vibrate</b><span>Alarms vibrate along with the sound</span></div><label class="sw"><input type="checkbox" id="stVib"><i></i></label></div>
     <button class="navrow" id="stAp"><div><b>Appearance</b><span id="stApSub">Clock, font, colors</span></div><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="navrow" id="stSu"><div><b>Set up</b><span id="stSuSub">Permissions so alarms always ring</span></div><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="lab">Alarms</div>
+    <div class="group glass">
+    <div class="opt"><div><b>Sunrise wake</b><span>Alarms fade in and the screen brightens over a minute</span></div><label class="sw"><input type="checkbox" id="stSunrise"><i></i></label></div>
+    <div class="opt"><div><b>Vibrate</b><span>Alarms vibrate along with the sound</span></div><label class="sw"><input type="checkbox" id="stVib"><i></i></label></div>
+    <div class="optcol"><b>Snooze limit</b><div class="chips seg" id="stMaxSnz"></div></div>
+    <div class="optcol"><b>Stop ringing after</b><div class="chips seg" id="stRingFor"></div></div>
     </div>
     <div class="lab">Tinnitus relief</div>
     <div class="group glass">
@@ -161,7 +158,15 @@
   </div>
 </div>
 
-<div class="toast glass" id="toast"></div>
+<!-- label -->
+<div class="scrim center" id="lbl">
+  <div class="sheet glass small">
+    <div class="shead"><button class="txt" id="lblCancel">Cancel</button><b>Label</b><button class="txt strong" id="lblSave">Save</button></div>
+    <div class="field"><input id="lblIn" maxlength="40" placeholder="Like Work or Gym" autocomplete="off" enterkeyhint="done"></div>
+  </div>
+</div>
+
+<div class="toast glass" id="toast"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
 <script src="js/dawn.js"></script>
 </body>
 </html>

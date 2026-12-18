@@ -40,9 +40,9 @@ public class RingService extends Service {
     private long ringMs = TIMEOUT_MS;
 
     /** Snoozes this alarm still has: -1 means no limit. */
-    static int snoozesLeft(JSONObject al) {
+    static int snoozesLeft(android.content.Context c, JSONObject al) {
         if (al == null) return -1;
-        int max = al.optInt("maxSnooze", 0);
+        int max = AlarmStore.settings(c).optInt("maxSnooze", 0);   // app-wide setting
         return max <= 0 ? -1 : Math.max(0, max - al.optInt("snoozes", 0));
     }
 
@@ -104,13 +104,13 @@ public class RingService extends Service {
 
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "dawn:ring");
-        wake.acquire(Math.max(1, al.optInt("ringFor", 10)) * 60_000L + 30_000);
+        wake.acquire(Math.max(1, prefs.optInt("ringFor", 10)) * 60_000L + 30_000);
 
         NoiseService.stopForAlarm(this);   // calming sounds give way to the alarm
         ensureAudible();
         playSound(al.optString("sound", "glass"), ringFade);
         if (prefs.optBoolean("vibrate", true)) vibrate();
-        ringMs = Math.max(1, al.optInt("ringFor", 10)) * 60_000L;
+        ringMs = Math.max(1, prefs.optInt("ringFor", 10)) * 60_000L;
         timeout = () -> dismiss(true);
         h.postDelayed(timeout, ringMs);
         Scheduler.schedule(this);   // line up the next one now, in case the phone restarts while this rings
@@ -137,7 +137,7 @@ public class RingService extends Service {
             .setColor(0xFFFFFFFF)
             .setFullScreenIntent(full, true)
             .setContentIntent(full);
-        if (snoozesLeft(al) != 0) b.addAction(new Notification.Action.Builder(null, "Snooze " + al.optInt("snooze", 9) + " min", snz).build());
+        if (snoozesLeft(this, al) != 0) b.addAction(new Notification.Action.Builder(null, "Snooze " + al.optInt("snooze", 9) + " min", snz).build());
         // with "solve to dismiss" on, Dismiss opens the alarm screen so the problem still has to be solved
         if (al.optBoolean("challenge", false)) b.addAction(new Notification.Action.Builder(null, "Dismiss", full).build());
         else b.addAction(new Notification.Action.Builder(null, "Dismiss", dis).build());
@@ -235,7 +235,7 @@ public class RingService extends Service {
         List<String> ids = ringingIds;
         if (ids == null) { stopSelf(); return; }
         JSONObject al = first(this, ids);
-        if (snoozesLeft(al) == 0) return;   // out of snoozes: it keeps ringing until it's dismissed
+        if (snoozesLeft(this, al) == 0) return;   // out of snoozes: it keeps ringing until it's dismissed
         int mins = al == null ? 9 : Math.max(1, al.optInt("snooze", 9));
         long until = System.currentTimeMillis() / 60_000 * 60_000 + mins * 60_000L;   // on the minute, like a clock
         if (until - System.currentTimeMillis() < (mins - 1) * 60_000L) until += 60_000;

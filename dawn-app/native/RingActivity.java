@@ -189,7 +189,7 @@ public class RingActivity extends Activity {
     private void showButtons() {
         bottom.removeAllViews();
         int snz = alarm == null ? 9 : alarm.optInt("snooze", 9);
-        int left = RingService.snoozesLeft(alarm);
+        int left = RingService.snoozesLeft(this, alarm);
         TextView snooze = text(20, 0xFFFFFFFF, medium);
         snooze.setText(left == 0 ? "No snoozes left" : "Snooze");
         if (left == 0) snooze.setAlpha(0.45f);
@@ -260,7 +260,7 @@ public class RingActivity extends Activity {
         back.setText("Snooze instead");
         back.setPadding(dp(16), dp(14), dp(16), dp(4));
         back.setOnClickListener(v -> act(RingService.ACTION_SNOOZE));
-        if (RingService.snoozesLeft(alarm) != 0) bottom.addView(back);
+        if (RingService.snoozesLeft(this, alarm) != 0) bottom.addView(back);
     }
 
     private void press(String k) {
