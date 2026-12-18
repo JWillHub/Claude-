@@ -42,6 +42,8 @@ p = sys.argv[1]; s = open(p).read()
 assert 'android:name=".MainActivity"' in s
 # portrait only, like a paper day planner
 s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"', 1)
+if 'android.permission.VIBRATE' not in s:
+    s = s.replace('<application', '<uses-permission android:name="android.permission.VIBRATE" />\n    <application', 1)
 open(p, 'w').write(s)
 PY
 
