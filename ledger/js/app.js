@@ -221,7 +221,7 @@ function go(delta) {
     p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: (it.s - layout.r0) * layout.PX + 1, h0: (it.e - it.s) * layout.PX - 2, ns: it.s, ne: it.e, active: false, lastY: t.clientY, ghost: null };
     timer = setTimeout(() => {
       if (!p) return; p.active = true; dragOn = true; b.classList.add('dragging'); buzz();
-      const g = document.createElement('div'); g.className = 'ghost'; g.style.top = b.style.top; g.style.height = b.style.height;
+      const g = document.createElement('div'); g.className = 'dropmark'; g.style.top = b.style.top; g.style.height = b.style.height;
       g.style.left = b.style.left; g.style.width = b.style.width;
       b.parentElement.appendChild(g); p.ghost = g;
     }, p.rz ? 90 : 260);
@@ -316,7 +316,8 @@ function closeSheet() {
   if (sh.hidden) return;
   sh.classList.remove('show'); sc.classList.remove('show');
   setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; }, 220);
-  sheetCtx = null;
+  sheetCtx = null; closePop();
+  setTimeout(() => sh.classList.remove('edit'), 220);
   const pk = document.querySelector('#day .pick'); if (pk) pk.remove();
 }
 $('scrim').addEventListener('click', closeSheet);
@@ -330,7 +331,7 @@ function quickSheet(gs, ge, s) {
     + '<button class="link" id="toDetail">Expanded details</button>');
 }
 function detailSheet(opts) {
-  // opts: {item} to edit, or {gs, ge} to add into a gap
+  // opts: {item} to edit, or {gs, ge, s} to add into open time
   const st = S.settings;
   const editing = !!opts.item;
   const it = opts.item;
@@ -339,18 +340,24 @@ function detailSheet(opts) {
   const len = editing ? it.e - it.s : Math.max(5, Math.min(NEW_LEN, opts.ge - s));
   const rep0 = editing && it.rep ? it.rep : null;
   sheetCtx = { kind: 'detail', editing, id: editing ? it.id : null, rep: rep0, repeat: !!rep0, gs: opts.gs, ge: opts.ge, type: firstType, s, len, fill: false };
-  const types = st.types.map((t) => '<button class="tbtn' + (t.id === firstType ? ' sel' : '') + '" data-dt="' + esc(t.id) + '"><span class="sw" style="background:' + t.color + '"></span><span class="tl">' + esc(t.name) + '</span></button>').join('');
-  openSheet('<div class="sk">' + (editing ? 'EDIT' : 'NEW SLOT · OPEN UNTIL ' + esc(fmt(opts.ge))) + '</div>'
-    + '<div class="sh" id="dHead"></div>'
-    + '<div class="lab">Type</div><div class="types">' + types + '</div>'
-    + '<div class="lab">Name or client initials (optional)</div><input id="dTitle" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="e.g. J.D. or Team huddle" value="' + esc(editing ? (it.title || '') : '') + '">'
-    + '<div class="lab">Starts</div><input id="dStart" type="time" step="300" value="' + toInput(s) + '">'
-    + '<button class="vrow" id="dLenBtn"><span class="rt">Length</span><span class="val" id="dLenVal"></span></button>'
-    + '<button class="toggle" id="dRepeat" role="switch" aria-checked="' + (rep0 ? 'true' : 'false') + '"><span><span class="rt">Repeat every ' + WEEKDAYS[cur.getDay()] + '</span><span class="rs" id="dRepNote">' + (rep0 ? 'Changes apply to this ' + WEEKDAYS[cur.getDay()] + ' and the ones after it' : 'Off') + '</span></span><span class="knob"></span></button>'
+  const day = WEEKDAYS[cur.getDay()];
+  const dots = st.types.map((t) => '<button class="tdot" data-dt="' + esc(t.id) + '" style="background:' + t.color + '" aria-label="' + esc(t.name) + '"></button>').join('');
+  openSheet('<div class="hero" id="dHero"><div class="grab"></div>'
+    + '<div class="htype" id="dType"></div>'
+    + '<input id="dTitle" class="hname" maxlength="40" autocomplete="off" autocapitalize="characters" placeholder="Add a name or initials" value="' + esc(editing ? (it.title || '') : '') + '">'
+    + '<div class="hwhen" id="dHead"></div>'
+    + (editing ? '<button class="htrash" id="dTrash" aria-label="Delete"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>' : '')
+    + '</div>'
+    + '<div class="erows">'
+    + '<div class="erow"><span class="rt">Type</span><span class="tdots">' + dots + '</span></div>'
+    + '<button class="erow" id="dStartBtn"><span class="rt">Starts</span><span class="val" id="dStartVal"></span></button>'
+    + '<input id="dStart" type="time" step="300" class="jump" value="' + toInput(s) + '" tabindex="-1" aria-hidden="true">'
+    + '<button class="erow" id="dLenBtn"><span class="rt">Length</span><span class="val" id="dLenVal"></span></button>'
+    + '<button class="erow" id="dRepBtn"><span class="rt">Repeat</span><span class="val" id="dRepVal"></span></button>'
+    + '</div>'
     + '<div class="note" id="dNote"></div>'
-    + (rep0
-      ? '<div class="btns"><button class="dangerbtn" id="dDelOne">Delete this day</button><button class="dangerbtn" id="dDelAll">Delete from now on</button></div><div class="btns" style="margin-top:8px"><button class="primary" id="dSave">Save</button></div>'
-      : '<div class="btns">' + (editing ? '<button class="dangerbtn" id="dDel">Delete</button>' : '<button class="ghost" id="dCancel">Cancel</button>') + '<button class="primary" id="dSave">' + (editing ? 'Save' : 'Add') + '</button></div>'));
+    + '<div class="ebar">' + (editing ? '<button class="ebtn" id="dDup">Duplicate</button><button class="ebtn go" id="dSave">Save</button>' : '<button class="ebtn" id="dCancel">Cancel</button><button class="ebtn go" id="dSave">Add</button>') + '</div>');
+  $('sheet').classList.add('edit');
   refreshDetail();
 }
 function lenChoices(c) {
@@ -360,33 +367,41 @@ function lenChoices(c) {
 }
 function refreshDetail() {
   const c = sheetCtx; if (!c || c.kind !== 'detail') return;
-  const st = S.settings, k = keyOf(cur);
+  const st = S.settings, k = keyOf(cur), t = typeOf(c.type);
   if (c.fill && c.ge != null) c.len = Math.max(5, c.ge - c.s);
+  const hero = $('dHero'); hero.style.background = t.color; hero.style.color = inkFor(t.color);
+  $('dType').textContent = t.name.toUpperCase();
+  $('dHead').textContent = range(c.s, c.s + c.len) + ' · ' + dur(c.len);
+  $('dStartVal').textContent = fmt(c.s);
   $('dLenVal').textContent = c.fill ? 'Fill the open time · ' + dur(c.len) : dur(c.len);
-  $('dHead').textContent = range(c.s, c.s + c.len);
+  $('dRepVal').textContent = c.repeat ? 'Every ' + WEEKDAYS[cur.getDay()] : 'Off';
+  document.querySelectorAll('.tdot').forEach((x) => x.classList.toggle('on', x.dataset.dt === c.type));
   const others = itemsFor(k).filter((i) => i.id !== c.id && i.s < c.s + c.len && i.e > c.s);
   const note = $('dNote');
   if (others.length) { note.className = 'note warn'; note.textContent = 'Overlaps ' + others.map((o) => (o.title || typeOf(o.type).name) + ' at ' + fmt(o.s)).join(', ') + '. You can still save it.'; }
   else if (c.s + c.len > st.end) { note.className = 'note'; note.textContent = 'Runs past ' + fmt(st.end) + '.'; }
+  else if (c.rep && !c.repeat) { note.className = 'note'; note.textContent = 'Saving keeps this ' + WEEKDAYS[cur.getDay()] + ' only and removes the ones after it.'; }
   else { note.className = 'note'; note.textContent = ''; }
 }
-// a small list that opens from the length row, like the alarm app's options
-function lenPop(anchor) {
-  const c = sheetCtx; closePop();
-  const opts = lenChoices(c).map((m) => '<button data-plen="' + m + '" class="' + (!c.fill && m === c.len ? 'on' : '') + '">' + dur(m) + '</button>').join('')
-    + (!c.editing && c.ge != null ? '<button data-pfill="1" class="' + (c.fill ? 'on' : '') + '">Fill the open time</button>' : '');
+// a small list that opens beside a row, like the alarm app's options
+function popList(anchor, items, pick) {
+  closePop();
   const bg = document.createElement('div'); bg.id = 'popBg'; document.body.appendChild(bg);
-  const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'pop'; pop.innerHTML = opts; document.body.appendChild(pop);
+  const pop = document.createElement('div'); pop.className = 'pop'; pop.id = 'pop';
+  pop.innerHTML = items.map((x, i) => '<button data-pi="' + i + '" class="' + (x.on ? 'on' : '') + (x.danger ? ' danger' : '') + '">' + esc(x.label) + '</button>').join('');
+  document.body.appendChild(pop);
   const r = anchor.getBoundingClientRect(), ph = pop.offsetHeight, vh = window.innerHeight;
   pop.style.right = Math.max(12, window.innerWidth - r.right + 8) + 'px';
   pop.style.top = Math.max(12, Math.min(vh - ph - 12, r.top - ph / 2 + r.height / 2)) + 'px';
   bg.onclick = closePop;
-  pop.onclick = (e) => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.pfill) c.fill = true; else { c.fill = false; c.len = +b.dataset.plen; }
-    closePop(); refreshDetail();
-  };
+  pop.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; closePop(); pick(items[+b.dataset.pi]); };
   requestAnimationFrame(() => pop.classList.add('in'));
+}
+function lenPop(anchor) {
+  const c = sheetCtx;
+  const items = lenChoices(c).map((m) => ({ label: dur(m), on: !c.fill && m === c.len, len: m }));
+  if (!c.editing && c.ge != null) items.push({ label: 'Fill the open time', on: c.fill, fill: true });
+  popList(anchor, items, (x) => { if (x.fill) c.fill = true; else { c.fill = false; c.len = x.len; } refreshDetail(); });
 }
 function closePop() { ['pop', 'popBg'].forEach((id) => { const x = $(id); if (x) x.remove(); }); }
 // a weekly repeat stops before day k; a series that hadn't started yet is removed
@@ -413,26 +428,35 @@ $('sheet').addEventListener('click', (e) => {
     return;
   }
   if (c.kind === 'detail') {
-    if (b.dataset.dt) {
-      c.type = b.dataset.dt;
-      document.querySelectorAll('[data-dt]').forEach((x) => x.classList.toggle('sel', x === b));
-      refreshDetail();
-    } else if (b.id === 'dLenBtn') lenPop(b);
-    else if (b.id === 'dRepeat') { c.repeat = !c.repeat; b.setAttribute('aria-checked', String(c.repeat)); $('dRepNote').textContent = c.repeat ? 'Every ' + WEEKDAYS[cur.getDay()] + ' from this one on' : (c.rep ? 'This ' + WEEKDAYS[cur.getDay()] + ' only; the ones after it are removed' : 'Off'); }
-    else if (b.id === 'dDelOne' || b.id === 'dDelAll') {
-      const k = keyOf(cur); snapshot(k);
-      const r = S.repeats.find((x) => x.id === c.rep);
-      if (r) { if (b.id === 'dDelOne') r.skip = (r.skip || []).concat(k); else endSeries(r, k); }
-      save(); closeSheet(); render(); buzz();
-      toast(b.id === 'dDelOne' ? 'Removed from this day' : 'Removed from this day on', true);
+    if (b.dataset.dt) { c.type = b.dataset.dt; refreshDetail(); }
+    else if (b.id === 'dLenBtn') lenPop(b);
+    else if (b.id === 'dStartBtn') { const inp = $('dStart'); inp.value = toInput(c.s); try { inp.showPicker(); } catch (err) { inp.focus(); inp.click(); } }
+    else if (b.id === 'dRepBtn') {
+      const d = WEEKDAYS[cur.getDay()];
+      popList(b, [{ label: 'Off', on: !c.repeat, v: false }, { label: 'Every ' + d, on: c.repeat, v: true }], (x) => { c.repeat = x.v; refreshDetail(); });
+    }
+    else if (b.id === 'dTrash') {
+      if (c.rep) popList(b, [{ label: 'Delete this day', danger: true, one: true }, { label: 'Delete from now on', danger: true }], (x) => {
+        const k = keyOf(cur); snapshot(k);
+        const r = S.repeats.find((y) => y.id === c.rep);
+        if (r) { if (x.one) r.skip = (r.skip || []).concat(k); else endSeries(r, k); }
+        save(); closeSheet(); render(); buzz();
+        toast(x.one ? 'Removed from this day' : 'Removed from this day on', true);
+      });
+      else {
+        const k = keyOf(cur); snapshot(k);
+        const d = dayRef(k); const gone = d.items.find((i) => i.id === c.id);
+        d.items = d.items.filter((i) => i.id !== c.id); save(); closeSheet(); render(); buzz();
+        toast('Deleted ' + (gone ? (gone.title || typeOf(gone.type).name) : 'slot'), true);
+      }
+    }
+    else if (b.id === 'dDup') {
+      const title = $('dTitle').value.trim();
+      const s2 = c.s + c.len;
+      closeSheet(); addItem(c.type, s2, s2 + c.len, title);
     }
     else if (b.id === 'dCancel') closeSheet();
-    else if (b.id === 'dDel') {
-      const k = keyOf(cur); snapshot(k);
-      const d = dayRef(k); const gone = d.items.find((i) => i.id === c.id);
-      d.items = d.items.filter((i) => i.id !== c.id); save(); closeSheet(); render();
-      toast('Deleted ' + (gone ? (gone.title || typeOf(gone.type).name) : 'item'), true);
-    } else if (b.id === 'dSave') {
+    else if (b.id === 'dSave') {
       const title = $('dTitle').value.trim();
       const s = c.s, e2 = c.s + c.len;
       const k = keyOf(cur); snapshot(k);
