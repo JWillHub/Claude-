@@ -12,7 +12,7 @@ input[type=time]{color-scheme:dark}
 .dates{flex:1;min-width:0;padding:0 6px}
 .kicker{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--muted)}
 .kicker.today{color:var(--accent)}
-h1{margin:2px 0 0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{margin:2px 0 0;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .iconbtn{width:44px;height:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:30px;line-height:1;color:var(--text)}
 .iconbtn:active{background:var(--panel2)}
 .gear{color:var(--muted)}
@@ -35,8 +35,8 @@ main{flex:1;position:relative;overflow:hidden}
 .hl{position:absolute;left:12px;width:44px;font-size:12px;font-weight:600;color:var(--dim);transform:translateY(-50%);background:var(--bg);padding-right:4px}
 .offhours{position:absolute;left:60px;right:0;background:repeating-linear-gradient(135deg,transparent 0 6px,#121212 6px 12px)}
 .blk{position:absolute;border-radius:10px;padding:6px 10px;overflow:hidden;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;gap:1px;border:0}
-.blk .t{font-size:15px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.blk .s{font-size:12px;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .t{font-size:15px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden}
+.blk .s{font-size:12px;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden}
 .blk.short{flex-direction:row;align-items:center;gap:8px;padding:0 10px}
 .blk.short .s{opacity:.7}
 .blk.past{opacity:.38}
@@ -61,10 +61,10 @@ main{flex:1;position:relative;overflow:hidden}
 .sk{font-size:12px;letter-spacing:.14em;font-weight:700;color:var(--muted)}
 .sh{font-size:24px;font-weight:800;letter-spacing:-.02em;margin:2px 0 14px}
 .lab{font-size:13px;font-weight:700;color:var(--muted);margin:16px 0 8px}
-.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.types{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .tbtn{height:58px;border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:16px;font-weight:800;background:var(--panel2);border:1.5px solid transparent;text-align:left}
 .tbtn .sw{width:16px;height:16px;border-radius:5px;flex:none}
-.tbtn .tl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbtn .tl{flex:1;min-width:0;overflow-wrap:anywhere}
 .tbtn .tm{font-size:12px;font-weight:600;color:var(--muted)}
 .tbtn.sel{border-color:var(--text)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -95,7 +95,7 @@ main{flex:1;position:relative;overflow:hidden}
 .seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;height:40px;border-radius:9px;font-size:14px;font-weight:700;color:var(--muted)}
 .seg button.sel{background:var(--text);color:#0A0A0A}
-.qa{display:grid;grid-template-columns:40px 1fr 96px 40px;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
+.qa{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line)}
 .qa:last-child{border-bottom:0}
 .qa input,.qa select{height:44px}
 .swbtn{width:40px;height:40px;border-radius:12px;border:2px solid rgba(255,255,255,.15)}
@@ -135,3 +135,38 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .hl,.nowl{-webkit-user-select:none}
 .dates{position:relative}
 .jump{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;color-scheme:dark}
+
+/* top bar: date on the left, arrows and settings on the right, all on one line */
+.top{padding:calc(var(--safe-top) + 14px) 6px 12px 18px}
+.row1{gap:0}
+.dates{padding:0;margin-right:2px}
+.kicker{white-space:nowrap}
+.iconbtn{width:40px}
+/* open time: the time on the left, its length on the right, wrapping instead of cutting off */
+.gap{flex-wrap:wrap;row-gap:0;align-content:center}
+.gap .gr{white-space:nowrap}
+.gap .len{white-space:nowrap}
+/* the half hour you tapped lights up before the list opens */
+.pick{position:absolute;left:66px;right:10px;z-index:4;border-radius:10px;background:rgba(251,146,60,.22);border:2px solid var(--accent);display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:800;color:var(--text);pointer-events:none;animation:pickin .18s ease}
+@keyframes pickin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+/* drag the top edge too */
+.blk .rzt{position:absolute;left:0;right:0;top:0;height:14px}
+.blk.short .rzt{height:8px}
+/* a row whose value is in blue and opens a small list, like the alarm app */
+.vrow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-top:16px;padding:8px 14px;border-radius:14px;background:var(--panel2);text-align:left}
+.vrow .rt{font-size:15px;font-weight:700}
+.vrow .val{color:#60A5FA;font-weight:700;font-size:15px;text-align:right}
+#popBg{position:fixed;inset:0;z-index:50}
+.pop{position:fixed;z-index:51;min-width:170px;max-width:240px;max-height:60vh;overflow-y:auto;padding:5px;border-radius:18px;background:#202020;border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.6);opacity:0;transform:scale(.94);transition:opacity .16s ease,transform .2s ease}
+.pop.in{opacity:1;transform:none}
+.pop button{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:13px;font-size:15px;font-weight:600}
+.pop button.on{color:#60A5FA;font-weight:800;background:rgba(96,165,250,.1)}
+.pop button:active{background:rgba(255,255,255,.06)}
+/* settings rows that open their own page */
+.navrow{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:64px;border-bottom:1px solid var(--line);text-align:left}
+.navrow:last-child{border-bottom:0}
+.navrow .grow{flex:1;min-width:0}
+.navrow .rt{display:block;font-size:16px;font-weight:700}
+.navrow .rs{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.navrow .chev{font-size:26px;color:var(--dim);line-height:1}
+.navrow:active{background:var(--panel2)}
