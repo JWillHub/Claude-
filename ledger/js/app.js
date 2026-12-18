@@ -222,7 +222,7 @@ function go(delta) {
     const b = e.target.closest('.blk'); if (!b || e.touches.length > 1) return;
     const it = itemsFor(keyOf(cur)).find((i) => i.id === b.dataset.item); if (!it) return;
     const t = e.touches[0];
-    p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: (it.s - layout.r0) * layout.PX, h0: (it.e - it.s) * layout.PX, ns: it.s, ne: it.e, active: false, lastY: t.clientY, ghost: null };
+    p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: (it.s - layout.r0) * layout.PX, h0: (it.e - it.s) * layout.PX, ns: it.s, ne: it.e, active: false, lastY: t.clientY };
     timer = setTimeout(() => {
       if (!p) return; p.active = true; dragOn = true; b.classList.add('dragging'); buzz();
     }, p.rz ? 90 : 260);
@@ -241,7 +241,6 @@ function go(delta) {
     if (q.rz === 'end') { q.ns = q.it.s; q.ne = Math.min(1440, Math.max(q.ns + 5, snap(top + h + 2))); }
     else if (q.rz === 'start') { q.ne = q.it.e; q.ns = Math.max(0, Math.min(q.ne - 5, snap(top))); }
     else { q.ns = Math.min(1440 - len, Math.max(0, snap(top))); q.ne = q.ns + len; }
-    if (q.ghost) { q.ghost.style.top = ((q.ns - layout.r0) * PX + 1) + 'px'; q.ghost.style.height = Math.max(20, (q.ne - q.ns) * PX - 2) + 'px'; }
     const sEl = q.b.querySelector('.s'); if (sEl) sEl.textContent = range(q.ns, q.ne) + ' · ' + dur(q.ne - q.ns);
   };
   const queue = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(p); }); };
@@ -274,7 +273,6 @@ function go(delta) {
     q.b.style.top = ((q.ns - layout.r0) * layout.PX) + 'px';
     q.b.style.height = Math.max(24, (q.ne - q.ns) * layout.PX) + 'px';
     setTimeout(() => {
-      if (q.ghost) q.ghost.remove();
       q.b.classList.remove('dragging', 'settle');
       if (q.ns === q.it.s && q.ne === q.it.e) { render(); return; }
       const k = keyOf(cur); snapshot(k);
@@ -577,7 +575,7 @@ function drawSettings() {
       + navRow('lens', st.presets.map(dur).join(', '))
       + navRow('backup', 'Copy, restore or erase')
       + '</div>'
-      + '<div class="note" style="margin-top:18px">Your day runs from 8:00 AM to 7:00 PM. New slots start at 30 minutes; drag a slot\'s top or bottom edge to change it.</div>'
+      + '<div class="note" style="margin-top:18px">Your day runs from 8:00 AM to 7:00 PM. New slots start at 1 hour; drag a slot\'s top or bottom edge to change it.</div>'
       + '<div class="note">Everything you enter, including client initials, stays on this phone. Nothing is sent anywhere.</div>'
       + '<div class="ver">Ledger · build ' + esc(BUILD) + '</div>';
   } else if (sPage === 'look') {
@@ -628,9 +626,7 @@ $('settings').addEventListener('click', (e) => {
   if (b.id === 'bErase') { sheetCtx = { kind: 'backup' }; openSheet('<div class="sk">ERASE</div><div class="sh">Erase everything?</div><div class="note">All slots, repeats and settings on this phone will be removed. This can\'t be undone, so copy a backup first if you might want it.</div><div class="btns"><button class="ghost" id="bClose">Cancel</button><button class="dangerbtn" id="bDoErase" style="border:1px solid var(--danger)">Erase everything</button></div>'); return; }
   if (b.dataset.pal != null) { palOpen = palOpen === +b.dataset.pal ? -1 : +b.dataset.pal; drawSettings(); return; }
   if (b.dataset.color) { st.types[+b.dataset.ti].color = b.dataset.color; palOpen = -1; save(); drawSettings(); return; }
-  if (b.dataset.tdel != null) { if (st.types.length > 1) { st.types.splice(+b.dataset.tdel, 1); palOpen = -1; save(); drawSettings(); } return; }
   if (b.id === 'tAdd') { const used = st.types.map((t) => t.color); const col = PALETTE.find((p) => !used.includes(p)) || PALETTE[0]; st.types.push({ id: 't' + uid(), name: 'New type', color: col }); palOpen = st.types.length - 1; save(); drawSettings(); const inp = document.querySelector('[data-tname="' + (st.types.length - 1) + '"]'); if (inp) { inp.focus(); inp.select(); } return; }
-  if (b.dataset.pdel) { if (st.presets.length > 1) { st.presets = st.presets.filter((m) => m !== +b.dataset.pdel); save(); drawSettings(); } return; }
   if (b.id === 'pAdd') { const v = Math.round(+$('pNew').value); if (v >= 5 && v <= 480 && !st.presets.includes(v)) { st.presets.push(v); st.presets.sort((a, c) => a - c); save(); drawSettings(); } else { toast('Pick a length from 5 to 480 minutes that isn\'t already listed'); } return; }
 });
 // swipe a row left to remove it, like the alarm app

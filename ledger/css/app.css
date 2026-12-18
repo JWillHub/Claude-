@@ -99,7 +99,6 @@ main{flex:1;position:relative;overflow:hidden}
 .qa:last-child{border-bottom:0}
 .qa input,.qa select{height:44px}
 .swbtn{width:40px;height:40px;border-radius:12px;border:2px solid rgba(255,255,255,.15)}
-.xbtn{width:40px;height:40px;border-radius:20px;color:var(--muted);font-size:22px}
 .palette{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 2px}
 .palette button{width:36px;height:36px;border-radius:10px;border:2px solid transparent}
 .palette button.sel{border-color:var(--text)}
@@ -176,7 +175,6 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 /* dragging: the slot sits on your finger, a dashed outline shows where it will land */
 .blk.dragging{transform:none;will-change:top,height;transition:none;box-shadow:0 14px 34px rgba(0,0,0,.65);outline:2px dashed currentColor;outline-offset:-2px;opacity:.96!important}
 .blk.settle{transition:top .15s cubic-bezier(.2,.8,.2,1),height .15s cubic-bezier(.2,.8,.2,1)}
-.dropmark{position:absolute;z-index:3;border-radius:10px;border:2px dashed var(--accent);background:rgba(251,146,60,.08);pointer-events:none}
 .blk .rz{height:22px}
 .blk .rzt{height:18px}
 .blk.short .rz,.blk.short .rzt{height:10px}
