@@ -382,8 +382,8 @@ async function rokuIcon(t, id, el){
 function tile(label, sub, fn, cls){
   const b = document.createElement('button'); b.className = 'tile' + (cls ? ' ' + cls : '');
   const p = document.createElement('div'); p.className = 'pic'; p.textContent = label;
-  const e = document.createElement('em'); e.textContent = sub || label;
-  b.append(p, e);
+  b.append(p);
+  if (sub && sub.toLowerCase() !== String(label).toLowerCase()){ const e = document.createElement('em'); e.textContent = sub; b.append(e); }
   b.onclick = () => { tick(); fn(); };
   return { b, p };
 }
