@@ -386,3 +386,20 @@ body.cover .island{visibility:hidden}
 .scrim.open{transition:opacity .44s cubic-bezier(.4,0,.2,1)}
 .sheet{transition:transform .36s cubic-bezier(.4,0,.2,1)}
 .scrim.open .sheet{transition:transform .58s var(--float)}
+/* big clock: hours stacked over minutes once it's sized past full width */
+.time.stk{display:inline-flex;flex-direction:column;align-items:center;line-height:.86;letter-spacing:-.06em;font-size:calc(clamp(68px,22vw,116px) * var(--cs) * 1.1)}
+.pv-time.stk{display:inline-flex;flex-direction:column;align-items:center;line-height:.86;letter-spacing:-.06em;font-size:calc(40px * var(--cs))}
+/* clock edit mode (long-press the clock) */
+.clock{position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cframe{display:none;position:absolute;left:14px;right:14px;top:60px;bottom:-6px;border-radius:34px;pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px rgba(var(--lc),.55),0 0 30px rgba(var(--ac),.12)}
+.cframe .hdl{position:absolute;right:-24px;bottom:-24px;width:64px;height:64px;pointer-events:auto;touch-action:none}
+.cframe .hdl::after{content:"";position:absolute;left:6px;top:6px;width:38px;height:38px;border-right:5px solid #fff;border-bottom:5px solid #fff;border-bottom-right-radius:30px;filter:drop-shadow(0 0 8px rgba(var(--ac),.6))}
+.chint{position:absolute;left:0;right:0;top:100%;margin-top:18px;text-align:center;font-size:12.5px;color:var(--muted)}
+.clock.sizing .chint{opacity:0}
+.ctop{display:none;position:fixed;z-index:9;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);padding:0 18px 0 22px;align-items:center;justify-content:space-between}
+.ctop span{font-size:12px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.ctop button{padding:9px 18px;border-radius:999px;border:0;font:500 14px var(--font);color:#000;background:#fff;box-shadow:0 0 20px rgba(255,255,255,.25)}
+body.cedit .cframe{display:block;animation:rise .3s var(--ease) both}
+body.cedit .ctop{display:flex}
+body.cedit main > *:not(.clock),body.cedit .island{opacity:.28;filter:blur(1.5px);pointer-events:none;transition:opacity .3s,filter .3s}

@@ -165,8 +165,10 @@ function fitClock(force){
 addEventListener('resize', () => { fitClock(true); fit($('pvTime')); });
 if (document.fonts){ document.fonts.ready.then(() => fitClock(true)); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { fitClock(true); fit($('pvTime')); }); }
 function tick(){
-  const d = new Date(), f = fmt(d.getHours(), d.getMinutes());
-  const html = f.t + (set().sec ? '<span class="s">' + pad(d.getSeconds()) + '</span>' : '') + (f.ap ? '<span class="ap">' + f.ap + '</span>' : '');
+  const d = new Date(), f = fmt(d.getHours(), d.getMinutes()), stk = stacked();
+  const html = stk ? '<span>' + pad(s24() ? d.getHours() : (d.getHours() % 12 || 12)) + '</span><span>' + pad(d.getMinutes()) + '</span>'
+    : f.t + (set().sec ? '<span class="s">' + pad(d.getSeconds()) + '</span>' : '') + (f.ap ? '<span class="ap">' + f.ap + '</span>' : '');
+  $('time').classList.toggle('stk', stk);
   if ($('time').innerHTML !== html) $('time').innerHTML = html;
   fitClock();
   $('date').textContent = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
@@ -523,6 +525,7 @@ $('lbl').addEventListener('click', e => { if (e.target === $('lbl') && Date.now(
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => close(b.dataset.back));
 $('addBtn').onclick = () => openEditor();
 window.rcBack = () => {   // Android's back: close the top sheet first
+  if (cEdit){ clockEdit(false); return true; }
   if ($('pop').classList.contains('show')){ popClose(); return true; }
   for (const id of SHEETS) if ($(id).classList.contains('open')){ stopPlaying(); close(id); return true; }
   return false;
@@ -542,6 +545,7 @@ function applyLook(L){
   r.setProperty('--bg', b[2]); r.setProperty('--orb1', b[3]); r.setProperty('--orb2', b[4]);
   r.setProperty('--cf', f[2] + ",'Sora',system-ui,-apple-system,Roboto,sans-serif");
   r.setProperty('--cw', L.weight); r.setProperty('--cs', L.size);
+  try { tick(); } catch(e){}
   fitClock(true); fit($('pvTime'));
   r.setProperty('--glow', L.glow ? (L.accent === 'white' ? .18 : .32) : 0);
   r.setProperty('--clk', L.tint ? 'color-mix(in srgb, rgb(' + a[2] + ') 70%, #fff)' : '#f2f2f2');
@@ -559,7 +563,7 @@ function setLook(k, v, quiet){
 }
 const fillP = el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
 [['apWeight', 'weight'], ['apSize', 'size']].forEach(([id, k]) => {
-  $(id).oninput = e => { fillP(e.target); setLook(k, +e.target.value, true); };
+  $(id).oninput = e => { fillP(e.target); const was = stacked(); setLook(k, +e.target.value, true); if (k === 'size' && was !== stacked()) drawAppearance(); };
   $(id).onchange = e => setLook(k, +e.target.value);
 });
 function apSub(){ const L = look(); $('stApSub').textContent = pick(FONTS, L.font)[1] + ' · ' + pick(ACCENTS, L.accent)[1] + ' on ' + pick(BGS, L.bg)[1].toLowerCase(); }
@@ -569,7 +573,8 @@ function seg(el, list, cur, fn){
 }
 function drawAppearance(){
   const L = look(), d = new Date(), f = fmt(d.getHours(), d.getMinutes());
-  $('pvTime').innerHTML = f.t + (f.ap ? '<small>' + f.ap + '</small>' : '');
+  const stk = stacked(); $('pvTime').classList.toggle('stk', stk);
+  $('pvTime').innerHTML = stk ? '<span>' + pad(s24() ? d.getHours() : (d.getHours() % 12 || 12)) + '</span><span>' + pad(d.getMinutes()) + '</span>' : f.t + (f.ap ? '<small>' + f.ap + '</small>' : '');
   requestAnimationFrame(() => fit($('pvTime')));
   const fe = $('apFont'); fe.innerHTML = '';
   FONTS.forEach(([k, name, fam]) => {
@@ -717,4 +722,43 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 refresh();
 setInterval(tick, 500);
 setInterval(renderNext, 30000);
+// ---------- resize the clock right on the home screen: long-press it, then drag the corner ----------
+// past full width the hours stack over the minutes, so the clock can keep growing (like the iPhone lock screen)
+const STACK = 1.4, SMIN = 0.7, SMAX = 2.2;
+function stacked(){ try { return look().size > STACK; } catch(e){ return false; } }
+let cEdit = false;
+(function(){
+  const clk = document.querySelector('.clock');
+  clk.insertAdjacentHTML('beforeend', '<div class="cframe"><i class="hdl" id="cHdl"></i><div class="chint">Drag the corner to resize</div></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div class="ctop"><span>Clock</span><button id="cDone">Done</button></div>');
+  window.clockEdit = on => {
+    cEdit = on; document.body.classList.toggle('cedit', on);
+    if (on){ try { navigator.vibrate && navigator.vibrate(12); } catch(_){} }
+    else setLook('size', look().size);
+  };
+  let t = null, x0 = 0, y0 = 0;
+  clk.addEventListener('pointerdown', e => {
+    if (cEdit || document.body.classList.contains('cover')) return;
+    x0 = e.clientX; y0 = e.clientY; clearTimeout(t);
+    t = setTimeout(() => { t = null; clockEdit(true); }, 480);
+  });
+  const stop = () => { clearTimeout(t); t = null; };
+  clk.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => clk.addEventListener(n, stop));
+  clk.addEventListener('contextmenu', e => e.preventDefault());
+  // the corner handle: down and to the right grows it, up and to the left shrinks it
+  const h = $('cHdl'); let s0 = 1, hx = 0, hy = 0, drag = false, last = 1;
+  h.addEventListener('pointerdown', e => { if (!cEdit) return; e.preventDefault(); e.stopPropagation(); drag = true; h.setPointerCapture(e.pointerId); hx = e.clientX; hy = e.clientY; s0 = last = look().size; clk.classList.add('sizing'); });
+  h.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const v = Math.round(Math.max(SMIN, Math.min(SMAX, s0 + ((e.clientX - hx) + (e.clientY - hy)) / 260)) * 100) / 100;
+    if (v !== last){ const was = last > STACK; last = v; setLook('size', v, true); if (was !== v > STACK) try { navigator.vibrate && navigator.vibrate(8); } catch(_){} }
+  });
+  const up = () => { if (!drag) return; drag = false; clk.classList.remove('sizing'); setLook('size', last); };
+  h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  $('cDone').onclick = () => clockEdit(false);
+  // a tap anywhere outside the clock also finishes
+  document.addEventListener('pointerdown', e => { if (cEdit && !e.target.closest('.clock, .ctop')){ e.preventDefault(); e.stopPropagation(); clockEdit(false); } }, true);
+})();
+tick();
 })();
