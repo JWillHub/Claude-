@@ -24,9 +24,14 @@ button{background:none;border:0;padding:0;cursor:pointer}
 
 /* soft drifting light, so the glass has something to bend */
 .bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.orb{position:absolute;border-radius:50%;opacity:.5}
-.orb.a{width:70vmax;height:70vmax;left:-25vmax;top:-34vmax;background:radial-gradient(circle,rgba(var(--orb1),.13),transparent 62%);animation:drift1 28s ease-in-out infinite alternate}
-.orb.b{width:60vmax;height:60vmax;right:-30vmax;bottom:-26vmax;background:radial-gradient(circle,rgba(var(--orb2),.10),transparent 62%);animation:drift2 34s ease-in-out infinite alternate}
+/* soft, large glowing light: a halo behind the clock, a wash from the top corner, a warm pool low down, and a darker edge for contrast */
+.bg{background:radial-gradient(130% 90% at 50% 18%,transparent 40%,rgba(0,0,0,.55) 100%)}
+.orb{position:absolute;border-radius:50%;will-change:transform}
+.orb.a{width:95vmax;height:95vmax;left:-38vmax;top:-48vmax;background:radial-gradient(circle,rgba(var(--orb1),.20),rgba(var(--orb1),.06) 38%,transparent 64%);animation:drift1 28s ease-in-out infinite alternate}
+.orb.b{width:85vmax;height:85vmax;right:-42vmax;bottom:-38vmax;background:radial-gradient(circle,rgba(var(--orb2),.17),rgba(var(--orb2),.05) 40%,transparent 64%);animation:drift2 34s ease-in-out infinite alternate}
+.orb.c{width:120vw;height:120vw;max-width:760px;max-height:760px;left:50%;top:calc(var(--st) + 120px);transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(var(--ac),.13),rgba(var(--ac),.05) 35%,transparent 66%);animation:breathe 9s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(.96)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
 @keyframes drift1{to{transform:translate(16vmax,12vmax) scale(1.1)}}
 @keyframes drift2{to{transform:translate(-14vmax,-10vmax) scale(1.15)}}
 
