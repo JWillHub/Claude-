@@ -1,0 +1,50 @@
+# Temporary: screenshots of Beam's screens for review (this branch is deleted afterwards)
+name: Beam screenshots
+on:
+  push:
+    branches: [claude/beam-shots]
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: |
+          cd beam && (python3 -m http.server 8123 &) && sleep 1 && cd ..
+          cat > shots.py <<'PY'
+          import asyncio
+          from playwright.async_api import async_playwright
+          TVS = '[{"id":"vizio-1","kind":"vizio","ip":"192.168.1.40","port":7345,"model":"M55Q7-J01","name":"Upstairs","token":"demo"},{"id":"roku-1","kind":"roku","ip":"192.168.1.41","port":8060,"model":"TCL Roku TV","name":"Downstairs"}]'
+          async def main():
+              async with async_playwright() as p:
+                  b = await p.chromium.launch()
+                  for scheme in ('dark', 'light'):
+                      ctx = await b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2, color_scheme=scheme, has_touch=True)
+                      pg = await ctx.new_page()
+                      await pg.goto('http://localhost:8123/')
+                      await pg.evaluate("t => { localStorage.setItem('beam.tvs', t); localStorage.setItem('beam.cur', '\"vizio-1\"'); }", TVS)
+                      await pg.reload(); await pg.wait_for_timeout(900)
+                      await pg.screenshot(path=f'out/{scheme}-1-remote.png')
+                      await pg.click('#appsBtn'); await pg.wait_for_timeout(900)
+                      await pg.screenshot(path=f'out/{scheme}-2-apps.png')
+                      await pg.evaluate('rcBack()'); await pg.wait_for_timeout(500)
+                      await pg.click('#tvsBtn'); await pg.wait_for_timeout(700)
+                      await pg.screenshot(path=f'out/{scheme}-3-tvs.png')
+                      await pg.evaluate('rcBack()'); await pg.wait_for_timeout(500)
+                      await pg.click('#tvSeg button:nth-child(2)'); await pg.wait_for_timeout(400)
+                      await pg.click('#kbBtn'); await pg.wait_for_timeout(700)
+                      await pg.screenshot(path=f'out/{scheme}-4-keyboard.png')
+                      await pg.evaluate('rcBack()'); await pg.wait_for_timeout(500)
+                      await pg.screenshot(path=f'out/{scheme}-5-roku.png')
+                      await ctx.close()
+                  ctx = await b.new_context(viewport={'width': 412, 'height': 915}, device_scale_factor=2, color_scheme='dark')
+                  pg = await ctx.new_page(); await pg.goto('http://localhost:8123/'); await pg.wait_for_timeout(3200)
+                  await pg.screenshot(path='out/dark-6-firstrun.png')
+                  await b.close()
+          asyncio.run(main())
+          PY
+          mkdir -p out && python shots.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: beam-shots
+          path: out/
