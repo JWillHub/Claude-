@@ -174,7 +174,7 @@ textarea{width:100%;min-height:140px;font-family:ui-monospace,monospace;font-siz
 .gap{border:0;background:transparent;color:transparent}
 .gap:active{border:0;background:transparent}
 /* dragging: the slot sits on your finger, a dashed outline shows where it will land */
-.blk.dragging{transform:none;will-change:top,height;transition:none;box-shadow:0 14px 34px rgba(0,0,0,.65);outline:2px dashed var(--accent);outline-offset:3px;opacity:.96!important}
+.blk.dragging{transform:none;will-change:top,height;transition:none;box-shadow:0 14px 34px rgba(0,0,0,.65);outline:2px dashed var(--accent);outline-offset:0;opacity:.96!important}
 .blk.settle{transition:top .15s cubic-bezier(.2,.8,.2,1),height .15s cubic-bezier(.2,.8,.2,1)}
 .dropmark{position:absolute;z-index:3;border-radius:10px;border:2px dashed var(--accent);background:rgba(251,146,60,.08);pointer-events:none}
 .blk .rz{height:22px}
@@ -218,3 +218,6 @@ button.erow:active{background:rgba(255,255,255,.04)}
 .srow.gone{animation:sgone .3s .05s ease forwards}
 @keyframes sgone{to{opacity:0}}
 .qa{grid-template-columns:40px 1fr}
+
+.gap{left:56px;right:0;border-radius:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pick{left:56px;right:0}

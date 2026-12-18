@@ -4,14 +4,14 @@
 const KEY = 'ledger.v1';
 const BUILD = '__BUILD__';
 const ZOOM = { compact: 1, normal: 1.25, large: 1.6 }; // pixels per minute
-const PALETTE = ['#F5F5F5','#9CA3AF','#52525B','#FB923C','#F87171','#FACC15','#4ADE80','#2DD4BF','#60A5FA','#A78BFA','#F472B6','#C08457'];
+const PALETTE = ['#9CA3AF','#52525B','#FB923C','#F87171','#FACC15','#4ADE80','#2DD4BF','#60A5FA','#A78BFA','#F472B6','#C08457'];
 const DEFAULTS = () => ({
   settings: {
     start: 480, end: 1140, label: 'title',
     clock24: false, zoom: 'normal', vibrate: true,
     presets: [60, 120, 180, 240],
     types: [
-      { id: 'appt', name: 'Appointment', color: '#F5F5F5' },
+      { id: 'appt', name: 'Appointment', color: '#2DD4BF' },
       { id: 'paper', name: 'Paperwork', color: '#9CA3AF' },
       { id: 'meet', name: 'Meeting', color: '#A78BFA' },
       { id: 'group', name: 'Group', color: '#60A5FA' },
@@ -32,8 +32,9 @@ S.repeats = S.repeats || [];
 S.settings.start = 480; S.settings.end = 1140;
 // lengths now default to whole hours
 if (S.settings.presets.join() === '15,30,45,60,90,120') S.settings.presets = [60, 120, 180, 240];
+S.settings.types.forEach((t) => { if (t.color.toUpperCase() === '#F5F5F5') { const used = S.settings.types.map((x) => x.color); t.color = ['#2DD4BF', '#FB923C', '#F472B6', '#4ADE80', '#FACC15'].find((c) => !used.includes(c)) || '#2DD4BF'; } });
 ['mode', 'minGap', 'workdays', 'startAt', 'weekFoot'].forEach((k) => delete S.settings[k]);
-const NEW_LEN = 30;
+const NEW_LEN = 60;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 // ---------- helpers ----------
@@ -142,17 +143,17 @@ function renderDay() {
     if (m % 60 === 0) h += '<div class="hl" style="top:' + y(m) + 'px">' + hourLabel(m) + '</div>';
   }
   gapsFor(items, k).forEach((g) => {
-    const top = y(g.s) + 2, hh = Math.max(22, y(g.e) - y(g.s) - 4);
-    h += '<button class="gap" data-gap="' + g.s + '-' + g.e + '" style="top:' + top + 'px;height:' + hh + 'px" aria-label="Open time ' + esc(range(g.s, g.e)) + ', tap to fill"></button>';
+    const top = y(g.s), hh = Math.max(22, y(g.e) - y(g.s));
+    h += '<button class="gap" data-gap="' + g.s + '-' + g.e + '" style="top:' + top + 'px;height:' + hh + 'px" aria-label="Open time ' + esc(range(g.s, g.e)) + ', press and hold to fill"></button>';
   });
   lanes(items).forEach((it) => {
-    const t = typeOf(it.type), top = y(it.s) + 1, hh = Math.max(24, y(it.e) - y(it.s) - 2);
+    const t = typeOf(it.type), top = y(it.s), hh = Math.max(24, y(it.e) - y(it.s));
     const label = (st.label === 'title' && it.title) ? it.title : t.name;
     const sub = (it.rep ? '↻ ' : '') + range(it.s, it.e) + ((st.label === 'title' && it.title) ? ' · ' + t.name : (it.title ? ' · ' + it.title : ''));
     const past = today ? it.e <= now : cur < midnight(new Date());
     const curNow = today && it.s <= now && it.e > now;
-    const w = 'calc((100% - 76px) / ' + it._n + ' - ' + (it._n > 1 ? 4 : 0) + 'px)';
-    const left = 'calc(66px + (100% - 76px) * ' + it._col + ' / ' + it._n + ')';
+    const w = 'calc((100% - 56px) / ' + it._n + ' - ' + (it._n > 1 ? 3 : 0) + 'px)';
+    const left = 'calc(56px + (100% - 56px) * ' + it._col + ' / ' + it._n + ')';
     h += '<button class="blk' + (hh < 44 ? ' short' : '') + (past ? ' past' : '') + (curNow ? ' cur' : '') + '" data-item="' + esc(it.id) + '" style="top:' + top + 'px;height:' + hh + 'px;left:' + left + ';width:' + w + ';background:' + t.color + ';color:' + inkFor(t.color) + '">'
       + '<span class="rzt" aria-hidden="true"></span><span class="t">' + esc(label) + '</span><span class="s">' + esc(sub) + '</span><span class="rz" aria-hidden="true"></span></button>';
   });
@@ -220,7 +221,7 @@ function go(delta) {
     const b = e.target.closest('.blk'); if (!b || e.touches.length > 1) return;
     const it = itemsFor(keyOf(cur)).find((i) => i.id === b.dataset.item); if (!it) return;
     const t = e.touches[0];
-    p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: (it.s - layout.r0) * layout.PX + 1, h0: (it.e - it.s) * layout.PX - 2, ns: it.s, ne: it.e, active: false, lastY: t.clientY, ghost: null };
+    p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: (it.s - layout.r0) * layout.PX, h0: (it.e - it.s) * layout.PX, ns: it.s, ne: it.e, active: false, lastY: t.clientY, ghost: null };
     timer = setTimeout(() => {
       if (!p) return; p.active = true; dragOn = true; b.classList.add('dragging'); buzz();
     }, p.rz ? 90 : 260);
@@ -269,8 +270,8 @@ function go(delta) {
     dragOn = false; suppressClick = Date.now();
     // glide into the snapped spot, then save
     q.b.classList.add('settle');
-    q.b.style.top = ((q.ns - layout.r0) * layout.PX + 1) + 'px';
-    q.b.style.height = Math.max(24, (q.ne - q.ns) * layout.PX - 2) + 'px';
+    q.b.style.top = ((q.ns - layout.r0) * layout.PX) + 'px';
+    q.b.style.height = Math.max(24, (q.ne - q.ns) * layout.PX) + 'px';
     setTimeout(() => {
       if (q.ghost) q.ghost.remove();
       q.b.classList.remove('dragging', 'settle');
@@ -502,26 +503,46 @@ $('sheet').addEventListener('input', (e) => {
 // ---------- day taps ----------
 $('day').addEventListener('click', (e) => {
   if (Date.now() - suppressClick < 450) return;
-  const g = e.target.closest('[data-gap]');
-  if (g) {
-    const [gs, ge] = g.dataset.gap.split('-').map(Number);
-    // light up the half hour where you tapped, then ask what goes there
-    const grid = $('day').querySelector('.grid');
-    const m = layout.r0 + (e.clientY - grid.getBoundingClientRect().top) / layout.PX;
-    let s0 = Math.floor(m / 30) * 30;
-    s0 = Math.max(gs, Math.min(s0, ge - 5));
-    const e0 = Math.min(s0 + NEW_LEN, ge);
-    const old = grid.querySelector('.pick'); if (old) old.remove();
-    const pk = document.createElement('div'); pk.className = 'pick';
-    pk.style.top = ((s0 - layout.r0) * layout.PX + 1) + 'px'; pk.style.height = Math.max(20, (e0 - s0) * layout.PX - 2) + 'px';
-    pk.innerHTML = '<span>' + esc(range(s0, e0)) + '</span>';
-    grid.appendChild(pk); buzz();
-    setTimeout(() => quickSheet(gs, ge, s0), 200);
-    return;
-  }
   const b = e.target.closest('[data-item]');
   if (b) { const it = itemsFor(keyOf(cur)).find((i) => i.id === b.dataset.item); if (it) detailSheet({ item: it }); return; }
 });
+// medium press on open time: light up an hour, then open the card on release
+(function gapPress() {
+  const day = $('day'); let p = null;
+  const clear = () => { if (p && p.timer) clearTimeout(p.timer); if (p && p.pk && !p.keep) p.pk.remove(); p = null; };
+  day.addEventListener('touchstart', (e) => {
+    const g = e.target.closest('[data-gap]'); clear();
+    if (!g || e.touches.length > 1) return;
+    const t = e.touches[0];
+    p = { g, x0: t.clientX, y0: t.clientY, sc0: day.scrollTop, on: false };
+    p.timer = setTimeout(() => {
+      if (!p) return;
+      const [gs, ge] = g.dataset.gap.split('-').map(Number);
+      const grid = day.querySelector('.grid');
+      const m = layout.r0 + (p.y0 - grid.getBoundingClientRect().top) / layout.PX;
+      let s0 = Math.floor(m / 30) * 30;
+      s0 = Math.max(gs, Math.min(s0, ge - 5));
+      const e0 = Math.min(s0 + NEW_LEN, ge);
+      const old = grid.querySelector('.pick'); if (old) old.remove();
+      const pk = document.createElement('div'); pk.className = 'pick';
+      pk.style.top = ((s0 - layout.r0) * layout.PX) + 'px'; pk.style.height = Math.max(20, (e0 - s0) * layout.PX) + 'px';
+      pk.innerHTML = '<span>' + esc(range(s0, e0)) + '</span>';
+      grid.appendChild(pk); buzz();
+      Object.assign(p, { on: true, pk, gs, ge, s0 });
+    }, 380);
+  }, { passive: true });
+  day.addEventListener('touchmove', (e) => {
+    if (!p) return; const t = e.touches[0];
+    if (Math.abs(t.clientX - p.x0) > 10 || Math.abs(t.clientY - p.y0) > 10 || Math.abs(day.scrollTop - p.sc0) > 6) clear();
+  }, { passive: true });
+  day.addEventListener('touchend', () => {
+    if (!p) return;
+    if (p.on) { const q = p; q.keep = true; clear(); suppressClick = Date.now(); quickSheet(q.gs, q.ge, q.s0); return; }
+    clear();
+  });
+  day.addEventListener('touchcancel', clear);
+  day.addEventListener('contextmenu', (e) => { if (e.target.closest('.gap')) e.preventDefault(); });
+})();
 $('date').onclick = () => {
   const inp = $('jump'); inp.value = keyOf(cur);
   try { inp.showPicker(); } catch (e) { inp.focus(); inp.click(); }
