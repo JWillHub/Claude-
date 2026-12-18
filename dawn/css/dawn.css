@@ -413,6 +413,8 @@ body.cedit main > *:not(.clock),body.cedit .island{opacity:.28;filter:blur(1.5px
 /* the press: the clock sinks a little while held, then springs back as edit mode opens */
 .clock .time{transition:transform .5s var(--float)}
 .clock.pressing .time{transform:scale(.95);transition:transform .48s cubic-bezier(.3,0,.6,1)}
-/* switching between one line and stacked: a soft fade and grow instead of a jump */
-.time.swap{animation:cswap .38s var(--float)}
-@keyframes cswap{from{opacity:.2;transform:scale(.93)}}
+/* one line <-> stacked: the digits glide (set in tick); the colon, seconds and AM/PM fade out and back */
+.time{position:relative}
+.time .hh,.time .mm,.time .co{display:inline-block;transform-origin:50% 50%;will-change:transform}
+.time .co,.time .s,.time .ap{transition:opacity .5s var(--ease) .35s}   /* back to one line: they fade in once the digits have nearly landed */
+.time.stk .co,.time.stk .s,.time.stk .ap{position:absolute;opacity:0;pointer-events:none;transition:opacity .2s var(--ease)}

@@ -165,12 +165,31 @@ function fitClock(force){
 addEventListener('resize', () => { fitClock(true); fit($('pvTime')); });
 if (document.fonts){ document.fonts.ready.then(() => fitClock(true)); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => { fitClock(true); fit($('pvTime')); }); }
 function tick(){
-  const d = new Date(), f = fmt(d.getHours(), d.getMinutes()), stk = stacked();
-  const html = stk ? '<span>' + pad(s24() ? d.getHours() : (d.getHours() % 12 || 12)) + '</span><span>' + pad(d.getMinutes()) + '</span>'
-    : f.t + (set().sec ? '<span class="s">' + pad(d.getSeconds()) + '</span>' : '') + (f.ap ? '<span class="ap">' + f.ap + '</span>' : '');
-  const te = $('time');
-  if (te.classList.contains('stk') !== stk){ te.classList.toggle('stk', stk); te.classList.remove('swap'); void te.offsetWidth; te.classList.add('swap'); }
-  if ($('time').innerHTML !== html) $('time').innerHTML = html;
+  const d = new Date(), f = fmt(d.getHours(), d.getMinutes()), stk = stacked(), te = $('time');
+  if (!te.querySelector('.hh')) te.innerHTML = '<span class="hh"></span><span class="co">:</span><span class="mm"></span><span class="s"></span><span class="ap"></span>';
+  const q = c => te.querySelector(c), hh = q('.hh'), mm = q('.mm');
+  const put = () => {
+    const H = f.t.split(':')[0], txt = { hh: stk ? pad(+H) : H, mm: pad(d.getMinutes()), s: pad(d.getSeconds()), ap: f.ap };
+    Object.keys(txt).forEach(k => { const e = q('.' + k); if (e.textContent !== txt[k]) e.textContent = txt[k]; });
+    q('.s').hidden = !set().sec; q('.ap').hidden = !f.ap;
+  };
+  if (te.classList.contains('stk') !== stk && te.offsetParent){
+    // glide between one line and stacked: the hours and minutes move and scale from where they were to where they land
+    const parts = [hh, mm], before = parts.map(e => e.getBoundingClientRect()), h0 = te.offsetHeight;
+    te.classList.toggle('stk', stk); put(); fitClock(true);
+    const after = parts.map(e => e.getBoundingClientRect()), h1 = te.offsetHeight;
+    parts.forEach((e, i) => {
+      const a = before[i], b = after[i], k = a.height / (b.height || 1);
+      e.style.transition = 'none';
+      e.style.transform = 'translate(' + ((a.left + a.width / 2) - (b.left + b.width / 2)) + 'px,' + ((a.top + a.height / 2) - (b.top + b.height / 2)) + 'px) scale(' + k + ')';
+    });
+    te.style.transition = 'none'; te.style.height = h0 + 'px'; void te.offsetWidth;
+    requestAnimationFrame(() => {
+      parts.forEach(e => { e.style.transition = 'transform .7s var(--float)'; e.style.transform = ''; });
+      te.style.transition = 'height .7s var(--float)'; te.style.height = h1 + 'px';
+    });
+    clearTimeout(tick.t); tick.t = setTimeout(() => { te.style.height = ''; te.style.transition = ''; parts.forEach(e => e.style.transition = ''); }, 760);
+  } else { te.classList.toggle('stk', stk); put(); }
   fitClock();
   $('date').textContent = d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   $('date').hidden = !!set().hideDate;
@@ -726,7 +745,14 @@ setInterval(renderNext, 30000);
 // ---------- resize the clock right on the home screen: long-press it, then drag the corner ----------
 // past full width the hours stack over the minutes, so the clock can keep growing (like the iPhone lock screen)
 const STACK = 1.4, SMIN = 0.7, SMAX = 2.2;
-function stacked(){ try { return look().size > STACK; } catch(e){ return false; } }
+let stkNow;   // a little give either side of the switch point, so a finger resting near it doesn't flip the layout back and forth
+function stacked(){
+  try {
+    const v = look().size;
+    if (stkNow === undefined) stkNow = v > STACK; else if (v > STACK + .03) stkNow = true; else if (v < STACK - .03) stkNow = false;
+    return stkNow;
+  } catch(e){ return false; }
+}
 let cEdit = false;
 (function(){
   const clk = document.querySelector('.clock');
