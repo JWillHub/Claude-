@@ -323,6 +323,41 @@ function closeSheet() {
   clearPick();
 }
 $('scrim').addEventListener('click', closeSheet);
+// pull a card down to close it, like a phone's own sheets
+(function sheetSwipe() {
+  const sh = $('sheet'), sc = $('scrim'); let p = null;
+  sh.addEventListener('touchstart', (e) => {
+    p = null;
+    if (e.touches.length > 1 || $('pop') || e.target.closest('textarea')) return;
+    const t = e.touches[0];
+    p = { y0: t.clientY, x0: t.clientX, t0: Date.now(), top: sh.scrollTop <= 0, on: false, dy: 0, h: sh.offsetHeight || 400 };
+  }, { passive: true });
+  sh.addEventListener('touchmove', (e) => {
+    if (!p || !p.top) return;
+    const t = e.touches[0], dy = t.clientY - p.y0, dx = t.clientX - p.x0;
+    if (!p.on) {
+      if (dy > 10 && dy > Math.abs(dx) * 1.2) { p.on = true; p.t0 = Date.now(); p.y0 = t.clientY - 10; sh.style.transition = 'none'; sc.style.transition = 'none'; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+      else { if (Math.abs(dx) > 10 || dy < -10) p = null; return; }
+    }
+    p.dy = Math.max(0, t.clientY - p.y0);
+    sh.style.transform = 'translateY(' + p.dy + 'px)';
+    sc.style.opacity = String(Math.max(0, 1 - p.dy / p.h));
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const end = () => {
+    const q = p; p = null;
+    if (!q || !q.on) return;
+    const v = q.dy / Math.max(1, Date.now() - q.t0);
+    sh.style.transition = ''; sc.style.transition = '';
+    suppressClick = Date.now();
+    if (q.dy > q.h * 0.25 || (q.dy > 50 && v > 0.6)) {
+      sh.style.transform = 'translateY(100%)'; sc.style.opacity = '';
+      closeSheet();
+      setTimeout(() => { sh.style.transform = ''; }, 240);
+    } else { sh.style.transform = ''; sc.style.opacity = ''; }
+  };
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+})();
 
 function quickSheet(gs, ge, s) {
   sheetCtx = { kind: 'quick', gs, ge, s };
