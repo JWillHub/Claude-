@@ -44,6 +44,10 @@ assert 'android:name=".MainActivity"' in s
 s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"', 1)
 if 'android.permission.VIBRATE' not in s:
     s = s.replace('<application', '<uses-permission android:name="android.permission.VIBRATE" />\n    <application', 1)
+# the phone's calendar, which the Outlook app keeps in step with Outlook
+for perm in ('READ_CALENDAR', 'WRITE_CALENDAR'):
+    if 'android.permission.' + perm not in s:
+        s = s.replace('<application', '<uses-permission android:name="android.permission.' + perm + '" />\n    <application', 1)
 open(p, 'w').write(s)
 PY
 

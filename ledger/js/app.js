@@ -35,7 +35,8 @@ if (S.settings.presets.join() === '15,30,45,60,90,120') S.settings.presets = [60
 S.settings.types.forEach((t) => { if (t.color.toUpperCase() === '#F5F5F5') { const used = S.settings.types.map((x) => x.color); t.color = ['#2DD4BF', '#F472B6', '#4ADE80', '#FACC15', '#C08457'].find((c) => !used.includes(c)) || '#2DD4BF'; } });
 ['mode', 'minGap', 'workdays', 'startAt', 'weekFoot'].forEach((k) => delete S.settings[k]);
 const NEW_LEN = 60;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const save = () => { store(); if (S.sync) schedSync(); };
 
 // ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
@@ -183,7 +184,7 @@ function go(delta) {
   el.classList.add('slide');
   el.style.transform = 'translateX(' + (-delta * 40) + '%)'; el.style.opacity = '0';
   setTimeout(() => {
-    cur = addDays(cur, delta);
+    cur = addDays(cur, delta); schedSync(250);
     el.classList.remove('slide');
     el.style.transform = 'translateX(' + (delta * 40) + '%)';
     render();
@@ -563,7 +564,7 @@ $('next').onclick = () => go(1);
 // ---------- settings: a list, and each row opens its own page ----------
 let palOpen = -1, sPage = 'main';
 const TRASH = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-const PAGES = { look: 'Appearance', types: 'Slot types', lens: 'Slot lengths', backup: 'Backup' };
+const PAGES = { look: 'Appearance', types: 'Slot types', lens: 'Slot lengths', sync: 'Outlook sync', backup: 'Backup' };
 function openSettings() { palOpen = -1; sPage = 'main'; drawSettings(); const p = $('settings'); p.hidden = false; requestAnimationFrame(() => p.classList.add('show')); }
 function closeSettings() { const p = $('settings'); if (p.hidden) return; p.classList.remove('show'); setTimeout(() => { p.hidden = true; }, 220); scrolledFor = ''; render(); }
 function settingsBack() { if (sPage !== 'main') { sPage = 'main'; palOpen = -1; drawSettings(); $('settings').scrollTop = 0; } else closeSettings(); }
@@ -579,10 +580,11 @@ function drawSettings() {
       + navRow('look', (st.clock24 ? '24 hour' : '12 hour') + ' time · ' + ZOOM_NAMES[st.zoom] + ' size')
       + navRow('types', st.types.map((t) => esc(t.name)).join(', '))
       + navRow('lens', st.presets.map(dur).join(', '))
+      + (CALP() ? navRow('sync', S.sync.on ? (S.sync.cal != null ? 'On · ' + esc(S.sync.calName) : 'On · pick a calendar') : 'Off') : '')
       + navRow('backup', 'Copy, restore or erase')
       + '</div>'
       + '<div class="note" style="margin-top:18px">Your day runs from 8:00 AM to 7:00 PM. New slots start at 1 hour; drag a slot\'s top or bottom edge to change it.</div>'
-      + '<div class="note">Everything you enter, including client initials, stays on this phone. Nothing is sent anywhere.</div>'
+      + '<div class="note">' + (S.sync.on ? 'Your slots, including client initials, also go to your Outlook calendar through this phone.' : 'Everything you enter, including client initials, stays on this phone. Nothing is sent anywhere.') + '</div>'
       + '<div class="ver">Ledger · build ' + esc(BUILD) + '</div>';
   } else if (sPage === 'look') {
     body = '<h3>TIME</h3>' + seg('clock24', st.clock24 ? 1 : 0, [[0, '12 hour'], [1, '24 hour']])
@@ -604,6 +606,19 @@ function drawSettings() {
     body = '<h3>LENGTHS TO PICK FROM</h3><div class="card">' + rows
       + '<div class="addrow"><input id="pNew" type="number" inputmode="numeric" min="5" max="480" step="5" placeholder="Minutes, for example 20"><button class="addbtn" id="pAdd">Add</button></div></div>'
       + '<div class="note">These show when you tap Length on a slot. Swipe a row left to remove it.</div>';
+  } else if (sPage === 'sync') {
+    const on = S.sync.on;
+    body = '<div class="card" style="margin-top:16px"><div class="rowi"><div class="grow"><div class="rt">Sync with Outlook</div><div class="rs">Outlook events show here, and slots you add here go to Outlook</div></div><button class="toggle" id="syncToggle" role="switch" aria-label="Sync with Outlook" aria-checked="' + (on ? 'true' : 'false') + '"><span class="knob"></span></button></div></div>';
+    if (on) {
+      if (calList == null) { body += '<div class="note">Looking for your calendars</div>'; loadCalendars().then(() => { if (sPage === 'sync') drawSettings(); }); }
+      else if (!calList.length) body += '<div class="note warn">No calendars found. In the Outlook app, open Settings, tap your account, and turn on Sync calendars. Then come back here.</div>';
+      else {
+        body += '<h3>CALENDAR</h3><div class="card">' + calList.map((c) => '<button class="navrow calrow" data-calpick="' + c.id + '"><span class="cdot" style="background:' + esc(c.color) + '"></span><span class="grow"><span class="rt">' + esc(c.name) + '</span><span class="rs">' + esc(c.account || '') + '</span></span><span class="chk">' + (c.id === S.sync.cal ? '&#10003;' : '') + '</span></button>').join('') + '</div>';
+        body += '<div class="card" style="margin-top:16px"><div class="rowi"><div class="grow"><div class="rt">Sync now</div><div class="rs">' + (S.sync.err ? esc(S.sync.err) : S.sync.last ? 'Last synced at ' + fmt(new Date(S.sync.last).getHours() * 60 + new Date(S.sync.last).getMinutes()) : 'Not synced yet') + '</div></div><button class="addbtn" id="syncNow">Sync</button></div></div>';
+      }
+    }
+    body += '<div class="note">Ledger works with the copy of Outlook that the Outlook app keeps on this phone. In the Outlook app, Sync calendars has to be on for your account.</div>'
+      + '<div class="note">Ledger syncs when you open it, change a day, or add or change a slot. Events that last all day stay in Outlook only.</div>';
   } else if (sPage === 'backup') {
     body = '<div class="card" style="margin-top:16px">'
       + '<div class="rowi"><div class="grow"><div class="rt">Copy a backup</div><div class="rs">Copies everything as text you can paste into a note or a message to yourself</div></div><button class="addbtn" id="bCopy">Copy</button></div>'
@@ -621,6 +636,13 @@ $('settings').addEventListener('click', (e) => {
   if (b.dataset.page) { sPage = b.dataset.page; palOpen = -1; drawSettings(); $('settings').scrollTop = 0; return; }
   if (b.dataset.seg) { const n = b.dataset.seg, v = b.dataset.v; st[n] = n === 'clock24' ? v === '1' : v; save(); drawSettings(); return; }
   if (b.dataset.sw) { st[b.dataset.sw] = !st[b.dataset.sw]; save(); drawSettings(); return; }
+  if (b.id === 'syncToggle') { if (S.sync.on) { S.sync.on = false; save(); drawSettings(); } else turnSyncOn(); return; }
+  if (b.dataset.calpick) {
+    const c = (calList || []).find((x) => String(x.id) === b.dataset.calpick); if (!c) return;
+    if (c.id !== S.sync.cal) { if (S.sync.cal != null) resetSync(); S.sync.cal = c.id; S.sync.calName = c.name; save(); render(); }
+    drawSettings(); schedSync(0); return;
+  }
+  if (b.id === 'syncNow') { schedSync(0); toast('Syncing with Outlook'); return; }
   if (b.id === 'bCopy') {
     const txt = JSON.stringify({ app: 'ledger', v: 1, at: new Date().toISOString(), data: S });
     const done = () => toast('Backup copied. Paste it somewhere safe.');
@@ -687,6 +709,189 @@ $('settings').addEventListener('change', (e) => {
   if (t.dataset.tname != null) { const v = t.value.trim(); if (v) { st.types[+t.dataset.tname].name = v; save(); } else drawSettings(); }
 });
 
+// ---------- Outlook sync ----------
+// The Outlook app keeps a copy of Outlook in the phone's own calendar. Ledger reads and writes that copy,
+// and the Outlook app carries the changes back. What was last agreed with the calendar is kept in S.sync,
+// so each side's changes can be told apart: sy for single events, rs for weekly slots, known for what each day held.
+const CALP = () => {
+  const C = window.Capacitor;
+  if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
+  return (C.Plugins && C.Plugins.LedgerCal) || (C.registerPlugin && C.registerPlugin('LedgerCal')) || null;
+};
+S.sync = Object.assign({ on: false, cal: null, calName: '', known: {}, sy: {}, rs: {}, last: 0, err: '' }, S.sync || {});
+let syncTimer = null, syncing = false, syncAgain = false, calList = null;
+function schedSync(ms) {
+  if (!S.sync.on || S.sync.cal == null || !CALP()) return;
+  clearTimeout(syncTimer); syncTimer = setTimeout(runSync, ms == null ? 700 : ms);
+}
+const uiBusy = () => dragOn || !$('sheet').hidden;
+const msOf = (k, m) => { const d = dateOf(k); d.setMinutes(m); return d.getTime(); };
+function minOf(k, ms) {
+  const d = new Date(ms), k2 = keyOf(d);
+  if (k2 < k) return 0; if (k2 > k) return 1440;
+  return d.getHours() * 60 + d.getMinutes();
+}
+const sendTitle = (it) => it.title || typeOf(it.type).name;
+const takeTitle = (it, t) => (t === typeOf(it.type).name ? '' : t);
+const DAYCODE = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+function utcStamp(ms) { const d = new Date(ms); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; }
+const ruleOf = (r) => 'FREQ=WEEKLY;BYDAY=' + DAYCODE[r.dow] + (r.until ? ';UNTIL=' + utcStamp(msOf(r.until, 0) - 1000) : '');
+function outlookType() {
+  let t = S.settings.types.find((x) => x.id === 'outlook');
+  if (!t) { const used = S.settings.types.map((x) => x.color); t = { id: 'outlook', name: 'Outlook', color: PALETTE.find((p) => !used.includes(p)) || '#60A5FA' }; S.settings.types.push(t); }
+  return t.id;
+}
+
+async function runSync() {
+  const P = CALP(); if (!S.sync.on || S.sync.cal == null || !P) return;
+  if (syncing) { syncAgain = true; return; }
+  if (uiBusy()) { schedSync(1500); return; }
+  syncing = true; let changed = false;
+  try {
+    const g = await P.check();
+    if (!g.granted) throw new Error('Ledger no longer has calendar access');
+    changed = (await syncRepeats(P)) || changed;
+    const today = keyOf(new Date()), keys = new Set([keyOf(cur)]);
+    Object.keys(S.days).forEach((k) => { if (k >= today && S.days[k].items.length) keys.add(k); });
+    for (const k of keys) changed = (await syncDay(P, k)) || changed;
+    S.sync.last = Date.now(); S.sync.err = '';
+  } catch (e) { S.sync.err = String((e && e.message) || e); }
+  store(); syncing = false;
+  if (changed && !uiBusy()) { const sc = $('day').scrollTop; render(); $('day').scrollTop = sc; }
+  if (!$('settings').hidden && sPage === 'sync') drawSettings();
+  if (syncAgain) { syncAgain = false; schedSync(300); }
+}
+
+// weekly slots go to Outlook as weekly events
+async function syncRepeats(P) {
+  let changed = false;
+  const ids = new Set(S.repeats.map((r) => r.id));
+  for (const id of Object.keys(S.sync.rs)) {
+    if (ids.has(id)) continue;
+    const st = S.sync.rs[id]; delete S.sync.rs[id];
+    if (st.ev) { try { await P.remove({ id: st.ev }); } catch (e) {} }
+  }
+  for (const r of S.repeats.slice()) {
+    const st = S.sync.rs[r.id];
+    const want = { s: r.s, e: r.e, t: sendTitle(r), until: r.until || '', from: r.from };
+    const ev = { begin: msOf(r.from, r.s), end: msOf(r.from, r.e), title: want.t, rrule: ruleOf(r) };
+    if (!st) {
+      if (r.until && r.until <= keyOf(new Date())) continue; // already finished, nothing to send
+      const res = await P.insert(Object.assign({ cal: S.sync.cal }, ev));
+      S.sync.rs[r.id] = Object.assign({ ev: res.id, skip: [] }, want);
+    } else {
+      if (!(await P.exists({ id: st.ev })).found) { // the whole series was deleted in Outlook
+        S.repeats = S.repeats.filter((x) => x !== r); delete S.sync.rs[r.id]; changed = true; continue;
+      }
+      if (st.s !== want.s || st.e !== want.e || st.t !== want.t || st.until !== want.until || st.from !== want.from) {
+        await P.update(Object.assign({ id: st.ev }, ev)); Object.assign(st, want);
+      }
+    }
+    const done = S.sync.rs[r.id];
+    for (const k of (r.skip || [])) {
+      if (done.skip.includes(k)) continue;
+      if (k >= r.from) { try { await P.exception({ id: done.ev, original: msOf(k, r.s), cancel: true }); } catch (e) {} }
+      done.skip.push(k);
+    }
+  }
+  return changed;
+}
+
+async function syncDay(P, k) {
+  const res = await P.day({ cal: S.sync.cal, from: msOf(k, 0), to: msOf(k, 1440) });
+  const bySeries = {}; Object.keys(S.sync.rs).forEach((id) => { bySeries[S.sync.rs[id].ev] = S.repeats.find((r) => r.id === id); });
+  const evs = new Map(), seen = new Set();
+  let changed = false;
+  for (const x of (res.events || [])) {
+    if (x.allDay || x.canceled) continue;
+    const s = minOf(k, x.begin), e = minOf(k, x.end);
+    if (e <= s) continue;
+    const r = bySeries[x.id];
+    if (r) { // a day of a weekly Ledger slot: pick up a new time or name set for the whole series in Outlook
+      seen.add(x.id);
+      const st = S.sync.rs[r.id];
+      if (s !== st.s || e !== st.e || x.title !== st.t) { r.s = s; r.e = e; r.title = takeTitle(r, x.title); Object.assign(st, { s, e, t: x.title }); changed = true; }
+      continue;
+    }
+    const key = x.recurring ? 'i' + x.id + '@' + x.begin : 'e' + x.id;
+    evs.set(key, { key, id: x.id, begin: x.begin, s, e, title: x.title || '', inst: x.recurring, base: x.orig != null ? bySeries[x.orig] : null });
+  }
+  // a day of a weekly Ledger slot that Outlook moved or deleted: this day stops following the series
+  const dow = dateOf(k).getDay();
+  for (const r of S.repeats) {
+    const st = S.sync.rs[r.id];
+    if (!st || seen.has(st.ev) || r.dow !== dow || k < r.from || (r.until && k >= r.until) || (r.skip || []).includes(k)) continue;
+    r.skip = (r.skip || []).concat(k); st.skip.push(k); changed = true;
+  }
+  const day = dayRef(k), known = new Set(S.sync.known[k] || []);
+  for (const it of day.items.slice()) {
+    if (!it.ev) continue;
+    const E = evs.get(it.ev), sy = S.sync.sy[it.ev];
+    if (E) {
+      evs.delete(it.ev);
+      if (!sy || E.s !== sy.s || E.e !== sy.e || E.title !== sy.t) { // changed in Outlook
+        it.s = E.s; it.e = E.e; it.title = takeTitle(it, E.title);
+        S.sync.sy[it.ev] = { s: E.s, e: E.e, t: E.title }; changed = true;
+      } else if (it.s !== sy.s || it.e !== sy.e || sendTitle(it) !== sy.t) { // changed in Ledger
+        const t = sendTitle(it), b = msOf(k, it.s), en = msOf(k, it.e);
+        if (E.inst) { const x = await P.exception({ id: E.id, original: E.begin, begin: b, end: en, title: t }); delete S.sync.sy[it.ev]; it.ev = 'e' + x.id; }
+        else await P.update({ id: E.id, begin: b, end: en, title: t });
+        S.sync.sy[it.ev] = { s: it.s, e: it.e, t };
+      }
+    } else if (known.has(it.ev)) { // deleted in Outlook
+      day.items = day.items.filter((x) => x !== it); delete S.sync.sy[it.ev]; changed = true;
+    } else { delete S.sync.sy[it.ev]; it.ev = ''; } // brought back with Undo: send it again
+  }
+  for (const it of day.items) {
+    if (it.ev) continue;
+    const t = sendTitle(it);
+    const x = await P.insert({ cal: S.sync.cal, begin: msOf(k, it.s), end: msOf(k, it.e), title: t });
+    it.ev = 'e' + x.id; S.sync.sy[it.ev] = { s: it.s, e: it.e, t };
+  }
+  for (const E of evs.values()) {
+    if (known.has(E.key)) { // deleted in Ledger
+      if (E.inst) await P.exception({ id: E.id, original: E.begin, cancel: true }); else await P.remove({ id: E.id });
+      delete S.sync.sy[E.key];
+    } else { // new in Outlook
+      const b = E.base;
+      const it = { id: uid(), type: b ? b.type : outlookType(), s: E.s, e: E.e, title: '', color: b ? (b.color || '') : '', ev: E.key, imp: true };
+      it.title = takeTitle(it, E.title);
+      day.items.push(it); S.sync.sy[E.key] = { s: E.s, e: E.e, t: E.title }; changed = true;
+    }
+  }
+  S.sync.known[k] = day.items.filter((x) => x.ev).map((x) => x.ev);
+  return changed;
+}
+
+// switching calendars: events from the old one leave Ledger, and Ledger's own slots go to the new one
+function resetSync() {
+  Object.keys(S.days).forEach((k) => {
+    const d = S.days[k];
+    d.items = d.items.filter((x) => !x.imp);
+    d.items.forEach((x) => { delete x.ev; });
+  });
+  S.sync.known = {}; S.sync.sy = {}; S.sync.rs = {}; S.sync.last = 0; S.sync.err = '';
+}
+const isOutlookCal = (c) => /outlook|microsoft|exchange|office/i.test((c.type || '') + ' ' + (c.account || ''));
+async function loadCalendars() {
+  const P = CALP(); if (!P) return [];
+  try { const r = await P.calendars(); calList = (r.calendars || []).slice().sort((a, b) => isOutlookCal(b) - isOutlookCal(a)); }
+  catch (e) { calList = []; }
+  return calList;
+}
+async function turnSyncOn() {
+  const P = CALP(); if (!P) return;
+  const g = await P.request();
+  if (!g.granted) { toast('Ledger needs calendar access to sync with Outlook'); return; }
+  S.sync.on = true;
+  const list = await loadCalendars();
+  if (S.sync.cal == null || !list.some((c) => c.id === S.sync.cal)) {
+    const pick = list.find(isOutlookCal);
+    if (pick) { if (S.sync.cal != null) resetSync(); S.sync.cal = pick.id; S.sync.calName = pick.name; }
+  }
+  save(); drawSettings(); schedSync(0);
+}
+
 // ---------- Android back button and refresh ----------
 window.rcBack = () => {
   if ($('pop')) { closePop(); return true; }
@@ -695,8 +900,9 @@ window.rcBack = () => {
   return false;
 };
 setInterval(() => { if ($('sheet').hidden && $('settings').hidden && isToday(cur)) { const sc = $('day').scrollTop; render(); $('day').scrollTop = sc; } }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { const sc = $('day').scrollTop; render(); $('day').scrollTop = sc; } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { const sc = $('day').scrollTop; render(); $('day').scrollTop = sc; schedSync(150); } });
 
 render();
-window.__ledger = { S, render, go, get layout() { return layout; }, get key() { return keyOf(cur); } };
+schedSync(400);
+window.__ledger = { S, render, go, sync: () => runSync(), get layout() { return layout; }, get key() { return keyOf(cur); } };
 })();

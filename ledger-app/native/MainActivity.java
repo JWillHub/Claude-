@@ -8,6 +8,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(LedgerCalPlugin.class); // Outlook sync through the phone's calendar
         super.onCreate(savedInstanceState);
         try {
             getWindow().setStatusBarColor(0xFF0A0A0A);

@@ -224,3 +224,6 @@ button.erow:active{background:rgba(255,255,255,.04)}
 .blk.dragging{box-shadow:0 14px 34px rgba(0,0,0,.65)}
 .erow.stack{flex-direction:column;align-items:stretch;gap:12px;padding:14px 16px}
 .erow.stack .tdots{justify-content:flex-start;gap:10px}
+.calrow{gap:12px}
+.calrow .cdot{width:14px;height:14px;border-radius:7px;flex:none}
+.calrow .chk{color:#60A5FA;font-size:18px;font-weight:800;width:20px;text-align:right}
