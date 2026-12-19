@@ -476,7 +476,8 @@ html.thx,html.thx *,html.thx *::before,html.thx *::after{transition:background-c
 .lrow .ln{font:700 16px var(--f-body);letter-spacing:-.01em}
 .lrow .ls{font-size:14px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow .lm{font-size:13px;color:var(--muted);opacity:.75;margin-top:4px}
-.lrow .fav{color:var(--muted);margin:0;flex:none}
+.lrow .fav{color:var(--muted);margin:0;flex:none;width:40px;height:40px}
+.lrow .fav svg{width:24px;height:24px}
 .lrow .fav.on{color:var(--accent)}
 .lrow .lchev{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .lmore{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;font:700 14px var(--f-body);color:var(--accent);cursor:pointer}
@@ -1441,10 +1442,9 @@ function drawLib(anim){
         const row=t=>`<button class="lrow" data-open="${t.id}"><span class="lt"><span class="ln">${esc(t.name)}</span><span class="ls">${esc(t.sum)}</span><span class="lm">${mins(t)}, ${evl(t)}</span></span>${favBtn(t.id,t.name)}<svg class="lchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
         const sec=(k,lab,L,gi)=>{const open=libOpenG.has(k)||L.length<=5,shown=open?L:L.slice(0,4);
           return `<section class="lgrp" data-g="${k}" style="--i:${gi}"><div class="lab"><span>${lab}</span><span>${L.length} skill${L.length==1?"":"s"}</span></div>${shown.map(row).join("")}${open?"":`<button class="lmore" data-more="${k}">Show all ${L.length}</button>`}</section>`;};
-        const favL=()=>FAV.map(id=>byId[id]).filter(Boolean);
-        $("ll").innerHTML=(favL().length?sec("FAV","Favorites",favL(),0):"")+GRP.map(([k,lab],gi)=>{const L=TECH.filter(t=>inGrp(t,k,true));return L.length?sec(k,lab,L,gi+1):"";}).join("");
+        $("ll").innerHTML=GRP.map(([k,lab],gi)=>{const L=TECH.filter(t=>inGrp(t,k,true));return L.length?sec(k,lab,L,gi+1):"";}).join("");
         $("ll").querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{libOpenG.add(b.dataset.more);draw();});
-        favRefresh=()=>{if($("ll").className==="groups flat")draw();else if(catSel==="FAV")draw();};
+        favRefresh=null;
         return;}
       favRefresh=()=>{if(catSel==="FAV")draw();};
       $("ll").className="mason";
