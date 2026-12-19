@@ -174,7 +174,7 @@ function renderDay() {
   }
   el.querySelectorAll('.blk').forEach(fitBlock);
 }
-function render() { renderHeader(); renderDay(); }
+function render() { renderHeader(); renderDay(); drawPick(); }
 
 // ---------- day change and swipe ----------
 let busy = false;
@@ -320,7 +320,7 @@ function closeSheet() {
   setTimeout(() => { sh.hidden = true; sc.hidden = true; sh.innerHTML = ''; }, 220);
   sheetCtx = null; closePop();
   setTimeout(() => sh.classList.remove('edit'), 220);
-  const pk = document.querySelector('#day .pick'); if (pk) pk.remove();
+  clearPick();
 }
 $('scrim').addEventListener('click', closeSheet);
 
@@ -510,41 +510,54 @@ $('sheet').addEventListener('input', (e) => {
 $('day').addEventListener('click', (e) => {
   if (Date.now() - suppressClick < 450) return;
   const b = e.target.closest('[data-item]');
-  if (b) { const it = itemsFor(keyOf(cur)).find((i) => i.id === b.dataset.item); if (it) detailSheet({ item: it }); return; }
+  if (b) { clearPick(); const it = itemsFor(keyOf(cur)).find((i) => i.id === b.dataset.item); if (it) detailSheet({ item: it }); return; }
 });
-// medium press on open time: light up an hour, then open the card on release
+// open time: one tap marks an hour and a second tap on it opens the card; a medium press opens the card on release
+let pickAt = null;
+function drawPick(fresh) {
+  const grid = $('day').querySelector('.grid'); if (!grid) return null;
+  const old = grid.querySelector('.pick'); if (old) old.remove();
+  if (!pickAt || pickAt.k !== keyOf(cur)) return null;
+  const pk = document.createElement('div'); pk.className = 'pick';
+  pk.style.top = ((pickAt.s0 - layout.r0) * layout.PX) + 'px'; pk.style.height = Math.max(20, (pickAt.e0 - pickAt.s0) * layout.PX) + 'px';
+  pk.innerHTML = '<span class="pplus">+</span><span>New slot</span><span class="prng">' + esc(range(pickAt.s0, pickAt.e0)) + '</span>';
+  if (!fresh) pk.style.animation = 'none';
+  grid.appendChild(pk); return pk;
+}
+function clearPick() { pickAt = null; const pk = document.querySelector('#day .pick'); if (pk) pk.remove(); }
+function markHour(g, y) {
+  const [gs, ge] = g.dataset.gap.split('-').map(Number);
+  const grid = $('day').querySelector('.grid');
+  const m = layout.r0 + (y - grid.getBoundingClientRect().top) / layout.PX;
+  let s0 = Math.floor(m / 30) * 30;
+  s0 = Math.max(gs, Math.min(s0, ge - 5));
+  pickAt = { k: keyOf(cur), gs, ge, s0, e0: Math.min(s0 + NEW_LEN, ge), m };
+  drawPick(true); buzz();
+}
 (function gapPress() {
   const day = $('day'); let p = null;
-  const clear = () => { if (p && p.timer) clearTimeout(p.timer); if (p && p.pk && !p.keep) p.pk.remove(); p = null; };
+  const clear = () => { if (p && p.timer) clearTimeout(p.timer); p = null; };
   day.addEventListener('touchstart', (e) => {
     const g = e.target.closest('[data-gap]'); clear();
     if (!g || e.touches.length > 1) return;
     const t = e.touches[0];
-    p = { g, x0: t.clientX, y0: t.clientY, sc0: day.scrollTop, on: false };
-    p.timer = setTimeout(() => {
-      if (!p) return;
-      const [gs, ge] = g.dataset.gap.split('-').map(Number);
-      const grid = day.querySelector('.grid');
-      const m = layout.r0 + (p.y0 - grid.getBoundingClientRect().top) / layout.PX;
-      let s0 = Math.floor(m / 30) * 30;
-      s0 = Math.max(gs, Math.min(s0, ge - 5));
-      const e0 = Math.min(s0 + NEW_LEN, ge);
-      const old = grid.querySelector('.pick'); if (old) old.remove();
-      const pk = document.createElement('div'); pk.className = 'pick';
-      pk.style.top = ((s0 - layout.r0) * layout.PX) + 'px'; pk.style.height = Math.max(20, (e0 - s0) * layout.PX) + 'px';
-      pk.innerHTML = '<span>' + esc(range(s0, e0)) + '</span>';
-      grid.appendChild(pk); buzz();
-      Object.assign(p, { on: true, pk, gs, ge, s0 });
-    }, 380);
+    p = { g, x0: t.clientX, y0: t.clientY, sc0: day.scrollTop, t0: Date.now(), on: false };
+    p.timer = setTimeout(() => { if (!p) return; markHour(g, p.y0); p.on = true; }, 380);
   }, { passive: true });
   day.addEventListener('touchmove', (e) => {
     if (!p) return; const t = e.touches[0];
-    if (Math.abs(t.clientX - p.x0) > 10 || Math.abs(t.clientY - p.y0) > 10 || Math.abs(day.scrollTop - p.sc0) > 6) clear();
+    if (Math.abs(t.clientX - p.x0) > 10 || Math.abs(t.clientY - p.y0) > 10 || Math.abs(day.scrollTop - p.sc0) > 6) { if (p.on) clearPick(); clear(); }
   }, { passive: true });
   day.addEventListener('touchend', (e) => {
     if (!p) return;
-    if (p.on) { e.preventDefault(); const q = p; q.keep = true; clear(); suppressClick = Date.now(); quickSheet(q.gs, q.ge, q.s0); return; }
-    clear();
+    const q = p; clear();
+    if (q.on) { e.preventDefault(); suppressClick = Date.now(); const a = pickAt; quickSheet(a.gs, a.ge, a.s0); return; }
+    // a tap: open the card if it lands on the marked hour, otherwise mark the hour under the finger
+    e.preventDefault(); suppressClick = Date.now();
+    const grid = day.querySelector('.grid');
+    const m = layout.r0 + (q.y0 - grid.getBoundingClientRect().top) / layout.PX;
+    if (pickAt && pickAt.k === keyOf(cur) && m >= pickAt.s0 && m < pickAt.e0) { const a = pickAt; buzz(); quickSheet(a.gs, a.ge, a.s0); return; }
+    markHour(q.g, q.y0);
   });
   day.addEventListener('touchcancel', clear);
   day.addEventListener('contextmenu', (e) => { if (e.target.closest('.gap')) e.preventDefault(); });

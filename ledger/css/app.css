@@ -227,3 +227,6 @@ button.erow:active{background:rgba(255,255,255,.04)}
 .calrow{gap:12px}
 .calrow .cdot{width:14px;height:14px;border-radius:7px;flex:none}
 .calrow .chk{color:#60A5FA;font-size:18px;font-weight:800;width:20px;text-align:right}
+.pick{gap:10px;background:rgba(251,146,60,.14);font-size:14px}
+.pick .pplus{font-size:18px;font-weight:800;color:var(--accent);line-height:1}
+.pick .prng{margin-left:auto;font-weight:700;color:var(--muted);white-space:nowrap}
