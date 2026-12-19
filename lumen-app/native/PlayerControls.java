@@ -361,7 +361,7 @@ abstract class PlayerControls extends PlayerBase {
         if (remoteOn) {
             fade(bar, false); fade(dock, false); fade(shade, false); fade(castView, false); fade(playBtn, false);
             ui.removeCallbacks(autoHide); uiShown = false;
-            skipBtn.animate().translationY(-dp(116)).setDuration(250).start();
+            skipBtn.animate().translationY(-dp(116)).setDuration(ms(250)).start();
             updateBar();
             return;
         }
@@ -376,7 +376,7 @@ abstract class PlayerControls extends PlayerBase {
         Player pl = current != null ? current : exo;
         if (on && panel == null && !dragging && !casting && pl != null && pl.getPlayWhenReady()) ui.postDelayed(autoHide, 3500);
         boolean dockUp = on || panel != null || castOn;
-        skipBtn.animate().translationY(dockUp ? -dp(80) : 0).setDuration(250).start();
+        skipBtn.animate().translationY(dockUp ? -dp(80) : 0).setDuration(ms(250)).start();
         if (dockUp) updateBar();
     }
 

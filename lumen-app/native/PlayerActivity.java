@@ -78,6 +78,8 @@ public class PlayerActivity extends PlayerCasting {
         castArt = str(in.getStringExtra("castArt")); castSub = str(in.getStringExtra("castSub"));
         tvArt = str(in.getStringExtra("tvArt")); tvLogo = str(in.getStringExtra("tvLogo")); tvOv = str(in.getStringExtra("tvOv")); tvMeta = str(in.getStringExtra("tvMeta")); tvIdle = str(in.getStringExtra("tvIdle"));
         tvSubs = prefs.getBoolean("tvSubs", true);
+        noAnim = in.hasExtra("noAnim") ? in.getBooleanExtra("noAnim", false) : prefs.getBoolean("noAnim", false);
+        prefs.edit().putBoolean("noAnim", noAnim).apply();
         try { String[] c = str(in.getStringExtra("light")).split(","); if (c.length == 3) lc = 0xFF000000 | (Integer.parseInt(c[0].trim()) << 16) | (Integer.parseInt(c[1].trim()) << 8) | Integer.parseInt(c[2].trim()); } catch (Exception e) { lc = Color.WHITE; }
 
         fullTitle = str(title);

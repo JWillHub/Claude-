@@ -10,12 +10,14 @@ function drawSettings(){
   b.innerHTML = `
   <button class="navrow glass press" data-sub="conn"><span><b>Connections</b><small>${rk ? 'Real-Debrid connected' : 'Real-Debrid not connected'} · ${tk ? 'TMDB connected' : 'TMDB not connected'}</small></span>${CHEV}</button>
   <button class="navrow glass press" data-sub="player"><span><b>${NATIVE ? 'Player' : 'Playback'}</b><small>${NATIVE ? 'Episodes, sound and subtitles' : 'In-browser player and VLC'}</small></span>${CHEV}</button>
-  <button class="navrow glass press" data-sub="appear"><span><b>Appearance</b><small>Light colour and background</small></span>${CHEV}</button>
+  <button class="navrow glass press" data-sub="appear"><span><b>Appearance</b><small>Light colour, background and animations</small></span>${CHEV}</button>
   <button class="navrow glass press" data-sub="data"><span><b>Your data</b><small>Back up, restore and storage</small></span>${CHEV}</button>
   <div id="sp-appear" hidden>
   <div class="card glass">
     <div class="sub">Light</div><div class="sws" id="swl">${LIGHTS.map(([n, cd, cl]) => `<button class="swc ${(OLD_LIGHT[store.get(K_THEME, {}).light] || store.get(K_THEME, {}).light || 'Mono') === n ? 'on' : ''}" data-n="${n}" style="--c:${document.documentElement.classList.contains('light') ? cl : cd}"><i></i>${n}</button>`).join('')}</div>
     <div class="sub">Background</div><div class="seg glass" id="swb">${BGS.map(([n]) => `<button data-n="${n}" class="${(BGS.some(b => b[0] === store.get(K_THEME, {}).bg) ? store.get(K_THEME, {}).bg : 'Midnight') === n ? 'on' : ''}">${n}</button>`).join('')}</div></div>
+  <div class="card glass"><div class="sub">Speed</div>
+    ${tgl('tnoanim', 'No animations', 'Turns off motion, fades and blur so Lumen feels faster', noAnim())}</div>
   </div>
   <div id="sp-conn" hidden>
   <div class="card glass"><h3>Move to another device</h3><p>Copy a setup link with your keys, watch progress and settings, then send it to yourself by text or email. On the other device, paste it below, or open it. Anyone with this link can use your Real-Debrid account, so keep it to yourself.</p>
@@ -65,6 +67,7 @@ function drawSettings(){
   $$('.navrow[data-sub]', b).forEach(x => x.onclick = () => openSub(x.dataset.sub));
   if(curSub && $('#sub').classList.contains('open')) showSub(curSub);
   $$('#swl .swc').forEach(x => x.onclick = () => { store.set(K_THEME, { ...store.get(K_THEME, {}), light:x.dataset.n }); applyTheme(); if(document.documentElement.classList.contains('tinted')) return drawSettings(); $$('#swl .swc').forEach(y => y.classList.toggle('on', y === x)); });
+  $('#tnoanim').onclick = e => { const on = !noAnim(); store.set(K_NOANIM, on); document.documentElement.classList.toggle('noanim', on); e.currentTarget.classList.toggle('on', on); toast(on ? 'Animations off' : 'Animations on'); };
   $$('#swb button').forEach(x => x.onclick = () => { store.set(K_THEME, { ...store.get(K_THEME, {}), bg:x.dataset.n }); applyTheme(); drawSettings(); });
   const show = (i, btn) => { const x = $(i); x.type = x.type === 'password' ? 'text' : 'password'; $(btn).textContent = x.type === 'password' ? 'Show' : 'Hide'; };
   moveCard();
@@ -97,7 +100,7 @@ function openSub(name){
 }
 $('#subback').onclick = back;
 // backup, restore and storage
-const BACKUP_KEYS = [K_PROG, K_DONE, K_THEME, K_SORT, K_KIND, K_VLC, K_PL_AUTO, K_PL_SKIP, K_PL_MID, K_PL_AUD, K_PL_TXT, K_PL_SIZE, K_PL_STYLE];
+const BACKUP_KEYS = [K_PROG, K_DONE, K_THEME, K_NOANIM, K_SORT, K_KIND, K_VLC, K_PL_AUTO, K_PL_SKIP, K_PL_MID, K_PL_AUD, K_PL_TXT, K_PL_SIZE, K_PL_STYLE];
 const isCacheKey = k => k.startsWith(P + 'd.');
 function dataCard(){
   const measure = () => {

@@ -166,7 +166,7 @@ abstract class PlayerGestures extends PlayerPanels {
         hud.removeCallbacks(hideHud);
         hud.animate().cancel();
         if (hud.getVisibility() != View.VISIBLE) { hud.setVisibility(View.VISIBLE); hud.setAlpha(0f); }
-        hud.animate().alpha(1f).setDuration(120).start();
+        hud.animate().alpha(1f).setDuration(ms(120)).start();
         hud.postDelayed(hideHud, text.indexOf('\n') >= 0 ? 6000 : 800);   // the status readout stays up long enough to read
     }
 
@@ -199,7 +199,7 @@ abstract class PlayerGestures extends PlayerPanels {
 
     @Override public void finish() {
         super.finish();
-        overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+        if (noAnim) overridePendingTransition(0, 0); else overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 
     // the Up next ring fills over the 10-second countdown

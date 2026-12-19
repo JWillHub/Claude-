@@ -232,7 +232,7 @@ abstract class PlayerBase extends AppCompatActivity {
 
     long skipTo = 0;
 
-    final Runnable hideHud = () -> hud.animate().alpha(0f).setDuration(220).withEndAction(() -> hud.setVisibility(View.GONE)).start();
+    final Runnable hideHud = () -> hud.animate().alpha(0f).setDuration(ms(220)).withEndAction(() -> hud.setVisibility(View.GONE)).start();
 
     static String str(String s) { return s == null ? "" : s; }
 
@@ -287,11 +287,15 @@ abstract class PlayerBase extends AppCompatActivity {
         return b;
     }
 
+    // Settings > Appearance > No animations: the player's fades and slides happen at once
+    static boolean noAnim = false;
+    static long ms(long d) { return noAnim ? 0 : d; }
+
     void fade(View v, boolean in) {
         if (in == (v.getVisibility() == View.VISIBLE)) return;
         v.animate().cancel();
-        if (in) { v.setVisibility(View.VISIBLE); v.animate().alpha(1f).setDuration(180).start(); }
-        else v.animate().alpha(0f).setDuration(180).withEndAction(() -> v.setVisibility(View.GONE)).start();
+        if (in) { v.setVisibility(View.VISIBLE); v.animate().alpha(1f).setDuration(ms(180)).start(); }
+        else v.animate().alpha(0f).setDuration(ms(180)).withEndAction(() -> v.setVisibility(View.GONE)).start();
     }
 
     // ---- Every half second: show "Skip intro" during an intro, start the next-episode countdown near the end ----

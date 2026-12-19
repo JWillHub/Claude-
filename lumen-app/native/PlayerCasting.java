@@ -267,21 +267,30 @@ abstract class PlayerCasting extends PlayerPlayback {
         } catch (Exception ignored) {}
     }
 
+    // The sound a TV plays from the file as it is: the track the file marks as the main one, or else its first track.
+    // That's not always the one playing on the phone (the phone may have picked a stereo AAC track while the file's
+    // main track is Dolby or DTS, which most Chromecasts can't play: the picture shows with no sound).
     void waitForFormats(int n) {
         if (!casting) return;
         castVideo = ""; castAudio = "";
+        String firstAudio = "", mainAudio = "";
         try {
             for (androidx.media3.common.Tracks.Group g : exo.getCurrentTracks().getGroups()) {
                 for (int i = 0; i < g.length; i++) {
-                    if (!g.isTrackSelected(i)) continue;
-                    String m = g.getTrackFormat(i).sampleMimeType; if (m == null) continue;
-                    if (g.getType() == C.TRACK_TYPE_VIDEO && castVideo.isEmpty()) castVideo = m;
-                    if (g.getType() == C.TRACK_TYPE_AUDIO && castAudio.isEmpty()) castAudio = m;
+                    Format f = g.getTrackFormat(i);
+                    String m = f.sampleMimeType; if (m == null) continue;
+                    if (g.getType() == C.TRACK_TYPE_VIDEO && castVideo.isEmpty() && g.isTrackSelected(i)) castVideo = m;
+                    if (g.getType() == C.TRACK_TYPE_AUDIO) {
+                        if (firstAudio.isEmpty()) firstAudio = m;
+                        if (mainAudio.isEmpty() && (f.selectionFlags & C.SELECTION_FLAG_DEFAULT) != 0) mainAudio = m;
+                    }
                 }
             }
         } catch (Exception ignored) {}
+        castAudio = mainAudio.isEmpty() ? firstAudio : mainAudio;
         castLangInfo();
-        if (castVideo.isEmpty() && n < 6) { ui.postDelayed(() -> waitForFormats(n + 1), 500); return; }
+        // wait up to ~6 s for the phone to learn both the picture and the sound formats
+        if ((castVideo.isEmpty() || castAudio.isEmpty()) && n < 12) { ui.postDelayed(() -> waitForFormats(n + 1), 500); return; }
         bg.execute(() -> {
             final List<String[]> tries = castSources();
             ui.post(() -> { if (!casting || castPlayer == null) return; castTries.clear(); castTries.addAll(tries); castTry = 0; sendCast(); });
@@ -356,14 +365,15 @@ abstract class PlayerCasting extends PlayerPlayback {
             if (conv[1] != null) out.add(new String[]{ conv[1], MimeTypes.VIDEO_MP4, "Playing on your TV (converted by Real-Debrid)", "live" });
         }
         if (!mp4) out.add(new String[]{ curUrl, mimeFor(curUrl), "Playing on your TV", "file" });
-        // what Chromecasts play reliably: H.264 video with AAC (or MP3) sound
+        // what Chromecasts play reliably: H.264 video with AAC (or MP3) sound. Sound that isn't known yet counts as
+        // not playable, so the TV never gets a file whose sound it may not be able to play
         boolean known = !castVideo.isEmpty();
         boolean vOk = MimeTypes.VIDEO_H264.equals(castVideo);
-        boolean aOk = castAudio.isEmpty() || MimeTypes.AUDIO_AAC.equals(castAudio) || MimeTypes.AUDIO_MPEG.equals(castAudio);
+        boolean aOk = MimeTypes.AUDIO_AAC.equals(castAudio) || MimeTypes.AUDIO_MPEG.equals(castAudio);
         String[] order;
         if (!known) order = null;
         else if (vOk && aOk) order = mp4 ? new String[]{ "file", "hls-ts", "hls", "live" } : new String[]{ "hls-ts", "hls", "live", "file" };
-        else order = new String[]{ "live", "hls-ts", "hls", "file" };   // HEVC picture or Dolby/DTS sound: Real-Debrid's full conversion first
+        else order = new String[]{ "live", "hls-ts", "hls", "file" };   // HEVC picture or Dolby/DTS/unknown sound: Real-Debrid's full conversion first
         if (castNotFirst) order = new String[]{ "hls-ts", "hls", "live", "file" };   // another language than the first: the version where it can be picked
         if (order != null) {
             List<String[]> sorted = new ArrayList<>();
@@ -371,8 +381,11 @@ abstract class PlayerCasting extends PlayerPlayback {
             for (String[] t : out) if (!sorted.contains(t)) sorted.add(t);
             out = sorted;
         } else {
+            // formats not known: the way that worked last time goes first, but never the file as it is,
+            // since this file's sound may be one the TV can't play
             String pref = prefs.getString("castWay", "");
-            for (int i = 0; i < out.size(); i++) if (out.get(i)[3].equals(pref)) { out.add(0, out.remove(i)); break; }
+            if (!pref.equals("file")) for (int i = 0; i < out.size(); i++) if (out.get(i)[3].equals(pref)) { out.add(0, out.remove(i)); break; }
+            for (int i = 0; i < out.size() - 1; i++) if (out.get(i)[3].equals("file")) { out.add(out.remove(i)); break; }
         }
         return out;
     }

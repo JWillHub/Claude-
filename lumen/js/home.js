@@ -41,7 +41,7 @@ function drawHome(){
 $('#ctrack').addEventListener('click', e => {
   const c = e.target.closest('.ci'); if(!c) return;
   const i = +c.dataset.i;
-  if(i === carMid) openTitle(carList[i % carN].id); else $('#ctrack').scrollTo({ left:i * CAR_STEP, behavior:'smooth' });
+  if(i === carMid) openTitle(carList[i % carN].id); else $('#ctrack').scrollTo({ left:i * CAR_STEP, behavior:noAnim() ? 'auto' : 'smooth' });
 });
 holdIn($('#ctrack'), '.ci', c => titleActions(carList[+c.dataset.i % carN], c));
 // posters grow and brighten toward the middle, and fade out evenly on both sides

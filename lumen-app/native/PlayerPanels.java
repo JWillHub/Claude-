@@ -34,7 +34,7 @@ abstract class PlayerPanels extends PlayerControls {
         if ("set".equals(p)) { setView = "menu"; renderSet(); fade(setPanel, true); }
         if ("eps".equals(p)) {
             epSeason = curS; renderEps(); fade(epsPanel, true);
-            if (!remoteOn) { epsPanel.setTranslationY(dp(22)); epsPanel.animate().translationY(0f).setDuration(280).setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f)).start(); }
+            if (!remoteOn) { epsPanel.setTranslationY(dp(22)); epsPanel.animate().translationY(0f).setDuration(ms(280)).setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f)).start(); }
         }
         epsBtn.setBackground("eps".equals(p) ? activeBg() : null);
         gearBtn.setBackground("set".equals(p) ? activeBg() : null);
@@ -419,13 +419,13 @@ abstract class PlayerPanels extends PlayerControls {
             View row = epsPanel.getChildCount() > 1 ? epsPanel.getChildAt(1) : null;
             if (row != null) {
                 row.setAlpha(0f); row.setTranslationX(d);
-                row.animate().alpha(1f).translationX(0f).setDuration(260).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
+                row.animate().alpha(1f).translationX(0f).setDuration(ms(260)).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
             }
             seasonMoving = false;
         };
         if (old == null) { in.run(); return; }
         seasonMoving = true;
-        old.animate().alpha(0f).translationX(-d * 0.6f).setDuration(140).setInterpolator(new android.view.animation.AccelerateInterpolator()).withEndAction(in).start();
+        old.animate().alpha(0f).translationX(-d * 0.6f).setDuration(ms(140)).setInterpolator(new android.view.animation.AccelerateInterpolator()).withEndAction(in).start();
     }
     void prefetchStills() {
         if (queue == null) return;
@@ -462,7 +462,7 @@ abstract class PlayerPanels extends PlayerControls {
             ui.post(() -> {
                 if (got == null) return;
                 imgCache.put(url, got);
-                if (url.equals(into.getTag())) { into.setAlpha(0f); into.setImageBitmap(got); into.animate().alpha(1f).setDuration(200).start(); }
+                if (url.equals(into.getTag())) { into.setAlpha(0f); into.setImageBitmap(got); into.animate().alpha(1f).setDuration(ms(200)).start(); }
             });
         });
     }
@@ -476,7 +476,7 @@ abstract class PlayerPanels extends PlayerControls {
         float s = 0.56f, m = dp(26);
         if (!casting) {
             view.setPivotX(0); view.setPivotY(0);
-            view.animate().scaleX(s).scaleY(s).translationX(m).translationY(m).setDuration(450).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
+            view.animate().scaleX(s).scaleY(s).translationX(m).translationY(m).setDuration(ms(450)).setInterpolator(new android.view.animation.DecelerateInterpolator(2f)).start();
         }
         FrameLayout.LayoutParams cl = (FrameLayout.LayoutParams) credCap.getLayoutParams();
         cl.leftMargin = (int) m; cl.topMargin = (int) (m + root.getHeight() * s + dp(14));
@@ -500,7 +500,7 @@ abstract class PlayerPanels extends PlayerControls {
         if (!creditsOn) return;
         creditsOn = false;
         if (casting) castMsg("creditsEnd", null, null);
-        view.animate().scaleX(1f).scaleY(1f).translationX(0).translationY(0).setDuration(350).start();
+        view.animate().scaleX(1f).scaleY(1f).translationX(0).translationY(0).setDuration(ms(350)).start();
         catcher.setVisibility(View.GONE);
         fade(credCap, false); fade(upCard, false);
     }

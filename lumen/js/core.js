@@ -26,6 +26,10 @@ const store = {
 
 // appearance: the colour of the light, and the background
 const K_THEME = P + 'theme';
+// Settings > Appearance > No animations: no motion, fades or blur, for speed. Set straight away so the first screen is already still.
+const K_NOANIM = P + 'noanim';
+const noAnim = () => !!store.get(K_NOANIM, false);
+document.documentElement.classList.toggle('noanim', noAnim());
 // the Roku app was retired: forget the TV address it kept
 try{ localStorage.removeItem(P + 'roku'); }catch(e){}
 // accent: [name, on dark backgrounds, on the light background]
@@ -45,6 +49,7 @@ function applyTheme(){
   h.classList.toggle('tinted', B0[0] === 'Tinted');
   h.classList.toggle('mono', L[0] === 'Mono');
   h.classList.toggle('light', light);
+  h.classList.toggle('noanim', noAnim());
   h.style.setProperty('--lc', light ? L[2] : L[1]);
   h.style.setProperty('--bgc', B[1]); h.style.setProperty('--bgr', B[2]);
   h.style.setProperty('--text', light ? '#141418' : '#f2f2f2'); h.style.setProperty('--tr', light ? '20,20,24' : '242,242,242');
@@ -94,7 +99,7 @@ function callNative(plugin, method, opts){
 }
 const K_PL_AUTO = P + 'pl.autoplay', K_PL_SKIP = P + 'pl.autoskip', K_PL_MID = P + 'pl.midnight', K_PL_AUD = P + 'pl.audio', K_PL_TXT = P + 'pl.text', K_PL_SIZE = P + 'pl.subsize', K_PL_STYLE = P + 'pl.substyle';
 const playerPrefs = () => ({ autoSkip:!!store.get(K_PL_SKIP, false), audioLang:store.get(K_PL_AUD, ''),
-  textLang:store.get(K_PL_TXT, ''), subSize:store.get(K_PL_SIZE, 'm'), subStyle:store.get(K_PL_STYLE, 'shadow') });
+  textLang:store.get(K_PL_TXT, ''), subSize:store.get(K_PL_SIZE, 'm'), subStyle:store.get(K_PL_STYLE, 'shadow'), noAnim:noAnim() });
 const APP_BUILD = parseInt('__BUILDNUM__', 10) || 0;
 const REL = 'https://github.com/JWillHub/Claude-/releases/download/lumen-latest/';
 let latestBuild = 0;

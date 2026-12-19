@@ -323,7 +323,7 @@ const E = cast.framework.events.EventType;
 pm.setMessageInterceptor(cast.framework.messages.MessageType.LOAD, req => {
   const md = (req.media && req.media.metadata) || {};
   meta = { title:md.title || '', subtitle:md.subtitle || '' };
-  loaded = true; started = false; playingSince = 0; audioChecked = false; clearTimeout(audioT); seekUntil = 0; endCredits(); browsing = null; focus = -1; clearTimeout(readyT); show('ready', false);
+  loaded = true; started = false; playingSince = 0; audioChecked = false; audioWaits = 0; clearTimeout(audioT); seekUntil = 0; endCredits(); browsing = null; focus = -1; clearTimeout(readyT); show('ready', false);
   show('pillL', false); $('subT').textContent = ''; $('subImg').innerHTML = '';
   if (!info.show) setInfo(info);
   show('ready', false); show('loading', true);
@@ -339,9 +339,11 @@ pm.addEventListener(E.PLAYING, () => {
 pm.addEventListener(E.PAUSE, () => paint());
 pm.addEventListener(E.PLAYER_LOAD_COMPLETE, () => { applyAudio(false); setTimeout(() => applyAudio(false), 1500); });
 // sound check: a few seconds into playing, is any sound actually being decoded? if not, the phone tries another way
-let audioT = 0, audioChecked = false;
+let audioT = 0, audioChecked = false, audioWaits = 0;
 function checkAudio(){
   const v = $('v');
+  // paused, or not far enough in yet: look again shortly rather than skipping the check for this video
+  if ((v.paused || v.currentTime <= 2) && audioWaits < 6) { audioWaits++; clearTimeout(audioT); audioT = setTimeout(checkAudio, 4000); return; }
   try {
     const vol = ctx.getSystemVolume && ctx.getSystemVolume();
     if (vol && (vol.muted || vol.level === 0)) { toast('Cast volume is off \u00b7 turn it up with your phone\u2019s volume buttons'); return; }

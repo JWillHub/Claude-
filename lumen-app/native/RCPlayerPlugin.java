@@ -54,8 +54,11 @@ public class RCPlayerPlugin extends Plugin {
         intent.putExtra("light", call.getString("light", ""));   // Lumen's light colour for the player's controls
         intent.putExtra("castArt", call.getString("castArt", ""));
         intent.putExtra("castSub", call.getString("castSub", ""));
+        Boolean noAnim = call.getBoolean("noAnim", false);
+        boolean still = noAnim != null && noAnim;
+        intent.putExtra("noAnim", still);
         startActivityForResult(call, intent, "playerClosed");
-        try { getActivity().overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); } catch (Exception ignored) {}
+        try { if (still) getActivity().overridePendingTransition(0, 0); else getActivity().overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out); } catch (Exception ignored) {}
     }
 
     // The last spot the player wrote down (see PlayerActivity.saveSpot), for when a result never came back

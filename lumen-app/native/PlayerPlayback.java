@@ -163,15 +163,13 @@ abstract class PlayerPlayback extends PlayerGestures {
         exo.setPlayWhenReady(!casting);
         loadingNext = false;
         fetchSegments();
-        // casting: the phone loads the new episode quietly to learn its formats, then sends it to the TV
+        // casting: the phone loads the new episode quietly to learn its formats, then sends it to the TV.
+        // Each episode is checked on its own: the next one can be a different release with different sound
+        // (AAC on one, Dolby or DTS on the next), and sending it the way the last one went left the TV silent.
         if (casting) {
             castFrom = castGood = st; tvPill = ""; noAudioTries = 0;
-            castLangInfo();
-            if (!castVideo.isEmpty()) bg.execute(() -> {   // same show, same kind of file: the way that worked goes first
-                final List<String[]> tries = castSources();
-                ui.post(() -> { if (!casting || castPlayer == null) return; castTries.clear(); castTries.addAll(tries); castTry = 0; sendCast(); });
-            });
-            else waitForFormats(0);
+            castVideo = ""; castAudio = "";
+            waitForFormats(0);
         }
     }
 

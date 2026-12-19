@@ -638,3 +638,17 @@ body.covered .lring i,body.playing .lring i,body.playing .orb{animation-play-sta
 }
 #mvout{display:block;width:100%;height:84px;margin-top:12px;border-radius:14px;padding:10px 12px;background:rgba(0,0,0,.35);color:var(--text);border:0;box-shadow:inset 0 0 0 1px rgba(var(--lc),.16);font:11px/1.4 ui-monospace,monospace;resize:none;word-break:break-all}
 #mvout[hidden]{display:none}
+
+/* ================= Settings > Appearance > No animations ================= */
+/* nothing moves, fades or blurs: screens and sheets switch at once, the drifting light and glows are gone,
+   and panels that relied on blur get a solid backing so they stay readable. Loading spinners still turn. */
+html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.noanim *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.noanim .orb,html.noanim .halo,html.noanim .cglow,html.noanim .tglow{display:none!important}
+html.noanim .orb,html.noanim .lring i,html.noanim .glass{will-change:auto!important}
+html.noanim #veil i,html.noanim .mark{filter:none!important}
+html.noanim .dock{background:rgba(var(--bgr),.96)}
+html.noanim #epx{background:rgba(0,0,0,.86)}
+html.noanim .tp2 .bk{background:rgba(var(--bgr),.8)}
+html.noanim .ibtn.spin .ico,html.noanim .ptr.busy .ico{animation:spin 1s linear infinite!important}
+html.noanim .pmsg .dots{animation:spin 1s linear infinite!important}
