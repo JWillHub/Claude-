@@ -1487,7 +1487,7 @@ updCount();
 
 (function(){const c=document.querySelector(".composer");const set=()=>{document.documentElement.style.setProperty("--cmp",c.offsetHeight+"px");};set();
   try{new ResizeObserver(()=>{const atEnd=window.innerHeight+window.scrollY>=document.body.scrollHeight-40;set();if(atEnd)scrollEnd();}).observe(c);}catch(e){window.addEventListener("resize",set);}
-  if(window.visualViewport)visualViewport.addEventListener("resize",()=>{set();scrollEnd();});})();
+  if(window.visualViewport){let vh=visualViewport.height;visualViewport.addEventListener("resize",()=>{const h=visualViewport.height,kb=vh-h>120&&document.activeElement===$("ci");vh=h;set();if(kb)scrollEnd();});}})();
 thread.appendChild(el(`<div class="day">Today</div>`));
 start(true);
 openLib("tools",null);
