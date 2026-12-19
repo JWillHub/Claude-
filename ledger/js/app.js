@@ -608,12 +608,13 @@ function drawSettings() {
       + '<div class="note">These show when you tap Length on a slot. Swipe a row left to remove it.</div>';
   } else if (sPage === 'sync') {
     const on = S.sync.on;
-    body = '<div class="card" style="margin-top:16px"><div class="rowi"><div class="grow"><div class="rt">Sync with Outlook</div><div class="rs">Outlook events show here, and slots you add here go to Outlook</div></div><button class="toggle" id="syncToggle" role="switch" aria-label="Sync with Outlook" aria-checked="' + (on ? 'true' : 'false') + '"><span class="knob"></span></button></div></div>';
+    const lostNote = (S.sync.lost && S.sync.lost.length) ? '<div class="note warn">A bug in the last version of Ledger removed these slots: ' + S.sync.lost.map(esc).join(', ') + '. It also put broken entries in your calendar, which are now deleted. You can add the slots again.<div style="margin-top:10px"><button class="addbtn" id="lostOk">Got it</button></div></div>' : '';
+    body = lostNote + '<div class="card" style="margin-top:16px"><div class="rowi"><div class="grow"><div class="rt">Sync with Outlook</div><div class="rs">Outlook events show here, and slots you add here go to Outlook</div></div><button class="toggle" id="syncToggle" role="switch" aria-label="Sync with Outlook" aria-checked="' + (on ? 'true' : 'false') + '"><span class="knob"></span></button></div></div>';
     if (on) {
       if (calList == null) { body += '<div class="note">Looking for your calendars</div>'; loadCalendars().then(() => { if (sPage === 'sync') drawSettings(); }); }
       else if (!calList.length) body += '<div class="note warn">No calendars found. In the Outlook app, open Settings, tap your account, and turn on Sync calendars. Then come back here.</div>';
       else {
-        body += '<h3>CALENDAR</h3><div class="card">' + calList.map((c) => '<button class="navrow calrow" data-calpick="' + c.id + '"><span class="cdot" style="background:' + esc(c.color) + '"></span><span class="grow"><span class="rt">' + esc(c.name) + '</span><span class="rs">' + esc(c.account || '') + (c.writable ? '' : ' · Ledger can only show its events') + '</span></span><span class="chk">' + (c.id === S.sync.cal ? '&#10003;' : '') + '</span></button>').join('') + '</div>';
+        body += '<h3>CALENDAR</h3><div class="card">' + calList.map((c) => '<button class="navrow calrow" data-calpick="' + c.id + '"><span class="cdot" style="background:' + esc(c.color) + '"></span><span class="grow"><span class="rt">' + esc(c.name) + '</span><span class="rs">' + esc(c.account || '') + (c.count != null ? ' · ' + c.count + (c.count === 1 ? ' event' : ' events') + ' in the next 7 days' : '') + (c.writable ? '' : ' · Ledger can only show its events') + '</span></span><span class="chk">' + (c.id === S.sync.cal ? '&#10003;' : '') + '</span></button>').join('') + '</div>';
         body += '<div class="card" style="margin-top:16px"><div class="rowi"><div class="grow"><div class="rt">Sync now</div><div class="rs">' + syncLine() + '</div></div><button class="addbtn" id="syncNow">Sync</button></div></div>';
       }
     }
@@ -642,6 +643,7 @@ $('settings').addEventListener('click', (e) => {
     if (c.id !== S.sync.cal) { if (S.sync.cal != null) resetSync(); S.sync.cal = c.id; S.sync.calName = c.name; S.sync.ro = !c.writable; save(); render(); }
     drawSettings(); schedSync(0); return;
   }
+  if (b.id === 'lostOk') { S.sync.lost = []; store(); drawSettings(); return; }
   if (b.id === 'syncNow') { calList = null; schedSync(0); toast('Syncing with Outlook'); drawSettings(); return; }
   if (b.id === 'bCopy') {
     const txt = JSON.stringify({ app: 'ledger', v: 1, at: new Date().toISOString(), data: S });
@@ -751,13 +753,16 @@ async function runSync() {
   try {
     const g = await P.check();
     if (!g.granted) throw new Error('Ledger no longer has calendar access');
+    if (!S.sync.v2) await repairSync(P);
     changed = (await syncRepeats(P)) || changed;
     const today = keyOf(new Date()), keys = new Set([keyOf(cur)]);
+    for (let i = 0; i < 7; i++) keys.add(keyOf(addDays(cur, i)));
     Object.keys(S.days).forEach((k) => { if (k >= today && S.days[k].items.length) keys.add(k); });
     for (const k of keys) changed = (await syncDay(P, k)) || changed;
     S.sync.last = Date.now(); S.sync.err = '';
   } catch (e) { S.sync.err = String((e && e.message) || e); }
   store(); syncing = false;
+  if (S.sync.fixed) { S.sync.fixed = false; store(); changed = true; toast(S.sync.lost && S.sync.lost.length ? 'Outlook sync fixed. Some slots need adding again, see Settings' : 'Outlook sync fixed'); }
   if (changed && !uiBusy()) { const sc = $('day').scrollTop; render(); $('day').scrollTop = sc; }
   if (!$('settings').hidden && sPage === 'sync') drawSettings();
   if (syncAgain) { syncAgain = false; schedSync(300); }
@@ -800,7 +805,9 @@ async function syncRepeats(P) {
 }
 
 async function syncDay(P, k) {
-  const res = await P.day({ cal: S.sync.cal, from: msOf(k, 0), to: msOf(k, 1440) });
+  const from = msOf(k, 0), to = msOf(k, 1440);
+  const res = await P.day({ cal: S.sync.cal, from, to });
+  if (res.from !== from || res.to !== to) throw new Error('The phone calendar did not read the day Ledger asked for');
   const bySeries = {}; Object.keys(S.sync.rs).forEach((id) => { bySeries[S.sync.rs[id].ev] = S.repeats.find((r) => r.id === id); });
   const evs = new Map(), seen = new Set();
   let changed = false;
@@ -878,6 +885,26 @@ function resetSync() {
   });
   S.sync.known = {}; S.sync.sy = {}; S.sync.rs = {}; S.sync.gone = {}; S.sync.found = null; S.sync.last = 0; S.sync.err = '';
 }
+// The first sync build sent times the phone could not read: its events were saved at the start of 1970, and Ledger then
+// took them for deleted and removed those slots. This runs once: it deletes those events, puts weekly slots' days back,
+// notes the names of the slots that were removed, and starts the sync over.
+async function repairSync(P) {
+  const had = Object.keys(S.sync.sy).length || Object.keys(S.sync.rs).length || Object.keys(S.sync.known).length;
+  if (had && S.sync.cal != null) {
+    const res = await P.cleanup({ cal: S.sync.cal });
+    const live = new Set(); Object.values(S.days).forEach((d) => d.items.forEach((x) => live.add(sendTitle(x))));
+    const lost = (res.titles || []).filter((t) => !t.weekly && t.title && !live.has(t.title)).map((t) => t.title);
+    S.sync.lost = Array.from(new Set((S.sync.lost || []).concat(lost)));
+    S.repeats.forEach((r) => { const st = S.sync.rs[r.id]; if (st && r.skip) r.skip = r.skip.filter((k) => !(st.skip.includes(k) && k >= '2026-12-18')); });
+    resetSync();
+    const list = await loadCalendars(), best = bestCal(list);
+    if (best && best.id !== S.sync.cal) { S.sync.cal = best.id; S.sync.calName = best.name; S.sync.ro = !best.writable; }
+    S.sync.fixed = true;
+  }
+  S.sync.v2 = true; store();
+}
+const bestCal = (list) => list.find((c) => isOutlookCal(c) && c.writable && (c.primary || (c.owner && c.owner === c.account)))
+  || list.find((c) => isOutlookCal(c) && c.writable) || list.find(isOutlookCal) || null;
 const isOutlookCal = (c) => /outlook|microsoft|exchange|office/i.test((c.type || '') + ' ' + (c.account || ''));
 function syncLine() {
   if (S.sync.err) return 'Could not sync: ' + esc(S.sync.err);
@@ -887,8 +914,11 @@ function syncLine() {
 }
 async function loadCalendars() {
   const P = CALP(); if (!P) return [];
-  try { const r = await P.calendars(); calList = (r.calendars || []).slice().sort((a, b) => (isOutlookCal(b) - isOutlookCal(a)) || (!!b.writable - !!a.writable)); }
-  catch (e) { calList = []; }
+  try {
+    const r = await P.calendars(); const list = r.calendars || [];
+    try { const t0 = msOf(keyOf(new Date()), 0), n = await P.counts({ from: t0, to: t0 + 7 * 864e5 }); list.forEach((c) => { c.count = n[String(c.id)] || 0; }); } catch (e) {}
+    calList = list.slice().sort((a, b) => (isOutlookCal(b) - isOutlookCal(a)) || ((b.count || 0) - (a.count || 0)) || (!!b.writable - !!a.writable));
+  } catch (e) { calList = []; }
   return calList;
 }
 async function turnSyncOn() {
@@ -898,7 +928,7 @@ async function turnSyncOn() {
   S.sync.on = true;
   const list = await loadCalendars();
   if (S.sync.cal == null || !list.some((c) => c.id === S.sync.cal)) {
-    const pick = list.find((c) => isOutlookCal(c) && c.writable) || list.find(isOutlookCal);
+    const pick = bestCal(list);
     if (pick) { if (S.sync.cal != null) resetSync(); S.sync.cal = pick.id; S.sync.calName = pick.name; S.sync.ro = !pick.writable; }
   }
   save(); drawSettings(); schedSync(0);
