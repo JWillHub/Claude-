@@ -481,16 +481,8 @@ html.thx,html.thx *,html.thx *::before,html.thx *::after{transition:background-c
 .lrow .fav.on{color:var(--accent)}
 .lrow .lchev{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .lmore{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;font:700 14px var(--f-body);color:var(--accent);cursor:pointer}
-/* clean and flat chat */
-body{background-image:none}
-.top{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent}
-.top .av{display:none}
-.thread{gap:16px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.msg.bot .bub{background:none;box-shadow:none;border-radius:0;padding:0;font-size:16.5px;line-height:1.5;color:color-mix(in srgb,var(--ink) 86%,var(--muted))}
-.msg.bot .bub b{color:var(--ink)}
-.msg.bot .bub.typing{padding:6px 0}
-.me .bub{background:color-mix(in srgb,var(--ink) 11%,var(--bg));color:var(--ink);border-radius:18px;padding:9px 16px;font-weight:600}
-.chips{grid-template-columns:minmax(0,1fr)!important;gap:0;width:min(440px,calc(100vw - 40px))}
+/* chat options as a list */
+.chips{grid-template-columns:minmax(0,1fr)!important;gap:0}
 .chips .chip,.chips.multi .chip{display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;min-height:50px;padding:12px 16px;border:1px solid var(--line);border-top-width:0;border-radius:0;background:var(--surface);color:var(--ink);font-size:15.5px;font-weight:600}
 .chips .chip:first-child{border-top-width:1px;border-radius:18px 18px 0 0}
 .chips .chip:last-child,.chips .chip:has(+ .go){border-radius:0 0 18px 18px}
