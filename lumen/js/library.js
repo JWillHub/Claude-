@@ -54,55 +54,55 @@ function widgetPush(){
   callNative('RCWidget', 'update', { items, accent }).catch(() => {});
 }
 const wantArt = new Set();
+// Watching, "cinema" layout: the show in focus fills the top of the screen with its backdrop, title and Resume;
+// everything else in progress sits in a sideways row below. Tapping a card brings it up top; its play button resumes it.
+let watchFocus = null;
 function drawWatch(){
-  const b = $('#watchbody');
+  const b = $('#watchbody'), sheet = $('#watch');
   const tFor = titleOfTor;
-  // one row per show: only the most recently played episode
+  // one entry per show: only the most recently played episode
   const showOf = (k, p) => { const t = tFor(p.tid); return t ? 't:' + t.id : 'f:' + k; };
   const seenShow = new Set(), inProg = [];
   Object.entries(prog).sort((a, c) => c[1].at - a[1].at).forEach(([k, p]) => { const g = showOf(k, p); if(!seenShow.has(g)){ seenShow.add(g); inProg.push([k, p, g]); } });
-  // a title's wide backdrop (from its saved details), else its poster; fetch the details once if they aren't saved yet
-  const wArt = (t, p) => {
+  // a title's saved details; fetch them once if they aren't saved yet, then draw again
+  const det = t => {
     const d = t && store.get(P + 'd.' + t.id, null);
-    if(d && d.backdrop) return IMG + 'w780' + d.backdrop;
-    if(t && !wantArt.has(t.id)){ wantArt.add(t.id); details(t).then(x => { if(x && x.backdrop && isOpen('watch')) drawWatch(); }).catch(() => {}); }
-    const img = p.poster || (t && t.poster); return img ? poster(img, 'w342') : '';
+    if(t && !(d && d.backdrop) && !wantArt.has(t.id)){ wantArt.add(t.id); details(t).then(x => { if(x && x.backdrop && isOpen('watch')) drawWatch(); }).catch(() => {}); }
+    return d;
   };
+  const wArt = (t, p, size) => { const d = det(t); if(d && d.backdrop) return IMG + size + d.backdrop; const img = p.poster || (t && t.poster); return img ? poster(img, 'w780') : ''; };
   const pct = p => p.d > 0 ? Math.min(100, p.t / p.d * 100).toFixed(1) : '0';
   const lf = p => p.t ? left(p) : 'Up next';   // a finished episode's next one, not started yet
   const bg = u => u ? ` style="background-image:url('${u}')"` : '';
+  const name = (t, p) => t ? t.title : p.name || p.title || '';
+  sheet.classList.toggle('cine', inProg.length > 0);
   if(!inProg.length){ b.innerHTML = '<div class="empty">Nothing in progress. Anything you start playing shows up here.</div>'; return; }
-  const [[k0, p0, g0], ...rest] = inProg, t0 = tFor(p0.tid);
-  b.innerHTML = `<div class="sw" data-g="${esc(g0)}"><div class="swx">Remove</div><button class="wr wh press" data-k="${esc(k0)}"${bg(wArt(t0, p0))}><span class="k">Pick up where you left off</span><span class="pp">${PLAY}</span><span class="tx"><b>${esc(t0 ? t0.title : p0.name || p0.title)}</b><span class="s">${esc(p0.label || (t0 && t0.year ? String(t0.year) : 'Movie'))}</span><span class="row"><span class="wbar"><i style="width:${pct(p0)}%"></i></span><em>${esc(lf(p0))}</em></span></span></button></div>`
-    + (rest.length ? `<div class="wsh">Also watching</div><div class="wg">${rest.map(([k, p], i) => { const t = tFor(p.tid);
-        return `<button class="wc press" data-k="${esc(k)}" style="animation-delay:${Math.min(i, 10) * 30}ms"><div class="im"${bg(wArt(t, p))}><div class="wbar"><i style="width:${pct(p)}%"></i></div></div><b>${esc(t ? t.title : p.name || p.title)}</b><span>${esc([(p.label || '').split(' · ')[0], lf(p)].filter(Boolean).join(' · '))}</span></button>`; }).join('')}</div>` : '');
-  $$('.wc', b).forEach(c => { c.onclick = () => resume(c.dataset.k); const t = tFor(prog[c.dataset.k].tid); if(t) holdable(c, () => titleActions(t, $('.im', c))); });
-  if(t0) holdable($('.wh', b), () => titleActions(t0, $('.wh', b)));
-  $$('.sw', b).forEach(sw => {
-    const r = $('.wr', sw); let x0 = null, y0 = 0, dx = 0, on = false;
-    r.onclick = e => { if(sw.dataset.moved){ delete sw.dataset.moved; e.preventDefault(); return; } resume(r.dataset.k); };
-    r.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; on = false; r.style.transition = 'none'; }, { passive:true });
-    r.addEventListener('touchmove', e => {
-      if(x0 == null) return;
-      const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
-      if(!on){ if(Math.abs(mx) < 10 && Math.abs(my) < 10) return; if(Math.abs(my) > Math.abs(mx) || mx > 0){ x0 = null; return; } on = true; }
-      dx = Math.min(0, mx); r.style.transform = `translateX(${dx}px)`; sw.style.setProperty('--sx', Math.min(1, -dx / (sw.offsetWidth * .35)));
-    }, { passive:true });
-    const end = () => {
-      if(x0 == null && !on) return; x0 = null;
-      if(!on) return; sw.dataset.moved = 1; on = false;
-      r.style.transition = 'transform .35s cubic-bezier(.3,1.3,.5,1)';
-      if(-dx > sw.offsetWidth * .35){
-        // gone: drop every in-progress entry for this show
-        r.style.transition = 'transform .25s ease-in'; r.style.transform = 'translateX(-110%)';
-        Object.keys(prog).forEach(k => { if(showOf(k, prog[k]) === sw.dataset.g) delete prog[k]; }); saveProg();
-        sw.style.height = sw.offsetHeight + 'px';
-        setTimeout(() => { sw.classList.add('gone'); sw.style.height = '0px'; }, 200);
-        setTimeout(() => { sw.remove(); if(!$('.sw', b)) drawWatch(); if(typeof drawHome === 'function') try{ drawHome(); }catch(e){} }, 520);
-      } else { r.style.transform = ''; sw.style.setProperty('--sx', 0); }
-      setTimeout(() => delete sw.dataset.moved, 400);
-    };
-    r.addEventListener('touchend', end); r.addEventListener('touchcancel', end);
+  if(!inProg.some(x => x[2] === watchFocus)) watchFocus = inProg[0][2];
+  const [k0, p0] = inProg.find(x => x[2] === watchFocus), t0 = tFor(p0.tid), d0 = det(t0);
+  const rest = inProg.filter(x => x[2] !== watchFocus);
+  const tv = t0 ? t0.tv : !!p0.label;
+  const sn = (p0.label || '').match(/^S(\d+)/);
+  const kick = tv ? (sn ? 'Continue season ' + sn[1] : 'Continue watching') : 'Continue the film';
+  const sub = p0.label || (t0 && t0.year ? String(t0.year) : '');
+  b.innerHTML = `<section class="wcin" data-g="${esc(watchFocus)}"><div class="wcbg"${bg(wArt(t0, p0, 'w1280'))}></div>
+    <div class="wctop"><h2>Watching</h2><small>${inProg.length} in progress</small></div>
+    <div class="wctx">
+      <span class="k">${esc(kick)}</span>
+      ${d0 && d0.logo ? `<img class="lg" src="${IMG}w500${d0.logo}" alt="${esc(name(t0, p0))}">` : `<b>${esc(name(t0, p0))}</b>`}
+      ${sub ? `<span class="s">${esc(sub)}</span>` : ''}
+      ${p0.t ? `<span class="row"><span class="wbar"><i style="width:${pct(p0)}%"></i></span><em>${esc(lf(p0))}</em></span>` : '<span class="row"><em>New episode, not started</em></span>'}
+      <span class="btns"><button class="go press">${PLAY}${p0.t ? 'Resume' : 'Play'}</button>${t0 && t0.tv ? '<button class="gl press" data-a="eps">Episodes</button>' : ''}${t0 ? '<button class="gl rd press" data-a="more" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>' : ''}</span>
+    </div></section>`
+    + (rest.length ? `<div class="wsh">Also watching</div><div class="wrail">${rest.map(([k, p, g], i) => { const t = tFor(p.tid);
+        return `<div class="wc" data-g="${esc(g)}" style="animation-delay:${Math.min(i, 10) * 30}ms"><button class="wo press" aria-label="Show ${esc(name(t, p))}"><div class="im"${bg(wArt(t, p, 'w780'))}>${p.t ? '' : '<span class="nw">NEW</span>'}<div class="wbar"><i style="width:${pct(p)}%"></i></div></div><b>${esc(name(t, p))}</b><span>${esc([(p.label || '').split(' · ')[0], lf(p)].filter(Boolean).join(' · '))}</span></button><button class="wp" aria-label="${p.t ? 'Resume' : 'Play'} ${esc(name(t, p))}">${PLAY}</button></div>`; }).join('')}</div>` : '');
+  $('.go', b).onclick = () => resume(k0);
+  const eps = $('[data-a="eps"]', b); if(eps) eps.onclick = () => openTitle(t0.id);
+  const more = $('[data-a="more"]', b); if(more) more.onclick = () => titleActions(t0, $('.wcin', b));
+  $$('.wc', b).forEach(c => {
+    const g = c.dataset.g, [k, p] = inProg.find(x => x[2] === g), t = tFor(p.tid), o = $('.wo', c);
+    o.onclick = () => { watchFocus = g; drawWatch(); b.scrollTo({ top:0, behavior:'smooth' }); };
+    $('.wp', c).onclick = () => resume(k);
+    if(t) holdable(o, () => titleActions(t, $('.im', c)));
   });
 }
 

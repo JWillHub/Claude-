@@ -356,6 +356,39 @@ body.playing #player{display:block}
 .wc .im .wbar{position:absolute;left:8px;right:8px;bottom:7px;background:rgba(255,255,255,.22)}
 .wc b{display:block;font-weight:400;font-size:12.5px;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wc span{display:block;font-size:10.5px;color:var(--muted);font-weight:300;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ---------- Watching, cinema layout: the show in focus fills the top, the rest in a sideways row ---------- */
+#watch.cine>.shead{display:none}
+#watch.cine #watchbody{padding-top:0}
+.wcin{position:relative;margin:0 -20px;height:max(430px,min(58vh,560px));display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.wcbg{position:absolute;inset:0;background:#0b0b0d center 25%/cover no-repeat;animation:wfade .5s ease both}
+@keyframes wfade{from{opacity:0}}
+.wcin::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 26%,rgba(0,0,0,.5) 58%,var(--bgc))}
+.wctop,.wctx{position:relative;z-index:1}
+.wctop{display:flex;align-items:baseline;gap:12px;padding:calc(var(--st) + 16px) 20px 0;transition:padding-top .4s var(--ease)}
+.wctop h2{margin:0;flex:1;font-weight:300;font-size:26px;letter-spacing:.02em;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.wctop small{font-size:12px;color:rgba(255,255,255,.78);font-weight:300;letter-spacing:.04em}
+body.isl-on .wctop{padding-top:calc(var(--st) + 68px)}
+.wctx{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0 22px 4px;width:100%;max-width:640px}
+.wctx .k{font-size:11px;letter-spacing:.06em;color:rgba(255,255,255,.78)}
+.wctx b{font-weight:200;font-size:clamp(34px,11vw,54px);line-height:1.04;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wctx .lg{display:block;max-width:min(78%,420px);max-height:110px;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 4px 18px rgba(0,0,0,.65));margin:4px 0}
+.wctx .s{font-size:13px;font-weight:300;color:rgba(242,242,242,.82)}
+.wctx .row{display:flex;align-items:center;gap:10px;width:100%;margin-top:4px}
+.wctx .row em{font-style:normal;font-size:11.5px;color:rgba(242,242,242,.82);white-space:nowrap}
+.wctx .wbar{height:3px;background:rgba(255,255,255,.22)}
+.wctx .btns{display:flex;gap:10px;width:100%;margin-top:12px}
+.wctx .go{flex:1;height:50px;border-radius:999px;background:#f2f2f2;color:#000;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:500}
+.wctx .go svg{width:14px;height:14px;fill:#000}
+.wctx .gl{height:50px;padding:0 20px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);font-size:13px;color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.wctx .gl.rd{width:50px;padding:0;display:grid;place-items:center}
+.wctx .gl svg{width:18px;height:18px;fill:#fff}
+.wrail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.wrail::-webkit-scrollbar{display:none}
+.wrail .wc{position:relative;flex:none;width:min(62vw,250px);scroll-snap-align:start}
+.wrail .wo{display:block;width:100%;text-align:left}
+.wrail .wp{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+.wrail .wp svg{width:12px;height:12px;fill:#fff}
+.wrail .nw{position:absolute;left:8px;top:8px;padding:3px 7px;border-radius:6px;background:#f2f2f2;color:#000;font-size:9px;font-weight:600;letter-spacing:.06em}
 /* search bar: a soft light that travels clockwise around the outline */
 .sbar.glass{box-shadow:0 0 16px rgba(var(--lc),.08),inset 0 0 14px rgba(var(--lc),.03)}
 .sbar.glass::before{padding:1.2px;background:conic-gradient(from var(--a),rgba(var(--lc),.24) 0deg,rgba(var(--lc),.24) 190deg,rgba(var(--lc),.7) 275deg,rgb(var(--lc)) 312deg,rgba(var(--lc),.24) 356deg);animation:orbit 10s linear infinite}
@@ -612,8 +645,11 @@ body.covered .lring i,body.playing .lring i,body.playing .orb{animation-play-sta
   .sbody{padding-left:28px;padding-right:28px}
   /* lists and forms read better at a comfortable width than stretched edge to edge */
   #setbody,#subbody{max-width:720px;margin:0 auto;width:100%}
-  #watchbody .sw{width:100%}
-  .wh{height:min(360px,48vw)}
+  .wcin{margin:0 -28px;height:min(62vh,660px)}
+  .wctop{padding-left:28px;padding-right:28px}
+  .wctx{padding:0 30px 6px}
+  .wrail{margin:0 -28px;padding:0 28px 6px;scroll-padding:0 28px}
+  .wrail .wc{width:290px}
   .wg{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
   .tp2 .thead~*{max-width:920px;margin-left:auto;margin-right:auto}
   .tname{font-size:44px}
@@ -628,13 +664,10 @@ body.covered .lring i,body.playing .lring i,body.playing .orb{animation-play-sta
 @media (min-width:900px) and (orientation:landscape){
   .tp2{--hero:min(56.25vw,86vh)}
   .tart{background-position:center 20%}
-  /* Watching: the main card on the left, everything else beside it, so nothing runs under the dock or leaves half the screen empty */
-  #watchbody{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px;align-content:start}
-  #watchbody>.sw{grid-column:1;grid-row:1 / span 2;align-self:start}
-  #watchbody>.wsh{grid-column:2;grid-row:1;margin:2px 4px 12px}
-  #watchbody>.wg{grid-column:2;grid-row:2;grid-template-columns:1fr 1fr;gap:16px 12px;align-content:start}
-  #watchbody>.empty{grid-column:1 / -1}
-  .wh{height:auto;aspect-ratio:16/9;max-height:62vh}
+  /* Watching: a wide, shorter backdrop so the row of other shows still sits above the tab bar */
+  .wcin{height:max(360px,min(54vh,560px))}
+  .wcbg{background-position:center 20%}
+  .wrail .wc{width:270px}
 }
 #mvout{display:block;width:100%;height:84px;margin-top:12px;border-radius:14px;padding:10px 12px;background:rgba(0,0,0,.35);color:var(--text);border:0;box-shadow:inset 0 0 0 1px rgba(var(--lc),.16);font:11px/1.4 ui-monospace,monospace;resize:none;word-break:break-all}
 #mvout[hidden]{display:none}
