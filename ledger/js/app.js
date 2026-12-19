@@ -787,9 +787,10 @@ const takeTitle = (it, t) => (t === typeOf(it.type).name ? '' : t);
 const DAYCODE = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 function utcStamp(ms) { const d = new Date(ms); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; }
 const ruleOf = (r) => 'FREQ=WEEKLY;BYDAY=' + DAYCODE[r.dow] + (r.until ? ';UNTIL=' + utcStamp(msOf(r.until, 0) - 1000) : '');
-// orange marks the time now and the picked hour, so a slot type never gets it on its own
-function freeColor() { const used = S.settings.types.map((x) => x.color.toUpperCase()); return PALETTE.find((p) => p !== '#FB923C' && !used.includes(p.toUpperCase())) || '#F472B6'; }
-if (!S.sync.recolored) { const t = S.settings.types.find((x) => x.id === 'outlook'); if (t && t.color.toUpperCase() === '#FB923C') t.color = freeColor(); S.sync.recolored = true; }
+// orange marks the time now and the picked hour, so Outlook events get a cool color that can't be mistaken for it
+const COOL = ['#4ADE80', '#60A5FA', '#2DD4BF', '#A78BFA', '#F472B6', '#9CA3AF'];
+function freeColor() { const used = S.settings.types.map((x) => x.color.toUpperCase()); return COOL.find((p) => !used.includes(p)) || '#4ADE80'; }
+if (S.sync.recolored !== 2) { const t = S.settings.types.find((x) => x.id === 'outlook'); if (t && ['#FB923C', '#F87171', '#FACC15', '#C08457'].includes(t.color.toUpperCase())) t.color = freeColor(); S.sync.recolored = 2; }
 function outlookType() {
   let t = S.settings.types.find((x) => x.id === 'outlook');
   if (!t) { t = { id: 'outlook', name: 'Outlook', color: freeColor() }; S.settings.types.push(t); }
