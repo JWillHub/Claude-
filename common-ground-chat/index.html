@@ -505,7 +505,9 @@ body{background-image:none}
 .chips.multi .chip.crisis b{color:var(--warn)}
 .chips .chip.go,.chips.multi .chip.go{justify-content:center;min-height:50px;margin-top:12px;border:0;border-radius:25px;background:var(--me);color:#fff;font-weight:700;font-size:16px}
 /* search bars removed */
-input[type="search"],.srch{display:none!important}
+.thm{display:none!important}
+.drawer .srch{margin:0 0 6px}
+.lres{padding:0 2px 6px;font:800 12.5px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 
 /* tap card to expand note */
 .nc.tapx{cursor:pointer;transition:transform .12s ease}
@@ -1436,12 +1438,16 @@ function drawLib(anim){
     const gcol=t=>SRCC[t.src]||CATCOL[t.cat];
     const card=(t,i,compact)=>`<button class="tc${compact?" mini":(i%5===0?" solid big":i%5===3?" solid":"")}" data-open="${t.id}" style="--c:${gcol(t)};--i:${i}"><span class="tk"><span>${CL(t.cat)}</span>${favBtn(t.id,t.name)}</span><h3>${esc(t.name)}</h3>${!compact&&(i%5===0||i%2)?`<p>${esc(t.sum)}</p>`:""}${dots(t.ev)}</button>`;
     const draw=()=>{const q=$("ls").value.toLowerCase().trim();$("spotW").hidden=!!q;
-      if(!q&&catSel==="All"){$("ll").className="groups flat";
-        const mins=t=>`${t.min} minute${t.min==1?"":"s"}`;
+      {const mins=t=>`${t.min} minute${t.min==1?"":"s"}`;
         const evl=t=>{const v=EVLABEL[t.ev]||"";return v.charAt(0).toLowerCase()+v.slice(1);};
         const row=t=>`<button class="lrow" data-open="${t.id}"><span class="lt"><span class="ln">${esc(t.name)}</span><span class="ls">${esc(t.sum)}</span><span class="lm">${mins(t)}, ${evl(t)}</span></span>${favBtn(t.id,t.name)}<svg class="lchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`;
         const sec=(k,lab,L,gi)=>{const open=libOpenG.has(k)||L.length<=5,shown=open?L:L.slice(0,4);
           return `<section class="lgrp" data-g="${k}" style="--i:${gi}"><div class="lab"><span>${lab}</span><span>${L.length} skill${L.length==1?"":"s"}</span></div>${shown.map(row).join("")}${open?"":`<button class="lmore" data-more="${k}">Show all ${L.length}</button>`}</section>`;};
+        if(q){$("ll").className="groups flat";favRefresh=null;
+          const R=TECH.filter(t=>(t.name+" "+(t.src||"")+" "+CL(t.cat)+" "+t.sum+" "+bestFor(t,9).join(" ")).toLowerCase().includes(q));
+          $("ll").innerHTML=R.length?`<section class="lgrp"><div class="lab"><span>Results</span><span>${R.length} skill${R.length==1?"":"s"}</span></div>${R.map(row).join("")}</section>`:`<div class="empty">No skills match that.</div>`;return;}
+        if(catSel!=="All")catSel="All";
+        $("ll").className="groups flat";
         $("ll").innerHTML=GRP.map(([k,lab],gi)=>{const L=TECH.filter(t=>inGrp(t,k,true));return L.length?sec(k,lab,L,gi+1):"";}).join("");
         $("ll").querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{libOpenG.add(b.dataset.more);draw();});
         favRefresh=null;
@@ -1512,7 +1518,8 @@ function showCrisis(onDone){if(document.getElementById("crisisBg"))return;const 
 <script>
 (function(){var K="cg-theme",r=document.documentElement;
  function sys(){try{return matchMedia("(prefers-color-scheme: dark)").matches}catch(e){return false}}
- function cur(){var t=null;try{t=localStorage.getItem(K)}catch(e){}return t==="dark"||t==="light"?t:(sys()?"dark":"light");}
+ function cur(){return sys()?"dark":"light";}
+ try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){apply(true);});}catch(e){}
  function apply(anim){if(anim){r.classList.add("thx");clearTimeout(apply.t);apply.t=setTimeout(function(){r.classList.remove("thx")},520);}
   var t=cur();r.setAttribute("data-theme",t);document.querySelectorAll(".thm").forEach(function(b){b.setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");b.setAttribute("aria-pressed",String(t==="dark"));});}
  apply(false);
