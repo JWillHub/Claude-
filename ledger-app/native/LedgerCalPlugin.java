@@ -48,21 +48,22 @@ public class LedgerCalPlugin extends Plugin {
     @PermissionCallback
     private void calendarAnswered(PluginCall call) { check(call); }
 
-    // every calendar on the phone that Ledger can add to
+    // every calendar on the phone, and whether Ledger may add to it
     @PluginMethod
     public void calendars(PluginCall call) {
         if (!granted()) { call.reject("No calendar access"); return; }
-        String[] p = { Calendars._ID, Calendars.CALENDAR_DISPLAY_NAME, Calendars.ACCOUNT_NAME, Calendars.ACCOUNT_TYPE, Calendars.CALENDAR_COLOR, Calendars.CALENDAR_ACCESS_LEVEL };
+        String[] p = { Calendars._ID, Calendars.CALENDAR_DISPLAY_NAME, Calendars.ACCOUNT_NAME, Calendars.ACCOUNT_TYPE, Calendars.CALENDAR_COLOR, Calendars.CALENDAR_ACCESS_LEVEL, Calendars.VISIBLE };
         JSArray list = new JSArray();
         try (Cursor c = cr().query(Calendars.CONTENT_URI, p, null, null, null)) {
             while (c != null && c.moveToNext()) {
-                if (c.getInt(5) < Calendars.CAL_ACCESS_CONTRIBUTOR) continue;
                 JSObject o = new JSObject();
                 o.put("id", c.getLong(0));
                 o.put("name", c.getString(1));
                 o.put("account", c.getString(2));
                 o.put("type", c.getString(3));
                 o.put("color", String.format("#%06X", 0xFFFFFF & c.getInt(4)));
+                o.put("writable", c.getInt(5) >= Calendars.CAL_ACCESS_CONTRIBUTOR);
+                o.put("visible", c.isNull(6) || c.getInt(6) == 1);
                 list.put(o);
             }
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); return; }

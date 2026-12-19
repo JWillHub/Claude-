@@ -613,8 +613,8 @@ function drawSettings() {
       if (calList == null) { body += '<div class="note">Looking for your calendars</div>'; loadCalendars().then(() => { if (sPage === 'sync') drawSettings(); }); }
       else if (!calList.length) body += '<div class="note warn">No calendars found. In the Outlook app, open Settings, tap your account, and turn on Sync calendars. Then come back here.</div>';
       else {
-        body += '<h3>CALENDAR</h3><div class="card">' + calList.map((c) => '<button class="navrow calrow" data-calpick="' + c.id + '"><span class="cdot" style="background:' + esc(c.color) + '"></span><span class="grow"><span class="rt">' + esc(c.name) + '</span><span class="rs">' + esc(c.account || '') + '</span></span><span class="chk">' + (c.id === S.sync.cal ? '&#10003;' : '') + '</span></button>').join('') + '</div>';
-        body += '<div class="card" style="margin-top:16px"><div class="rowi"><div class="grow"><div class="rt">Sync now</div><div class="rs">' + (S.sync.err ? esc(S.sync.err) : S.sync.last ? 'Last synced at ' + fmt(new Date(S.sync.last).getHours() * 60 + new Date(S.sync.last).getMinutes()) : 'Not synced yet') + '</div></div><button class="addbtn" id="syncNow">Sync</button></div></div>';
+        body += '<h3>CALENDAR</h3><div class="card">' + calList.map((c) => '<button class="navrow calrow" data-calpick="' + c.id + '"><span class="cdot" style="background:' + esc(c.color) + '"></span><span class="grow"><span class="rt">' + esc(c.name) + '</span><span class="rs">' + esc(c.account || '') + (c.writable ? '' : ' · Ledger can only show its events') + '</span></span><span class="chk">' + (c.id === S.sync.cal ? '&#10003;' : '') + '</span></button>').join('') + '</div>';
+        body += '<div class="card" style="margin-top:16px"><div class="rowi"><div class="grow"><div class="rt">Sync now</div><div class="rs">' + syncLine() + '</div></div><button class="addbtn" id="syncNow">Sync</button></div></div>';
       }
     }
     body += '<div class="note">Ledger works with the copy of Outlook that the Outlook app keeps on this phone. In the Outlook app, Sync calendars has to be on for your account.</div>'
@@ -639,10 +639,10 @@ $('settings').addEventListener('click', (e) => {
   if (b.id === 'syncToggle') { if (S.sync.on) { S.sync.on = false; save(); drawSettings(); } else turnSyncOn(); return; }
   if (b.dataset.calpick) {
     const c = (calList || []).find((x) => String(x.id) === b.dataset.calpick); if (!c) return;
-    if (c.id !== S.sync.cal) { if (S.sync.cal != null) resetSync(); S.sync.cal = c.id; S.sync.calName = c.name; save(); render(); }
+    if (c.id !== S.sync.cal) { if (S.sync.cal != null) resetSync(); S.sync.cal = c.id; S.sync.calName = c.name; S.sync.ro = !c.writable; save(); render(); }
     drawSettings(); schedSync(0); return;
   }
-  if (b.id === 'syncNow') { schedSync(0); toast('Syncing with Outlook'); return; }
+  if (b.id === 'syncNow') { calList = null; schedSync(0); toast('Syncing with Outlook'); drawSettings(); return; }
   if (b.id === 'bCopy') {
     const txt = JSON.stringify({ app: 'ledger', v: 1, at: new Date().toISOString(), data: S });
     const done = () => toast('Backup copied. Paste it somewhere safe.');
@@ -718,7 +718,8 @@ const CALP = () => {
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return null;
   return (C.Plugins && C.Plugins.LedgerCal) || (C.registerPlugin && C.registerPlugin('LedgerCal')) || null;
 };
-S.sync = Object.assign({ on: false, cal: null, calName: '', known: {}, sy: {}, rs: {}, last: 0, err: '' }, S.sync || {});
+S.sync = Object.assign({ on: false, cal: null, calName: '', ro: false, known: {}, sy: {}, rs: {}, gone: {}, found: null, last: 0, err: '' }, S.sync || {});
+S.sync.gone = S.sync.gone || {};
 let syncTimer = null, syncing = false, syncAgain = false, calList = null;
 function schedSync(ms) {
   if (!S.sync.on || S.sync.cal == null || !CALP()) return;
@@ -765,6 +766,7 @@ async function runSync() {
 // weekly slots go to Outlook as weekly events
 async function syncRepeats(P) {
   let changed = false;
+  if (S.sync.ro) return false; // a calendar Ledger can only read gets nothing from Ledger
   const ids = new Set(S.repeats.map((r) => r.id));
   for (const id of Object.keys(S.sync.rs)) {
     if (ids.has(id)) continue;
@@ -823,6 +825,8 @@ async function syncDay(P, k) {
     if (!st || seen.has(st.ev) || r.dow !== dow || k < r.from || (r.until && k >= r.until) || (r.skip || []).includes(k)) continue;
     r.skip = (r.skip || []).concat(k); st.skip.push(k); changed = true;
   }
+  if (k === keyOf(cur)) S.sync.found = (res.events || []).filter((x) => !x.allDay && !x.canceled).length;
+  const ro = S.sync.ro;
   const day = dayRef(k), known = new Set(S.sync.known[k] || []);
   for (const it of day.items.slice()) {
     if (!it.ev) continue;
@@ -832,7 +836,7 @@ async function syncDay(P, k) {
       if (!sy || E.s !== sy.s || E.e !== sy.e || E.title !== sy.t) { // changed in Outlook
         it.s = E.s; it.e = E.e; it.title = takeTitle(it, E.title);
         S.sync.sy[it.ev] = { s: E.s, e: E.e, t: E.title }; changed = true;
-      } else if (it.s !== sy.s || it.e !== sy.e || sendTitle(it) !== sy.t) { // changed in Ledger
+      } else if (!ro && (it.s !== sy.s || it.e !== sy.e || sendTitle(it) !== sy.t)) { // changed in Ledger
         const t = sendTitle(it), b = msOf(k, it.s), en = msOf(k, it.e);
         if (E.inst) { const x = await P.exception({ id: E.id, original: E.begin, begin: b, end: en, title: t }); delete S.sync.sy[it.ev]; it.ev = 'e' + x.id; }
         else await P.update({ id: E.id, begin: b, end: en, title: t });
@@ -843,12 +847,14 @@ async function syncDay(P, k) {
     } else { delete S.sync.sy[it.ev]; it.ev = ''; } // brought back with Undo: send it again
   }
   for (const it of day.items) {
-    if (it.ev) continue;
+    if (it.ev || ro) continue;
     const t = sendTitle(it);
     const x = await P.insert({ cal: S.sync.cal, begin: msOf(k, it.s), end: msOf(k, it.e), title: t });
     it.ev = 'e' + x.id; S.sync.sy[it.ev] = { s: it.s, e: it.e, t };
   }
   for (const E of evs.values()) {
+    if (S.sync.gone[E.key]) continue;
+    if (known.has(E.key) && ro) { S.sync.gone[E.key] = 1; continue; } // hidden in Ledger, left alone in Outlook
     if (known.has(E.key)) { // deleted in Ledger
       if (E.inst) await P.exception({ id: E.id, original: E.begin, cancel: true }); else await P.remove({ id: E.id });
       delete S.sync.sy[E.key];
@@ -870,12 +876,18 @@ function resetSync() {
     d.items = d.items.filter((x) => !x.imp);
     d.items.forEach((x) => { delete x.ev; });
   });
-  S.sync.known = {}; S.sync.sy = {}; S.sync.rs = {}; S.sync.last = 0; S.sync.err = '';
+  S.sync.known = {}; S.sync.sy = {}; S.sync.rs = {}; S.sync.gone = {}; S.sync.found = null; S.sync.last = 0; S.sync.err = '';
 }
 const isOutlookCal = (c) => /outlook|microsoft|exchange|office/i.test((c.type || '') + ' ' + (c.account || ''));
+function syncLine() {
+  if (S.sync.err) return 'Could not sync: ' + esc(S.sync.err);
+  if (!S.sync.last) return 'Not synced yet';
+  const d = new Date(S.sync.last), n = S.sync.found;
+  return 'Last synced at ' + fmt(d.getHours() * 60 + d.getMinutes()) + (n == null ? '' : ', with ' + n + (n === 1 ? ' event' : ' events') + ' in this calendar on ' + WEEKDAYS[cur.getDay()] + ', ' + MONTHS[cur.getMonth()] + ' ' + cur.getDate());
+}
 async function loadCalendars() {
   const P = CALP(); if (!P) return [];
-  try { const r = await P.calendars(); calList = (r.calendars || []).slice().sort((a, b) => isOutlookCal(b) - isOutlookCal(a)); }
+  try { const r = await P.calendars(); calList = (r.calendars || []).slice().sort((a, b) => (isOutlookCal(b) - isOutlookCal(a)) || (!!b.writable - !!a.writable)); }
   catch (e) { calList = []; }
   return calList;
 }
@@ -886,8 +898,8 @@ async function turnSyncOn() {
   S.sync.on = true;
   const list = await loadCalendars();
   if (S.sync.cal == null || !list.some((c) => c.id === S.sync.cal)) {
-    const pick = list.find(isOutlookCal);
-    if (pick) { if (S.sync.cal != null) resetSync(); S.sync.cal = pick.id; S.sync.calName = pick.name; }
+    const pick = list.find((c) => isOutlookCal(c) && c.writable) || list.find(isOutlookCal);
+    if (pick) { if (S.sync.cal != null) resetSync(); S.sync.cal = pick.id; S.sync.calName = pick.name; S.sync.ro = !pick.writable; }
   }
   save(); drawSettings(); schedSync(0);
 }
