@@ -480,6 +480,29 @@ html.thx,html.thx *,html.thx *::before,html.thx *::after{transition:background-c
 .lrow .fav.on{color:var(--accent)}
 .lrow .chev{width:18px;height:18px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
 .lmore{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 2px;font:700 14px var(--f-body);color:var(--accent);cursor:pointer}
+/* clean and flat chat */
+body{background-image:none}
+.top{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:transparent}
+.top .av{display:none}
+.thread{gap:16px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.msg.bot .bub{background:none;box-shadow:none;border-radius:0;padding:0;font-size:16.5px;line-height:1.5;color:color-mix(in srgb,var(--ink) 86%,var(--muted))}
+.msg.bot .bub b{color:var(--ink)}
+.msg.bot .bub.typing{padding:6px 0}
+.me .bub{background:color-mix(in srgb,var(--ink) 11%,var(--bg));color:var(--ink);border-radius:18px;padding:9px 16px;font-weight:600}
+.chips{grid-template-columns:minmax(0,1fr)!important;gap:0;width:min(440px,calc(100vw - 40px))}
+.chips .chip,.chips.multi .chip{display:flex;align-items:center;gap:12px;justify-content:flex-start;text-align:left;min-height:50px;padding:12px 16px;border:1px solid var(--line);border-top-width:0;border-radius:0;background:var(--surface);color:var(--ink);font-size:15.5px;font-weight:600}
+.chips .chip:first-child{border-top-width:1px;border-radius:18px 18px 0 0}
+.chips .chip:last-child,.chips .chip:has(+ .go){border-radius:0 0 18px 18px}
+.chips .chip:only-child,.chips .chip:first-child:has(+ .go){border-radius:18px}
+.chips .chip:active{transform:none;background:color-mix(in srgb,var(--ink) 6%,var(--surface))}
+.chips .chip[aria-pressed="true"]{background:var(--surface);border-color:var(--line);color:var(--accent)}
+.chips.multi .chip{flex-direction:row-reverse;justify-content:flex-end}
+.chips.multi .chip .ck{width:22px;height:22px;border-color:color-mix(in srgb,var(--muted) 55%,var(--line))}
+.chips.multi .chip small{font-size:13px;font-weight:500}
+.chips.multi .chip[aria-pressed="true"]{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.chips .chip.crisis,.chips.multi .chip.crisis,.chips.multi .chip.crisis[aria-pressed="true"]{background:var(--surface);border-color:var(--line);color:var(--warn)}
+.chips.multi .chip.crisis b{color:var(--warn)}
+.chips .chip.go,.chips.multi .chip.go{justify-content:center;min-height:50px;margin-top:12px;border:0;border-radius:25px;background:var(--me);color:#fff;font-weight:700;font-size:16px}
 /* search bars removed */
 input[type="search"],.srch{display:none!important}
 
@@ -1158,6 +1181,7 @@ function chipRow(list,onPick,multi){
 function retire(){thread.querySelectorAll(".chips:not(.done),.cslider:not(.done)").forEach(r=>r.classList.add("done"));}
 
 /* ---------- planning conversation ---------- */
+function MN(n){return n+" minute"+(+n===1?"":"s")}
 function greet(){const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
 function start(first){
   stage="setting";
@@ -1165,7 +1189,7 @@ function start(first){
 }
 function askConcerns(){
   stage="concerns";S.concerns=[];
-  bot(`<b>What's coming up for ${S.setting==="group"?"the group":"them"}?</b> Pick up to three, or describe it in your own words.`,{chips:[...CONCERNS.map(c=>({v:c.id,l:c.name,cls:c.id==="crisis"?"crisis":""})),{v:"__done",l:"Done →",cls:"go"}],
+  bot(`<b>What's coming up for ${S.setting==="group"?"the group":"them"}?</b> Pick up to three, or describe it in your own words.`,{chips:[...CONCERNS.map(c=>({v:c.id,l:c.name,cls:c.id==="crisis"?"crisis":""})),{v:"__done",l:"Continue",cls:"go"}],
     multi:row=>{const on=[...row.querySelectorAll('.chip[aria-pressed="true"]')].map(b=>b.dataset.v).filter(v=>v!=="__done");if(on.length>3){row.querySelector(`.chip[data-v="${on[0]}"]`).setAttribute("aria-pressed","false");}},
     onPick:(v,l,row)=>{const on=[...row.querySelectorAll('.chip[aria-pressed="true"]')].map(b=>b.dataset.v).filter(x=>x!=="__done");
       if(!on.length){row.classList.remove("done");row.querySelector('[data-v="__done"]').setAttribute("aria-pressed","false");bot("Pick at least one first.");return;}
@@ -1176,12 +1200,12 @@ function afterConcerns(){
   if(S.concerns.includes("crisis"))bot(`<div class="alert"><b>Safety comes first.</b> If risk may be imminent, don't leave the person alone and follow your crisis protocol now. 988 Suicide &amp; Crisis Lifeline: call or text 988 (Veterans press 1). 911 for immediate danger.</div>`,{raw:true});
   askTime();
 }
-function askTime(){stage="time";bot(`<b>How much time do you have?</b>`,{chips:[15,30,45,60,90].map(n=>({v:n,l:n+" min"})),onPick:(v,l)=>{me(l);S.len=+v;S.swap={};showPlan();}});}
+function askTime(){stage="time";bot(`<b>How much time do you have?</b>`,{chips:[15,30,45,60,90].map(n=>({v:n,l:MN(n)})),onPick:(v,l)=>{me(l);S.len=+v;S.swap={};showPlan();}});}
 function planHTML(){
   const blocks=buildPlan();lastBlocks=blocks;let t0=0;
   const steps=blocks.map(b=>{const a=t0;t0+=b.m;
-    if(b.fixed)return `<div class="step fixed"><div class="tm">${mm(a)}<small>${b.m} min</small></div><div><span class="k">${esc(b.kind)}</span><p>${esc(b.desc)}</p></div></div>`;
-    return `<div class="step"><div class="tm">${mm(a)}<small>${b.m} min</small></div><div><span class="k">${esc(b.kind)}</span><h4>${esc(b.t.name)}</h4><p>${esc(b.t.sum)}</p>
+    if(b.fixed)return `<div class="step fixed"><div class="tm">${mm(a)}<small>${MN(b.m)}</small></div><div><span class="k">${esc(b.kind)}</span><p>${esc(b.desc)}</p></div></div>`;
+    return `<div class="step"><div class="tm">${mm(a)}<small>${MN(b.m)}</small></div><div><span class="k">${esc(b.kind)}</span><h4>${esc(b.t.name)}</h4><p>${esc(b.t.sum)}</p>
     <div class="acts"><span class="ev"><i>${EVD[b.t.ev]}</i> ${EVLABEL[b.t.ev]}</span><button class="stepsbtn" data-open="${b.t.id}">Steps<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>`;}).join("");
   return `<div class="plan"><div class="ph"><h3>${S.len}-minute plan</h3><span>${SETNAME[S.setting]} · ${S.concerns.map(c=>concernById[c].name).join(", ")}</span></div>${steps}</div>`;
 }
@@ -1338,7 +1362,7 @@ $("dTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(libTab===b.da
 document.addEventListener("click",e=>{const o=e.target.closest("[data-open]");if(o){e.preventDefault();openSkill(o.dataset.open);}});
 let skPrev=null;
 function openSkill(id){const t=byId[id];if(!t)return;const c=CATCOL[t.cat]||TABC.tools,sh=$("skSheet"),sc=$("skScrim");skPrev=document.activeElement;
-  sh.style.setProperty("--c",c);$("skK").textContent=`${t.src?t.src+" · ":""}${CL(t.cat)} · ${t.min} min`;const sf=$("skFav");sf.dataset.fav=id;sf.classList.toggle("on",isFav(id));sf.setAttribute("aria-pressed",String(isFav(id)));$("skT").textContent=t.name;
+  sh.style.setProperty("--c",c);$("skK").textContent=`${t.src?t.src+" · ":""}${CL(t.cat)} · ${MN(t.min)}`;const sf=$("skFav");sf.dataset.fav=id;sf.classList.toggle("on",isFav(id));sf.setAttribute("aria-pressed",String(isFav(id)));$("skT").textContent=t.name;
   $("skBody").innerHTML=`<div class="panel2" style="--c:${c}"><p class="sum">${esc(t.sum)}</p><span class="evl">${dots(t.ev)} ${EVLABEL[t.ev]}</span></div>
     <div class="panel2 detail" style="--c:${c}"><h3>Steps</h3><ol class="bigsteps">${t.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>
     <div class="panel2" style="--c:${c}"><h3>Why it helps</h3><p>${esc(t.why)}</p><div class="bf">${(bestFor(t,4).length?bestFor(t,4):["Any session"]).map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>
@@ -1379,7 +1403,7 @@ function drawLib(anim){
   const T=$("dTitle");T.classList.remove("long");
   if(libTab==="tools"&&detailId){const t=byId[detailId],c=CATCOL[t.cat]||TABC.tools;dr.style.setProperty("--tc",c);
     T.textContent=t.name;T.classList.toggle("long",t.name.length>14);
-    D.innerHTML=`<div class="hero" style="--c:${c}"><span class="k">${t.src?t.src+" · ":""}${CL(t.cat)} · ${t.min} min</span><p>${esc(t.sum)}</p><span class="evl">${dots(t.ev)} ${EVLABEL[t.ev]}</span></div>
+    D.innerHTML=`<div class="hero" style="--c:${c}"><span class="k">${t.src?t.src+" · ":""}${CL(t.cat)} · ${MN(t.min)}</span><p>${esc(t.sum)}</p><span class="evl">${dots(t.ev)} ${EVLABEL[t.ev]}</span></div>
     <div class="panel2 detail" style="--c:${c}"><h3>Steps</h3><ol class="bigsteps">${t.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
     <div class="panel2" style="--c:${c}"><h3>Why it helps</h3><p>${esc(t.why)}</p><div class="bf">${(bestFor(t,4).length?bestFor(t,4):["Any session"]).map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>
     ${t.refs.length?`<span class="label">The research</span><div class="stl">${t.refs.map((r,i)=>studyHTML(studyById[r],i)).join("")}</div>`:""}`;return;}
@@ -1442,7 +1466,7 @@ function drawLib(anim){
     const mood=n=>{if(n.moodA==null&&n.moodB==null)return"";const a=n.moodA??n.moodB,b=n.moodB??n.moodA,lo=Math.min(a,b),hi=Math.max(a,b),mc=b>a?"#16A36A":b<a?"#E8553D":"var(--muted)";
       return `<div class="mt" style="--mc:${mc}" aria-label="Mood ${n.moodA??"–"} at start, ${n.moodB??"–"} at end"><span>${n.moodA??"–"}</span><span class="tr"><span class="ln" style="left:${lo*10}%;width:${(hi-lo)*10}%"></span><span class="pt" style="left:${a*10}%"></span><span class="pt e" style="left:${b*10}%"></span></span><span>${n.moodB??"–"}</span></div>`;};
     D.innerHTML=`<button class="newnote" id="nn"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></span><span><b>Write a note</b><span>Session type and mood. The summary writes itself.</span></span></button>
-    ${saved.length?`<span class="label">Saved plans</span><div class="tix">${saved.slice(0,12).map((p,i)=>`<button data-sp="${i}" style="--c:${hue(p.name)}"><b>${esc(p.name)}</b><span>${SETNAME[p.setting]||""} · ${p.len} min</span></button>`).join("")}</div>`:""}
+    ${saved.length?`<span class="label">Saved plans</span><div class="tix">${saved.slice(0,12).map((p,i)=>`<button data-sp="${i}" style="--c:${hue(p.name)}"><b>${esc(p.name)}</b><span>${SETNAME[p.setting]||""} · ${MN(p.len)}</span></button>`).join("")}</div>`:""}
     ${people.length?`<span class="label">Session notes</span><div class="fchips">${["All",...people].map(p=>`<button class="chip${p==="All"?" all":""}" data-p="${esc(p)}" style="--c:${p==="All"?"var(--ink)":hue(p)}" aria-pressed="${p===personSel}">${p==="All"?"":'<span class="dt"></span>'}${esc(p)}</button>`).join("")}</div>`:""}${st}
     ${list.map((n,i)=>{const c=hue(n.who);return editId===n.id?`<div class="item static edit" data-form="${n.id}"><h3>Edit ${esc(n.who)}</h3>${["covered","response","strengths","next"].map(k=>`<label class="label" for="e-${k}">${{covered:"Worked on",response:"Response",strengths:"Strengths",next:"Next step"}[k]}</label><textarea id="e-${k}" data-k="${k}">${esc(n[k]||"")}</textarea>`).join("")}<div class="row"><button class="btn" data-esave="${n.id}">Save</button><button class="mini" data-ecancel>Cancel</button></div></div>`:
     `<div class="nc tapx" style="--c:${c};--i:${i}"><div class="hd"><span class="ava">${esc(String(n.who).slice(0,3).toUpperCase())}</span><div><h3>${esc(n.who)}</h3><span class="hint">${esc(n.date)} · ${SETNAME[n.setting]||""}</span></div>${n.safety?`<span class="flag">Safety</span>`:""}<span class="chev" aria-hidden="true" style="margin-left:${n.safety?"8px":"auto"}"></span></div>
