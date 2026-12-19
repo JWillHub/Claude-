@@ -34,7 +34,7 @@ S.settings.start = 480; S.settings.end = 1140;
 if (S.settings.presets.join() === '15,30,45,60,90,120') S.settings.presets = [60, 120, 180, 240];
 S.settings.types.forEach((t) => { if (t.color.toUpperCase() === '#F5F5F5') { const used = S.settings.types.map((x) => x.color); t.color = ['#2DD4BF', '#F472B6', '#4ADE80', '#FACC15', '#C08457'].find((c) => !used.includes(c)) || '#2DD4BF'; } });
 ['mode', 'minGap', 'workdays', 'startAt', 'weekFoot'].forEach((k) => delete S.settings[k]);
-const NEW_LEN = 60;
+const NEW_LEN = 30;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const save = () => { store(); if (S.sync) schedSync(); };
 
@@ -596,7 +596,7 @@ function drawSettings() {
       + (CALP() ? navRow('sync', S.sync.on ? (S.sync.cal != null ? 'On · ' + esc(S.sync.calName) : 'On · pick a calendar') : 'Off') : '')
       + navRow('backup', 'Copy, restore or erase')
       + '</div>'
-      + '<div class="note" style="margin-top:18px">Your day runs from 8:00 AM to 7:00 PM. New slots start at 1 hour; drag a slot\'s top or bottom edge to change it.</div>'
+      + '<div class="note" style="margin-top:18px">Your day runs from 8:00 AM to 7:00 PM. New slots start at 30 minutes; drag a slot\'s top or bottom edge to change it.</div>'
       + '<div class="note">' + (S.sync.on ? 'Your slots, including client initials, also go to your Outlook calendar through this phone.' : 'Everything you enter, including client initials, stays on this phone. Nothing is sent anywhere.') + '</div>'
       + '<div class="ver">Ledger · build ' + esc(BUILD) + '</div>';
   } else if (sPage === 'look') {
@@ -752,9 +752,12 @@ const takeTitle = (it, t) => (t === typeOf(it.type).name ? '' : t);
 const DAYCODE = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 function utcStamp(ms) { const d = new Date(ms); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; }
 const ruleOf = (r) => 'FREQ=WEEKLY;BYDAY=' + DAYCODE[r.dow] + (r.until ? ';UNTIL=' + utcStamp(msOf(r.until, 0) - 1000) : '');
+// orange marks the time now and the picked hour, so a slot type never gets it on its own
+function freeColor() { const used = S.settings.types.map((x) => x.color.toUpperCase()); return PALETTE.find((p) => p !== '#FB923C' && !used.includes(p.toUpperCase())) || '#F472B6'; }
+if (!S.sync.recolored) { const t = S.settings.types.find((x) => x.id === 'outlook'); if (t && t.color.toUpperCase() === '#FB923C') t.color = freeColor(); S.sync.recolored = true; }
 function outlookType() {
   let t = S.settings.types.find((x) => x.id === 'outlook');
-  if (!t) { const used = S.settings.types.map((x) => x.color); t = { id: 'outlook', name: 'Outlook', color: PALETTE.find((p) => !used.includes(p)) || '#60A5FA' }; S.settings.types.push(t); }
+  if (!t) { t = { id: 'outlook', name: 'Outlook', color: freeColor() }; S.settings.types.push(t); }
   return t.id;
 }
 
