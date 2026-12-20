@@ -183,7 +183,7 @@ const I={search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'};
-let data=[], coords={}, query="", searching=false, dmap=null, listScroll=0;
+let STYLE_GRID="", data=[], coords={}, query="", searching=false, dmap=null, listScroll=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tel=p=>{const d=String(p).replace(/[^0-9]/g,"");return d.length>=3?d:null};
@@ -305,7 +305,7 @@ function renderHome(){
   <a class="begin fill" href="#/list">See what's available</a>
   <div class="foot">In crisis? Call or text <a href="tel:988">988</a>, any time.</div></div>`}
 
- else if(["8","9","10","11","12","13"].includes(STYLE)){
+ else if(["8","9","10","11","12","13","14"].includes(STYLE)){
   const P=n=>`<img src="../photos/s/p${n}.jpg" alt="" loading="eager">`;
   const at=(a,el)=>el.replace(/^<(img|a)/,`<$1 style="grid-area:${a}"`);
   const blk=(k,cls)=>`<a class="blk ${cls}" href="#/g/${k}">${TI[k]}<span>${SHORT[k]}</span></a>`;
@@ -319,9 +319,11 @@ function renderHome(){
   const FS=`<button class="fsearch" id="fs" aria-label="Search">${I.search}</button><a class="fcred" href="#/credits">Photo credits</a>`;
   const CARD=`<div class="wmk"><i>my</i>Resources</div><div class="wmrule"></div>${blurb}<a class="mh" href="#/g/health">Feeling stressed, low, or struggling with drinking or drugs? Counseling, peer support and 24/7 crisis help are under <b>Health</b>.</a><div class="tapcue">Tap below to get started<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>`;
   const ZG=[at("1/1/2/3",P(1)),at("1/3/3/4",P(6)),at("2/1/3/2",P(8)),at("2/2/4/3",P(3)),at("3/1/4/2",P(9)),at("3/3/4/4",P(10)),at("4/1/5/3",P(4)),at("4/3/6/4",P(7)),at("5/1/6/3",P(2))].join("");
+  const MG=[at("1/1/3/3",P(1)),at("1/3/2/5",P(4)),at("2/3/4/4",P(14)),at("2/4/3/5",P(8)),at("3/1/4/3",P(13)),at("3/4/5/5",P(11)),at("4/1/5/2",P(17)),at("4/2/6/3",P(3)),at("4/3/5/4",P(10)),at("5/1/6/2",P(2)),at("5/3/7/4",P(16)),at("5/4/6/5",P(9)),at("6/1/7/3",P(7)),at("6/4/7/5",P(6))].join("");
+  if(STYLE==="14"){STYLE_GRID=`<div class="mz mzM thin fixedbg">${MG}</div>`}else{STYLE_GRID=`<div class="mz mzZ thin fixedbg">${ZG}</div>`}
   if(STYLE==="11"){html=`${FS}<div class="mz mzZ thin">${ZG}</div><div class="post hi">${CARD}</div>`}
-  else if(STYLE==="12"){const on=data.filter(x=>openState(x)===true).sort((a,b)=>(a.open==="24/7")-(b.open==="24/7")).slice(0,3);
-   html=`<div class="mz mzZ thin fixedbg">${ZG}</div><div class="fixtop">${FS}</div><div class="spacer"></div><div class="post st">${CARD}</div>
+  else if(STYLE==="12"||STYLE==="14"){const on=data.filter(x=>openState(x)===true).sort((a,b)=>(a.open==="24/7")-(b.open==="24/7")).slice(0,3);
+   html=`${STYLE_GRID}<div class="fixtop">${FS}</div><div class="spacer"></div><div class="post st">${CARD}</div>
    <div class="post st2"><div class="wmk sm">Open right now</div><div class="wmrule"></div>${on.map(x=>`<a class="mh" href="#/${x.id}"><b>${esc(x.name)}</b><br>${esc(x.hours)}</a>`).join("")}</div>
    <div class="post st2"><div class="wmk sm">Before you go</div><div class="wmrule"></div><p>Most places ask for a photo ID, proof of address and proof of income. Bring what you have, and call ahead if you can.</p><a class="mh" href="tel:988">In crisis? Call or text <b>988</b>, any time.</a></div><div style="height:24px"></div>`}
   else if(STYLE==="13"){html=`${FS}<div class="mz mzM thin">${[at("1/1/3/3",P(1)),at("1/3/2/5",P(4)),at("2/3/4/4",P(14)),at("2/4/3/5",P(8)),at("3/1/4/3",P(13)),at("3/4/5/5",P(11)),at("4/1/5/2",P(17)),at("4/2/6/3",P(3)),at("4/3/5/4",P(10)),at("5/1/6/2",P(2)),at("5/3/7/4",P(16)),at("5/4/6/5",P(9)),at("6/1/7/3",P(7)),at("6/4/7/5",P(6))].join("")}</div><div class="post mid">${CARD}</div>`}
@@ -333,7 +335,7 @@ function renderHome(){
  const fs=$("fs");if(fs)fs.onclick=()=>{searching=true;location.hash="#/list"};
  const hs=$("hs");if(hs)hs.oninput=e=>{query=e.target.value;searching=true;location.hash="#/list"};
 }
-function topHome(){$("top").className="top";$("top").style.display=(["4","10","11","12","13"].includes(STYLE))?"none":"";$("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><button class="icon" id="sBtn" aria-label="Search">${I.search}</button>`;
+function topHome(){$("top").className="top";$("top").style.display=(["4","10","11","12","13","14"].includes(STYLE))?"none":"";$("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><button class="icon" id="sBtn" aria-label="Search">${I.search}</button>`;
  $("sBtn").onclick=()=>{searching=true;location.hash="#/list";setTimeout(()=>{const b=$("searchBox");if(b)b.focus()},50)}}
 function goGroup(k){if(!location.hash.startsWith("#/list")){location.hash="#/list/"+k;return}
  const el=document.getElementById("g-"+k);if(!el)return;
