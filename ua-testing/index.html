@@ -19,26 +19,30 @@
 </head>
 <body>
 <div id="app">
-  <header class="top">
-    <div class="row1">
-      <div class="dates">
-        <div class="kicker" id="kicker">TODAY</div>
-        <h1 id="date" role="button" tabindex="0" aria-label="Pick a date">&nbsp;</h1><input type="date" id="jump" class="jump" aria-hidden="true" tabindex="-1">
+  <div id="dayview" class="view">
+    <header class="top">
+      <div class="row1">
+        <div class="dates">
+          <div class="kicker" id="kicker">TODAY</div>
+          <h1 id="date" role="button" tabindex="0" aria-label="Pick a date">&nbsp;</h1><input type="date" id="jump" class="jump" aria-hidden="true" tabindex="-1">
+        </div>
+        <button class="iconbtn" id="prev" aria-label="Previous day">&#8249;</button>
+        <button class="iconbtn" id="next" aria-label="Next day">&#8250;</button>
       </div>
-      <button class="iconbtn" id="prev" aria-label="Previous day">&#8249;</button>
-      <button class="iconbtn" id="next" aria-label="Next day">&#8250;</button>
-      <button class="iconbtn ppl" id="pplbtn" aria-label="People"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.8-3.4 3.2-5.2 6.2-5.2s5.4 1.8 6.2 5.2"/><path d="M16 4.9a3.2 3.2 0 0 1 0 6.3M18.2 14.5c1.7.7 2.7 2.3 3.1 5"/></svg><span class="count" id="pcount"></span></button>
-    </div>
-  </header>
-  <main id="viewport">
-    <div id="day" class="day"></div>
-  </main>
-  <footer class="foot" id="foot"></footer>
+    </header>
+    <main id="viewport">
+      <div id="day" class="day"></div>
+    </main>
+  </div>
+  <section id="clients" class="view clientsview" aria-label="Clients" hidden></section>
+  <nav class="tabs" aria-label="Sections">
+    <button id="tab-day" class="on" data-tab="day"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2" class="f"/></svg><span>Draw</span></button>
+    <button id="tab-clients" data-tab="clients"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.8-3.4 3.2-5.2 6.2-5.2s5.4 1.8 6.2 5.2"/><path d="M16 4.9a3.2 3.2 0 0 1 0 6.3M18.2 14.5c1.7.7 2.7 2.3 3.1 5"/></svg><span>Clients</span></button>
+  </nav>
 </div>
 
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" hidden></section>
-<section class="page" id="people" role="dialog" aria-modal="true" aria-label="People" hidden></section>
 <div class="toast" id="toast" role="status" hidden></div>
 <input type="file" id="filepick" hidden>
 

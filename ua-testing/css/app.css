@@ -30,13 +30,19 @@ main{flex:1;position:relative;overflow:hidden}
 .lane.slide{transition:transform .22s ease,opacity .22s ease}
 
 /* not drawn yet */
-.drawwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px 0 40px;text-align:center}
-.drawbtn{width:200px;height:200px;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#5EEAD4 0%,var(--accent) 38%,var(--accent2) 100%);color:var(--accent-ink);font-size:30px;font-weight:800;letter-spacing:-.02em;box-shadow:0 0 0 10px rgba(45,212,191,.10),0 0 0 22px rgba(45,212,191,.05),0 18px 50px rgba(20,184,166,.28);transition:transform .12s ease}
+.drawwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:52px;padding:30px 0 60px;text-align:center}
+.drawbtn{width:200px;height:200px;border-radius:50%;position:relative;background:radial-gradient(circle at 38% 32%,#99F6E4 0%,#5EEAD4 22%,var(--accent) 55%,var(--accent2) 100%);color:var(--accent-ink);font-size:30px;font-weight:800;letter-spacing:-.02em;animation:glow 2.8s ease-in-out infinite;transition:transform .12s ease}
+.drawbtn::before{content:'';position:absolute;inset:-34px;border-radius:50%;background:radial-gradient(circle,rgba(45,212,191,.38) 0%,rgba(45,212,191,.16) 42%,rgba(45,212,191,0) 70%);z-index:-1;pointer-events:none;animation:halo 2.8s ease-in-out infinite}
 .drawbtn:active{transform:scale(.96)}
 .drawbtn small{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;opacity:.7;margin-top:2px}
-.drawbtn.rolling{animation:pulse .5s ease-in-out infinite alternate}
+.drawbtn.rolling{animation:glow .5s ease-in-out infinite alternate}
 .drawbtn .roll{font-size:40px;font-variant-numeric:tabular-nums}
-@keyframes pulse{from{transform:scale(.97)}to{transform:scale(1.03)}}
+@keyframes glow{0%,100%{box-shadow:0 0 28px 6px rgba(45,212,191,.55),0 0 70px 18px rgba(45,212,191,.28),inset 0 -10px 24px rgba(4,33,30,.18)}50%{box-shadow:0 0 42px 12px rgba(94,234,212,.75),0 0 110px 34px rgba(45,212,191,.38),inset 0 -10px 24px rgba(4,33,30,.18)}}
+@keyframes halo{0%,100%{opacity:.75;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
+.drawwrap{position:relative;isolation:isolate}
+.offday{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:30px 10px 60px;color:var(--muted);font-size:15px;line-height:1.5}
+.offday .ring{width:150px;height:150px;border-radius:50%;border:2px dashed var(--line2);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--dim);margin-bottom:26px}
+.offday .big{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.02em}
 .drawinfo{color:var(--muted);font-size:15px;line-height:1.5;max-width:300px}
 .drawinfo b{color:var(--text)}
 .chipnote{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:var(--muted);border:1px solid var(--line2);border-radius:14px;padding:5px 12px}
@@ -65,7 +71,22 @@ main{flex:1;position:relative;overflow:hidden}
 .empty .big{font-size:22px;font-weight:800;color:var(--text);letter-spacing:-.02em}
 .link{color:var(--muted);font-size:14px;font-weight:700;height:44px;display:block;margin:16px auto 0;text-decoration:underline;text-underline-offset:3px}
 
-/* footer tally */
+/* views and tabs */
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.clientsview{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+.chead{padding:calc(var(--safe-top) + 14px) 20px 14px;border-bottom:1px solid var(--line)}
+.chead h1{cursor:default}
+.tally{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.tally div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tally b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.tally span{font-size:12px;font-weight:700;color:var(--muted)}
+.tally .g b{color:var(--good)}.tally .r b{color:var(--bad)}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--bg);padding:6px 10px calc(var(--safe-bot) + 6px)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;color:var(--dim);font-size:12px;font-weight:700}
+.tabs button.on{color:var(--accent)}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs svg .f{fill:currentColor;stroke:none}
+/* footer tally (unused) */
 .foot{border-top:1px solid var(--line);padding:12px 18px calc(var(--safe-bot) + 12px);display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted)}
 .foot b{color:var(--text)}
 .foot .g b{color:var(--good)}

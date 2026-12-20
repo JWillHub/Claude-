@@ -31,6 +31,8 @@
   var cur = C.today();
   var lastToday = cur;
   var fresh = false; // rows fade in right after a draw
+  var drawAnyway = false;
+  var tab = 'day';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
@@ -64,21 +66,23 @@
     k.classList.toggle('today', cur === C.today());
     $('date').textContent = C.title(cur);
     $('jump').value = cur;
-    $('pcount').textContent = data.people.length || '';
   }
   function renderDay() {
     var day = data.days[cur];
     var h = '<div class="lane">';
     if (!data.people.length && !day) {
-      h += '<div class="empty"><div class="big">Add the people you test</div>' +
+      h += '<div class="empty"><div class="big">Add your clients first</div>' +
         '<div>Their initials and how many UAs a month each one gets. Then tap Draw.</div>' +
-        '<div class="btns" style="width:100%;max-width:300px"><button class="primary teal" data-act="openPeople">Add people</button></div></div>';
+        '<div class="btns" style="width:100%;max-width:300px"><button class="primary teal" data-act="tabClients">Add clients</button></div></div>';
+    } else if (!day && !C.isTestingDay(cur) && !drawAnyway) {
+      h += '<div class="offday"><div class="ring">No testing</div><div class="big">' + esc(C.title(cur).split(' ')[0]) + ' isn\'t a testing day</div>' +
+        '<div>Testing days are Monday through Thursday.</div><button class="link" data-act="drawAnyway">Draw anyway</button></div>';
     } else if (!day) {
       var exp = C.expected(data, cur);
       var n = Math.round(exp * 10) / 10;
       h += '<div class="drawwrap"><button class="drawbtn" id="drawbtn" data-act="draw"><span id="drawlabel">Draw<small>' + esc(C.title(cur).split(' ')[0]) + '</small></span></button>' +
-        '<div class="drawinfo">About <b>' + (n < 1 && n > 0 ? 'one or none' : n) + '</b> of ' + plural(data.people.length, 'person', 'people') + ' will likely be called, based on their UAs a month.' +
-        (C.isWeekend(cur) ? '<br><span class="chipnote">Weekend</span>' : '') + '</div></div>';
+        '<div class="drawinfo">About <b>' + (n < 1 && n > 0 ? 'one or none' : n) + '</b> of ' + plural(data.people.length, 'person', 'people') + ' will likely be called, based on the UAs each still needs this month.' +
+        (!C.isTestingDay(cur) ? '<br><span class="chipnote">Not a testing day</span>' : '') + '</div></div>';
     } else {
       var tally = C.tally(data, cur);
       var tested = day.picks.filter(function (p) { return p.status === 'tested'; }).length;
@@ -103,20 +107,13 @@
     }
     h += '</div>';
     $('day').innerHTML = h;
-    fresh = false;
+    fresh = false; drawAnyway = false;
   }
   function initialsShort(s) {
     var x = String(s || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
     return x.slice(0, 3) || '?';
   }
-  function renderFoot() {
-    var t = C.tally(data, cur);
-    var any = t.tested + t.noshow + t.called;
-    $('foot').innerHTML = '<span><b>' + esc(C.monthName(cur)) + '</b></span>' +
-      (any ? '<span><span class="g"><b>' + t.tested + '</b> tested</span> · <span class="r"><b>' + t.noshow + '</b> no-show' + (t.noshow === 1 ? '' : 's') + '</span></span>'
-        : '<span>Nothing logged yet</span>');
-  }
-  function render() { renderHeader(); renderDay(); renderFoot(); }
+  function render() { renderHeader(); renderDay(); if (tab === 'clients') renderClients(); }
 
   // ---------- day change and swipe (like Ledger) ----------
   var busy = false;
@@ -212,41 +209,38 @@
       '<div class="btns"><button class="ghost" data-act="closeSheet">Cancel</button><button class="primary' + (danger ? '' : ' teal') + '" data-act="confirmOk"' + (danger ? ' style="background:var(--bad);color:#2A0808"' : '') + '>' + esc(ok) + '</button></div>');
   }
 
-  // ---------- people page ----------
-  var pageOpen = false;
-  function openPeople() {
-    renderPeople();
-    var pg = $('people');
-    pg.hidden = false; pageOpen = true;
-    requestAnimationFrame(function () { pg.classList.add('show'); });
+  // ---------- clients tab ----------
+  function setTab(t) {
+    tab = t;
+    $('dayview').hidden = t !== 'day';
+    $('clients').hidden = t !== 'clients';
+    $('tab-day').classList.toggle('on', t === 'day');
+    $('tab-clients').classList.toggle('on', t === 'clients');
+    if (t === 'clients') { renderClients(); $('clients').scrollTop = 0; } else render();
   }
-  function closePeople() {
-    if (!pageOpen) return;
-    pageOpen = false;
-    var pg = $('people');
-    pg.classList.remove('show');
-    setTimeout(function () { if (!pageOpen) { pg.hidden = true; pg.innerHTML = ''; } }, 230);
-    render();
-  }
-  function renderPeople(keepFocus) {
-    var pg = $('people');
-    var t = C.tally(data, C.today());
+  function renderClients(keepFocus) {
+    var pg = $('clients');
+    var t0 = C.today();
+    var t = C.tally(data, t0);
     var list = data.people.slice().sort(C.byIni);
-    var lastPer = renderPeople.per || 4;
-    var h = '<div class="phead"><button class="iconbtn" data-act="closePeople" aria-label="Back">&#8249;</button><h2>People</h2><span class="pc">' + (list.length || '') + '</span></div><div class="inner"><div class="sec">';
+    var lastPer = renderClients.per || 4;
+    var h = '<div class="chead"><div class="kicker today">' + esc(C.monthName(t0).toUpperCase()) + '</div><h1>Clients</h1>' +
+      '<div class="tally"><div class="g"><b>' + t.tested + '</b><span>Tested</span></div><div class="r"><b>' + t.noshow + '</b><span>No-shows</span></div><div><b>' + list.length + '</b><span>Clients</span></div></div></div>' +
+      '<div class="inner"><div class="sec">';
     h += '<div class="addcard"><div class="addrow"><input id="newini" placeholder="Initials" autocomplete="off" autocapitalize="characters" maxlength="12" enterkeyhint="next">' +
       '<input id="newper" class="num" type="number" inputmode="decimal" min="0" max="31" step="0.5" value="' + esc(lastPer) + '" enterkeyhint="done" aria-label="UAs a month">' +
       '<button class="addbtn" data-act="addPerson">Add</button></div>' +
       '<div class="addhint"><span>Initials</span><span style="text-align:center">UAs a month</span><span style="width:66px"></span></div></div>';
-    h += '<h3>' + esc(C.monthName(C.today()).toUpperCase()) + '</h3>';
-    if (!list.length) h += '<div class="card"><div class="listempty">No one yet. Add each person\'s initials and how many UAs a month they get.</div></div>';
+    h += '<h3>THIS MONTH</h3>';
+    if (!list.length) h += '<div class="card"><div class="listempty">No clients yet. Add each person\'s initials and how many UAs a month they get.</div></div>';
     else {
       h += '<div class="card">' + list.map(function (p) {
-        var done = (t.byPerson[p.id] || { tested: 0 }).tested;
+        var bp = t.byPerson[p.id] || { tested: 0, noshow: 0 };
+        var done = bp.tested;
         var pct = p.per ? Math.min(100, Math.round(done / p.per * 100)) : 0;
         return '<button class="prow" data-act="editPerson" data-id="' + p.id + '"><div class="who"><div class="ini">' + esc(p.ini) + '</div>' +
           '<div class="bar"><i class="' + (done >= p.per && p.per ? 'full' : '') + '" style="width:' + pct + '%"></i></div></div>' +
-          '<div class="rt"><b>' + done + ' of ' + esc(p.per) + '</b>tested</div></button>';
+          '<div class="rt"><b>' + done + ' of ' + esc(p.per) + '</b>' + (bp.noshow ? bp.noshow + ' no-show' + (bp.noshow === 1 ? '' : 's') : 'tested') + '</div></button>';
       }).join('') + '</div>';
     }
     h += '<h3>BACKUP</h3><div class="stack"><button class="ghost" data-act="backup">Save a backup file</button><button class="ghost" data-act="restore">Restore from a backup</button></div>' +
@@ -263,9 +257,9 @@
     var per = C.cleanPer($('newper').value);
     if (!ini) { toast('Type their initials'); $('newini').focus(); return; }
     data.people.push(C.person(ini, per));
-    renderPeople.per = per;
+    renderClients.per = per;
     save();
-    renderPeople(true);
+    renderClients(true);
     toast(ini + ' added');
   }
   function editPerson(id) {
@@ -300,14 +294,14 @@
   // ---------- actions ----------
   var A = {
     draw: doDraw,
-    openPeople: openPeople,
-    closePeople: closePeople,
+    tabClients: function () { setTab('clients'); },
+    drawAnyway: function () { drawAnyway = true; renderDay(); },
     closeSheet: closeSheet,
     mark: function (el) {
       var day = data.days[cur]; if (!day) return;
       var p = day.picks[+el.dataset.i]; if (!p) return;
       p.status = p.status === el.dataset.v ? 'called' : el.dataset.v;
-      save(); renderDay(); renderFoot();
+      save(); renderDay();
     },
     redraw: function () {
       var day = data.days[cur]; if (!day) return;
@@ -326,25 +320,25 @@
       if (!ini) { toast('Type their initials'); return; }
       p.ini = ini; p.per = C.cleanPer($('edper').value);
       Object.keys(data.days).forEach(function (k) { data.days[k].picks.forEach(function (x) { if (x.pid === p.id) x.ini = ini; }); });
-      save(); closeSheet(); renderPeople();
+      save(); closeSheet(); renderClients();
     },
     removePerson: function () {
       var idx = -1;
       data.people.forEach(function (x, i) { if (x.id === editing) idx = i; });
       if (idx < 0) return;
       var gone = data.people.splice(idx, 1)[0];
-      save(); closeSheet(); renderPeople();
-      toast(gone.ini + ' removed', function () { data.people.splice(idx, 0, gone); save(); renderPeople(); });
+      save(); closeSheet(); renderClients();
+      toast(gone.ini + ' removed', function () { data.people.splice(idx, 0, gone); save(); renderClients(); });
     },
     backup: function () {
       saveFile('ua-desk-backup-' + C.today() + '.json', 'application/json', C.backup(data)).then(function (ok) {
-        if (ok) { data.backedUpAt = new Date().toISOString(); save(); renderPeople(); }
+        if (ok) { data.backedUpAt = new Date().toISOString(); save(); renderClients(); }
       });
     },
     restore: function () { var f = $('filepick'); f.value = ''; f.click(); },
     eraseAll: function () {
       confirmBox('THIS DEVICE', 'Erase everything?', 'Removes every person and every day this app keeps on this device. Save a backup first if you might need it.', 'Erase', true, function () {
-        data = C.blank(); save(); renderPeople(); render(); toast('Everything was erased');
+        data = C.blank(); save(); renderClients(); render(); toast('Everything was erased');
       });
     }
   };
@@ -357,7 +351,8 @@
   });
   $('prev').onclick = function () { go(-1); };
   $('next').onclick = function () { go(1); };
-  $('pplbtn').onclick = openPeople;
+  $('tab-day').onclick = function () { setTab('day'); };
+  $('tab-clients').onclick = function () { setTab('clients'); };
   $('date').onclick = function () {
     var j = $('jump');
     try { if (j.showPicker) { j.showPicker(); return; } } catch (e) {}
@@ -372,8 +367,8 @@
       else if (e.key === 'Enter' && (e.target.id === 'edini' || e.target.id === 'edper')) { e.preventDefault(); A.savePerson(); }
       return;
     }
-    if (e.key === 'Escape') { if (sheetOpen) closeSheet(); else if (pageOpen) closePeople(); }
-    if (sheetOpen || pageOpen) return;
+    if (e.key === 'Escape' && sheetOpen) closeSheet();
+    if (sheetOpen || tab !== 'day') return;
     if (e.key === 'ArrowLeft') go(-1);
     else if (e.key === 'ArrowRight') go(1);
   });
@@ -388,7 +383,7 @@
       var d = parsed.data;
       confirmBox('RESTORE', 'Replace what\'s here?', 'The backup has ' + plural(d.people.length, 'person', 'people') + ' and ' + plural(Object.keys(d.days).length, 'day') + ' of draws.' +
         (data.people.length ? ' What\'s on this device now will be replaced.' : ''), 'Restore', false, function () {
-          data = d; data.backedUpAt = new Date().toISOString(); save(); renderPeople(); render(); toast('Backup restored');
+          data = d; data.backedUpAt = new Date().toISOString(); save(); renderClients(); render(); toast('Backup restored');
         });
     };
     r.onerror = function () { toast("Couldn't read that file"); };
@@ -398,7 +393,7 @@
   // Android back: close the panel first, then leave
   window.uaBack = function () {
     if (sheetOpen) { closeSheet(); return true; }
-    if (pageOpen) { closePeople(); return true; }
+    if (tab !== 'day') { setTab('day'); return true; }
     if (cur !== C.today()) { jumpTo(C.today()); return true; }
     return false;
   };

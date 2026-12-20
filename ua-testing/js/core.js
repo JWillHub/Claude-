@@ -19,17 +19,25 @@
   function isDate(s) { var d = parse(s); return !!d && ymd(d) === s; }
   function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return ymd(d); }
   function weekday(s) { return parse(s).getDay(); }
-  function isWeekend(s) { var w = weekday(s); return w === 0 || w === 6; }
+  // testing days are Monday to Thursday
+  function isTestingDay(s) { var w = weekday(s); return w >= 1 && w <= 4; }
+  function isWeekend(s) { return !isTestingDay(s); }
   function monthKey(s) { return s.slice(0, 7); }
-  // testing days are Monday to Friday
+  function monthEnd(s) { var d = parse(s); return ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12)); }
   function testingDays(s) {
     var d = parse(s), y = d.getFullYear(), m = d.getMonth(), n = 0;
     for (var day = 1; day <= 31; day++) {
       var x = new Date(y, m, day, 12);
       if (x.getMonth() !== m) break;
-      if (x.getDay() !== 0 && x.getDay() !== 6) n++;
+      if (x.getDay() >= 1 && x.getDay() <= 4) n++;
     }
     return n || 1;
+  }
+  // testing days from this day (counted if it is one) to the end of its month
+  function testingDaysLeft(s) {
+    var n = 0, end = monthEnd(s), d = s;
+    while (d <= end) { if (isTestingDay(d)) n++; d = addDays(d, 1); }
+    return n;
   }
   function title(s) { var d = parse(s); return DAY_NAMES[d.getDay()] + ' ' + d.getDate(); }
   function monthName(s) { var d = parse(s); return MONTHS[d.getMonth()]; }
@@ -105,16 +113,31 @@
   function byIni(a, b) { return a.ini.localeCompare(b.ini, undefined, { numeric: true, sensitivity: 'base' }); }
 
   // ---------- the draw ----------
-  // Each person is picked on their own, with a chance of (UAs a month) / (testing days that month).
-  // Someone at 4 a month in a 22-day month has about an 18% chance each day.
-  function chance(p, date) { return Math.min(1, p.per / testingDays(date)); }
+  // Each person's UAs still needed this month are spread over the testing days left (Monday to Thursday).
+  // Someone at 4 a month with 2 done and 8 testing days left has a 2 in 8 chance today. Earlier days count
+  // when they were tested or are still unmarked; a no-show still needs a test. The pick itself is random.
+  function doneBefore(data, pid, date) {
+    var mk = monthKey(date), n = 0;
+    Object.keys(data.days).forEach(function (k) {
+      if (monthKey(k) !== mk || k >= date) return;
+      data.days[k].picks.forEach(function (p) { if (p.pid === pid && p.status !== 'noshow') n++; });
+    });
+    return n;
+  }
+  function chance(data, p, date) {
+    var need = Math.max(0, p.per - doneBefore(data, p.id, date));
+    if (!need) return 0;
+    var left = testingDaysLeft(date);
+    if (!isTestingDay(date)) left += 1; // a draw on another day counts as one more day
+    return Math.min(1, need / Math.max(1, left));
+  }
   function expected(data, date) {
-    return data.people.reduce(function (n, p) { return n + chance(p, date); }, 0);
+    return data.people.reduce(function (n, p) { return n + chance(data, p, date); }, 0);
   }
   function draw(data, date) {
     var picks = [];
     data.people.slice().sort(byIni).forEach(function (p) {
-      if (random() < chance(p, date)) picks.push({ pid: p.id, ini: p.ini, status: 'called' });
+      if (random() < chance(data, p, date)) picks.push({ pid: p.id, ini: p.ini, status: 'called' });
     });
     data.days[date] = { drawnAt: new Date().toISOString(), picks: picks };
     return data.days[date];
@@ -147,7 +170,7 @@
   }
 
   var api = {
-    ymd: ymd, today: today, parse: parse, isDate: isDate, addDays: addDays, weekday: weekday, isWeekend: isWeekend,
+    ymd: ymd, today: today, parse: parse, isDate: isDate, addDays: addDays, weekday: weekday, isWeekend: isWeekend, isTestingDay: isTestingDay, testingDaysLeft: testingDaysLeft, doneBefore: doneBefore,
     monthKey: monthKey, testingDays: testingDays, title: title, monthName: monthName, longDate: longDate, clock: clock,
     random: random, uid: uid, blank: blank, cleanIni: cleanIni, cleanPer: cleanPer, person: person, normalize: normalize,
     personById: personById, byIni: byIni, chance: chance, expected: expected, draw: draw, tally: tally,
