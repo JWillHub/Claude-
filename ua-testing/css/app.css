@@ -93,7 +93,7 @@ button.row:active{background:var(--panel2)}
 .search{margin-bottom:10px}
 /* forms */
 .field{margin-top:14px}
-.field>label,.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 2px 6px}
+.field label,.lbl{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 2px 6px}
 .hint{font-size:13px;color:var(--dim);margin:6px 2px 0;line-height:1.4}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
