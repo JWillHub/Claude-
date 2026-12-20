@@ -16,7 +16,7 @@ def osm(a):
     req = urllib.request.Request("https://nominatim.openstreetmap.org/search?" + q, headers={"User-Agent": "community-resource-map/1.0 (github actions)"})
     r = json.load(urllib.request.urlopen(req, timeout=30)); time.sleep(1.2)
     return [round(float(r[0]["lat"]), 6), round(float(r[0]["lon"]), 6)] if r else None
-want = sorted({x["address"] for x in listings if x.get("address")})
+want = sorted({x.get("mapAddress") or x["address"] for x in listings if x.get("address")})
 for a in want:
     if a in coords: continue
     c = None

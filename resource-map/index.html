@@ -122,7 +122,7 @@ function card(x){const st=openState(x),old=daysOld(x.checked)>STALE_DAYS,c=CATS[
   <div class="btns">
    ${t?`<a class="btn primary" href="tel:${t}">Call</a>`:""}
    ${x.address?`<a class="btn" href="${mapsUrl(x.address)}" target="_blank" rel="noopener">Directions</a>`:""}
-   ${x.address&&coords[x.address]?`<a class="btn" href="#" data-show="${x.id}">On map</a>`:""}
+   ${x.address&&coords[x.mapAddress||x.address]?`<a class="btn" href="#" data-show="${x.id}">On map</a>`:""}
    ${x.website?`<a class="btn" href="${esc(x.website)}" target="_blank" rel="noopener">Website</a>`:""}
   </div>
   <div class="meta"><span>Last checked ${fmtDate(x.checked)}</span><a href="${esc(x.source)}" target="_blank" rel="noopener">Source: ${esc(host(x.source))}</a></div>
@@ -137,13 +137,13 @@ function render(){const f=filtered();
 function ensureMap(){if(map)return;map=L.map("map",{zoomControl:true}).setView([39.311,-94.922],13);
  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);layer=L.layerGroup().addTo(map)}
 function drawMap(f){ensureMap();layer.clearLayers();markers={};const pts=[];let noPin=0;
- const groups={};f.forEach(x=>{const c=x.address&&coords[x.address];if(!c){noPin++;return}const k=c.join(",");(groups[k]=groups[k]||[]).push(x)});
+ const groups={};f.forEach(x=>{const c=x.address&&coords[x.mapAddress||x.address];if(!c){noPin++;return}const k=c.join(",");(groups[k]=groups[k]||[]).push(x)});
  Object.entries(groups).forEach(([k,xs])=>{const [lat,lng]=k.split(",").map(Number);pts.push([lat,lng]);
   const icon=L.divIcon({className:"",html:`<div class="pin" style="background:${CATS[xs[0].cat].color}"></div>`,iconSize:[22,22],iconAnchor:[11,11]});
   const html=`<div class="pop">${xs.map(x=>{const st=openState(x);return `<div style="margin-bottom:8px"><b>${esc(x.name)}</b><div>${esc(x.hours||"")}</div><div>${st===true?"Open now · ":st===false?"Closed now · ":""}<a href="#" data-go="${x.id}">Details</a> · <a href="${mapsUrl(x.address)}" target="_blank" rel="noopener">Directions</a></div></div>`}).join("")}</div>`;
   const m=L.marker([lat,lng],{icon}).bindPopup(html).addTo(layer);xs.forEach(x=>markers[x.id]=m)});
  if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:15});
- const missing=f.filter(x=>x.address&&!coords[x.address]).length;
+ const missing=0;
  $("mapnote").style.display="block";
  $("mapnote").textContent=(noPin?`${noPin} place${noPin===1?" isn't":"s aren't"} on the map (phone-only, private address, or not placed yet). They're in the list below.`:"Tap a pin for details.");
  setTimeout(()=>map.invalidateSize(),50)}
