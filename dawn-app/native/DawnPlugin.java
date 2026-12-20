@@ -37,7 +37,7 @@ public class DawnPlugin extends Plugin {
         r.put("perms", perms());
         r.put("ringing", RingService.ringingIds != null);
         JSObject calm = new JSObject();
-        calm.put("kind", NoiseService.kind);
+        calm.put("kind", NoiseService.stopping ? null : NoiseService.kind);
         calm.put("volume", (double) NoiseService.volume);
         calm.put("endsAt", NoiseService.endsAt);
         calm.put("untilAlarm", NoiseService.untilAlarm);
@@ -182,7 +182,8 @@ public class DawnPlugin extends Plugin {
     @PluginMethod
     public void calmStop(PluginCall call) {
         if (NoiseService.playing()) {
-            try { getContext().startService(new Intent(getContext(), NoiseService.class).setAction(NoiseService.ACTION_STOP).putExtra("fadeMs", 900L)); } catch (Exception ignored) {}
+            NoiseService.stopping = true;   // report it stopped now; the sound itself is gone within a few hundredths of a second
+            try { getContext().startService(new Intent(getContext(), NoiseService.class).setAction(NoiseService.ACTION_STOP).putExtra("fadeMs", 60L)); } catch (Exception ignored) {}
         }
         call.resolve(state());
     }

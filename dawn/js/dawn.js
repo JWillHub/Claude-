@@ -411,6 +411,12 @@ function dropdown(el, o){
     b.onclick = () => { if (!o.stay) el.classList.remove('open'); o.onPick(k); };
     list.appendChild(b);
   });
+  // a small stop button at the end of the row, shown while something is playing
+  if (o.onStop){
+    el.insertAdjacentHTML('beforeend', '<button class="ddstop" aria-label="Stop"><i></i></button>');
+    el.querySelector('.ddstop').onclick = e => { e.stopPropagation(); o.onStop(); };
+  }
+  el.classList.toggle('canstop', !!(o.onStop && o.showStop));
   el.querySelector('.ddhead').onclick = () => {
     const opening = !el.classList.contains('open');
     document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open'));
@@ -420,6 +426,7 @@ function dropdown(el, o){
 function drawSounds(){
   dropdown($('edSounds'), {
     items: SOUNDS, cur: ed.sound, stay: true, active: k => playing === k, liveText: 'Playing a sample',
+    showStop: !!playing, onStop: () => { playing = null; api.stopPreview(); clearTimeout(drawSounds.t); drawSounds(); },
     onPick: k => {
       ed.sound = k;
       if (playing === k){ playing = null; api.stopPreview(); }
@@ -648,6 +655,7 @@ function renderCalm(){
     items: CALMS, cur, stay: true, live: on, active: k => on && calmKey(c.kind) === k, liveText: 'Playing · tap to stop',
     sub: on ? 'Playing · ' + calmWhen().replace(/^./, x => x.toLowerCase()) : 'Not playing. Open to choose and play',
     onPick: k => (on && calmKey(c.kind) === k) ? calmStop() : calmPlay(k),
+    showStop: on, onStop: () => calmStop(),
   });
   seg($('calmTimer'), TIMERS, pr.timer, v => { saveCalm({ calmTimer: v }); if (calmOn()) calmPlay(calm().kind); else renderCalm(); });
   dropdown($('calmMix'), {
@@ -666,7 +674,8 @@ async function calmPlay(kind){
   await change(api.calmPlay({ kind, volume: pr.vol / 100, minutes: pr.timer > 0 ? pr.timer : 0, untilAlarm: pr.timer === -1, kind2: k2, volume2: pr.vol2 / 100 }));
   renderCalm(); calmPoll(); setTimeout(refresh, 700);
 }
-async function calmStop(){ await change(api.calmStop()); S.calm = { kind: null }; renderCalm(); }
+// show it stopped the moment it's pressed, then tell the phone (the sound itself stops within a few hundredths of a second)
+async function calmStop(){ S.calm = { kind: null }; renderCalm(); island(); await change(api.calmStop()); S.calm = { kind: null }; renderCalm(); island(); }
 let calmT;
 function calmPoll(){ clearInterval(calmT); calmT = setInterval(() => { if (!calmOn()) { clearInterval(calmT); return; } refresh(); }, 15000); }
 $('island').onclick = () => $('stCalm').onclick();

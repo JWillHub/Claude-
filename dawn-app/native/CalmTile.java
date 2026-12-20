@@ -23,7 +23,7 @@ public class CalmTile extends TileService {
     @Override
     public void onClick() {
         if (NoiseService.playing()) {
-            try { startService(new Intent(this, NoiseService.class).setAction(NoiseService.ACTION_STOP).putExtra("fadeMs", 900L)); } catch (Exception ignored) {}
+            try { startService(new Intent(this, NoiseService.class).setAction(NoiseService.ACTION_STOP).putExtra("fadeMs", 60L)); } catch (Exception ignored) {}
             NoiseService.kind = null;
         } else {
             JSONObject s = AlarmStore.settings(this);

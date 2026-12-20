@@ -27,6 +27,7 @@ public class NoiseService extends Service {
     static volatile boolean untilAlarm = false;
     static volatile String kind2 = null;     // a second sound mixed in, or null
     static volatile float volume2 = 0.5f;
+    static volatile boolean stopping = false;   // Stop was pressed: screens show it stopped at once, while the last few ms play out
     private static NoiseService self;
 
     private volatile Thread worker;
@@ -37,7 +38,7 @@ public class NoiseService extends Service {
 
     @Override public IBinder onBind(Intent i) { return null; }
 
-    static boolean playing() { return kind != null; }
+    static boolean playing() { return kind != null && !stopping; }
 
     /** An alarm is about to ring: fade the calming sound out quickly. */
     static void stopForAlarm(Context c) {
@@ -66,7 +67,8 @@ public class NoiseService extends Service {
             volume = clamp(intent.getFloatExtra("volume", volume));
             if (kind == null) stopSelf();
         } else if (ACTION_STOP.equals(a)) {
-            if (kind != null) fadeOut(intent.getLongExtra("fadeMs", 600)); else stopAll();
+            // stops right away: a few hundredths of a second down to silence, just enough to avoid a click
+            if (kind != null) fadeOut(Math.min(60, intent.getLongExtra("fadeMs", 60))); else stopAll();
         } else if (kind == null) {
             stopSelf();
         }
@@ -78,6 +80,7 @@ public class NoiseService extends Service {
     private void start(String k) {
         self = this;
         kind = NoiseEngine.migrate(k);
+        stopping = false;
         fadeOutFrom = 0;
         Scheduler.channels(this);
         startForegroundNote();
@@ -137,12 +140,12 @@ public class NoiseService extends Service {
                 if (p >= 1) { running = false; break; }
                 target *= 1 - p;
             }
-            float g0 = gain, g1 = g0 + (target - g0) * (fadeOutFrom > 0 ? 0.5f : 0.02f);   // eases in over about 3 s
+            float g0 = gain, g1 = fadeOutFrom > 0 ? target : g0 + (target - g0) * 0.35f;   // comes up in about a fifth of a second
             // the mixed-in sound: fades out before it changes, then fades the new one in
             String want2 = kind2;
             if (want2 != null && eng2 == null) { eng2 = new NoiseEngine(want2, RATE); eng2Kind = want2; g2 = 0; }
             float t2 = (want2 != null && want2.equals(eng2Kind)) ? volume2 * volume2 : 0f;
-            float h0 = g2, h1 = h0 + (t2 - h0) * 0.03f;
+            float h0 = g2, h1 = h0 + (t2 - h0) * 0.35f;
             if (eng2 != null) {
                 eng2.render(L2, R2, frames);
                 if (t2 == 0f && h1 < 0.0005f) { eng2 = null; eng2Kind = null; h1 = 0; }
@@ -151,7 +154,7 @@ public class NoiseService extends Service {
                 float g = g0 + (g1 - g0) * i / frames;
                 float a = L[i], b = R[i];
                 if (next != null) {
-                    float x = Math.min(1f, swap + i / (RATE * 1.5f));
+                    float x = Math.min(1f, swap + i / (RATE * 0.25f));
                     a = a * (1 - x) + Ln[i] * x; b = b * (1 - x) + Rn[i] * x;
                 }
                 if (eng2 != null || h0 > 0) {
@@ -164,7 +167,7 @@ public class NoiseService extends Service {
                 if (b > 0.8f || b < -0.8f) b = (float) Math.tanh(b);
                 out[2 * i] = a; out[2 * i + 1] = b;
             }
-            if (next != null) { swap += frames / (RATE * 1.5f); if (swap >= 1) { eng = next; next = null; } }
+            if (next != null) { swap += frames / (RATE * 0.25f); if (swap >= 1) { eng = next; next = null; } }
             gain = g1; g2 = h1;
             track.write(out, 0, out.length, AudioTrack.WRITE_BLOCKING);
         }
@@ -180,7 +183,7 @@ public class NoiseService extends Service {
 
     private void stopAll() {
         running = false;
-        kind = null; endsAt = 0; untilAlarm = false;
+        kind = null; endsAt = 0; untilAlarm = false; stopping = false;
         if (self == this) self = null;
         CalmTile.refresh(this);
         if (wake != null && wake.isHeld()) try { wake.release(); } catch (Exception ignored) {}
