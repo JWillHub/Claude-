@@ -270,7 +270,7 @@
         '<div class="fact"><span>AWARDS</span><b>' + esc(g.awards ? '~' + g.awards : 'See listing') + '</b></div>' +
       '</div>' +
       (!fitsLocal(g) ? '<div class="rule"><b>Probably not for a local nonprofit:</b> ' + esc(hiddenWhy(g)) + '. Check who can apply below.</div>' : '') +
-      (g.ruralOnly ? '<div class="rule"><b>Rural areas only.</b> The work has to serve HRSA-designated rural counties or census tracts. <a href="https://data.hrsa.gov/tools/rural-health" target="_blank" rel="noopener">Check an address or county with HRSA\'s rural lookup</a>.</div>' : '') +
+      (g.ruralOnly ? '<div class="rule"><b>Rural areas only.</b> The work has to serve HRSA-designated rural counties or census tracts. <a href="https://data.hrsa.gov/topics/rural-health/rural-health-eligibility" target="_blank" rel="noopener">Check an address or county with HRSA\'s rural lookup</a>.</div>' : '') +
       '<div class="rule"><b>Check the grant\'s own rules.</b> This is a short summary from Grants.gov. Read the full notice on the official page for eligibility, deadlines, required forms and match rules before you apply.</div>' +
       '<a class="btn primary" href="' + esc(g.link) + '" target="_blank" rel="noopener">Open the official listing</a>' +
       '<div class="btnrow"><button class="btn ghost" id="startDraft">Start a draft</button>' +
