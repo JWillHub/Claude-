@@ -123,7 +123,7 @@ def money(v):
 
 
 def score(text):
-    t = text.lower()
+    t = re.sub(r"peer[- ]review\w*", "", text.lower())
     hits, total = [], 0
     for word, w in TOPICS.items():
         if word in t:

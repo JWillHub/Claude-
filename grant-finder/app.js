@@ -342,6 +342,7 @@
       out.push('[ ] Page limits and required attachments');
       out.push('[ ] Cost sharing or match required?');
       out.push('[ ] Letters of support');
+      return out.join('\n');
     }
     return out.join('\n\n');
   }
