@@ -178,12 +178,14 @@ def main(out_dir):
         code = h.get("agencyCode") or ""
         research = code.startswith("HHS-NIH") or bool(RESEARCH_WORDS.search(title))
         fit = sc + title_sc + 2 * len(h["_keywords"]) + agency_weight(code) - (12 if research else 0) - (20 if OFF_TOPIC.search(title) else 0)
+        if (h.get("oppStatus") or "").lower() == "posted":
+            fit += 6  # open now beats coming soon
         close = to_iso(h.get("closeDate")) or to_iso(src.get("responseDate")) or to_iso(fc.get("estApplicationResponseDate"))
         grants.append({
             "id": str(h["id"]),
             "number": h.get("number") or d.get("opportunityNumber") or "",
             "title": title,
-            "agency": h.get("agency") or h.get("agencyName") or src.get("agencyName") or "",
+            "agency": re.sub(r"\bAdminis$", "Administration", clean(src.get("agencyName") or h.get("agency") or "")),
             "agencyCode": h.get("agencyCode") or "",
             "status": (h.get("oppStatus") or "").lower(),
             "openDate": to_iso(h.get("openDate")) or to_iso(src.get("postingDate")),

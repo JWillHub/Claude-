@@ -160,19 +160,32 @@
       .then(function (j) { if (j.errorcode && j.errorcode !== 0) throw new Error(j.msg || 'error'); return j.data; });
   }
 
+  var RESEARCH_RE = /\b(R0\d|R1\d|R2\d|R3\d|R4\d|R6\d|U0\d|U1\d|U2\w|U5\d|UG3|P50|K\d\d|T32|F3\d|D43|DP\d|RM1|clinical trial|research|genomic|neuroscience|biomarker|laborator|epidemiolog|mechanis|toxicolog)/i;
+  var UNRELATED_AGENCY = /^(NSF|NASA|DOS|DOE|DOI|EPA|DOC|DOD|NEH|NEA|MCC|USDA-NIFA|DOT)/;
+  function decode(s) { var x = document.createElement('textarea'); x.innerHTML = s || ''; return x.value; }
+
   function liveSearch(q) {
     $('live').innerHTML = '<div class="meta">Searching Grants.gov…</div>';
-    apiPost('search2', { keyword: q, oppStatuses: 'forecasted|posted', rows: 50 }).then(function (d) {
+    apiPost('search2', { keyword: q, oppStatuses: 'forecasted|posted', rows: 100 }).then(function (d) {
       var hits = (d && d.oppHits) || [];
       state.live = hits;
       var known = {};
       (state.data ? state.data.grants : []).forEach(function (g) { known[g.id] = g; });
-      $('live').innerHTML = '<div class="livehead"><b>' + (d.hitCount || hits.length) + ' results on Grants.gov' +
-        (d.hitCount > 50 ? ' (first 50)' : '') + '</b><button id="liveClose">Close</button></div>' +
-        hits.map(function (h) {
-          var g = known[h.id] || liveToGrant(h);
-          return cardHtml(g);
-        }).join('') + '<div class="meta">End of live results.</div>';
+      var ql = q.toLowerCase(), hidden = 0;
+      var list = hits.map(function (h) {
+        var g = known[h.id] || liveToGrant(h);
+        var rank = (known[h.id] ? 4 : 0) + (g.title.toLowerCase().indexOf(ql) > -1 ? 3 : 0) + (/^HHS-SAMHS|^HHS-HRSA|^USDOJ|^VA/.test(g.agencyCode) ? 2 : 0);
+        return { g: g, rank: rank };
+      }).filter(function (x) {
+        var g = x.g;
+        if (!state.prefs.research && (g.research || UNRELATED_AGENCY.test(g.agencyCode))) { hidden++; return false; }
+        return true;
+      }).sort(function (a, b) { return b.rank - a.rank; });
+      $('live').innerHTML = '<div class="livehead"><b>' + list.length + ' matches on Grants.gov' +
+        (d.hitCount > 100 ? ' (from the first 100 of ' + d.hitCount + ')' : '') + '</b><button id="liveClose">Close</button></div>' +
+        (hidden ? '<div class="meta">' + hidden + ' research or unrelated grants hidden. Turn on "Include research grants" to see them.</div>' : '') +
+        list.map(function (x) { return cardHtml(x.g); }).join('') +
+        '<div class="meta">End of live results. Saved list below.</div>';
       $('main').scrollTop = 0;
     }).catch(function () {
       $('live').innerHTML = '<div class="empty">Grants.gov didn\'t answer the live search. The saved list below still works, ' +
@@ -183,7 +196,8 @@
   function isoFromMDY(s) { var m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s || ''); return m ? m[3] + '-' + m[1] + '-' + m[2] : ''; }
   function liveToGrant(h) {
     return {
-      id: String(h.id), number: h.number || '', title: h.title || '', agency: h.agency || '', agencyCode: h.agencyCode || '',
+      id: String(h.id), number: h.number || '', title: decode(h.title), agency: decode(h.agency).replace(/\bAdminis$/, 'Administration'), agencyCode: h.agencyCode || '',
+      research: /^HHS-NIH/.test(h.agencyCode || '') || RESEARCH_RE.test(h.title || ''),
       status: (h.oppStatus || '').toLowerCase(), closeDate: isoFromMDY(h.closeDate), openDate: isoFromMDY(h.openDate),
       estimated: (h.oppStatus || '').toLowerCase() === 'forecasted', eligibleTypes: [], eligibilityText: '', summary: '',
       topics: [], link: 'https://www.grants.gov/search-results-detail/' + h.id, live: true
