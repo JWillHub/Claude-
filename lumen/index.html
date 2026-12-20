@@ -31,6 +31,7 @@
         <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
         <input id="q" type="search" placeholder="Search your library" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <button class="clr" id="clr" aria-label="Clear"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button class="vmic press" id="vmic" aria-label="Voice search" hidden><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
       </label>
     </div>
     <div class="hint" id="hint"></div>
@@ -85,6 +86,7 @@
   <div class="pcard" id="pcard"></div>
 </div>
 
+<div id="voice" aria-live="polite"><div class="vbox" id="vbox"></div></div>
 <div class="toast glass" id="toast"></div>
 <div id="epx"></div>
 
@@ -96,6 +98,7 @@
 <script src="js/title.js"></script>
 <script src="js/player.js"></script>
 <script src="js/settings.js"></script>
+<script src="js/voice.js"></script>
 <script src="js/start.js"></script>
 </body>
 </html>

@@ -675,6 +675,43 @@ body.covered .lring i,body.playing .lring i,body.playing .orb{animation-play-sta
 /* ================= Settings > Appearance > No animations ================= */
 /* nothing moves, fades or blurs: screens and sheets switch at once, the drifting light and glows are gone,
    and panels that relied on blur get a solid backing so they stay readable. Loading spinners still turn. */
+/* ---------- voice search: the mic in the search bar, and the listening / play-on overlay ---------- */
+.vmic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;color:rgb(var(--lc));background:rgba(var(--lc),.07);box-shadow:inset 0 0 0 1px rgba(var(--lc),.38)}
+.vmic .ico{width:20px;height:20px;color:inherit}
+.vmic[hidden]{display:none}
+body.typed .vmic{display:none}
+#voice{position:fixed;inset:0;z-index:55;display:grid;place-items:center;padding:calc(var(--st) + 24px) 22px calc(var(--sb) + 24px);background:rgba(var(--bgr),.72);
+  -webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%);opacity:0;pointer-events:none;transition:opacity .3s var(--ease);--vl:0}
+#voice.open{opacity:1;pointer-events:auto}
+.vbox{width:min(380px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;transform:translateY(12px);transition:transform .45s var(--ease)}
+#voice.open .vbox{transform:none}
+.vring{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;margin-bottom:14px;color:rgb(var(--lc));cursor:pointer;
+  box-shadow:inset 0 0 0 1.5px rgba(var(--lc),.92),0 0 22px rgba(var(--lc),.32),0 0 60px rgba(var(--lc),.12),inset 0 0 22px rgba(var(--lc),.1);
+  transform:scale(calc(1 + var(--vl) * .14));transition:transform .09s linear}
+.vring .ico{width:38px;height:38px;stroke-width:1.4}
+.vring::after{content:"";position:absolute;inset:-14px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(var(--lc),.35);animation:vpulse 1.7s ease-out infinite}
+.vring.dim{box-shadow:inset 0 0 0 1px rgba(var(--lc),.4);transform:none;width:96px;height:96px}
+.vring.dim::after{display:none}
+.vring.dim .ico{width:30px;height:30px;opacity:.7}
+.vring.spin::after{display:block;inset:-6px;animation:spin 1.1s linear infinite;box-shadow:none;border:1.5px solid transparent;border-top-color:rgb(var(--lc))}
+@keyframes vpulse{from{transform:scale(.92);opacity:1}to{transform:scale(1.3);opacity:0}}
+.vlab{font-size:13px;font-weight:300;color:rgba(var(--lc),.55);letter-spacing:.03em}
+.vlab.vsm{font-size:12px;margin-top:6px}
+.vsaid{font-size:19px;font-weight:300;line-height:1.45;min-height:56px;max-width:32ch;overflow-wrap:anywhere}
+.vmsg{font-size:16px;font-weight:300;line-height:1.5;max-width:30ch;margin-bottom:6px}
+.vrow{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.vrow.wrap{flex-wrap:wrap}
+.vpill{min-width:max-content;height:42px;padding:0 18px;border-radius:999px;font-size:13.5px;font-weight:400;letter-spacing:.02em;color:rgba(var(--lc),.85)}
+.vpill.on{color:rgb(var(--lc));background:rgba(var(--lc),.16);box-shadow:0 0 0 1px rgba(var(--lc),.75),0 0 16px rgba(var(--lc),.22)}
+.vpill small{font-size:11px;opacity:.6;margin-left:4px}
+.vpost{width:118px;aspect-ratio:2/3;border-radius:16px;overflow:hidden;background:rgba(var(--lc),.08);box-shadow:0 0 0 1px rgba(var(--lc),.22),0 18px 40px rgba(0,0,0,.6);margin-bottom:8px}
+.vpost img{width:100%;height:100%;object-fit:cover}
+.vpost .np{height:100%;display:grid;place-items:center;padding:10px;font-size:13px;color:var(--muted)}
+.vtitle{font-size:22px;font-weight:400;line-height:1.2;letter-spacing:.01em}
+.vgo{position:relative;overflow:hidden;width:100%;height:54px;border-radius:999px;margin-top:12px;font-size:15px;letter-spacing:.03em;color:rgb(var(--lc));box-shadow:0 0 0 1.2px rgba(var(--lc),.9),0 0 18px rgba(var(--lc),.2)}
+.vgo i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(var(--lc),.17);pointer-events:none}
+.vgo span{position:relative}
+#vmore{width:100%}
 html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.noanim *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.noanim .orb,html.noanim .halo,html.noanim .cglow,html.noanim .tglow{display:none!important}
@@ -685,3 +722,5 @@ html.noanim #epx{background:rgba(0,0,0,.86)}
 html.noanim .tp2 .bk{background:rgba(var(--bgr),.8)}
 html.noanim .ibtn.spin .ico,html.noanim .ptr.busy .ico{animation:spin 1s linear infinite!important}
 html.noanim .pmsg .dots{animation:spin 1s linear infinite!important}
+html.noanim #voice{background:rgba(var(--bgr),.94)}
+html.noanim .vring{transform:none!important}

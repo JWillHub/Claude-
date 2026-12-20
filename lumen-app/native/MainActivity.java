@@ -33,6 +33,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RCUpdatePlugin.class);   // and installs app updates through this
         registerPlugin(RCFilesPlugin.class);    // and saves backups through this
         registerPlugin(RCWidgetPlugin.class);   // and keeps the home screen widget up to date through this
+        registerPlugin(RCVoicePlugin.class);    // and listens for voice search, and finds and joins the TVs, through this
         installCrashRecorder();
         super.onCreate(savedInstanceState);
 

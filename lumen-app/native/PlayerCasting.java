@@ -196,7 +196,7 @@ abstract class PlayerCasting extends PlayerPlayback {
         exo.pause();
         exo.setVolume(0f);
         closePanel(); endCredits();
-        try { setCastTv(castCtx.getSessionManager().getCurrentCastSession().getCastDevice().getFriendlyName()); } catch (Exception ignored) { setCastTv("Your TV"); }
+        try { String tvName = castCtx.getSessionManager().getCurrentCastSession().getCastDevice().getFriendlyName(); setCastTv(tvName); prefs.edit().putString("lastTv", tvName).apply(); } catch (Exception ignored) { setCastTv("Your TV"); }
         loadImage(castArt, castArtView);
         fade(castView, true); showUi(true);
         tvPill = ""; noAudioTries = 0;

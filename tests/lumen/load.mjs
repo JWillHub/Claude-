@@ -29,9 +29,17 @@ function fn(name){
   throw new Error(`function ${name} has unbalanced braces`);
 }
 
+// Source of a top-level `const NAME = ...` that runs over several lines, up to the first line ending in `};`.
+function constBlock(name){
+  const m = html.match(new RegExp('^const ' + name + ' = [\\s\\S]*?\\};$', 'm'));
+  if(!m) throw new Error(`const ${name} not found in lumen/index.html or lumen/js/`);
+  return m[0];
+}
+
 const src = [constLine('VIDEO'), constLine('CUT'), constLine('SOFT'), fn('parseName'), constLine('epOf'), constLine('qualOf'),
   fn('epList'), fn('titles'), fn('finishEp'),
-  'globalThis.lumen = { VIDEO, parseName, epOf, qualOf, epList, titles, finishEp, setLib: l => { lib = l; }, setProg: (p, d) => { prog = p; done = d; }, getProg: () => ({ prog, done }) };'].join('\n');
+  'const normMem = new Map();', constBlock('norm'), constBlock('NUMW'), constLine('numOf'), fn('parseVoice'), fn('voiceScore'),
+  'globalThis.lumen = { VIDEO, parseName, epOf, qualOf, epList, titles, finishEp, parseVoice, voiceScore, setLib: l => { lib = l; }, setProg: (p, d) => { prog = p; done = d; }, getProg: () => ({ prog, done }) };'].join('\n');
 
 const ctx = { lib:{ items:{} } };
 vm.createContext(ctx);
@@ -50,3 +58,6 @@ export const epList = eps => plain(L.epList)(JSON.parse(JSON.stringify(eps)));
 export const titles = items => { L.setLib(JSON.parse(JSON.stringify({ synced:0, items }))); return plain(L.titles)(); };
 // finishEp() works on the global watch progress; tests hand it one and get back what it left.
 export const finishEp = (prog, done, ...args) => { L.setProg(JSON.parse(JSON.stringify(prog)), JSON.parse(JSON.stringify(done))); L.finishEp(...JSON.parse(JSON.stringify(args))); return JSON.parse(JSON.stringify(L.getProg())); };
+// Voice search: what was said, worked out, and how well a title matches it.
+export const parseVoice = plain(L.parseVoice);
+export const voiceScore = L.voiceScore;
