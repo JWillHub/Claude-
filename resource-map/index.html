@@ -3,97 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Leavenworth Help Map</title>
-<meta name="theme-color" content="#0f8f7e">
+<title>myResources</title>
+<meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1514" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
-:root{--bg:#f6f8f7;--card:#fff;--text:#16211f;--muted:#5d6b68;--line:#dfe6e4;--accent:#0f8f7e;--accent-soft:#dff3ef;--warn:#9a6200;--warn-soft:#fff3dc;--ok:#1f7a45;--ok-soft:#e1f5e8;--shadow:0 1px 3px rgba(0,0,0,.06)}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1514;--card:#182120;--text:#e8efed;--muted:#97a6a3;--line:#283331;--accent:#3cc2ad;--accent-soft:#163632;--warn:#f0b54a;--warn-soft:#3a2d12;--ok:#5fd08e;--ok-soft:#173424;--shadow:none}}
+:root{--bg:#f6f8f7;--card:#fff;--text:#16211f;--muted:#5d6b68;--line:#e3e9e7;--accent:#0f8f7e;--accent-soft:#dff3ef;--warn:#9a6200;--warn-soft:#fff3dc;--ok:#1f7a45;--ok-soft:#e1f5e8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1514;--card:#182120;--text:#e8efed;--muted:#97a6a3;--line:#26312f;--accent:#3cc2ad;--accent-soft:#163632;--warn:#f0b54a;--warn-soft:#3a2d12;--ok:#5fd08e;--ok-soft:#173424}}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
+html,body{margin:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
 a{color:var(--accent)}
-.crisis{background:#c62f3a;color:#fff;padding:10px 16px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.crisis a{color:#fff;font-weight:700;text-decoration:none;background:rgba(255,255,255,.18);padding:6px 12px;border-radius:99px;white-space:nowrap}
-header{position:sticky;top:0;z-index:1000;background:var(--bg);padding:14px 16px 8px;border-bottom:1px solid var(--line)}
-h1{margin:0 0 2px;font-size:22px;letter-spacing:-.01em}
-.sub{color:var(--muted);font-size:13px;margin-bottom:10px}
-.search{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);outline:none}
-.search:focus{border-color:var(--accent)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);padding:8px 13px;border-radius:99px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px}
-.chip .dot{width:9px;height:9px;border-radius:50%}
-.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px}
-.toggle{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.toggle button{border:0;background:none;color:var(--text);padding:8px 16px;font-size:14px;cursor:pointer}
-.toggle button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.opennow{font-size:14px;display:flex;align-items:center;gap:6px;color:var(--muted)}
-.opennow input{width:18px;height:18px;accent-color:var(--accent)}
-main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
-.count{color:var(--muted);font-size:13px;margin:4px 2px 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
-.card.flash{outline:2px solid var(--accent)}
-.top{display:flex;gap:10px;align-items:flex-start}
-.cat{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
-.name{font-size:18px;font-weight:650;line-height:1.3}
-.kind{font-size:13px;color:var(--muted);margin-top:1px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 2px}
-.tag{font-size:12px;padding:3px 8px;border-radius:99px;font-weight:600}
+button{font:inherit}
+.top{position:sticky;top:0;z-index:1000;background:var(--bg);height:60px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.brand{font-size:22px;font-weight:700;letter-spacing:-.02em;flex:1;white-space:nowrap}
+.brand b{color:var(--accent);font-weight:700}
+.icon{width:42px;height:42px;border-radius:12px;border:0;background:none;color:var(--text);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon:active{background:var(--line)}
+.icon svg{width:24px;height:24px}
+#searchBox{flex:1;font-size:17px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);outline:none;display:none;min-width:0}
+#searchBox:focus{border-color:var(--accent)}
+.top.searching .brand{display:none}
+.top.searching #searchBox{display:block}
+main{max-width:720px;margin:0 auto;padding:8px 16px 40px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 4px 8px;font-weight:700}
+.group{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tile{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;text-decoration:none;color:var(--text);border-top:1px solid var(--line)}
+.tile:first-child{border-top:0}
+.tile:active{background:var(--accent-soft)}
+.tile .txt{flex:1;min-width:0}
+.tile .t{font-size:17px;font-weight:650;line-height:1.3}
+.tile .b{font-size:14px;color:var(--muted);margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile svg{width:20px;height:20px;color:var(--muted);flex:none}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+/* detail */
+.dname{font-size:26px;font-weight:700;line-height:1.25;margin:18px 0 6px;letter-spacing:-.01em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:13px;padding:4px 10px;border-radius:99px;font-weight:600}
 .tag.open{background:var(--ok-soft);color:var(--ok)}
 .tag.closed{background:var(--line);color:var(--muted)}
 .tag.warn{background:var(--warn-soft);color:var(--warn)}
-.tag.good{background:var(--accent-soft);color:var(--accent)}
-.row{font-size:14px;margin-top:7px;line-height:1.4}
-.row b{font-weight:600}
-.svc{font-size:16px;margin-top:8px;line-height:1.5}
-.info{margin-top:10px;display:grid;gap:6px}
-.info div{font-size:15px;line-height:1.4}
-.info span{display:inline-block;min-width:68px;color:var(--muted);font-weight:600}
-.info a{text-decoration:none}
-details.more{margin-top:10px;font-size:13px;color:var(--muted)}
-details.more summary{cursor:pointer}
-details.more p{margin:6px 0 0;line-height:1.45}
-.note{font-size:13px;margin-top:8px;padding:8px 10px;border-radius:9px;background:var(--warn-soft);color:var(--warn);line-height:1.4}
-.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{flex:1 1 auto;text-align:center;text-decoration:none;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--line);color:var(--text);background:var(--bg);min-width:90px}
+.blurb{font-size:17px;line-height:1.55;margin:10px 0 18px}
+.info{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{padding:13px 16px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .l{font-size:13px;color:var(--muted);font-weight:600;margin-bottom:3px}
+.row .v{font-size:16px;line-height:1.45;word-break:break-word}
+.row a{text-decoration:none}
+.btns{display:flex;gap:10px;margin:16px 0}
+.btn{flex:1;text-align:center;text-decoration:none;padding:14px;border-radius:14px;font-size:16px;font-weight:600;border:1px solid var(--line);color:var(--text);background:var(--card)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.meta{font-size:12px;color:var(--muted);margin-top:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.meta a{color:var(--muted)}
-#map{height:calc(100vh - 230px);min-height:360px;border-radius:14px;border:1px solid var(--line);display:none}
-.mapnote{font-size:13px;color:var(--muted);margin:8px 2px}
-.pin{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
-.leaflet-popup-content{margin:12px 14px;font-family:inherit}
-.pop b{font-size:15px}.pop div{font-size:13px;margin-top:4px}
-.empty{text-align:center;color:var(--muted);padding:30px 10px}
-footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 16px 30px;line-height:1.5}
+#dmap{height:220px;border-radius:16px;border:1px solid var(--line);margin:4px 0 16px}
+.pin{width:22px;height:22px;border-radius:50%;border:3px solid #fff;background:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+details.more{font-size:14px;color:var(--muted);margin-top:6px}
+details.more summary{cursor:pointer;padding:6px 0}
+details.more p{margin:6px 0 0;line-height:1.5}
+details.more a{color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="crisis"><span>In crisis? Call or text 988, any time.</span><a href="tel:988">Call 988</a></div>
-<header>
-  <h1>Leavenworth Help Map</h1>
-  <div class="sub" id="sub">Free and low-cost help in Leavenworth and Lansing</div>
-  <input class="search" id="q" type="search" placeholder="Search: pantry, shelter, AA, clinic..." autocomplete="off">
-  <div class="chips" id="chips"></div>
-  <div class="bar">
-    <div class="toggle"><button id="vList" class="on">List</button><button id="vMap">Map</button></div>
-    <label class="opennow"><input type="checkbox" id="openOnly"> Open now</label>
-  </div>
-</header>
-<main>
-  <div class="count" id="count"></div>
-  <div id="map"></div>
-  <div class="mapnote" id="mapnote" style="display:none"></div>
-  <div id="list"></div>
-</main>
-<footer id="foot"></footer>
+<div class="top" id="top"></div>
+<main id="main"></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-const CATS={food:{label:"Food",color:"#e07b2f"},shelter:{label:"Shelter & housing",color:"#7c5cd6"},health:{label:"Health & crisis",color:"#d9437a"},recovery:{label:"Recovery & support",color:"#2a9d68"},jobs:{label:"Jobs",color:"#c99412"}};
+const GROUPS=[["food","Food"],["shelter","Shelter & Housing"],["health","Health & Crisis"],["recovery","Recovery & Support"],["jobs","Jobs"]];
 const TZ="America/Chicago", STALE_DAYS=90;
-let data=[], coords={}, cat="all", view="list", map=null, layer=null, markers={};
+const I={search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+ close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'};
+let data=[], coords={}, query="", searching=false, dmap=null, listScroll=0;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tel=p=>{const d=String(p).replace(/[^0-9]/g,"");return d.length>=3?d:null};
@@ -103,74 +82,62 @@ function openState(x){if(!x.open)return null;if(x.open==="24/7")return true;cons
 function daysOld(d){return Math.floor((Date.now()-new Date(d+"T12:00:00").getTime())/864e5)}
 function fmtDate(d){return new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
 function mapsUrl(a){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a)}
-function host(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return "source"}}
 
-function chips(){const c=$("chips");const all=[["all","All",null],...Object.entries(CATS).map(([k,v])=>[k,v.label,v.color])];
- c.innerHTML=all.map(([k,l,col])=>`<button class="chip${k===cat?" on":""}" data-k="${k}">${col?`<span class="dot" style="background:${col}"></span>`:""}${l}</button>`).join("");
- c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.k;chips();render()})}
-
-function filtered(){const q=$("q").value.trim().toLowerCase(),oo=$("openOnly").checked;
- return data.filter(x=>(cat==="all"||x.cat===cat)&&(!q||[x.name,x.sub,x.blurb,x.address,CATS[x.cat].label].join(" ").toLowerCase().includes(q))&&(!oo||openState(x)===true))}
-
-function card(x){const st=openState(x),old=daysOld(x.checked)>STALE_DAYS,c=CATS[x.cat];
+function topList(){
+ $("top").className="top"+(searching?" searching":"");
+ $("top").innerHTML=`<div class="brand">my<b>Resources</b></div><input id="searchBox" type="search" placeholder="Search" autocomplete="off" value="${esc(query)}"><button class="icon" id="sBtn" aria-label="${searching?"Close search":"Search"}">${searching?I.close:I.search}</button>`;
+ $("searchBox").oninput=e=>{query=e.target.value;renderList()};
+ $("sBtn").onclick=()=>{searching=!searching;if(!searching)query="";topList();renderList();if(searching)$("searchBox").focus()};
+}
+function topDetail(){
+ $("top").className="top";
+ $("top").innerHTML=`<button class="icon" id="bBtn" aria-label="Back">${I.back}</button><div class="brand">my<b>Resources</b></div>`;
+ $("bBtn").onclick=()=>{if(history.length>1&&location.hash)history.back();else location.hash=""};
+}
+function renderList(){
+ const q=query.trim().toLowerCase();
+ const f=data.filter(x=>!q||[x.name,x.sub,x.blurb,x.address,(GROUPS.find(g=>g[0]===x.cat)||[])[1]].join(" ").toLowerCase().includes(q));
+ const html=GROUPS.map(([k,label])=>{const xs=f.filter(x=>x.cat===k);if(!xs.length)return"";
+  return `<h2>${label}</h2><div class="group">${xs.map(x=>`<a class="tile" href="#/${x.id}"><div class="txt"><div class="t">${esc(x.name)}</div><div class="b">${esc(x.blurb)}</div></div>${I.chev}</a>`).join("")}</div>`}).join("");
+ $("main").innerHTML=html||`<div class="empty">Nothing matches "${esc(query)}".</div>`;
+}
+function renderDetail(x){
+ const st=openState(x),t=x.phone?tel(x.phone):null,c=x.address&&coords[x.mapAddress||x.address];
  const tags=[];
  if(st===true)tags.push(`<span class="tag open">Open now</span>`);else if(st===false)tags.push(`<span class="tag closed">Closed now</span>`);
  if(!x.confirmed)tags.push(`<span class="tag warn">Call to confirm</span>`);
- if(old)tags.push(`<span class="tag warn">May be out of date</span>`);
- const t=x.phone?tel(x.phone):null;
- return `<div class="card" id="c${x.id}">
-  <div class="top"><span class="cat" style="background:${c.color}"></span><div class="name">${esc(x.name)}</div></div>
+ if(daysOld(x.checked)>STALE_DAYS)tags.push(`<span class="tag warn">May be out of date</span>`);
+ $("main").innerHTML=`<div class="dname">${esc(x.name)}</div>
   ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
-  <div class="svc">${esc(x.blurb)}</div>
+  <div class="blurb">${esc(x.blurb)}</div>
   <div class="info">
-   <div><span>Hours</span> ${esc(x.hours||"Call to ask")}</div>
-   ${x.phone?`<div><span>Phone</span> <a href="tel:${t}">${esc(x.phone)}</a></div>`:""}
-   ${x.email?`<div><span>Email</span> <a href="mailto:${esc(x.email)}">${esc(x.email)}</a></div>`:""}
-   <div><span>Address</span> ${x.address?`<a href="${mapsUrl(x.address)}" target="_blank" rel="noopener">${esc(x.address.replace(/, KS 660\d\d$/,""))}</a>`:"Phone or online only"}</div>
+   <div class="row"><div class="l">Hours</div><div class="v">${esc(x.hours||"Call to ask")}</div></div>
+   ${x.phone?`<div class="row"><div class="l">Phone</div><div class="v"><a href="tel:${t}">${esc(x.phone)}</a></div></div>`:""}
+   ${x.email?`<div class="row"><div class="l">Email</div><div class="v"><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></div></div>`:""}
+   <div class="row"><div class="l">Address</div><div class="v">${x.address?`<a href="${mapsUrl(x.address)}" target="_blank" rel="noopener">${esc(x.address)}</a>`:"Phone or online only"}</div></div>
   </div>
-  <div class="btns">
-   ${t?`<a class="btn primary" href="tel:${t}">Call</a>`:""}
-   ${x.address?`<a class="btn" href="${mapsUrl(x.address)}" target="_blank" rel="noopener">Directions</a>`:""}
-   ${x.address&&coords[x.mapAddress||x.address]?`<a class="btn" href="#" data-show="${x.id}">On map</a>`:""}
-  </div>
+  ${t||x.address?`<div class="btns">${t?`<a class="btn primary" href="tel:${t}">Call</a>`:""}${x.address?`<a class="btn" href="${mapsUrl(x.address)}" target="_blank" rel="noopener">Directions</a>`:""}</div>`:""}
+  ${c?`<div id="dmap"></div>`:""}
   <details class="more"><summary>More info</summary>
    ${x.note?`<p>${esc(x.note)}</p>`:""}
    <p>Last checked ${fmtDate(x.checked)}. <a href="${esc(x.source)}" target="_blank" rel="noopener">Where this came from</a>${x.website?` · <a href="${esc(x.website)}" target="_blank" rel="noopener">Website</a>`:""}</p>
-  </details>
- </div>`}
-
-function render(){const f=filtered();
- $("count").textContent=`${f.length} place${f.length===1?"":"s"}${$("openOnly").checked?" open right now":""}`;
- $("list").innerHTML=f.length?f.map(card).join(""):`<div class="empty">Nothing matches. Try another word or category.</div>`;
- $("list").querySelectorAll("[data-show]").forEach(a=>a.onclick=e=>{e.preventDefault();showOnMap(+a.dataset.show)});
- if(view==="map")drawMap(f)}
-
-function ensureMap(){if(map)return;map=L.map("map",{zoomControl:true}).setView([39.311,-94.922],13);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);layer=L.layerGroup().addTo(map)}
-function drawMap(f){ensureMap();layer.clearLayers();markers={};const pts=[];let noPin=0;
- const groups={};f.forEach(x=>{const c=x.address&&coords[x.mapAddress||x.address];if(!c){noPin++;return}const k=c.join(",");(groups[k]=groups[k]||[]).push(x)});
- Object.entries(groups).forEach(([k,xs])=>{const [lat,lng]=k.split(",").map(Number);pts.push([lat,lng]);
-  const icon=L.divIcon({className:"",html:`<div class="pin" style="background:${CATS[xs[0].cat].color}"></div>`,iconSize:[22,22],iconAnchor:[11,11]});
-  const html=`<div class="pop">${xs.map(x=>{const st=openState(x);return `<div style="margin-bottom:8px"><b>${esc(x.name)}</b><div>${esc(x.hours||"")}</div><div>${st===true?"Open now · ":st===false?"Closed now · ":""}<a href="#" data-go="${x.id}">Details</a> · <a href="${mapsUrl(x.address)}" target="_blank" rel="noopener">Directions</a></div></div>`}).join("")}</div>`;
-  const m=L.marker([lat,lng],{icon}).bindPopup(html).addTo(layer);xs.forEach(x=>markers[x.id]=m)});
- if(pts.length)map.fitBounds(pts,{padding:[30,30],maxZoom:15});
- const missing=0;
- $("mapnote").style.display="block";
- $("mapnote").textContent=(noPin?`${noPin} place${noPin===1?" isn't":"s aren't"} on the map (phone-only, private address, or not placed yet). They're in the list below.`:"Tap a pin for details.");
- setTimeout(()=>map.invalidateSize(),50)}
-function showOnMap(id){setView("map");const m=markers[id];if(m){map.setView(m.getLatLng(),16);m.openPopup()}}
-document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;e.preventDefault();const el=$("c"+g.dataset.go);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),1600)}});
-function setView(v){view=v;$("vList").classList.toggle("on",v==="list");$("vMap").classList.toggle("on",v==="map");$("map").style.display=v==="map"?"block":"none";$("mapnote").style.display=v==="map"?"block":"none";render()}
-$("vList").onclick=()=>setView("list");$("vMap").onclick=()=>setView("map");
-$("q").oninput=render;$("openOnly").onchange=render;
-
+  </details>`;
+ if(c&&window.L){if(dmap){dmap.remove();dmap=null}
+  dmap=L.map("dmap",{zoomControl:false,attributionControl:true,dragging:true,scrollWheelZoom:false}).setView(c,16);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(dmap);
+  L.marker(c,{icon:L.divIcon({className:"",html:'<div class="pin"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(dmap)}
+}
+function route(){
+ const m=location.hash.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]);
+ if(x){if(!document.querySelector(".dname"))listScroll=window.scrollY;if(dmap){dmap.remove();dmap=null}topDetail();renderDetail(x);window.scrollTo(0,0)}
+ else{if(dmap){dmap.remove();dmap=null}topList();renderList();window.scrollTo(0,listScroll)}
+}
+window.addEventListener("hashchange",route);
 (async()=>{
- try{const r=await fetch("listings.json",{cache:"no-store"});const j=await r.json();data=j.listings;
-  $("foot").innerHTML=`Listings last reviewed ${fmtDate(j.updated)}. Hours change, so call ahead when you can.<br>"Call to confirm" means we couldn't check every detail with the place itself.`}
- catch(e){$("list").innerHTML=`<div class="empty">Couldn't load the listings. Check your connection and refresh.</div>`;return}
+ try{const r=await fetch("listings.json",{cache:"no-store"});data=(await r.json()).listings}
+ catch(e){topList();$("main").innerHTML=`<div class="empty">Couldn't load the list. Check your connection and refresh.</div>`;return}
  try{const r=await fetch("coords.json",{cache:"no-store"});if(r.ok)coords=await r.json()}catch(e){}
- chips();render();
- setInterval(render,60000);
+ route();
 })();
 </script>
 </body>
