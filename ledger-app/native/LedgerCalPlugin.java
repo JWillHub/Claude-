@@ -90,7 +90,7 @@ public class LedgerCalPlugin extends Plugin {
         Uri.Builder b = Instances.CONTENT_URI.buildUpon();
         ContentUris.appendId(b, from);
         ContentUris.appendId(b, to);
-        String[] p = { Instances.EVENT_ID, Instances.BEGIN, Instances.END, Instances.TITLE, Instances.ALL_DAY, Instances.RRULE, Instances.ORIGINAL_ID, Instances.STATUS };
+        String[] p = { Instances.EVENT_ID, Instances.BEGIN, Instances.END, Instances.TITLE, Instances.ALL_DAY, Instances.RRULE, Instances.ORIGINAL_ID, Instances.STATUS, Instances.EVENT_COLOR };
         JSArray list = new JSArray();
         try (Cursor c = cr().query(b.build(), p, Instances.CALENDAR_ID + "=?", new String[] { String.valueOf(cal) }, Instances.BEGIN)) {
             while (c != null && c.moveToNext()) {
@@ -103,6 +103,8 @@ public class LedgerCalPlugin extends Plugin {
                 o.put("recurring", !c.isNull(5) && c.getString(5).length() > 0);
                 if (!c.isNull(6)) o.put("orig", c.getLong(6));
                 o.put("canceled", !c.isNull(7) && c.getInt(7) == Events.STATUS_CANCELED);
+                // the event's own color, such as an Outlook category; empty when it only has the calendar's color
+                if (!c.isNull(8)) o.put("color", String.format("#%06X", 0xFFFFFF & c.getInt(8)));
                 list.put(o);
             }
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); return; }

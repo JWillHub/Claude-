@@ -875,7 +875,7 @@ async function syncDay(P, k) {
       continue;
     }
     const key = x.recurring ? 'i' + x.id + '@' + x.begin : 'e' + x.id;
-    evs.set(key, { key, id: x.id, begin: x.begin, s, e, title: x.title || '', inst: x.recurring, base: x.orig != null ? bySeries[x.orig] : null });
+    evs.set(key, { key, id: x.id, begin: x.begin, s, e, title: x.title || '', color: x.color || '', inst: x.recurring, base: x.orig != null ? bySeries[x.orig] : null });
   }
   // a day of a weekly Ledger slot that Outlook moved or deleted: this day stops following the series
   const dow = dateOf(k).getDay();
@@ -892,14 +892,16 @@ async function syncDay(P, k) {
     const E = evs.get(it.ev), sy = S.sync.sy[it.ev];
     if (E) {
       evs.delete(it.ev);
+      if (sy && E.color && E.color !== sy.c) { it.color = E.color; sy.c = E.color; changed = true; } // color set in Outlook
       if (!sy || E.s !== sy.s || E.e !== sy.e || E.title !== sy.t) { // changed in Outlook
         it.s = E.s; it.e = E.e; it.title = takeTitle(it, E.title);
-        S.sync.sy[it.ev] = { s: E.s, e: E.e, t: E.title }; changed = true;
+        if (E.color) it.color = E.color;
+        S.sync.sy[it.ev] = { s: E.s, e: E.e, t: E.title, c: E.color }; changed = true;
       } else if (!ro && (it.s !== sy.s || it.e !== sy.e || sendTitle(it) !== sy.t)) { // changed in Ledger
         const t = sendTitle(it), b = msOf(k, it.s), en = msOf(k, it.e);
         if (E.inst) { const x = await P.exception({ id: E.id, original: E.begin, begin: b, end: en, title: t }); delete S.sync.sy[it.ev]; it.ev = 'e' + x.id; }
         else await P.update({ id: E.id, begin: b, end: en, title: t });
-        S.sync.sy[it.ev] = { s: it.s, e: it.e, t };
+        S.sync.sy[it.ev] = { s: it.s, e: it.e, t, c: E.color };
       }
     } else if (known.has(it.ev)) { // deleted in Outlook
       day.items = day.items.filter((x) => x !== it); delete S.sync.sy[it.ev]; changed = true;
@@ -919,9 +921,9 @@ async function syncDay(P, k) {
       delete S.sync.sy[E.key];
     } else { // new in Outlook
       const b = E.base;
-      const it = { id: uid(), type: b ? b.type : outlookType(), s: E.s, e: E.e, title: '', color: b ? (b.color || '') : '', ev: E.key, imp: true };
+      const it = { id: uid(), type: b ? b.type : outlookType(), s: E.s, e: E.e, title: '', color: E.color || (b ? (b.color || '') : ''), ev: E.key, imp: true };
       it.title = takeTitle(it, E.title);
-      day.items.push(it); S.sync.sy[E.key] = { s: E.s, e: E.e, t: E.title }; changed = true;
+      day.items.push(it); S.sync.sy[E.key] = { s: E.s, e: E.e, t: E.title, c: E.color }; changed = true;
     }
   }
   S.sync.known[k] = day.items.filter((x) => x.ev).map((x) => x.ev);
