@@ -2,7 +2,7 @@ name: Resource map photos
 on:
   push:
     branches: [main]
-    paths: ["resource-map/photos/wanted.txt"]
+    paths: ["resource-map/photos/wanted.txt", "scripts/resource_map_photos.py"]
   workflow_dispatch:
 permissions:
   contents: write
