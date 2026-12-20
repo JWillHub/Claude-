@@ -39,7 +39,10 @@ main{flex:1;position:relative;overflow:hidden}
 .blk .s{font-size:12px;font-weight:600;opacity:.75;white-space:nowrap;overflow:hidden}
 .blk.short{flex-direction:row;align-items:center;gap:8px;padding:0 10px}
 .blk.short .s{opacity:.7}
-.blk.past{opacity:.7}
+/* ended slots get a crooked DONE stamp in dark ink, like one pressed by hand */
+.blk .stamp{position:absolute;right:16px;top:50%;transform:translateY(-50%) rotate(-11deg);pointer-events:none;font-size:19px;font-weight:900;letter-spacing:.16em;line-height:1;white-space:nowrap;padding:5px 9px 4px 11px;border:3px solid currentColor;border-radius:6px;outline:1.5px solid currentColor;outline-offset:2px;color:rgba(10,10,10,.62);filter:url(#rough)}
+.blk.short .stamp{font-size:12px;padding:2px 6px;border-width:2px;outline-width:1px}
+.blk.dragging .stamp{display:none}
 .blk.cur{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
 .gap{position:absolute;left:66px;right:10px;border:1.5px dashed #3A3A3A;border-radius:10px;display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--muted);font-size:14px;font-weight:700}
 .gap .plus{color:var(--text);font-size:15px}
