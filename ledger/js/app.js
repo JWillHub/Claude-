@@ -228,7 +228,7 @@ function go(delta) {
     p = { b, it, rz: e.target.closest('.rz') ? 'end' : e.target.closest('.rzt') ? 'start' : '', y0: t.clientY, x0: t.clientX, sc0: day.scrollTop, top0: (it.s - layout.r0) * layout.PX, h0: (it.e - it.s) * layout.PX, ns: it.s, ne: it.e, active: false, lastY: t.clientY };
     timer = setTimeout(() => {
       if (!p) return; p.active = true; dragOn = true; b.classList.add('dragging'); buzz();
-    }, p.rz ? 90 : 260);
+    }, p.rz ? 450 : 260); // changing the length needs a longer, deliberate hold
   }, { passive: true });
   const draw = (q) => {
     if (!q || !q.active) return;
