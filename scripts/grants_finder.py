@@ -6,6 +6,7 @@ Runs in GitHub Actions (see .github/workflows/grants-data.yml) and writes:
 
 No key is needed: Grants.gov says search2 and fetchOpportunity need no sign-in.
 """
+import html
 import json
 import re
 import sys
@@ -35,7 +36,29 @@ TOPICS = {
     "kansas": 4, "missouri": 2,
 }
 
-MAX_DETAILS = 220
+MAX_DETAILS = 320
+
+# Agencies that fund community programs like peer support get a boost; research and
+# unrelated agencies get pushed down. Matched against the start of the agency code.
+AGENCY_WEIGHT = [
+    ("HHS-SAMHS", 14), ("HHS-HRSA", 6), ("HHS-ACL", 4), ("USDOJ", 5), ("VA", 6),
+    ("HHS-ACF", 4), ("HHS-CDC-NCIPC", 3), ("HHS-OPHS", 2), ("HHS-CMS", 2), ("USDA", 1),
+    ("HUD", 3), ("DOL", 3), ("AC", 2), ("HHS-IHS", 0), ("HHS-CDC", 0),
+    ("HHS-NIH", -10), ("NSF", -25), ("NASA", -25), ("DOS", -25), ("DOE", -25),
+    ("DOI", -25), ("DOD", -15), ("DOC", -15), ("MCC", -25), ("HHS-FDA", -15),
+]
+RESEARCH_WORDS = re.compile(
+    r"\b(R0[0-9]|R1[0-9]|R2[0-9]|R3[0-9]|R4[0-9]|R6[0-9]|U0[0-9]|U1[0-9]|U2[0-9]|U5[0-9]|P50|K[0-9]{2}|T32|F3[0-9]|"
+    r"clinical trial|research|genomic|neuroscience|biomarker|laborator|epidemiolog|mechanis|animal|"
+    r"pilot and feasibility|small business innovation|SBIR|STTR)\b", re.I)
+NONPROFIT_TYPES = ("Nonprofits having a 501(c)(3)", "Nonprofits that do not have", "Unrestricted")
+
+
+def agency_weight(code):
+    for prefix, w in AGENCY_WEIGHT:
+        if (code or "").startswith(prefix):
+            return w
+    return 0
 
 
 def post(path, body, tries=3):
@@ -60,8 +83,7 @@ def clean(text):
         return ""
     text = re.sub(r"<br\s*/?>|</p>|</li>", "\n", str(text), flags=re.I)
     text = re.sub(r"<[^>]+>", "", text)
-    text = (text.replace("&nbsp;", " ").replace("&amp;", "&").replace("&quot;", '"')
-            .replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">"))
+    text = html.unescape(text).replace("\xa0", " ")
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n\s*\n+", "\n\n", text)
     return text.strip()
@@ -111,8 +133,10 @@ def score(text):
 def main(out_dir):
     hits = {}
     debug = {"search_sample": None, "detail_sample": None}
-    for kw in KEYWORDS:
-        res = post("search2", {"keyword": kw, "oppStatuses": "forecasted|posted", "rows": 100})
+    searches = [(kw, {"keyword": kw}) for kw in KEYWORDS]
+    searches.append(("all SAMHSA", {"agencies": "HHS-SAMHS"}))
+    for kw, body in searches:
+        res = post("search2", dict(body, oppStatuses="forecasted|posted", rows=100))
         if not res:
             continue
         if debug["search_sample"] is None:
@@ -128,7 +152,9 @@ def main(out_dir):
         time.sleep(0.5)
 
     # Rank by how many searches found it, then by topic words in the title.
-    ranked = sorted(hits.values(), key=lambda h: (-len(h["_keywords"]), -score(h.get("title", ""))[0]))
+    def pre(h):
+        return len(h["_keywords"]) * 2 + score(h.get("title", ""))[0] + agency_weight(h.get("agencyCode"))
+    ranked = sorted(hits.values(), key=lambda h: -pre(h))
     grants = []
     for i, h in enumerate(ranked):
         detail = None
@@ -146,6 +172,10 @@ def main(out_dir):
         elig_text = clean(src.get("applicantEligibilityDesc") or "")
         title = clean(h.get("title") or d.get("opportunityTitle") or "")
         sc, topic_hits = score(" ".join([title, desc, elig_text]))
+        title_sc, _ = score(title)
+        code = h.get("agencyCode") or ""
+        research = code.startswith("HHS-NIH") or bool(RESEARCH_WORDS.search(title))
+        fit = sc + title_sc + 2 * len(h["_keywords"]) + agency_weight(code) - (12 if research else 0)
         close = to_iso(h.get("closeDate")) or to_iso(src.get("responseDate")) or to_iso(fc.get("estApplicationResponseDate"))
         grants.append({
             "id": str(h["id"]),
@@ -171,12 +201,19 @@ def main(out_dir):
             "link": f"https://www.grants.gov/search-results-detail/{h['id']}",
             "foundBy": h["_keywords"],
             "topics": topic_hits,
-            "fit": sc + 2 * len(h["_keywords"]),
+            "fit": fit,
+            "research": research,
+            "nonprofitOK": any(t.startswith(NONPROFIT_TYPES) for t in elig_types),
+            "estimated": not syn and bool(fc),
             "hasDetail": bool(detail),
         })
 
     # Drop ones that match nothing about the topic at all.
-    grants = [g for g in grants if g["fit"] >= 6]
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    # Drop posted grants whose deadline already passed, and ones that match nothing about the topic.
+    grants = [g for g in grants
+              if g["fit"] >= 8 and g["topics"]
+              and not (g["status"] == "posted" and g["closeDate"] and g["closeDate"] < today)]
     grants.sort(key=lambda g: -g["fit"])
     out = {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

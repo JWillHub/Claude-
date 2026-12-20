@@ -33,6 +33,11 @@ jobs:
           curl -s -o /dev/null -D - -X POST https://api.grants.gov/v1/api/search2 \
             -H 'Origin: https://jwillhub.github.io' -H 'Content-Type: application/json' \
             -d '{"keyword":"peer support","rows":1}' >> out/cors.txt || true
+          echo '----- POST text/plain (no preflight) -----' >> out/cors.txt
+          curl -s -o out/cors-body.json -D - -X POST https://api.grants.gov/v1/api/search2 \
+            -H 'Origin: https://jwillhub.github.io' -H 'Content-Type: text/plain;charset=UTF-8' \
+            -d '{"keyword":"peer support","rows":2}' >> out/cors.txt || true
+          head -c 400 out/cors-body.json >> out/cors.txt; rm -f out/cors-body.json
           cat out/cors.txt
       - name: Publish to the grants-data branch
         run: |
