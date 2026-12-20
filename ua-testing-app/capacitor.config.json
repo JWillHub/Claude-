@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.jwillhub.uadesk",
+  "appName": "UA Desk",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0B0D10" }
+}

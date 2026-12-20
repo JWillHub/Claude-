@@ -1,0 +1,7 @@
+node_modules/
+android/
+package-lock.json
+ua-desk.apk
+version.json
+www/*
+!www/.gitkeep
