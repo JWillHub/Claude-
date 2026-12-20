@@ -37,7 +37,7 @@ main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
 .card.flash{outline:2px solid var(--accent)}
 .top{display:flex;gap:10px;align-items:flex-start}
 .cat{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
-.name{font-size:17px;font-weight:650;line-height:1.3}
+.name{font-size:18px;font-weight:650;line-height:1.3}
 .kind{font-size:13px;color:var(--muted);margin-top:1px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 2px}
 .tag{font-size:12px;padding:3px 8px;border-radius:99px;font-weight:600}
@@ -47,7 +47,14 @@ main{padding:12px 16px 40px;max-width:760px;margin:0 auto}
 .tag.good{background:var(--accent-soft);color:var(--accent)}
 .row{font-size:14px;margin-top:7px;line-height:1.4}
 .row b{font-weight:600}
-.svc{font-size:14px;color:var(--muted);margin-top:8px;line-height:1.45}
+.svc{font-size:16px;margin-top:8px;line-height:1.5}
+.info{margin-top:10px;display:grid;gap:6px}
+.info div{font-size:15px;line-height:1.4}
+.info span{display:inline-block;min-width:68px;color:var(--muted);font-weight:600}
+.info a{text-decoration:none}
+details.more{margin-top:10px;font-size:13px;color:var(--muted)}
+details.more summary{cursor:pointer}
+details.more p{margin:6px 0 0;line-height:1.45}
 .note{font-size:13px;margin-top:8px;padding:8px 10px;border-radius:9px;background:var(--warn-soft);color:var(--warn);line-height:1.4}
 .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .btn{flex:1 1 auto;text-align:center;text-decoration:none;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;border:1px solid var(--line);color:var(--text);background:var(--bg);min-width:90px}
@@ -67,7 +74,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 16px 30p
 <div class="crisis"><span>In crisis? Call or text 988, any time.</span><a href="tel:988">Call 988</a></div>
 <header>
   <h1>Leavenworth Help Map</h1>
-  <div class="sub" id="sub">Food, shelter, health, recovery and job help near you</div>
+  <div class="sub" id="sub">Free and low-cost help in Leavenworth and Lansing</div>
   <input class="search" id="q" type="search" placeholder="Search: pantry, shelter, AA, clinic..." autocomplete="off">
   <div class="chips" id="chips"></div>
   <div class="bar">
@@ -103,29 +110,33 @@ function chips(){const c=$("chips");const all=[["all","All",null],...Object.entr
  c.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{cat=b.dataset.k;chips();render()})}
 
 function filtered(){const q=$("q").value.trim().toLowerCase(),oo=$("openOnly").checked;
- return data.filter(x=>(cat==="all"||x.cat===cat)&&(!q||[x.name,x.sub,x.services,x.address,CATS[x.cat].label].join(" ").toLowerCase().includes(q))&&(!oo||openState(x)===true))}
+ return data.filter(x=>(cat==="all"||x.cat===cat)&&(!q||[x.name,x.sub,x.blurb,x.address,CATS[x.cat].label].join(" ").toLowerCase().includes(q))&&(!oo||openState(x)===true))}
 
 function card(x){const st=openState(x),old=daysOld(x.checked)>STALE_DAYS,c=CATS[x.cat];
  const tags=[];
  if(st===true)tags.push(`<span class="tag open">Open now</span>`);else if(st===false)tags.push(`<span class="tag closed">Closed now</span>`);
- tags.push(x.confirmed?`<span class="tag good">Checked on their own site</span>`:`<span class="tag warn">Call to confirm</span>`);
+ if(!x.confirmed)tags.push(`<span class="tag warn">Call to confirm</span>`);
  if(old)tags.push(`<span class="tag warn">May be out of date</span>`);
  const t=x.phone?tel(x.phone):null;
  return `<div class="card" id="c${x.id}">
-  <div class="top"><span class="cat" style="background:${c.color}"></span><div><div class="name">${esc(x.name)}</div><div class="kind">${esc(x.sub)}</div></div></div>
-  <div class="tags">${tags.join("")}</div>
-  <div class="row"><b>Hours:</b> ${esc(x.hours||"Not listed")}</div>
-  ${x.address?`<div class="row"><b>Address:</b> ${esc(x.address)}</div>`:`<div class="row"><b>Address:</b> Phone or online only</div>`}
-  ${x.phone?`<div class="row"><b>Phone:</b> ${esc(x.phone)}</div>`:""}
-  <div class="svc">${esc(x.services)}</div>
-  ${x.note?`<div class="note">${esc(x.note)}</div>`:""}
+  <div class="top"><span class="cat" style="background:${c.color}"></span><div class="name">${esc(x.name)}</div></div>
+  ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
+  <div class="svc">${esc(x.blurb)}</div>
+  <div class="info">
+   <div><span>Hours</span> ${esc(x.hours||"Call to ask")}</div>
+   ${x.phone?`<div><span>Phone</span> <a href="tel:${t}">${esc(x.phone)}</a></div>`:""}
+   ${x.email?`<div><span>Email</span> <a href="mailto:${esc(x.email)}">${esc(x.email)}</a></div>`:""}
+   <div><span>Address</span> ${x.address?`<a href="${mapsUrl(x.address)}" target="_blank" rel="noopener">${esc(x.address.replace(/, KS 660\d\d$/,""))}</a>`:"Phone or online only"}</div>
+  </div>
   <div class="btns">
    ${t?`<a class="btn primary" href="tel:${t}">Call</a>`:""}
    ${x.address?`<a class="btn" href="${mapsUrl(x.address)}" target="_blank" rel="noopener">Directions</a>`:""}
    ${x.address&&coords[x.mapAddress||x.address]?`<a class="btn" href="#" data-show="${x.id}">On map</a>`:""}
-   ${x.website?`<a class="btn" href="${esc(x.website)}" target="_blank" rel="noopener">Website</a>`:""}
   </div>
-  <div class="meta"><span>Last checked ${fmtDate(x.checked)}</span><a href="${esc(x.source)}" target="_blank" rel="noopener">Source: ${esc(host(x.source))}</a></div>
+  <details class="more"><summary>More info</summary>
+   ${x.note?`<p>${esc(x.note)}</p>`:""}
+   <p>Last checked ${fmtDate(x.checked)}. <a href="${esc(x.source)}" target="_blank" rel="noopener">Where this came from</a>${x.website?` · <a href="${esc(x.website)}" target="_blank" rel="noopener">Website</a>`:""}</p>
+  </details>
  </div>`}
 
 function render(){const f=filtered();
@@ -155,7 +166,7 @@ $("q").oninput=render;$("openOnly").onchange=render;
 
 (async()=>{
  try{const r=await fetch("listings.json",{cache:"no-store"});const j=await r.json();data=j.listings;
-  $("foot").innerHTML=`Listings last reviewed ${fmtDate(j.updated)}. Hours change, so call ahead when you can.<br>"Call to confirm" means part of the listing came from a directory, not the place itself.`}
+  $("foot").innerHTML=`Listings last reviewed ${fmtDate(j.updated)}. Hours change, so call ahead when you can.<br>"Call to confirm" means we couldn't check every detail with the place itself.`}
  catch(e){$("list").innerHTML=`<div class="empty">Couldn't load the listings. Check your connection and refresh.</div>`;return}
  try{const r=await fetch("coords.json",{cache:"no-store"});if(r.ok)coords=await r.json()}catch(e){}
  chips();render();
