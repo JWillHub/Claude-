@@ -100,6 +100,24 @@ body.bt main{padding-bottom:96px}
 .bigsearch input{flex:1;border:0;background:none;font-family:var(--serif);font-size:21px;color:var(--ink);outline:none;padding:8px 0;min-width:0}
 .bigsearch input::placeholder{color:var(--soft);font-style:italic}
 .nonehere{font-family:var(--serif);font-style:italic;color:var(--soft);padding:14px 2px}
+
+.fw{padding:6px 4px 24px}
+.fw .kick{font-family:var(--serif);font-style:italic;color:var(--rust);font-size:15px;margin:24px 0 2px}
+.fw .head{font-family:var(--serif);font-size:38px;line-height:1.1;margin:0 0 14px;padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
+.fw p{font-family:var(--serif);font-size:18px;line-height:1.6;margin:14px 0}
+.fw p.drop::first-letter{float:left;font-size:58px;line-height:.9;padding:6px 8px 0 0;color:var(--rust)}
+.fw .rule{border:0;border-top:1px dashed var(--rule);margin:18px 0}
+.fw .sig{font-family:var(--serif);font-style:italic;color:var(--soft);text-align:right;margin-top:6px}
+.fw .foot{font-size:13.5px;color:var(--soft);font-style:italic;font-family:var(--serif);border-top:1px solid var(--rule2);padding-top:10px;margin-top:22px}
+.fw .foot a{color:var(--rust)}
+.ch{display:flex;gap:14px;padding:16px 0;border-top:1px dashed var(--rule)}
+.ch:first-of-type{border-top:0}
+.ch .n{font-family:var(--serif);font-style:italic;color:var(--rust);font-size:20px;width:34px;flex:none}
+.ch .ct{flex:1}.ch .tt{font-family:var(--serif);font-size:21px;margin-bottom:4px}
+.ch .bd{font-size:15.5px;line-height:1.55;color:#4a3f35}
+.chs{border-bottom:1.5px solid var(--ink);margin-bottom:18px}
+.begin{display:block;text-align:center;text-decoration:none;font-family:var(--serif);font-size:19px;padding:14px;border:1.5px solid var(--ink);color:var(--ink);margin-top:20px}
+.begin.fill{background:var(--rust);border-color:var(--rust);color:#fff}
 </style>
 </head>
 <body>
@@ -214,6 +232,28 @@ function renderHome(){
  if(STYLE==="1"){html=`<div class="hm"><div class="hdate">${todayStr()}</div><div class="hbig">Contents</div><ol class="toc">${GROUPS.map(([k,l],i)=>`<li><a href="${gl(k)}"><span class="n">${ROMAN[i]}</span><span class="nm">${l}</span><span class="dots"></span><span class="ct">${count(k)}</span></a></li>`).join("")}</ol></div>`}
  else if(STYLE==="2"){html=`<div class="hm"><div class="grid"><a class="card wide" href="#/list"><div class="ct">${todayStr()}</div><div class="nm">Open right now</div><div class="names">${openNow.slice(0,4).map(x=>esc(x.name)).join(" · ")||"Nothing open at this hour"}</div></a>${GROUPS.map(([k,l])=>`<a class="card" href="${gl(k)}">${TI[k]}<div class="nm">${l}</div><div class="ct">${count(k)} places</div></a>`).join("")}</div></div>`}
  else if(STYLE==="3"){html=`<div class="hm"><div class="hdate">${todayStr()}</div><div class="sec">Open right now</div>${openNow.length?`<div class="group">${openNow.map(x=>`<a class="tile" href="#/${x.id}"><div class="txt"><div class="t">${esc(x.name)}</div><div class="b">${esc(x.hours)}</div></div>${CHEV}</a>`).join("")}</div>`:`<div class="nonehere">Nothing open at this hour.</div>`}<div class="sec">Browse</div>${GROUPS.map(([k,l])=>`<a class="grow" href="${gl(k)}">${TI[k]}<div class="tx"><div class="nm">${l}</div></div>${CHEV}</a>`).join("")}</div>`}
+
+ else if(STYLE==="5"){html=`<div class="fw"><div class="kick">${todayStr()}</div><div class="head">Foreword</div>
+  <p class="drop">This is a free guide to help in Leavenworth and Lansing. It brings food, shelter, health care, recovery meetings and job help together in one place.</p>
+  <p>Every place lists what it does, when it's open, and how to reach it. Tap to call, or get directions in one step.</p>
+  <hr class="rule"><p>You don't have to know where to start. Pick a section below, or search for what you need. Asking for help is a strong first step.</p>
+  <a class="begin fill" href="#/list">Find help</a>
+  <div class="foot">In crisis? Call or text <a href="tel:988">988</a>, any time.</div></div>`}
+ else if(STYLE==="6"){html=`<div class="fw"><div class="kick">${todayStr()}</div><div class="head">Contents</div>
+  <div class="chs">
+   <div class="ch"><div class="n">I.</div><div class="ct"><div class="tt">What this is</div><div class="bd">A free guide to food, shelter, health care, recovery and job help in Leavenworth and Lansing.</div></div></div>
+   <div class="ch"><div class="n">II.</div><div class="ct"><div class="tt">How it helps</div><div class="bd">See what each place offers, when it's open, and how to reach it, all on one page.</div></div></div>
+   <div class="ch"><div class="n">III.</div><div class="ct"><div class="tt">Getting help</div><div class="bd">Tap a section below or search. Then call, email, or get directions with one tap.</div></div></div>
+  </div>
+  <a class="begin" href="#/list">Begin</a>
+  <div class="foot">In crisis? Call or text <a href="tel:988">988</a>, any time.</div></div>`}
+ else if(STYLE==="7"){html=`<div class="fw"><div class="kick">A note before you start</div><div class="head">Dear neighbor,</div>
+  <p>Whatever brought you here, you're in the right place. This guide lists places in Leavenworth and Lansing that can help with food, a safe place to stay, your health, recovery and finding work.</p>
+  <p>Most of it is free. Each listing tells you what they do, when they're open, and how to reach them.</p>
+  <p>Take it one step at a time. You're not alone in this.</p>
+  <div class="sig">myResources</div>
+  <a class="begin fill" href="#/list">See what's available</a>
+  <div class="foot">In crisis? Call or text <a href="tel:988">988</a>, any time.</div></div>`}
  else{html=`<div class="hm"><div class="wm"><i>my</i>Resources</div><div class="wmrule"></div><label class="bigsearch">${I.search}<input id="hs" type="search" placeholder="What do you need?"></label>${GROUPS.map(([k,l])=>`<a class="grow" href="${gl(k)}">${TI[k]}<div class="tx"><div class="nm">${l}</div><div class="d">${DESC[k]}</div></div>${CHEV}</a>`).join("")}</div>`}
  $("main").innerHTML=html;
  const hs=$("hs");if(hs)hs.oninput=e=>{query=e.target.value;searching=true;location.hash="#/list"};
