@@ -161,7 +161,7 @@ function renderDay() {
     const w = 'calc' + lw;
     const left = 'calc(56px + (' + lw + ' + 3px) * ' + it._col + ')';
     h += '<button class="blk' + (hh < 44 ? ' short' : '') + (past ? ' past' : '') + (curNow ? ' cur' : '') + '" data-item="' + esc(it.id) + '" style="top:' + top + 'px;height:' + hh + 'px;left:' + left + ';width:' + w + ';background:' + col + ';color:' + inkFor(col) + '">'
-      + '<span class="rzt" aria-hidden="true"></span><span class="t">' + esc(label) + '</span><span class="s">' + esc(sub) + '</span>' + (past ? '<span class="stamp" aria-hidden="true">DONE</span>' : '') + '<span class="rz" aria-hidden="true"></span></button>';
+      + '<span class="rzt" aria-hidden="true"></span><span class="t">' + esc(label) + '</span><span class="s">' + esc(sub) + '</span><span class="rz" aria-hidden="true"></span></button>';
   });
   if (today && now >= r0 && now <= r1) {
     h += '<div class="now" style="top:' + y(now) + 'px"></div><div class="nowl" style="top:' + y(now) + 'px">' + hm(now) + '</div>';
