@@ -1,0 +1,19 @@
+name: Resource map photos
+on:
+  push:
+    branches: [main]
+    paths: ["resource-map/photos/wanted.txt"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/resource_map_photos.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add resource-map/photos
+          git diff --cached --quiet || (git commit -m "Resource map: fetch photos" && git pull --rebase && git push)
