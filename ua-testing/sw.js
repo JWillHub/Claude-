@@ -1,6 +1,6 @@
 /* Lets the web version open without a connection. It only stores the app's own files;
    client information lives in the page's storage and never passes through here. */
-var CACHE = 'ua-desk-v1';
+var CACHE = 'ua-desk-v2';
 var FILES = ['./', 'index.html', 'css/app.css', 'js/core.js', 'js/app.js', 'fonts/inter-tight.woff2', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
