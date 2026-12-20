@@ -145,6 +145,8 @@ function renderDay() {
     h += '<div class="hr' + (m % 60 ? ' half' : '') + '" style="top:' + y(m) + 'px;left:' + (m % 60 ? 60 : 56) + 'px"></div>';
     if (m % 60 === 0) h += '<div class="hl" style="top:' + y(m) + 'px">' + hourLabel(m) + '</div>';
   }
+  // the times and lines above stay put; the day's slots sit in their own layer, which is what slides between days
+  h += '<div class="lane">';
   gapsFor(items, k).forEach((g) => {
     const top = y(g.s), hh = Math.max(22, y(g.e) - y(g.s));
     h += '<button class="gap" data-gap="' + g.s + '-' + g.e + '" style="top:' + top + 'px;height:' + hh + 'px" aria-label="Open time ' + esc(range(g.s, g.e)) + ', press and hold to fill"></button>';
@@ -164,7 +166,7 @@ function renderDay() {
   if (today && now >= r0 && now <= r1) {
     h += '<div class="now" style="top:' + y(now) + 'px"></div><div class="nowl" style="top:' + y(now) + 'px">' + hm(now) + '</div>';
   }
-  h += '</div>';
+  h += '</div></div>';
   const el = $('day');
   el.innerHTML = h;
   if (scrolledFor !== k) {
@@ -178,16 +180,18 @@ function render() { renderHeader(); renderDay(); drawPick(); }
 
 // ---------- day change and swipe ----------
 let busy = false;
+const laneEl = () => $('day').querySelector('.lane');
 function go(delta) {
   if (busy) return; busy = true;
-  const el = $('day');
-  el.classList.add('slide');
-  el.style.transform = 'translateX(' + (-delta * 40) + '%)'; el.style.opacity = '0';
+  const old = laneEl();
+  if (old) { old.classList.add('slide'); old.style.transform = 'translateX(' + (-delta * 40) + '%)'; old.style.opacity = '0'; }
   setTimeout(() => {
     cur = addDays(cur, delta); schedSync(250);
-    el.classList.remove('slide');
-    el.style.transform = 'translateX(' + (delta * 40) + '%)';
+    scrolledFor = keyOf(cur); // keep the timeline where it is, so the times and lines don't move
     render();
+    const el = laneEl();
+    if (!el) { busy = false; return; }
+    el.style.transform = 'translateX(' + (delta * 40) + '%)'; el.style.opacity = '0';
     void el.offsetWidth;
     el.classList.add('slide');
     el.style.transform = ''; el.style.opacity = '1';
@@ -195,21 +199,21 @@ function go(delta) {
   }, 180);
 }
 (function swipe() {
-  const vp = $('viewport'), el = $('day');
-  let x0 = 0, y0 = 0, t0 = 0, dx = 0, mode = '';
+  const vp = $('viewport');
+  let x0 = 0, y0 = 0, t0 = 0, dx = 0, mode = '', el = null;
   vp.addEventListener('touchstart', (e) => { if (busy || e.touches.length > 1) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); dx = 0; mode = ''; }, { passive: true });
   vp.addEventListener('touchmove', (e) => {
     if (busy) return;
     const ddx = e.touches[0].clientX - x0, ddy = e.touches[0].clientY - y0;
     if (dragOn) { mode = ''; return; }
     if (!mode) { if (Math.abs(ddx) > 12 && Math.abs(ddx) > Math.abs(ddy) * 1.3) mode = 'h'; else if (Math.abs(ddy) > 12) mode = 'v'; }
-    if (mode === 'h') { e.preventDefault(); dx = ddx; el.style.transform = 'translateX(' + dx + 'px)'; el.style.opacity = String(1 - Math.min(0.6, Math.abs(dx) / 500)); }
+    if (mode === 'h') { e.preventDefault(); dx = ddx; el = laneEl(); if (!el) return; el.style.transform = 'translateX(' + dx + 'px)'; el.style.opacity = String(1 - Math.min(0.6, Math.abs(dx) / 500)); }
   }, { passive: false });
   vp.addEventListener('touchend', () => {
     if (mode !== 'h') return;
     const fast = Math.abs(dx) / Math.max(1, Date.now() - t0) > 0.5;
     if (Math.abs(dx) > 80 || (fast && Math.abs(dx) > 30)) go(dx < 0 ? 1 : -1);
-    else { el.classList.add('slide'); el.style.transform = ''; el.style.opacity = '1'; setTimeout(() => el.classList.remove('slide'), 230); }
+    else if (el) { const l = el; l.classList.add('slide'); l.style.transform = ''; l.style.opacity = '1'; setTimeout(() => l.classList.remove('slide'), 230); }
     mode = '';
   });
 })();
@@ -550,7 +554,7 @@ $('day').addEventListener('click', (e) => {
 // open time: one tap marks an hour and a second tap on it opens the card; a medium press opens the card on release
 let pickAt = null;
 function drawPick(fresh) {
-  const grid = $('day').querySelector('.grid'); if (!grid) return null;
+  const grid = $('day').querySelector('.lane') || $('day').querySelector('.grid'); if (!grid) return null;
   const old = grid.querySelector('.pick'); if (old) old.remove();
   if (!pickAt || pickAt.k !== keyOf(cur)) return null;
   const pk = document.createElement('div'); pk.className = 'pick';

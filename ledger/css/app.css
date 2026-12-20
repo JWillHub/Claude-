@@ -230,3 +230,5 @@ button.erow:active{background:rgba(255,255,255,.04)}
 .pick{gap:10px;background:rgba(251,146,60,.14);font-size:14px}
 .pick .pplus{font-size:18px;font-weight:800;color:var(--accent);line-height:1}
 .pick .prng{margin-left:auto;font-weight:700;color:var(--muted);white-space:nowrap}
+.lane{position:absolute;inset:0;will-change:transform}
+.lane.slide{transition:transform .22s ease,opacity .22s ease}
