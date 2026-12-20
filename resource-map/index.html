@@ -149,6 +149,8 @@ body.bt main{padding-bottom:96px}
 main{position:relative}
 
 .fcred{position:absolute;top:22px;left:14px;z-index:5;font-family:var(--serif);font-style:italic;font-size:12px;color:var(--ink);background:rgba(243,237,227,.85);padding:4px 9px;border-radius:99px;text-decoration:none}
+
+body.home main{padding-top:0}
 </style>
 </head>
 <body>
@@ -321,13 +323,13 @@ function spy(){if(!location.hash.startsWith("#/list"))return;let cur=GROUPS[0][0
  setActive(cur)}
 function route(){
  if(dmap){dmap.remove();dmap=null}
- $("top").style.display="";
+ $("top").style.display="";document.body.classList.remove("home");
  const h=location.hash,m=h.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]);
  if(x){topDetail();renderDetail(x);drawTabs("detail");window.scrollTo(0,0);return}
  const lm=h.match(/^#\/list(?:\/(\w+))?$/);
  if(lm){topList();renderList();drawTabs("list");if(searching){const b=$("searchBox");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}
   if(lm[1]){setTimeout(()=>{const el=document.getElementById("g-"+lm[1]);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-tabOffset()-4);setActive(lm[1])},0)}else window.scrollTo(0,0);return}
- searching=false;query="";topHome();renderHome();drawTabs("home");window.scrollTo(0,0)}
+ searching=false;query="";document.body.classList.add("home");topHome();renderHome();drawTabs("home");window.scrollTo(0,0)}
 
 /* each tab opens its own section page */
 function topSection(k){$("top").className="top";$("top").style.display="";
@@ -346,14 +348,14 @@ function topDetail(){$("top").className="top";$("top").style.display="";
  $("top").innerHTML=`<button class="icon" id="bBtn" aria-label="Back">${I.back}</button><div class="brand"><i>my</i>Resources</div>`;
  $("bBtn").onclick=()=>{location.hash=lastList}}
 function route(){
- if(dmap){dmap.remove();dmap=null}
+ if(dmap){dmap.remove();dmap=null}document.body.classList.remove("home");
  $("top").style.display="";
  const h=location.hash,m=h.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]),g=h.match(/^#\/g\/(\w+)$/);
  if(x){topDetail();renderDetail(x);drawTabs("detail");setActive(x.cat);window.scrollTo(0,0);return}
  if(g&&GROUPS.some(z=>z[0]===g[1])){lastList=h;topSection(g[1]);renderSection(g[1]);drawTabs("section");setActive(g[1]);window.scrollTo(0,0);return}
  if(h==="#/credits"){lastList="";topDetail();$("bBtn").onclick=()=>{location.hash=""};fetch("photos/credits.json").then(r=>r.json()).then(cs=>{$("main").innerHTML=`<div class="dname">Photo credits</div>`+cs.filter(c=>c.file!=="p5.jpg").map(c=>`<div class="crl">${esc(c.title.replace(/\.(jpe?g|JPG)$/,""))}<br>by ${esc(c.author)}, <a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.license)}</a>, resized</div>`).join("")});drawTabs("detail");window.scrollTo(0,0);return}
  if(h.startsWith("#/list")){lastList=h;topList();renderList();drawTabs("list");setActive(null);if(searching){const b=$("searchBox");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}window.scrollTo(0,0);return}
- lastList="";searching=false;query="";topHome();renderHome();drawTabs("home");setActive("home");window.scrollTo(0,0)}
+ lastList="";searching=false;query="";document.body.classList.add("home");topHome();renderHome();drawTabs("home");setActive("home");window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
 (async()=>{
  try{const r=await fetch("listings.json",{cache:"no-store"});data=(await r.json()).listings}
