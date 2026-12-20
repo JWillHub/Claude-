@@ -81,7 +81,7 @@
       var exp = C.expected(data, cur);
       var n = Math.round(exp * 10) / 10;
       h += '<div class="drawwrap"><button class="drawbtn" id="drawbtn" data-act="draw"><span id="drawlabel">Draw<small>' + esc(C.title(cur).split(' ')[0]) + '</small></span></button>' +
-        '<div class="drawinfo">About <b>' + (n < 1 && n > 0 ? 'one or none' : n) + '</b> of ' + plural(data.people.length, 'person', 'people') + ' will likely be called, based on the UAs each still needs this month.' +
+        '<div class="drawinfo">About <b>' + (n < 1 && n > 0 ? 'one or none' : n) + '</b> of ' + plural(data.people.length, 'client') + ' will likely be called, up to ' + C.MAX_PER_DAY + ', based on the UAs each still needs this month.' +
         (!C.isTestingDay(cur) ? '<br><span class="chipnote">Not a testing day</span>' : '') + '</div></div>';
     } else {
       var tally = C.tally(data, cur);
@@ -231,6 +231,8 @@
       '<input id="newper" class="num" type="number" inputmode="decimal" min="0" max="31" step="0.5" value="' + esc(lastPer) + '" enterkeyhint="done" aria-label="UAs a month">' +
       '<button class="addbtn" data-act="addPerson">Add</button></div>' +
       '<div class="addhint"><span>Initials</span><span style="text-align:center">UAs a month</span><span style="width:66px"></span></div></div>';
+    var cap = C.capacity(data, t0);
+    if (cap.need > cap.room) h += '<div class="note" style="margin:12px 4px 0;color:var(--bad)">These clients need ' + cap.need + ' UAs this month, but ' + cap.perDay + ' a day on Monday to Thursday only leaves room for ' + cap.room + '. Some will fall short.</div>';
     h += '<h3>THIS MONTH</h3>';
     if (!list.length) h += '<div class="card"><div class="listempty">No clients yet. Add each person\'s initials and how many UAs a month they get.</div></div>';
     else {

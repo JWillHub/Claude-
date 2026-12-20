@@ -131,16 +131,39 @@
     if (!isTestingDay(date)) left += 1; // a draw on another day counts as one more day
     return Math.min(1, need / Math.max(1, left));
   }
+  var MAX_PER_DAY = 5;
   function expected(data, date) {
-    return data.people.reduce(function (n, p) { return n + chance(data, p, date); }, 0);
+    var e = data.people.reduce(function (n, p) { return n + chance(data, p, date); }, 0);
+    return Math.min(MAX_PER_DAY, e);
   }
+  // No more than 5 a day. Anyone who must test today to reach their monthly number goes first.
+  // When the month is full (the UAs still needed fill every spot left), exactly 5 are picked, favoring
+  // those who need more; otherwise each person comes up on their own chance and the extras are trimmed.
   function draw(data, date) {
-    var picks = [];
-    data.people.slice().sort(byIni).forEach(function (p) {
-      if (random() < chance(data, p, date)) picks.push({ pid: p.id, ini: p.ini, status: 'called' });
-    });
+    var left = testingDaysLeft(date) + (isTestingDay(date) ? 0 : 1);
+    var rows = data.people.map(function (p) {
+      var need = Math.max(0, p.per - doneBefore(data, p.id, date));
+      return { p: p, need: need, c: chance(data, p, date) };
+    }).filter(function (r) { return r.need > 0; });
+    var totalNeed = rows.reduce(function (n, r) { return n + r.need; }, 0);
+    var chosen;
+    if (totalNeed >= Math.max(1, left) * MAX_PER_DAY) {
+      rows.forEach(function (r) { r.key = Math.pow(random(), 1 / r.need); });
+      chosen = rows;
+    } else {
+      chosen = rows.filter(function (r) { return random() < r.c; });
+      chosen.forEach(function (r) { r.key = Math.pow(random(), 1 / r.c); });
+    }
+    chosen.sort(function (a, b) { return (b.c >= 1) - (a.c >= 1) || b.key - a.key; });
+    var picks = chosen.slice(0, MAX_PER_DAY).map(function (r) { return r.p; }).sort(byIni)
+      .map(function (p) { return { pid: p.id, ini: p.ini, status: 'called' }; });
     data.days[date] = { drawnAt: new Date().toISOString(), picks: picks };
     return data.days[date];
+  }
+  // how many tests the month's clients need in all, against the room the testing days give
+  function capacity(data, date) {
+    var need = data.people.reduce(function (n, p) { return n + p.per; }, 0);
+    return { need: need, room: testingDays(date) * MAX_PER_DAY, perDay: MAX_PER_DAY };
   }
 
   // ---------- the tally for a month ----------
@@ -173,7 +196,7 @@
     ymd: ymd, today: today, parse: parse, isDate: isDate, addDays: addDays, weekday: weekday, isWeekend: isWeekend, isTestingDay: isTestingDay, testingDaysLeft: testingDaysLeft, doneBefore: doneBefore,
     monthKey: monthKey, testingDays: testingDays, title: title, monthName: monthName, longDate: longDate, clock: clock,
     random: random, uid: uid, blank: blank, cleanIni: cleanIni, cleanPer: cleanPer, person: person, normalize: normalize,
-    personById: personById, byIni: byIni, chance: chance, expected: expected, draw: draw, tally: tally,
+    personById: personById, byIni: byIni, chance: chance, expected: expected, draw: draw, tally: tally, capacity: capacity, MAX_PER_DAY: MAX_PER_DAY,
     backup: backup, readBackup: readBackup
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
