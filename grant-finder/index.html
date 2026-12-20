@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F0F">
+<title>Grant Finder</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="kicker" id="kicker">PEER SUPPORT FUNDING</div>
+    <h1 id="title">Find grants</h1>
+  </header>
+
+  <main id="main">
+    <!-- FIND -->
+    <section class="view" id="v-find">
+      <div class="searchbar">
+        <input id="q" type="search" placeholder="Filter, or search Grants.gov" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="chips" id="groups"></div>
+      <div class="chips" id="toggles"></div>
+      <div class="meta" id="meta">Loading grants…</div>
+      <div id="live"></div>
+      <div id="list"></div>
+    </section>
+
+    <!-- DRAFTS -->
+    <section class="view" id="v-drafts" hidden>
+      <div class="card org" id="orgCard"></div>
+      <h2 class="sec">Your drafts</h2>
+      <div id="draftList"></div>
+    </section>
+
+    <!-- PLACES -->
+    <section class="view" id="v-places" hidden>
+      <p class="lead">These funders post opportunities on their own sites, with no feed the app can search. Check them every month or so.</p>
+      <div id="places"></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="view" id="v-about" hidden>
+      <div id="about"></div>
+    </section>
+  </main>
+
+  <nav class="tabs">
+    <button data-tab="find" class="on"><span class="ti">&#9906;</span>Find</button>
+    <button data-tab="drafts"><span class="ti">&#9998;</span>Drafts</button>
+    <button data-tab="places"><span class="ti">&#9733;</span>More places</button>
+    <button data-tab="about"><span class="ti">i</span>About</button>
+  </nav>
+</div>
+
+<!-- Grant detail sheet -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-in">
+    <div class="sheet-top"><button class="back" id="sheetBack">&#8249; Back</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<!-- Draft editor -->
+<div class="sheet" id="editor" hidden>
+  <div class="sheet-in">
+    <div class="sheet-top">
+      <button class="back" id="edBack">&#8249; Drafts</button>
+      <span class="saved" id="edSaved"></span>
+    </div>
+    <div id="edBody"></div>
+  </div>
+</div>
+
+<!-- Org profile -->
+<div class="sheet" id="orgSheet" hidden>
+  <div class="sheet-in">
+    <div class="sheet-top"><button class="back" id="orgBack">&#8249; Done</button></div>
+    <div id="orgBody"></div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

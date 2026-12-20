@@ -45,12 +45,14 @@ AGENCY_WEIGHT = [
     ("HHS-ACF", 4), ("HHS-CDC-NCIPC", 3), ("HHS-OPHS", 2), ("HHS-CMS", 2), ("USDA", 1),
     ("HUD", 3), ("DOL", 3), ("AC", 2), ("HHS-IHS", 0), ("HHS-CDC", 0),
     ("HHS-NIH", -10), ("NSF", -25), ("NASA", -25), ("DOS", -25), ("DOE", -25),
-    ("DOI", -25), ("DOD", -15), ("DOC", -15), ("MCC", -25), ("HHS-FDA", -15),
+    ("DOI", -25), ("EPA", -25), ("DOC-NOAA", -25), ("DOT", -20), ("NEA", -20), ("NEH", -20), ("DOD", -15), ("DOC", -15), ("MCC", -25), ("HHS-FDA", -15),
 ]
 RESEARCH_WORDS = re.compile(
     r"\b(R0[0-9]|R1[0-9]|R2[0-9]|R3[0-9]|R4[0-9]|R6[0-9]|U0[0-9]|U1[0-9]|U2[0-9]|U5[0-9]|P50|K[0-9]{2}|T32|F3[0-9]|"
     r"clinical trial|research|genomic|neuroscience|biomarker|laborator|epidemiolog|mechanis|animal|"
     r"pilot and feasibility|small business innovation|SBIR|STTR)\b", re.I)
+OFF_TOPIC = re.compile(r"\b(mineral|recycl|disaster|ecosystem|species|wildlife|economic recovery|energy|climate|"
+                       r"fisher|forest|agricultur|aviation|semiconductor|nuclear)\w*", re.I)
 NONPROFIT_TYPES = ("Nonprofits having a 501(c)(3)", "Nonprofits that do not have", "Unrestricted")
 
 
@@ -175,7 +177,7 @@ def main(out_dir):
         title_sc, _ = score(title)
         code = h.get("agencyCode") or ""
         research = code.startswith("HHS-NIH") or bool(RESEARCH_WORDS.search(title))
-        fit = sc + title_sc + 2 * len(h["_keywords"]) + agency_weight(code) - (12 if research else 0)
+        fit = sc + title_sc + 2 * len(h["_keywords"]) + agency_weight(code) - (12 if research else 0) - (20 if OFF_TOPIC.search(title) else 0)
         close = to_iso(h.get("closeDate")) or to_iso(src.get("responseDate")) or to_iso(fc.get("estApplicationResponseDate"))
         grants.append({
             "id": str(h["id"]),
