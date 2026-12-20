@@ -167,6 +167,29 @@ function spy(){if(location.hash)return;let cur=GROUPS[0][0];GROUPS.forEach(([k])
  if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4){const vis=GROUPS.filter(([k])=>document.getElementById("g-"+k));if(vis.length)cur=vis[vis.length-1][0]}
  setActive(cur)}
 window.addEventListener("scroll",spy,{passive:true});
+
+/* each tab opens its own section page */
+function topSection(k){$("top").className="top";$("top").style.display="";
+ $("top").innerHTML=`<button class="icon" id="bBtn" aria-label="Back">${I.back}</button><div class="brand">${GROUPS.find(g=>g[0]===k)[1]}</div>`;
+ $("bBtn").onclick=()=>{location.hash=HOME_HASH}}
+function goBack(){if(window.__navDepth>0){history.back()}else{location.hash=HOME_HASH}}
+window.__navDepth=0;
+function renderSection(k){const xs=data.filter(x=>x.cat===k);
+ $("main").innerHTML=`<div class="group" style="margin-top:8px">${xs.map(x=>`<a class="tile" href="#/${x.id}"><div class="txt"><div class="t">${esc(x.name)}</div><div class="b">${esc(x.blurb)}</div></div>${I.chev}</a>`).join("")}</div>`}
+function goGroup(k){location.hash="#/g/"+k}
+function setActive(k){document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g===k));document.querySelectorAll("[data-home]").forEach(b=>b.classList.toggle("on",k==="home"))}
+function spy(){}
+
+const HOME_HASH="";let lastList="";
+function topDetail(){$("top").className="top";$("top").style.display="";
+ $("top").innerHTML=`<button class="icon" id="bBtn" aria-label="Back">${I.back}</button><div class="brand"><i>my</i>Resources</div>`;
+ $("bBtn").onclick=()=>{location.hash=lastList}}
+function route(){
+ if(dmap){dmap.remove();dmap=null}
+ const h=location.hash,m=h.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]),g=h.match(/^#\/g\/(\w+)$/);
+ if(x){topDetail();renderDetail(x);drawTabs(false);setActive(x.cat);window.scrollTo(0,0);return}
+ if(g&&GROUPS.some(z=>z[0]===g[1])){lastList=h;topSection(g[1]);renderSection(g[1]);drawTabs(false);setActive(g[1]);window.scrollTo(0,0);return}
+ lastList="";topList();renderList();drawTabs(false);setActive(null);window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
 (async()=>{
  try{const r=await fetch("listings.json",{cache:"no-store"});data=(await r.json()).listings}
