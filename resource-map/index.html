@@ -56,11 +56,25 @@ details.more{font-size:14px;color:var(--soft);margin-top:6px}
 details.more summary{cursor:pointer;padding:6px 0;font-family:var(--serif);font-style:italic}
 details.more p{margin:6px 0 0;line-height:1.5}
 details.more a{color:var(--soft)}
+
+.tabs{background:var(--bg);display:flex;gap:4px;overflow-x:auto;padding:0 12px;border-bottom:1px solid var(--rule2);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;color:var(--soft);font-family:var(--serif);font-size:16px;padding:12px 10px 10px;border-bottom:2.5px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--rust)}
+#tabsWrap{position:sticky;top:62px;z-index:999}
+.btabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--bg);border-top:1.5px solid var(--ink);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.btabs button{flex:1;border:0;background:none;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11.5px;cursor:pointer}
+.btabs button svg{width:23px;height:23px}
+.btabs button.on{color:var(--rust)}
+.btabs button span{font-family:var(--serif)}
+body.bt main{padding-bottom:96px}
 </style>
 </head>
 <body>
 <div class="top" id="top"></div>
+<div id="tabsWrap"></div>
 <main id="main"></main>
+<nav class="btabs" id="btabs" style="display:none"></nav>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 const GROUPS=[["food","Food"],["shelter","Shelter & Housing"],["health","Health & Crisis"],["recovery","Recovery & Support"],["jobs","Jobs"]];
@@ -83,7 +97,7 @@ function mapsUrl(a){return "https://www.google.com/maps/dir/?api=1&destination="
 function topList(){
  $("top").className="top"+(searching?" searching":"");
  $("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><input id="searchBox" type="search" placeholder="Search" autocomplete="off" value="${esc(query)}"><button class="icon" id="sBtn" aria-label="${searching?"Close search":"Search"}">${searching?I.close:I.search}</button>`;
- $("searchBox").oninput=e=>{query=e.target.value;renderList()};
+ $("searchBox").oninput=e=>{query=e.target.value;renderList();spy()};
  $("sBtn").onclick=()=>{searching=!searching;if(!searching)query="";topList();renderList();if(searching)$("searchBox").focus()};
 }
 function topDetail(){
@@ -95,7 +109,7 @@ function renderList(){
  const q=query.trim().toLowerCase();
  const f=data.filter(x=>!q||[x.name,x.sub,x.blurb,x.address,(GROUPS.find(g=>g[0]===x.cat)||[])[1]].join(" ").toLowerCase().includes(q));
  const html=GROUPS.map(([k,label])=>{const xs=f.filter(x=>x.cat===k);if(!xs.length)return"";
-  return `<h2>${label}</h2><div class="group">${xs.map(x=>`<a class="tile" href="#/${x.id}"><div class="txt"><div class="t">${esc(x.name)}</div><div class="b">${esc(x.blurb)}</div></div>${I.chev}</a>`).join("")}</div>`}).join("");
+  return `<h2 id="g-${k}">${label}</h2><div class="group">${xs.map(x=>`<a class="tile" href="#/${x.id}"><div class="txt"><div class="t">${esc(x.name)}</div><div class="b">${esc(x.blurb)}</div></div>${I.chev}</a>`).join("")}</div>`}).join("");
  $("main").innerHTML=html||`<div class="empty">Nothing matches "${esc(query)}".</div>`;
 }
 function renderDetail(x){
@@ -126,9 +140,33 @@ function renderDetail(x){
 }
 function route(){
  const m=location.hash.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]);
- if(x){if(!document.querySelector(".dname"))listScroll=window.scrollY;if(dmap){dmap.remove();dmap=null}topDetail();renderDetail(x);window.scrollTo(0,0)}
- else{if(dmap){dmap.remove();dmap=null}topList();renderList();window.scrollTo(0,listScroll)}
+ if(x){if(!document.querySelector(".dname"))listScroll=window.scrollY;if(dmap){dmap.remove();dmap=null}topDetail();renderDetail(x);drawTabs(false);window.scrollTo(0,0)}
+ else{if(dmap){dmap.remove();dmap=null}topList();renderList();drawTabs(true);if(pendingGroup){const g=pendingGroup;pendingGroup=null;setTimeout(()=>goGroup(g),0)}else window.scrollTo(0,listScroll)}
 }
+
+const MODE="bottom";
+const SHORT={food:"Food",shelter:"Shelter",health:"Health",recovery:"Recovery",jobs:"Jobs"};
+const TI={food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5"/></svg>',
+ shelter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+ health:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+ recovery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/></svg>',
+ jobs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></svg>'};
+let pendingGroup=null;
+function tabOffset(){return 62+(MODE==="top"?46:0)}
+function goGroup(k){if(location.hash){pendingGroup=k;location.hash="";return}
+ const el=document.getElementById("g-"+k);if(!el)return;
+ window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-tabOffset()-4,behavior:"smooth"});setActive(k)}
+function setActive(k){document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g===k))}
+function drawTabs(onList){
+ const top=$("tabsWrap"),bot=$("btabs");
+ if(MODE==="top"){top.innerHTML=onList?`<div class="tabs">${GROUPS.map(([k])=>`<button data-g="${k}">${SHORT[k]}</button>`).join("")}</div>`:"";bot.style.display="none"}
+ else{top.innerHTML="";document.body.classList.add("bt");bot.style.display="flex";bot.innerHTML=GROUPS.map(([k])=>`<button data-g="${k}">${TI[k]}<span>${SHORT[k]}</span></button>`).join("")}
+ document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>goGroup(b.dataset.g));
+ if(onList)spy()}
+function spy(){if(location.hash)return;let cur=GROUPS[0][0];GROUPS.forEach(([k])=>{const el=document.getElementById("g-"+k);if(el&&el.getBoundingClientRect().top-tabOffset()<=40)cur=k});
+ if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4){const vis=GROUPS.filter(([k])=>document.getElementById("g-"+k));if(vis.length)cur=vis[vis.length-1][0]}
+ setActive(cur)}
+window.addEventListener("scroll",spy,{passive:true});
 window.addEventListener("hashchange",route);
 (async()=>{
  try{const r=await fetch("listings.json",{cache:"no-store"});data=(await r.json()).listings}
