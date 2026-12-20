@@ -53,6 +53,20 @@ RESEARCH_WORDS = re.compile(
     r"pilot and feasibility|small business innovation|SBIR|STTR)\b", re.I)
 OFF_TOPIC = re.compile(r"\b(mineral|recycl|disaster|ecosystem|species|wildlife|economic recovery|energy|climate|"
                        r"fisher|forest|agricultur|aviation|semiconductor|nuclear)\w*", re.I)
+# For a local community nonprofit (a community mental health center): what rules a grant out.
+NOT_LOCAL_TITLE = re.compile(
+    r"technical assistance|\bTA center|training and technical|\bevaluation\b|national (center|network|coordinat)|coordinating center|"
+    r"invited to apply|limited competition|single source|\bHIV\b|maternal|pregnan|postpartum|dislocated worker|"
+    r"\btribal\b|\bIndian\b|for states\b|state pilot|\bguam\b|campus|universit|construction|legacy grant|fishing|immuniz|"
+    r"solid waste|graduate medical|independent living|health information center|competing continuation|data access|"
+    r"public health infrastructure|global|international|residency|health value|assessment program|obstetric|"
+    r"primary care association|state awards|appalachia|restoration|landscape|national rural|school lunch", re.I)
+NOT_LOCAL_ELIG = re.compile(
+    r"limited to (recovery community|institutions of higher|state|single state|counties|hospitals|community-based coalitions|those identified)|"
+    r"statutorily limited to (states|state governments|institutions)|only state and tribal|tribe as defined|ihs contracted|"
+    r"national nonprofit|political subdivisions|intended for states|consumer-controlled|primary care residency|"
+    r"invitation to apply|limited to states|eligibility is limited to states", re.I)
+OPEN_ELIG = re.compile(r"non-?profit|community-based|any domestic|public (and|or) private|faith-based|full and open", re.I)
 NONPROFIT_TYPES = ("Nonprofits having a 501(c)(3)", "Nonprofits that do not have", "Unrestricted")
 
 
@@ -209,10 +223,24 @@ def main(out_dir):
             "research": research,
             "nonprofitOK": any(t.startswith(NONPROFIT_TYPES) for t in elig_types),
             "estimated": not syn and bool(fc),
+            "ruralOnly": bool(re.search(r"\brural (counties|census tracts|areas? only|communities)\b|only support hrsa-designated rural", elig_text, re.I)),
             "hasDetail": bool(detail),
         })
 
     # Drop ones that match nothing about the topic at all.
+    for g in grants:
+        types_ok = g["nonprofitOK"] or (any(t.startswith("Others") for t in g["eligibleTypes"]) and OPEN_ELIG.search(g["eligibilityText"]))
+        reason = ""
+        if g["research"]:
+            reason = "Research grant"
+        elif NOT_LOCAL_ELIG.search(g["eligibilityText"]):
+            reason = "Limited to certain applicants (see who can apply)"
+        elif NOT_LOCAL_TITLE.search(g["title"]):
+            reason = "National, technical assistance, or a different focus"
+        elif g["eligibleTypes"] and not types_ok:
+            reason = "Nonprofits can't apply"
+        g["fitsLocal"] = not reason
+        g["hiddenWhy"] = reason
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     # Drop posted grants whose deadline already passed, and ones that match nothing about the topic.
     grants = [g for g in grants

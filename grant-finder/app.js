@@ -19,7 +19,7 @@
   var state = {
     data: null,
     group: 'all',
-    prefs: load(LS.prefs, { nonprofit: false, research: false, sort: 'fit', saved: false }),
+    prefs: Object.assign({ all: false, sort: 'fit', saved: false }, load(LS.prefs, {})),
     saved: load(LS.saved, {}),
     drafts: load(LS.drafts, []),
     org: load(LS.org, {}),
@@ -79,8 +79,7 @@
     var p = state.prefs;
     var out = state.data.grants.filter(function (g) {
       if (p.saved && !state.saved[g.id]) return false;
-      if (!p.research && g.research) return false;
-      if (p.nonprofit && !g.nonprofitOK) return false;
+      if (!p.all && !fitsLocal(g)) return false;
       if (grp && grp.test && !grp.test(g)) return false;
       if (q) {
         var hay = (g.title + ' ' + g.agency + ' ' + g.number + ' ' + g.summary + ' ' + g.topics.join(' ')).toLowerCase();
@@ -99,6 +98,19 @@
     return out;
   }
 
+  /* A local community nonprofit's view: the nightly build marks each grant fitsLocal.
+     Live results only have a title, so they get a title check. */
+  var NOT_LOCAL_TITLE = /technical assistance|\bTA center|training and technical|\bevaluation\b|national (center|network|coordinat)|coordinating center|invited to apply|limited competition|single source|\bHIV\b|maternal|pregnan|postpartum|dislocated worker|\btribal\b|\bIndian\b|for states\b|state pilot|\bguam\b|campus|universit|construction|legacy grant|fishing|immuniz|solid waste|graduate medical|independent living|health information center|competing continuation|data access|public health infrastructure|global|international|residency|health value|assessment program|obstetric|primary care association|state awards|appalachia|restoration|landscape|national rural|school lunch/i;
+  function fitsLocal(g) {
+    if (g.fitsLocal != null) return g.fitsLocal;
+    return !g.research && !NOT_LOCAL_TITLE.test(g.title || '') && !UNRELATED_AGENCY.test(g.agencyCode || '');
+  }
+  function hiddenWhy(g) {
+    if (g.hiddenWhy) return g.hiddenWhy;
+    if (g.research) return 'Research grant';
+    return fitsLocal(g) ? '' : 'National, technical assistance, or a different focus';
+  }
+
   /* ---------- find view ---------- */
   function renderChips() {
     $('groups').innerHTML = GROUPS.map(function (g) {
@@ -107,9 +119,8 @@
     var p = state.prefs;
     $('toggles').innerHTML = [
       ['sort', p.sort === 'deadline' ? 'Sort: deadline' : 'Sort: best fit', true],
-      ['nonprofit', 'Open to nonprofits', p.nonprofit],
-      ['saved', 'Saved only', p.saved],
-      ['research', 'Include research grants', p.research]
+      ['all', 'Show all grants', p.all],
+      ['saved', 'Saved only', p.saved]
     ].map(function (t) {
       return '<button class="chip tog' + (t[2] ? ' on' : '') + '" data-t="' + t[0] + '">' + esc(t[1]) + '</button>';
     }).join('');
@@ -131,8 +142,8 @@
     if (state.saved[g.id]) tags.push('<span class="tag ok">&#9733; Saved</span>');
     if (g.status === 'forecasted') tags.push('<span class="tag fc">Coming soon</span>');
     if (g.awardCeiling) tags.push('<span class="tag money">Up to ' + fmtMoney(g.awardCeiling) + '</span>');
-    if (g.nonprofitOK) tags.push('<span class="tag ok">Nonprofits can apply</span>');
-    if (g.research) tags.push('<span class="tag">Research</span>');
+    if (g.ruralOnly) tags.push('<span class="tag">Rural areas only</span>');
+    if (!fitsLocal(g)) tags.push('<span class="tag">' + esc(hiddenWhy(g)) + '</span>');
     return '<button class="card" data-id="' + esc(g.id) + '"><div class="g-top"><div><div class="g-title">' + esc(g.title) +
       '</div><div class="g-agency">' + esc(g.agency) + '</div></div>' + dueHtml(g) + '</div>' +
       (tags.length ? '<div class="tags">' + tags.join('') + '</div>' : '') + '</button>';
@@ -143,8 +154,10 @@
     if (!state.data) return;
     var list = filtered();
     var upd = new Date(state.data.updated);
-    $('meta').textContent = list.length + ' of ' + state.data.grants.length + ' grants · updated ' +
-      upd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' from Grants.gov';
+    var hiddenCount = state.prefs.all ? 0 : state.data.grants.filter(function (g) { return !fitsLocal(g); }).length;
+    $('meta').textContent = list.length + (state.prefs.all ? ' grants' : ' grants a local nonprofit can apply for') +
+      (hiddenCount ? ' · ' + hiddenCount + ' hidden' : '') + ' · updated ' +
+      upd.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     var q = $('q').value.trim();
     var html = list.slice(0, 150).map(cardHtml).join('');
     if (!list.length) html = '<div class="empty">No grants match these filters.' + (q ? '' : '<br>Try turning off a filter.') + '</div>';
@@ -178,12 +191,12 @@
         return { g: g, rank: rank };
       }).filter(function (x) {
         var g = x.g;
-        if (!state.prefs.research && (g.research || UNRELATED_AGENCY.test(g.agencyCode))) { hidden++; return false; }
+        if (!state.prefs.all && !fitsLocal(g)) { hidden++; return false; }
         return true;
       }).sort(function (a, b) { return b.rank - a.rank; });
       $('live').innerHTML = '<div class="livehead"><b>' + list.length + ' matches on Grants.gov' +
         (d.hitCount > 100 ? ' (from the first 100 of ' + d.hitCount + ')' : '') + '</b><button id="liveClose">Close</button></div>' +
-        (hidden ? '<div class="meta">' + hidden + ' research or unrelated grants hidden. Turn on "Include research grants" to see them.</div>' : '') +
+        (hidden ? '<div class="meta">' + hidden + ' hidden that a local nonprofit likely can\'t apply for. Turn on "Show all grants" to see them.</div>' : '') +
         list.map(function (x) { return cardHtml(x.g); }).join('') +
         '<div class="meta">End of live results. Saved list below.</div>';
       $('main').scrollTop = 0;
@@ -256,6 +269,8 @@
         '<div class="fact"><span>TOTAL FUNDING</span><b>' + esc(g.totalFunding ? fmtMoney(g.totalFunding) : 'See listing') + '</b></div>' +
         '<div class="fact"><span>AWARDS</span><b>' + esc(g.awards ? '~' + g.awards : 'See listing') + '</b></div>' +
       '</div>' +
+      (!fitsLocal(g) ? '<div class="rule"><b>Probably not for a local nonprofit:</b> ' + esc(hiddenWhy(g)) + '. Check who can apply below.</div>' : '') +
+      (g.ruralOnly ? '<div class="rule"><b>Rural areas only.</b> The work has to serve HRSA-designated rural counties or census tracts. <a href="https://data.hrsa.gov/tools/rural-health" target="_blank" rel="noopener">Check an address or county with HRSA\'s rural lookup</a>.</div>' : '') +
       '<div class="rule"><b>Check the grant\'s own rules.</b> This is a short summary from Grants.gov. Read the full notice on the official page for eligibility, deadlines, required forms and match rules before you apply.</div>' +
       '<a class="btn primary" href="' + esc(g.link) + '" target="_blank" rel="noopener">Open the official listing</a>' +
       '<div class="btnrow"><button class="btn ghost" id="startDraft">Start a draft</button>' +
@@ -474,7 +489,8 @@
     var d = state.data;
     $('about').innerHTML = '<div class="card about">' +
       '<div class="g-title">What this app covers</div>' +
-      '<p>The grant list comes from <b>Grants.gov</b>, the public federal grants database. Every night it searches for peer support, recovery, mental health, behavioral health, substance use, opioid, crisis, suicide prevention, reentry and related terms, plus every open SAMHSA notice. It keeps open and upcoming grants and ranks community program funders (SAMHSA, HRSA, Justice, Veterans) above medical research grants, which are hidden unless you turn them on.</p>' +
+      '<p>The grant list comes from <b>Grants.gov</b>, the public federal grants database. Every night it searches for peer support, recovery, mental health, behavioral health, substance use, opioid, crisis, suicide prevention, reentry and related terms, plus every open SAMHSA notice. It keeps open and upcoming grants and ranks community program funders (SAMHSA, HRSA, Justice, Veterans) first.</p>' +
+      '<p>By default it shows only grants a local community nonprofit can apply for. It hides ones limited to states, tribes, local governments, health departments, hospitals or colleges, invited-only and national technical assistance or evaluation awards, research grants, and unrelated topics. This is read from each grant\'s eligibility text, so it can be wrong both ways. "Show all grants" brings the hidden ones back.</p>' +
       '<p>Typing in the search box filters that list. The button under the results searches all of Grants.gov live for any word.</p>' +
       (d ? '<p class="small">Last update: ' + esc(new Date(d.updated).toLocaleString('en-US')) + ' · ' + d.grants.length + ' grants.</p>' : '') +
       '</div><div class="card about"><div class="g-title">What it can\'t do</div><ul>' +
