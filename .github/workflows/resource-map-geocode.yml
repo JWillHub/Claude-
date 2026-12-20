@@ -1,0 +1,19 @@
+name: Resource map coordinates
+on:
+  push:
+    branches: [main]
+    paths: ["resource-map/listings.json"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  geocode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/resource_map_geocode.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add resource-map/coords.json
+          git diff --cached --quiet || (git commit -m "Resource map: update coordinates" && git pull --rebase && git push)

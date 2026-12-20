@@ -1,0 +1,1304 @@
+{
+ "updated": "2026-12-20",
+ "area": "Leavenworth and Lansing, Kansas",
+ "listings": [
+  {
+   "name": "Catholic Charities Family Support Center: Food Pantry",
+   "cat": "food",
+   "sub": "Food pantry",
+   "address": "716 N 5th St, Leavenworth, KS 66048",
+   "phone": "913-651-8060",
+   "website": "https://catholiccharitiesks.org/locations/leavenworth/",
+   "hours": "Mon to Thu, 9 AM to 4 PM",
+   "open": {
+    "1": [
+     [
+      "09:00",
+      "16:00"
+     ]
+    ],
+    "2": [
+     [
+      "09:00",
+      "16:00"
+     ]
+    ],
+    "3": [
+     [
+      "09:00",
+      "16:00"
+     ]
+    ],
+    "4": [
+     [
+      "09:00",
+      "16:00"
+     ]
+    ]
+   },
+   "services": "Free food pantry plus hygiene items, clothing help and referrals for SNAP and WIC. Free and based on need.",
+   "source": "https://catholiccharitiesks.org/locations/leavenworth/",
+   "confirmed": true,
+   "note": "No voicemail, so call during open hours. A food bank page lists 715 N 5th St and says it closes the week between Christmas and New Year.",
+   "checked": "2026-12-20",
+   "id": 1,
+   "sourceType": "official"
+  },
+  {
+   "name": "Leavenworth Mission Food Pantry",
+   "cat": "food",
+   "sub": "Food pantry",
+   "address": "616 Grand Ave, Leavenworth, KS 66048",
+   "website": "https://lvmission.org/",
+   "hours": "Mon, 11 AM to 5 PM (directory)",
+   "open": {
+    "1": [
+     [
+      "11:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Food pantry for Leavenworth County with personal care supplies. Photo ID required, no fee, Spanish spoken.",
+   "source": "https://search.unitedwaygkc.org/search/0376dd04-2b48-5712-9c9f-dfabe1b60152",
+   "confirmed": false,
+   "note": "Hours and location conflict between sources. Another source says Saturdays, and a city list puts the pantry at 123 N Broadway. Call before sending someone.",
+   "checked": "2026-12-20",
+   "phone": "",
+   "id": 2,
+   "sourceType": "directory"
+  },
+  {
+   "name": "Leavenworth Mission Community Store",
+   "cat": "food",
+   "sub": "Community store",
+   "address": "217 N 5th St, Leavenworth, KS 66048",
+   "phone": "913-651-8800",
+   "website": "https://lvmission.org/",
+   "hours": "Not listed",
+   "services": "The Leavenworth Mission's community store. Its site doesn't say what it sells or who qualifies.",
+   "source": "https://lvmission.org/",
+   "confirmed": false,
+   "note": "No hours found. Phone comes from the city's resource list.",
+   "checked": "2026-12-20",
+   "open": null,
+   "id": 3,
+   "sourceType": "official"
+  },
+  {
+   "name": "Salvation Army Leavenworth: Food Pantry and Emergency Help",
+   "cat": "food",
+   "sub": "Food pantry",
+   "address": "600 Walnut St, Leavenworth, KS 66048",
+   "phone": "913-682-6523",
+   "website": "https://www.salvationarmyusa.org/ks/leavenworth/600-walnut-st/",
+   "hours": "Mon to Thu, 9 AM to 3 PM (directory)",
+   "open": {
+    "1": [
+     [
+      "09:00",
+      "15:00"
+     ]
+    ],
+    "2": [
+     [
+      "09:00",
+      "15:00"
+     ]
+    ],
+    "3": [
+     [
+      "09:00",
+      "15:00"
+     ]
+    ],
+    "4": [
+     [
+      "09:00",
+      "15:00"
+     ]
+    ]
+   },
+   "services": "Food pantry, clothing and emergency help for Leavenworth County residents, once every 2 months. Fill out an application on site, first come, first served.",
+   "source": "https://search.unitedwaygkc.org/search/4c2b58f7-8e5b-5b2d-a462-6f70cbc34c42",
+   "confirmed": false,
+   "note": "Directory last checked July 2024. The Salvation Army's own page lists only the address.",
+   "checked": "2026-12-20",
+   "id": 4,
+   "sourceType": "directory"
+  },
+  {
+   "name": "Leavenworth Assistance Corp.",
+   "cat": "food",
+   "sub": "Food pantry",
+   "address": "426 Miami St, Leavenworth, KS 66048",
+   "hours": "Tue, Thu and Fri, 9 to 11:30 AM (directory)",
+   "open": {
+    "2": [
+     [
+      "09:00",
+      "11:30"
+     ]
+    ],
+    "4": [
+     [
+      "09:00",
+      "11:30"
+     ]
+    ],
+    "5": [
+     [
+      "09:00",
+      "11:30"
+     ]
+    ]
+   },
+   "services": "Food distribution site.",
+   "source": "https://directory.plentiful.org/kansas/leavenworth/leavenworth-assistance-corp-01f8ee07",
+   "confirmed": false,
+   "note": "Directory only, undated, no phone found.",
+   "checked": "2026-12-20",
+   "phone": "",
+   "website": "",
+   "id": 5,
+   "sourceType": "directory"
+  },
+  {
+   "name": "Community of Hope: Free Lunch",
+   "cat": "food",
+   "sub": "Free meal",
+   "address": "311 Kiowa St, Leavenworth, KS 66048",
+   "phone": "913-702-8108",
+   "website": "https://www.lvcommunityofhope.org",
+   "hours": "Mon to Fri, 11:30 AM to 12:30 PM, to go",
+   "open": {
+    "1": [
+     [
+      "11:30",
+      "12:30"
+     ]
+    ],
+    "2": [
+     [
+      "11:30",
+      "12:30"
+     ]
+    ],
+    "3": [
+     [
+      "11:30",
+      "12:30"
+     ]
+    ],
+    "4": [
+     [
+      "11:30",
+      "12:30"
+     ]
+    ],
+    "5": [
+     [
+      "11:30",
+      "12:30"
+     ]
+    ]
+   },
+   "services": "Free to-go lunch for anyone who needs it. No sign-up needed.",
+   "source": "https://irp.cdn-website.com/a62464c6/files/uploaded/2025+COH+Annual+Report+PRINT+VERSION.pdf",
+   "confirmed": false,
+   "note": "Days come from the group's 2025 annual report. The exact time comes from the 211 directory (April 2026).",
+   "checked": "2026-12-20",
+   "id": 6,
+   "sourceType": "official"
+  },
+  {
+   "name": "WIC (Leavenworth County Health Department)",
+   "cat": "food",
+   "sub": "WIC office",
+   "address": "500 Eisenhower Rd, Suite 102, Leavenworth, KS 66048",
+   "phone": "913-250-2040",
+   "website": "https://files.leavenworthcounty.gov/departments/health_department/wic/index.php",
+   "hours": "County hours Mon to Fri, 8 AM to 5 PM; call for WIC times",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Healthy foods, formula, nutrition help and breastfeeding support for pregnant or new moms and kids under 5 who qualify.",
+   "source": "https://files.leavenworthcounty.gov/departments/health_department/wic/index.php",
+   "confirmed": false,
+   "note": "The county page shows general county hours, not WIC's own.",
+   "checked": "2026-12-20",
+   "id": 7,
+   "sourceType": "official"
+  },
+  {
+   "name": "Kansas DCF Leavenworth Office: SNAP (Food Assistance)",
+   "cat": "food",
+   "sub": "SNAP help",
+   "address": "515 Limit St, Suite 100, Leavenworth, KS 66048",
+   "phone": "913-680-2200",
+   "website": "https://www.dcf.ks.gov/services/ees/pages/food/foodassistance.aspx",
+   "hours": "Mon to Fri, 8 AM to 5 PM (directory)",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Apply for SNAP food benefits and other public assistance. Statewide benefits line: 1-888-369-4777.",
+   "source": "https://www.dcf.ks.gov/services/ees/pages/food/foodassistance.aspx",
+   "confirmed": false,
+   "note": "Local address and hours come from the city list and 211, not DCF's own page.",
+   "checked": "2026-12-20",
+   "id": 8,
+   "sourceType": "official"
+  },
+  {
+   "name": "Community of Hope: Night Shelter",
+   "cat": "shelter",
+   "sub": "Emergency shelter",
+   "address": "311 Kiowa St, Leavenworth, KS 66048",
+   "phone": "913-702-8108",
+   "website": "https://www.lvcommunityofhope.org",
+   "hours": "Every night, 9 PM to 7 AM; check in 9 to 10 PM",
+   "open": {
+    "0": [
+     [
+      "21:00",
+      "24:00"
+     ],
+     [
+      "00:00",
+      "07:00"
+     ]
+    ],
+    "1": [
+     [
+      "21:00",
+      "24:00"
+     ],
+     [
+      "00:00",
+      "07:00"
+     ]
+    ],
+    "2": [
+     [
+      "21:00",
+      "24:00"
+     ],
+     [
+      "00:00",
+      "07:00"
+     ]
+    ],
+    "3": [
+     [
+      "21:00",
+      "24:00"
+     ],
+     [
+      "00:00",
+      "07:00"
+     ]
+    ],
+    "4": [
+     [
+      "21:00",
+      "24:00"
+     ],
+     [
+      "00:00",
+      "07:00"
+     ]
+    ],
+    "5": [
+     [
+      "21:00",
+      "24:00"
+     ],
+     [
+      "00:00",
+      "07:00"
+     ]
+    ],
+    "6": [
+     [
+      "21:00",
+      "24:00"
+     ],
+     [
+      "00:00",
+      "07:00"
+     ]
+    ]
+   },
+   "services": "Overnight shelter for men, women and families. Guests must have lived in Leavenworth County before becoming homeless and complete intake.",
+   "source": "https://irp.cdn-website.com/a62464c6/files/uploaded/2025+COH+Annual+Report+PRINT+VERSION.pdf",
+   "confirmed": false,
+   "note": "Open every night per the group's 2025 annual report. Exact hours and rules come from 211 (Feb 2025).",
+   "checked": "2026-12-20",
+   "id": 9,
+   "sourceType": "official"
+  },
+  {
+   "name": "Community of Hope: Day Center",
+   "cat": "shelter",
+   "sub": "Day center",
+   "address": "311 Kiowa St, Leavenworth, KS 66048",
+   "phone": "913-702-8108",
+   "website": "https://www.lvcommunityofhope.org",
+   "hours": "Mon to Fri, 7 AM to 3 PM (longer in bad weather)",
+   "open": {
+    "1": [
+     [
+      "07:00",
+      "15:00"
+     ]
+    ],
+    "2": [
+     [
+      "07:00",
+      "15:00"
+     ]
+    ],
+    "3": [
+     [
+      "07:00",
+      "15:00"
+     ]
+    ],
+    "4": [
+     [
+      "07:00",
+      "15:00"
+     ]
+    ],
+    "5": [
+     [
+      "07:00",
+      "15:00"
+     ]
+    ]
+   },
+   "services": "Daytime space with meals, showers, laundry and case management for people without housing. Bring ID and proof of county residency.",
+   "source": "https://irp.cdn-website.com/a62464c6/files/uploaded/2025+COH+Annual+Report+PRINT+VERSION.pdf",
+   "confirmed": false,
+   "note": "The annual report says open all year; 211 lists weekdays. Ask about weekends.",
+   "checked": "2026-12-20",
+   "id": 10,
+   "sourceType": "official"
+  },
+  {
+   "name": "Community of Hope: Welcome Central",
+   "cat": "shelter",
+   "sub": "Case management",
+   "address": "311 Kiowa St, Leavenworth, KS 66048",
+   "phone": "913-702-8108",
+   "website": "https://www.lvcommunityofhope.org",
+   "hours": "Mon to Thu, 9 AM to 3 PM (directory, 2021)",
+   "open": {
+    "1": [
+     [
+      "09:00",
+      "15:00"
+     ]
+    ],
+    "2": [
+     [
+      "09:00",
+      "15:00"
+     ]
+    ],
+    "3": [
+     [
+      "09:00",
+      "15:00"
+     ]
+    ],
+    "4": [
+     [
+      "09:00",
+      "15:00"
+     ]
+    ]
+   },
+   "services": "Help with clothing, food, rent and utilities, ID and birth certificates, and applications. Rides to key appointments if you call the day before.",
+   "source": "https://irp.cdn-website.com/a62464c6/files/uploaded/2025+COH+Annual+Report+PRINT+VERSION.pdf",
+   "confirmed": false,
+   "note": "Hours and ride details come from a 2021 directory entry.",
+   "checked": "2026-12-20",
+   "id": 11,
+   "sourceType": "official"
+  },
+  {
+   "name": "Catholic Charities Family Support Center: Rent and Utility Help",
+   "cat": "shelter",
+   "sub": "Rent and utility help",
+   "address": "716 N 5th St, Leavenworth, KS 66048",
+   "phone": "913-651-8060",
+   "website": "https://catholiccharitiesks.org/locations/leavenworth/",
+   "hours": "Mon to Thu, 9 AM to 4 PM; call Mon at 9 AM for rent and utility openings",
+   "open": {
+    "1": [
+     [
+      "09:00",
+      "16:00"
+     ]
+    ],
+    "2": [
+     [
+      "09:00",
+      "16:00"
+     ]
+    ],
+    "3": [
+     [
+      "09:00",
+      "16:00"
+     ]
+    ],
+    "4": [
+     [
+      "09:00",
+      "16:00"
+     ]
+    ]
+   },
+   "services": "Help with past-due rent and utilities, homeless prevention, rapid rehousing and case management for low-income families.",
+   "source": "https://catholiccharitiesks.org/locations/leavenworth/",
+   "confirmed": true,
+   "note": "Appointments by phone only, no voicemail.",
+   "checked": "2026-12-20",
+   "id": 12,
+   "sourceType": "official"
+  },
+  {
+   "name": "Alliance Against Family Violence",
+   "cat": "shelter",
+   "sub": "Domestic violence shelter",
+   "address": "",
+   "phone": "913-675-7217",
+   "website": "https://allianceks.org",
+   "hours": "Hotline 24/7; office Mon to Fri, 8 AM to 5 PM",
+   "open": "24/7",
+   "services": "Confidential emergency shelter (pets welcome), crisis help, safety planning and support groups. English and Spanish. Office line: 913-675-7220.",
+   "source": "https://domesticshelters.org/help/ks/leavenworth/66048/alliance-against-family-violence",
+   "confirmed": false,
+   "note": "Shelter location is kept private on purpose, so there's no map pin. Statewide backup: 1-888-363-2287.",
+   "checked": "2026-12-20",
+   "id": 13,
+   "sourceType": "directory"
+  },
+  {
+   "name": "Leavenworth Housing Authority",
+   "cat": "shelter",
+   "sub": "Public housing and vouchers",
+   "address": "200 Shawnee St, Leavenworth, KS 66048",
+   "phone": "913-682-2200",
+   "website": "https://www.leavenworthks.gov/cd/page/housing",
+   "hours": "Mon to Fri, 8 AM to 5 PM (directory)",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Public housing (waiting list; rent is 30% of income) and Section 8 Housing Choice Vouchers for low-income households.",
+   "source": "https://www.leavenworthks.gov/cd/page/housing",
+   "confirmed": false,
+   "note": "City page confirms the address; phone and hours come from 211.",
+   "checked": "2026-12-20",
+   "id": 14,
+   "sourceType": "official"
+  },
+  {
+   "name": "Kansas DCF: LIEAP Heating Bill Help",
+   "cat": "shelter",
+   "sub": "Utility help",
+   "address": "515 Limit St, Suite 100, Leavenworth, KS 66048",
+   "phone": "1-888-369-4777",
+   "website": "https://dcf.ks.gov/services/ees/Pages/EnergyAssistance.aspx",
+   "hours": "Apply Nov 30, 2026 to Mar 31, 2027",
+   "services": "Once-a-year help with heating costs for households at or under 150% of the poverty line. Apply online or on paper. Local office: 913-680-2200.",
+   "source": "https://dcf.ks.gov/services/ees/Pages/EnergyAssistance.aspx",
+   "confirmed": true,
+   "note": "Application dates and rules come from DCF's own page.",
+   "checked": "2026-12-20",
+   "open": null,
+   "id": 15,
+   "sourceType": "official"
+  },
+  {
+   "name": "Riverfront Community Center: Cooling Center",
+   "cat": "shelter",
+   "sub": "Cooling center",
+   "address": "123 S Esplanade St, Leavenworth, KS 66048",
+   "website": "https://www.leavenworthks.gov/ru/page/riverfront-community-center-opens-cooling-center-sunday-july-26",
+   "hours": "Only during Extreme Heat Warnings",
+   "services": "Free indoor place to cool off when the city announces an extreme heat warning.",
+   "source": "https://www.leavenworthks.gov/ru/page/riverfront-community-center-opens-cooling-center-sunday-july-26",
+   "confirmed": true,
+   "note": "Opens only when the city announces it. No official winter warming center was found.",
+   "checked": "2026-12-20",
+   "phone": "",
+   "open": null,
+   "id": 16,
+   "sourceType": "official"
+  },
+  {
+   "name": "988 Suicide and Crisis Lifeline",
+   "cat": "health",
+   "sub": "Crisis line",
+   "address": "",
+   "phone": "988",
+   "website": "https://988lifeline.org",
+   "hours": "24/7, call, text or chat",
+   "open": "24/7",
+   "services": "Call or text 988 for suicidal thoughts or any mental health or substance use crisis. Veterans press 1.",
+   "source": "https://www.samhsa.gov/mental-health/988/key-messages",
+   "confirmed": true,
+   "checked": "2026-12-20",
+   "note": "",
+   "id": 17,
+   "sourceType": "official"
+  },
+  {
+   "name": "Guiding Lights Crisis Stabilization Center",
+   "cat": "health",
+   "sub": "Crisis center",
+   "address": "711 Marshall St, Leavenworth, KS 66048",
+   "phone": "913-416-4497",
+   "website": "http://www.theguidance-ctr.org/",
+   "hours": "24/7 crisis line",
+   "open": "24/7",
+   "services": "Crisis stabilization center and 24/7 crisis line for mental health or substance use crises.",
+   "source": "http://www.theguidance-ctr.org/",
+   "confirmed": false,
+   "note": "The site lists the 24/7 crisis line but doesn't say whether the building takes walk-ins at all hours.",
+   "checked": "2026-12-20",
+   "id": 18,
+   "sourceType": "official"
+  },
+  {
+   "name": "The Guidance Center (Leavenworth)",
+   "cat": "health",
+   "sub": "Community mental health center",
+   "address": "500 Limit St, Leavenworth, KS 66048",
+   "phone": "913-682-5118",
+   "website": "http://www.theguidance-ctr.org/",
+   "hours": "Mon to Thu, 8 AM to 7 PM; Fri, 8 AM to 5 PM (directory)",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "19:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "19:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "19:00"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "19:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Counseling, therapy, psychiatric care, case management, substance use treatment, peer support and crisis help.",
+   "source": "http://www.theguidance-ctr.org/",
+   "confirmed": false,
+   "note": "Address and phone from the center's own site; hours from 211.",
+   "checked": "2026-12-20",
+   "id": 19,
+   "sourceType": "official"
+  },
+  {
+   "name": "AllWays Community Health Center",
+   "cat": "health",
+   "sub": "Sliding-fee clinic",
+   "address": "818 N 7th St, Leavenworth, KS 66048",
+   "phone": "913-651-8860",
+   "website": "https://achc-ks.org",
+   "hours": "Mon to Fri, 8 AM to 5 PM; urgent care Mon to Fri, 2 to 3 PM",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Medical and behavioral health care for all ages, insured or not. Fees slide by income. Bring ID, proof of address and proof of income.",
+   "source": "https://achc-ks.org/contact-leavenworth",
+   "confirmed": true,
+   "note": "Call ahead for same-day appointments.",
+   "checked": "2026-12-20",
+   "id": 20,
+   "sourceType": "official"
+  },
+  {
+   "name": "Leavenworth County Health Department",
+   "cat": "health",
+   "sub": "Public health",
+   "address": "500 Eisenhower Rd, Suite 101, Leavenworth, KS 66048",
+   "phone": "913-250-2000",
+   "website": "https://www.leavenworthcounty.gov/departments/health_department",
+   "hours": "Mon to Fri, 8 AM to 5 PM; call for clinic times",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Shots, birth control on a sliding fee, STI testing, physicals, free cancer screening for uninsured women who qualify, car seats and cribs.",
+   "source": "https://www.leavenworthcounty.gov/departments/health_department",
+   "confirmed": true,
+   "note": "Not a primary care doctor's office.",
+   "checked": "2026-12-20",
+   "id": 21,
+   "sourceType": "official"
+  },
+  {
+   "name": "Saint John Hospital: Emergency Room",
+   "cat": "health",
+   "sub": "Hospital ER",
+   "address": "3550 S 4th St, Leavenworth, KS 66048",
+   "phone": "913-680-6000",
+   "website": "https://www.stjohnleavenworth.com",
+   "hours": "ER open 24/7",
+   "open": "24/7",
+   "services": "Leavenworth's 24-hour emergency room. Call 911 in an emergency.",
+   "source": "https://www.stjohnleavenworth.com",
+   "confirmed": true,
+   "checked": "2026-12-20",
+   "note": "",
+   "id": 22,
+   "sourceType": "official"
+  },
+  {
+   "name": "Eisenhower VA Medical Center",
+   "cat": "health",
+   "sub": "VA hospital",
+   "address": "4101 4th Street Trafficway, Leavenworth, KS 66048",
+   "phone": "913-682-2000",
+   "website": "https://www.va.gov/eastern-kansas-health-care/locations/dwight-d-eisenhower-department-of-veterans-affairs-medical-center/",
+   "hours": "Open 24/7, including the ER",
+   "open": "24/7",
+   "services": "VA hospital for enrolled veterans, with a 24/7 ER and same-day mental health help. Veterans Crisis Line: dial 988, press 1.",
+   "source": "https://www.va.gov/eastern-kansas-health-care/locations/dwight-d-eisenhower-department-of-veterans-affairs-medical-center/",
+   "confirmed": true,
+   "checked": "2026-12-20",
+   "note": "",
+   "id": 23,
+   "sourceType": "official"
+  },
+  {
+   "name": "AA: Leavenworth Group #1",
+   "cat": "recovery",
+   "sub": "AA meetings",
+   "address": "409 S 7th St, Leavenworth, KS 66048",
+   "website": "https://kc-aa.org/meetings/?tsml-day=any&tsml-region=leavenworth-kansas",
+   "hours": "Daily. Mon to Sat 11:30 AM and 7 PM; Sat also 10 PM; Sun 12:30 PM and 6 PM. Open meetings: Tue 11:30, Wed 7 PM, Thu 11:30, Fri 7 PM, Sun 12:30.",
+   "open": {
+    "1": [
+     [
+      "11:30",
+      "12:30"
+     ],
+     [
+      "19:00",
+      "20:00"
+     ]
+    ],
+    "2": [
+     [
+      "11:30",
+      "12:30"
+     ],
+     [
+      "19:00",
+      "20:00"
+     ]
+    ],
+    "3": [
+     [
+      "11:30",
+      "12:30"
+     ],
+     [
+      "19:00",
+      "20:00"
+     ]
+    ],
+    "4": [
+     [
+      "11:30",
+      "12:30"
+     ],
+     [
+      "19:00",
+      "20:00"
+     ]
+    ],
+    "5": [
+     [
+      "11:30",
+      "12:30"
+     ],
+     [
+      "19:00",
+      "20:00"
+     ]
+    ],
+    "6": [
+     [
+      "11:30",
+      "12:30"
+     ],
+     [
+      "19:00",
+      "20:00"
+     ],
+     [
+      "22:00",
+      "23:00"
+     ]
+    ],
+    "0": [
+     [
+      "12:30",
+      "13:30"
+     ],
+     [
+      "18:00",
+      "19:00"
+     ]
+    ]
+   },
+   "services": "Alcoholics Anonymous, 16 meetings a week. Open meetings welcome anyone; closed ones are for people who want to stop drinking.",
+   "source": "https://kc-aa.org/meetings/?tsml-day=any&tsml-region=leavenworth-kansas",
+   "confirmed": true,
+   "note": "'Open now' means a meeting is in its usual hour.",
+   "checked": "2026-12-20",
+   "phone": "",
+   "id": 24,
+   "sourceType": "official"
+  },
+  {
+   "name": "AA: Lansing Group",
+   "cat": "recovery",
+   "sub": "AA meeting",
+   "address": "108 S 2nd St, Lansing, KS 66043",
+   "website": "https://kc-aa.org/meetings/?tsml-day=any&tsml-region=lansing-kansas",
+   "hours": "Thu, 6 PM (closed discussion)",
+   "open": {
+    "4": [
+     [
+      "18:00",
+      "19:00"
+     ]
+    ]
+   },
+   "services": "Weekly closed AA discussion meeting. Wheelchair accessible.",
+   "source": "https://kc-aa.org/meetings/?tsml-day=any&tsml-region=lansing-kansas",
+   "confirmed": true,
+   "checked": "2026-12-20",
+   "phone": "",
+   "note": "",
+   "id": 25,
+   "sourceType": "official"
+  },
+  {
+   "name": "Al-Anon: Growth In Challenge",
+   "cat": "recovery",
+   "sub": "Al-Anon meeting",
+   "address": "409 S 7th St, Leavenworth, KS 66048",
+   "hours": "Mon, 7 PM (open)",
+   "open": {
+    "1": [
+     [
+      "19:00",
+      "20:00"
+     ]
+    ]
+   },
+   "services": "Support meeting for family and friends of people with a drinking problem.",
+   "source": "https://sobasearch.com/meetings/us/kansas/al-anon/growth-in-challenge-afg",
+   "confirmed": false,
+   "note": "Directory only.",
+   "checked": "2026-12-20",
+   "phone": "",
+   "website": "",
+   "id": 26,
+   "sourceType": "directory"
+  },
+  {
+   "name": "NA: Recovery Is Possible",
+   "cat": "recovery",
+   "sub": "NA meeting",
+   "address": "329 Delaware St, Leavenworth, KS 66048",
+   "hours": "Noon and 7 PM meetings; days differ between listings",
+   "services": "Narcotics Anonymous meeting for anyone who wants to stop using. Free.",
+   "source": "https://sobasearch.com/meetings/us/kansas/na/bmlt-11",
+   "confirmed": false,
+   "note": "Directory listings disagree on the days. Confirm before sending someone.",
+   "checked": "2026-12-20",
+   "phone": "",
+   "website": "",
+   "open": null,
+   "id": 27,
+   "sourceType": "directory"
+  },
+  {
+   "name": "Celebrate Recovery: Westside Family Church",
+   "cat": "recovery",
+   "sub": "Celebrate Recovery",
+   "address": "738 Eisenhower Rd, Leavenworth, KS 66048",
+   "phone": "913-890-4050",
+   "hours": "Tue, 6:30 PM (directory)",
+   "open": {
+    "2": [
+     [
+      "18:30",
+      "20:30"
+     ]
+    ]
+   },
+   "services": "Christ-centered 12-step group for any hurt, habit or hang-up. Open to all.",
+   "source": "https://sobasearch.com/meetings/us/kansas/cr/westside-family-church-of-leavenworth",
+   "confirmed": false,
+   "note": "The church confirms its address and phone, but the meeting time is from a directory.",
+   "checked": "2026-12-20",
+   "website": "",
+   "id": 28,
+   "sourceType": "directory"
+  },
+  {
+   "name": "NAMI Kansas",
+   "cat": "recovery",
+   "sub": "Mental health support groups",
+   "address": "",
+   "phone": "785-233-0755",
+   "website": "https://namikansas.org",
+   "hours": "Mon to Fri, 8 AM to 5 PM",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "State office of the National Alliance on Mental Illness, in Topeka. Points people to free support groups for people with mental illness and their families.",
+   "source": "https://www.nami.org/kansas-affiliate-directory",
+   "confirmed": true,
+   "note": "No Leavenworth group is listed. Nearest are NAMI Wyandotte County and NAMI Topeka.",
+   "checked": "2026-12-20",
+   "id": 29,
+   "sourceType": "official"
+  },
+  {
+   "name": "Leavenworth County Workforce Center (KANSASWORKS)",
+   "cat": "jobs",
+   "sub": "Job center",
+   "address": "1901 Spruce St, Suite 101, Leavenworth, KS 66048",
+   "phone": "913-600-7015",
+   "website": "https://www.kansasworks.com/office_contacts/1700",
+   "hours": "Mon to Wed 8 AM to 5 PM; Thu 9 AM to 5 PM; Fri 8 AM to 5 PM",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "4": [
+     [
+      "09:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Free job search, resume and interview help, and unemployment filing help. Open to anyone.",
+   "source": "https://www.kansasworks.com/office_contacts/1700",
+   "confirmed": true,
+   "note": "Inside the KCKCC Pioneer Career Center. Another state page lists 913-651-1800.",
+   "checked": "2026-12-20",
+   "id": 30,
+   "sourceType": "official"
+  },
+  {
+   "name": "KCKCC Pioneer Career Center",
+   "cat": "jobs",
+   "sub": "GED and job training",
+   "address": "1901 Spruce St, Leavenworth, KS 66048",
+   "phone": "913-288-7750",
+   "website": "https://www.kckcc.edu/about/locations/pioneer-career-center.html",
+   "hours": "Changes each semester; call",
+   "services": "GED classes and job training: CNA, HVAC, electrical, construction trades, culinary and criminal justice.",
+   "source": "https://www.kckcc.edu/about/locations/pioneer-career-center.html",
+   "confirmed": false,
+   "note": "The college says hours change each semester.",
+   "checked": "2026-12-20",
+   "open": null,
+   "id": 31,
+   "sourceType": "official"
+  },
+  {
+   "name": "Leavenworth Public Library",
+   "cat": "jobs",
+   "sub": "Free computers",
+   "address": "417 Spruce St, Leavenworth, KS 66048",
+   "phone": "913-682-5666",
+   "hours": "Mon to Thu 9 AM to 9 PM; Fri and Sat 9 AM to 5 PM; Sun 1 to 5 PM",
+   "open": {
+    "1": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "2": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "3": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "4": [
+     [
+      "09:00",
+      "21:00"
+     ]
+    ],
+    "5": [
+     [
+      "09:00",
+      "17:00"
+     ]
+    ],
+    "6": [
+     [
+      "09:00",
+      "17:00"
+     ]
+    ],
+    "0": [
+     [
+      "13:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Free computers and internet for job searches and applications, open to everyone.",
+   "source": "https://www.leavenworthks.gov/visitors/page/leavenworth-public-library",
+   "confirmed": false,
+   "note": "Hours from the city's page; address and phone from 211.",
+   "checked": "2026-12-20",
+   "website": "",
+   "id": 32,
+   "sourceType": "official"
+  },
+  {
+   "name": "Kansas Vocational Rehabilitation",
+   "cat": "jobs",
+   "sub": "Job help for disabilities",
+   "address": "515 Limit St, Suite 100, Leavenworth, KS 66048",
+   "phone": "913-680-2200",
+   "website": "https://www.dcf.ks.gov/services/RS/Pages/RScontacts.aspx",
+   "hours": "Mon to Fri, 8 AM to 5 PM (directory)",
+   "open": {
+    "1": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "2": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "3": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "4": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ],
+    "5": [
+     [
+      "08:00",
+      "17:00"
+     ]
+    ]
+   },
+   "services": "Job training, placement and support for people with disabilities, including mental health and substance use conditions. Statewide line: 1-866-213-9079.",
+   "source": "https://search.unitedwaygkc.org/search/fefe1f77-c2bd-516b-a61a-f0b8815e423d",
+   "confirmed": false,
+   "note": "Directory only.",
+   "checked": "2026-12-20",
+   "id": 33,
+   "sourceType": "directory"
+  },
+  {
+   "name": "Goodwill Leavenworth",
+   "cat": "jobs",
+   "sub": "Thrift store, hiring",
+   "address": "104 S Broadway, Leavenworth, KS 66048",
+   "hours": "Daily, 10 AM to 8 PM (directory)",
+   "open": {
+    "0": [
+     [
+      "10:00",
+      "20:00"
+     ]
+    ],
+    "1": [
+     [
+      "10:00",
+      "20:00"
+     ]
+    ],
+    "2": [
+     [
+      "10:00",
+      "20:00"
+     ]
+    ],
+    "3": [
+     [
+      "10:00",
+      "20:00"
+     ]
+    ],
+    "4": [
+     [
+      "10:00",
+      "20:00"
+     ]
+    ],
+    "5": [
+     [
+      "10:00",
+      "20:00"
+     ]
+    ],
+    "6": [
+     [
+      "10:00",
+      "20:00"
+     ]
+    ]
+   },
+   "services": "Low-cost clothes and household goods, and a place to apply for jobs in person.",
+   "source": "https://search.unitedwaygkc.org/search/48df1d5c-4b0a-5a8d-bb56-8e8dd15f16b4",
+   "confirmed": false,
+   "note": "Directory only. A store, not a training center.",
+   "checked": "2026-12-20",
+   "phone": "",
+   "website": "",
+   "id": 34,
+   "sourceType": "directory"
+  }
+ ]
+}
