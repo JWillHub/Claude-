@@ -1,0 +1,45 @@
+# Rebuilds Grant Finder's list of open and forecasted grants from Grants.gov every night
+# and publishes it to the grants-data branch, which the app reads.
+name: Grant Finder data
+on:
+  schedule:
+    - cron: '23 10 * * *'          # daily, ~4-5 AM Central
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/grants-data.yml', 'scripts/grants_finder.py']
+permissions:
+  contents: write
+concurrency: grants-data
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build grants list
+        run: |
+          mkdir -p out
+          python scripts/grants_finder.py out
+      - name: Check whether the app could search Grants.gov live from a browser
+        run: |
+          curl -s -o /dev/null -D - -X OPTIONS https://api.grants.gov/v1/api/search2 \
+            -H 'Origin: https://jwillhub.github.io' -H 'Access-Control-Request-Method: POST' \
+            -H 'Access-Control-Request-Headers: content-type' > out/cors.txt || true
+          echo '----- POST -----' >> out/cors.txt
+          curl -s -o /dev/null -D - -X POST https://api.grants.gov/v1/api/search2 \
+            -H 'Origin: https://jwillhub.github.io' -H 'Content-Type: application/json' \
+            -d '{"keyword":"peer support","rows":1}' >> out/cors.txt || true
+          cat out/cors.txt
+      - name: Publish to the grants-data branch
+        run: |
+          cd out
+          git init -q -b grants-data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Grants $(date -u +%F)"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" grants-data
