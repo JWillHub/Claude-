@@ -199,6 +199,9 @@ body.locked .withbar.fixedbg.edge{height:calc((100vh - 62px - var(--tabh,66px)) 
 .secsub{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--rust);margin:20px 2px 0;padding-bottom:7px;border-bottom:1px solid var(--rule2)}
 .seccard{background:#f8f3ea;border:1.5px solid var(--ink);padding:14px 16px;margin:16px 0 4px;box-shadow:0 6px 18px rgba(42,34,28,.12)}
 .seccard .secblurb{margin:0;border-left:3px solid var(--rust)}
+
+.top .brand{cursor:pointer}
+.top.searching .brand{display:block;flex:none;font-size:20px}
 </style>
 </head>
 <body>
@@ -450,6 +453,9 @@ renderSection=function(k){_renderSection(k);if(!(BLURBS&&SECBLURB[k]))return;con
  else if(SEP==="card")top=`<div class="seccard"><div class="secblurb">${SECBLURB[k]}</div></div><div class="secsub">${n} places</div>`;
  $("main").insertAdjacentHTML("afterbegin",top);
  if(SEP)$("main").querySelector(".group").style.marginTop="0"};
+
+document.addEventListener("click",e=>{const b=e.target.closest(".top .brand");if(!b||!/Resources/.test(b.textContent))return;
+ e.preventDefault();searching=false;query="";if(location.hash&&location.hash!=="#")location.hash="";else route()});
 window.addEventListener("hashchange",route);
 (async()=>{
  try{const r=await fetch("listings.json",{cache:"no-store"});data=(await r.json()).listings}
