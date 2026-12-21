@@ -68,6 +68,11 @@ jobs:
         with:
           name: shots
           path: talk-app/shots
+      - name: Print small screenshots into the log
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          for f in shots/*.png; do convert "$f" -resize 540x -quality 80 s.jpg; echo "SHOT $(basename $f .png) $(base64 -w0 s.jpg)"; done
       - name: Publish as the talk-latest release
         if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2

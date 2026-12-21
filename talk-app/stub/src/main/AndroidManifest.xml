@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <queries><package android:name="io.github.jwillhub.talk" /></queries>
     <application android:label="Test stand-in">
         <activity android:name="stub.Stub" android:exported="true" android:launchMode="singleTask">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
@@ -8,5 +9,6 @@
                 <data android:scheme="https" android:host="claude.ai" />
             </intent-filter>
         </activity>
+        <activity android:name="stub.Sizes" android:exported="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>
