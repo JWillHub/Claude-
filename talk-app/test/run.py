@@ -49,11 +49,15 @@ sh('input', 'keyevent', 'HOME'); time.sleep(2)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3); shot('2-ready')
 def placed(): return P in sh('dumpsys appwidget').split('Widgets:')[-1].split('Hosts:')[0]
 ok['pin'] = False
+sh('logcat', '-c')
 for _ in range(4):
     if tap(['Add to Home screen'], 3): time.sleep(4); tap(['Add to home screen', 'Add automatically', 'ADD AUTOMATICALLY', 'Add'], 4); time.sleep(4)
     if placed(): ok['pin'] = True; break
     sh('input', 'keyevent', 'BACK'); time.sleep(1); sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3)
-shot('2b-pinned'); ok['home'] = home(); time.sleep(3); shot('3-home')
+shot('2b-pinned')
+if not ok['pin']:
+    print('PINLOG', '\nPINLOG '.join(l for l in sh('logcat', '-d').splitlines() if re.search(r'ActivityTaskManager|AndroidRuntime|AppWidget|ShortcutService|AddItem|auncher|Talk|InputDispatcher.*rop|jwillhub', l))[-9000:]); sys.exit(1)
+ok['home'] = home(); time.sleep(3); shot('3-home')
 # resize it by hand: long press, then drag the lower handle up
 a = box()
 ok['resized'] = False

@@ -7,8 +7,10 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
@@ -18,8 +20,12 @@ public class MainActivity extends Activity {
         on(R.id.access, () -> startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
         on(R.id.info, () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", getPackageName(), null))));
-        on(R.id.pin, () -> getSystemService(AppWidgetManager.class)
-                .requestPinAppWidget(new ComponentName(this, TalkWidget.class), null, null));
+        on(R.id.pin, () -> {
+            boolean asked = getSystemService(AppWidgetManager.class)
+                    .requestPinAppWidget(new ComponentName(this, TalkWidget.class), null, null);
+            Log.i("Talk", "pin asked " + asked);
+            if (!asked) Toast.makeText(this, R.string.pin_self, Toast.LENGTH_LONG).show();
+        });
     }
 
     @Override protected void onResume() {

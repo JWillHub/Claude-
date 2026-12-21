@@ -11,6 +11,7 @@
     <string name="step2_sub">Open App info, tap the three dots, then Allow restricted settings. Then turn on access again.</string>
     <string name="privacy">Access lets this app press the voice button in Claude for you. It looks at the screen only after you tap Talk, and it has no internet access.</string>
     <string name="pin">Add to Home screen</string>
+    <string name="pin_self">Hold an empty spot on your Home screen, tap Widgets, then Talk Button.</string>
     <string name="service_desc">After you tap Talk, this opens Claude and presses its voice button for you. It looks only at the Claude app, only for a few seconds after your tap. It stores nothing and has no internet access.</string>
     <string name="service_sum">Presses the voice button in Claude</string>
     <string name="not_found">Couldn’t find Claude’s voice button. Tap it in the app.</string>
