@@ -167,7 +167,7 @@ abstract class PlayerBase extends AppCompatActivity {
     // =====================================================================================================
     FrameLayout remote;
     boolean remoteOn = false;
-    ImageView rArt;
+    ImageView rArt, rBg;   // rBg: the same art, blurred and darkened, filling the page behind everything
     TextView rTv, rTitle, rEp, rCur, rRem;
     LumenUi.Seek rSeek;
     LumenUi.Icon rPlayIcon;
