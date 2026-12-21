@@ -185,6 +185,9 @@ html.locked,body.locked{height:100%;overflow:hidden;overscroll-behavior:none}
 body.locked main{position:fixed;top:62px;left:0;right:0;bottom:var(--tabh,66px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 24px;max-width:none;margin:0;z-index:2;background:transparent}
 body.locked .post{max-width:684px;margin-left:auto;margin-right:auto}
 body.locked .spacer{height:150px}
+/* photos let swipes pass through, so the whole home screen scrolls the cards */
+body.locked .fixedbg,body.locked .fixedbg *{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.locked .fixtop{pointer-events:none}body.locked .fixtop a{pointer-events:auto}
 body.locked .withbar.fixedbg{position:fixed!important;top:62px;left:0;right:0;height:calc((100vh - 62px - var(--tabh,66px)) * .78);height:calc((100dvh - 62px - var(--tabh,66px)) * .78);min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));z-index:0}
 .mz img{min-height:0;min-width:0}
 .fixtop .fcred{transition:opacity .2s}
