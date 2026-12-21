@@ -51,7 +51,7 @@ def placed(): return P in sh('dumpsys appwidget').split('Widgets:')[-1].split('H
 ok['pin'] = False
 sh('logcat', '-c')
 for _ in range(4):
-    if tap(['Add to Home screen'], 3): time.sleep(4); tap(['Add to home screen', 'Add automatically', 'ADD AUTOMATICALLY', 'Add'], 4); time.sleep(4)
+    if tap(['Add to Home screen'], 3): time.sleep(4); tap(['ADD TO HOME SCREEN', 'Add to home screen', 'Add automatically', 'ADD AUTOMATICALLY', 'Add'], 4); time.sleep(4)
     if placed(): ok['pin'] = True; break
     sh('input', 'keyevent', 'BACK'); time.sleep(1); sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3)
 shot('2b-pinned')
