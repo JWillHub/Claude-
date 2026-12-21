@@ -420,11 +420,12 @@ const SECBLURB={food:"Free groceries, hot meals and help signing up for food ben
  health:"Doctors, counseling and crisis care. Many places charge based on what you can pay.",
  recovery:"Free meetings and support groups. You don't need to sign up, and newcomers are always welcome.",
  jobs:"Help finding work, earning your GED, or using a free computer to apply for jobs."};
-if(THEME){const T={royal:{bg:"#f4f6fb",ink:"#14213d",soft:"#56627c",rule:"#c3cce0",rule2:"#d5dcec",rust:"#1f4fb5",card:"#f8f9fd",quote:"#2b3a5c",fade:"244,246,251"},
- light:{bg:"#f2f8fd",ink:"#16324a",soft:"#5b7489",rule:"#bcd5e9",rule2:"#d2e4f2",rust:"#2b7bc4",card:"#f7fbfe",quote:"#24445f",fade:"242,248,253"}}[THEME];
+if(THEME){const T={royal:{bg:"#f4f6fb",ink:"#14213d",soft:"#56627c",rule:"#c3cce0",rule2:"#d5dcec",rust:"#1f4fb5",card:"#f8f9fd",quote:"#2b3a5c",fade:"31,79,181",fadeTo:"#1f4fb5"},
+ light:{bg:"#f2f8fd",ink:"#16324a",soft:"#5b7489",rule:"#bcd5e9",rule2:"#d2e4f2",rust:"#2b7bc4",card:"#f7fbfe",quote:"#24445f",fade:"143,196,234",fadeTo:"#8fc4ea"}}[THEME];
  if(T){const s=document.createElement("style");s.textContent=`:root{--bg:${T.bg};--ink:${T.ink};--soft:${T.soft};--rule:${T.rule};--rule2:${T.rule2};--rust:${T.rust}}
  .card{background:${T.card}}.blurb{color:${T.quote}}.fw .ch .bd{color:${T.quote}}
- .fixedbg::after{background:linear-gradient(to bottom,rgba(${T.fade},0) 0%,rgba(${T.fade},.55) 55%,${T.bg} 100%)!important}
+ .fixedbg::after{background:linear-gradient(to bottom,rgba(${T.fade},0) 0%,rgba(${T.fade},.6) 55%,${T.fadeTo} 100%)!important}
+ body.locked{background:${T.fadeTo}}
  .post{box-shadow:0 10px 30px rgba(20,33,61,.22)}`;document.head.appendChild(s);
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=T.bg}}
 const _renderSection=renderSection;
