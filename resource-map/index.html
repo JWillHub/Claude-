@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>myResources</title>
-<meta name="theme-color" content="#f3ede3">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3ede3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b1815">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 :root{--bg:#f3ede3;--ink:#2a221c;--soft:#6d6155;--rule:#cfc2ae;--rule2:#d8ccba;--rust:#b8502a;--ok:#3d6b3a;--serif:Georgia,"Times New Roman",serif}
@@ -202,6 +204,22 @@ body.locked .withbar.fixedbg.edge{height:calc((100vh - 62px - var(--tabh,66px)) 
 
 .top .brand{cursor:pointer}
 .top.searching .brand{display:block;flex:none;font-size:20px}
+
+/* dark look, follows the phone's setting */
+@media (prefers-color-scheme: dark){
+:root{--bg:#1b1815;--ink:#efe6d8;--soft:#a8998a;--rule:#3b342d;--rule2:#302a25;--rust:#e07d52}
+html,body{background:#1b1815}
+.card{background:#24201c}.blurb,.secblurb{color:#dccdb8}
+body.locked{background:#1b1815}
+.post{background:#211d19;border-color:#4a4038;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.top{border-bottom-color:#4a4038}.btabs{border-top-color:#4a4038}
+.seccard{background:#24201c;border-color:#4a4038}
+.fcred{background:rgba(27,24,21,.85);color:#efe6d8}
+.tag.open{background:#efe6d8;color:#1b1815}
+.btn{border-color:#4a4038}.info{border-color:#4a4038}.mz{background:#1b1815}
+.tile:active{background:rgba(224,125,82,.1)}
+.leaflet-container{filter:brightness(.85)}
+}
 </style>
 </head>
 <body>
@@ -374,8 +392,7 @@ function renderHome(){
  const fs=$("fs");if(fs)fs.onclick=()=>{searching=true;location.hash="#/list"};
  const hs=$("hs");if(hs)hs.oninput=e=>{query=e.target.value;searching=true;location.hash="#/list"};
 }
-function topHome(){$("top").className="top";$("top").style.display=(["4","10","11","13"].includes(STYLE))?"none":"";$("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><button class="icon" id="sBtn" aria-label="Search">${I.search}</button>`;
- $("sBtn").onclick=()=>{searching=true;location.hash="#/list";setTimeout(()=>{const b=$("searchBox");if(b)b.focus()},50)}}
+function topHome(){$("top").className="top";$("top").style.display=(["4","10","11","13"].includes(STYLE))?"none":"";$("top").innerHTML=`<div class="brand"><i>my</i>Resources</div>`}
 function goGroup(k){if(!location.hash.startsWith("#/list")){location.hash="#/list/"+k;return}
  const el=document.getElementById("g-"+k);if(!el)return;
  window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-tabOffset()-4,behavior:"smooth"});setActive(k)}
@@ -421,7 +438,8 @@ function route(){
  if(x){topDetail();renderDetail(x);drawTabs("detail");setActive(x.cat);window.scrollTo(0,0);return}
  if(g&&GROUPS.some(z=>z[0]===g[1])){lastList=h;topSection(g[1]);renderSection(g[1]);drawTabs("section");setActive(g[1]);window.scrollTo(0,0);return}
  if(h==="#/credits"){lastList="";topDetail();$("bBtn").onclick=()=>{location.hash=""};fetch("photos/credits.json").then(r=>r.json()).then(cs=>{$("main").innerHTML=`<div class="dname">Photo credits</div>`+cs.filter(c=>!["p5.jpg","p15.jpg","p18.jpg","p21.jpg"].includes(c.file)).map(c=>`<div class="crl">${esc(c.title.replace(/\.(jpe?g|JPG)$/,""))}<br>by ${esc(c.author)}, <a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.license)}</a>, resized</div>`).join("")});drawTabs("detail");window.scrollTo(0,0);return}
- if(h.startsWith("#/list")){lastList=h;topList();renderList();drawTabs("list");setActive(null);if(searching){const b=$("searchBox");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}window.scrollTo(0,0);return}
+ if(h.startsWith("#/list")){location.replace(location.pathname+location.search);return}
+ if(false){lastList=h;topList();renderList();drawTabs("list");setActive(null);if(searching){const b=$("searchBox");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}window.scrollTo(0,0);return}
  lastList="";searching=false;query="";document.body.classList.add("home");topHome();renderHome();drawTabs("home");setActive("home");lockHome();window.scrollTo(0,0)}
 
 function lockHome(){if(!["12","14","15","16","17"].includes(STYLE))return;document.documentElement.classList.add("locked");document.body.classList.add("locked");
