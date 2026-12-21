@@ -1,0 +1,16 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'io.github.jwillhub.talk'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'io.github.jwillhub.talk'
+    minSdk 31
+    targetSdk 35
+    versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+    versionName "1.${versionCode}"
+  }
+  def pass = System.getenv('KS_PASS')
+  signingConfigs { own { if (pass) { storeFile rootProject.file('signing.keystore'); storePassword pass; keyAlias System.getenv('KS_ALIAS'); keyPassword pass } } }
+  buildTypes { release { minifyEnabled false; signingConfig pass ? signingConfigs.own : signingConfigs.debug } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
