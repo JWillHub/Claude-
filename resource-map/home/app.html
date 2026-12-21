@@ -211,6 +211,10 @@ body.ss-row .top.searching{flex-wrap:wrap;height:auto;padding:10px 16px 12px;row
 body.ss-row .top.searching .brand{font-size:25px;flex:1}
 body.ss-row .top.searching #searchBox{order:3;flex:1 0 100%;border:1.5px solid var(--ink);border-radius:2px;background-color:#f8f3ea;background-position:12px 50%;padding:11px 14px 11px 40px;font-size:17px;box-shadow:0 4px 12px rgba(42,34,28,.12)}
 #searchBox::-webkit-search-cancel-button{filter:sepia(1) saturate(4) hue-rotate(-20deg)}
+
+body.ss-dark #searchBox{background:#2a221c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e07d52' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px 50%/18px 18px;border:1.5px solid #2a221c;border-radius:999px;color:#f3ede3;padding:9px 14px 9px 38px;font-size:16px}
+body.ss-dark #searchBox::placeholder{color:#b9a995;font-style:italic}
+body.ss-dark #searchBox:focus{border-color:#b8502a}
 </style>
 </head>
 <body>
@@ -446,12 +450,13 @@ const SECBLURB={food:"Free groceries, hot meals and help signing up for food ben
  recovery:"Free meetings and support groups. You don't need to sign up, and newcomers are always welcome.",
  jobs:"Help finding work, earning your GED, or using a free computer to apply for jobs."};
 if(THEME){const T={royal:{bg:"#f4f6fb",ink:"#14213d",soft:"#56627c",rule:"#c3cce0",rule2:"#d5dcec",rust:"#1f4fb5",card:"#f8f9fd",quote:"#2b3a5c",fade:"31,79,181",fadeTo:"#1f4fb5"},
- light:{bg:"#f2f8fd",ink:"#16324a",soft:"#5b7489",rule:"#bcd5e9",rule2:"#d2e4f2",rust:"#2b7bc4",card:"#f7fbfe",quote:"#24445f",fade:"143,196,234",fadeTo:"#8fc4ea"}}[THEME];
+ light:{bg:"#f2f8fd",ink:"#16324a",soft:"#5b7489",rule:"#bcd5e9",rule2:"#d2e4f2",rust:"#2b7bc4",card:"#f7fbfe",quote:"#24445f",fade:"143,196,234",fadeTo:"#8fc4ea"},
+ dark:{bg:"#1b1815",ink:"#efe6d8",soft:"#a8998a",rule:"#3b342d",rule2:"#302a25",rust:"#e07d52",card:"#24201c",quote:"#dccdb8",fade:"27,24,21",fadeTo:"#1b1815",extra:`.post{background:#211d19;border-color:#4a4038;box-shadow:0 10px 30px rgba(0,0,0,.5)}.top{border-bottom-color:#4a4038}.btabs{border-top-color:#4a4038}.seccard{background:#24201c;border-color:#4a4038}.fcred{background:rgba(27,24,21,.85);color:#efe6d8}.tag.open{background:#efe6d8;color:#1b1815}.btn{border-color:#4a4038}.info{border-color:#4a4038}.mz{background:#1b1815}#searchBox{color:#efe6d8}body.ss-pill #searchBox{background-color:#2a2520;border-color:#4a4038}`}}[THEME];
  if(T){const s=document.createElement("style");s.textContent=`:root{--bg:${T.bg};--ink:${T.ink};--soft:${T.soft};--rule:${T.rule};--rule2:${T.rule2};--rust:${T.rust}}
  .card{background:${T.card}}.blurb{color:${T.quote}}.fw .ch .bd{color:${T.quote}}
  .fixedbg::after{background:linear-gradient(to bottom,rgba(${T.fade},0) 0%,rgba(${T.fade},.6) 55%,${T.fadeTo} 100%)!important}
  body.locked{background:${T.fadeTo}}
- .post{box-shadow:0 10px 30px rgba(20,33,61,.22)}`;document.head.appendChild(s);
+ .post{box-shadow:0 10px 30px rgba(20,33,61,.22)}${T.extra||""}`;document.head.appendChild(s);
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=T.bg}}
 const _renderSection=renderSection;
 const SEP=QS.get("sep");
