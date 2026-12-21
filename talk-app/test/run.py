@@ -4,9 +4,15 @@ os.makedirs('shots', exist_ok=True)
 P = 'io.github.jwillhub.talk'
 def sh(*a): return subprocess.run(['adb', 'shell', *a], capture_output=True, text=True).stdout
 def shot(n): open(f'shots/{n}.png', 'wb').write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+def screen():
+    for _ in range(6): # a failed dump must not leave an old screen behind
+        sh('rm', '-f', '/sdcard/u.xml'); sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
+        if '<node' in x: return x
+        time.sleep(1.5)
+    return ''
 def tap(words, tries=8, off=''):
     for _ in range(tries):
-        sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
+        x = screen()
         for w in words:
             for node in re.findall(r'<node [^>]*>', x):
                 if off and f'package="{off}"' in node: continue
@@ -27,8 +33,7 @@ def widget():
     sh('input', 'swipe', '900', '1300', '150', '1300', '200'); time.sleep(2)
     return tap(['Start a live voice chat with Claude'], 3, off=P)
 def box():
-    sh('uiautomator', 'dump', '/sdcard/u.xml')
-    m = re.search(r'content-desc="Start a live voice chat with Claude"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('cat', '/sdcard/u.xml'))
+    m = re.search(r'content-desc="Start a live voice chat with Claude"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', screen())
     return [int(v) for v in m.groups()] if m else None
 def log(): return sh('logcat', '-d', '-s', 'Stub:I', 'Talk:I')
 def voice(name):
@@ -41,10 +46,16 @@ sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(4); shot('1-setup')
 sh('settings', 'put', 'secure', 'enabled_accessibility_services', S); sh('settings', 'put', 'secure', 'accessibility_enabled', '1')
 sh('input', 'keyevent', 'HOME'); time.sleep(2)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3); shot('2-ready')
-ok['pin'] = tap(['Add to Home screen']) and tap(['Add to home screen', 'Add automatically', 'ADD AUTOMATICALLY', 'Add'])
-time.sleep(3); shot('2b-pinned'); ok['home'] = home(); shot('3-home')
+def placed(): return P in sh('dumpsys appwidget').split('Widgets:')[-1].split('Hosts:')[0]
+ok['pin'] = False
+for _ in range(4):
+    if tap(['Add to Home screen'], 3): time.sleep(4); tap(['Add to home screen', 'Add automatically', 'ADD AUTOMATICALLY', 'Add'], 4); time.sleep(4)
+    if placed(): ok['pin'] = True; break
+    sh('input', 'keyevent', 'BACK'); time.sleep(1); sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3)
+shot('2b-pinned'); ok['home'] = home(); time.sleep(3); shot('3-home')
 # resize it by hand: long press, then drag the lower handle up
 a = box()
+ok['resized'] = False
 if not a: sh('input', 'swipe', '900', '1300', '150', '1300', '200'); time.sleep(2); a = box()
 if a:
     x, y = (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
