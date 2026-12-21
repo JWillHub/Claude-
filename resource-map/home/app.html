@@ -194,6 +194,11 @@ body.locked .withbar.fixedbg.full{height:calc(100vh - 62px - var(--tabh,66px));h
 body.locked .withbar.fixedbg.edge{height:calc((100vh - 62px - var(--tabh,66px)) * .9);height:calc((100dvh - 62px - var(--tabh,66px)) * .9);border-bottom:1.5px solid var(--ink)}
 .fixedbg.shortfade::after{height:70px;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;background:linear-gradient(to bottom,rgba(243,237,227,0),#f3ede3)}
 .fixedbg.nofade::after{display:none}
+
+.secrule{height:1.5px;background:var(--ink);margin:16px 2px 4px}
+.secsub{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--rust);margin:20px 2px 0;padding-bottom:7px;border-bottom:1px solid var(--rule2)}
+.seccard{background:#f8f3ea;border:1.5px solid var(--ink);padding:14px 16px;margin:16px 0 4px;box-shadow:0 6px 18px rgba(42,34,28,.12)}
+.seccard .secblurb{margin:0;border-left:3px solid var(--rust)}
 </style>
 </head>
 <body>
@@ -437,7 +442,14 @@ if(THEME){const T={royal:{bg:"#f4f6fb",ink:"#14213d",soft:"#56627c",rule:"#c3cce
  .post{box-shadow:0 10px 30px rgba(20,33,61,.22)}`;document.head.appendChild(s);
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=T.bg}}
 const _renderSection=renderSection;
-renderSection=function(k){_renderSection(k);if(BLURBS&&SECBLURB[k])$("main").insertAdjacentHTML("afterbegin",`<div class="secblurb">${SECBLURB[k]}</div>`)};
+const SEP=QS.get("sep");
+renderSection=function(k){_renderSection(k);if(!(BLURBS&&SECBLURB[k]))return;const n=data.filter(x=>x.cat===k).length;
+ let top=`<div class="secblurb">${SECBLURB[k]}</div>`;
+ if(SEP==="rule")top+=`<div class="secrule"></div>`;
+ else if(SEP==="sub")top+=`<div class="secsub">${n} places</div>`;
+ else if(SEP==="card")top=`<div class="seccard"><div class="secblurb">${SECBLURB[k]}</div></div><div class="secsub">${n} places</div>`;
+ $("main").insertAdjacentHTML("afterbegin",top);
+ if(SEP)$("main").querySelector(".group").style.marginTop="0"};
 window.addEventListener("hashchange",route);
 (async()=>{
  try{const r=await fetch("../listings.json",{cache:"no-store"});data=(await r.json()).listings}
