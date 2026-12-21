@@ -891,15 +891,31 @@ async function syncDay(P, k) {
   if (k === keyOf(cur)) S.sync.found = (res.events || []).filter((x) => !x.allDay && !x.canceled).length;
   const ro = S.sync.ro;
   const day = dayRef(k), known = new Set(S.sync.known[k] || []);
+  // Outlook can save a slot Ledger sent under a new event number. Find it by its time and name, so the slot keeps its
+  // own type and color instead of being taken as deleted and coming back as a plain Outlook event.
+  const tied = new Set(day.items.map((x) => x.ev).filter(Boolean));
+  const loose = () => Array.from(evs.values()).filter((E) => !tied.has(E.key) && !known.has(E.key) && !S.sync.gone[E.key]);
+  for (const it of day.items) {
+    if (!it.ev || evs.has(it.ev) || !known.has(it.ev)) continue;
+    const sy = S.sync.sy[it.ev] || {}, names = [sy.t, sendTitle(it)];
+    const E = loose().find((x) => x.s === it.s && x.e === it.e && names.includes(x.title));
+    if (!E) continue;
+    delete S.sync.sy[it.ev]; it.ev = E.key; tied.add(E.key);
+    S.sync.sy[E.key] = { s: E.s, e: E.e, t: E.title, c: E.color }; changed = true;
+  }
   for (const it of day.items.slice()) {
     if (!it.ev) continue;
     const E = evs.get(it.ev), sy = S.sync.sy[it.ev];
     if (E) {
       evs.delete(it.ev);
-      if (sy && E.color && E.color !== sy.c) { it.color = E.color; sy.c = E.color; changed = true; } // color set in Outlook
+      // a color Outlook gives an event takes over only when it changes in Outlook, never on the first read back of a
+      // slot Ledger sent, so a color picked in Ledger (such as purple) stays
+      const fresh = sy && sy.c === undefined;
+      if (fresh) sy.c = E.color;
+      else if (sy && E.color && E.color !== sy.c) { it.color = E.color; sy.c = E.color; changed = true; } // color set in Outlook
       if (!sy || E.s !== sy.s || E.e !== sy.e || E.title !== sy.t) { // changed in Outlook
         it.s = E.s; it.e = E.e; it.title = takeTitle(it, E.title);
-        if (E.color) it.color = E.color;
+        if (E.color && (!sy || E.color !== sy.c)) it.color = E.color;
         S.sync.sy[it.ev] = { s: E.s, e: E.e, t: E.title, c: E.color }; changed = true;
       } else if (!ro && (it.s !== sy.s || it.e !== sy.e || sendTitle(it) !== sy.t)) { // changed in Ledger
         const t = sendTitle(it), b = msOf(k, it.s), en = msOf(k, it.e);
