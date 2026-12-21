@@ -10,6 +10,7 @@ import android.provider.Settings;
 import android.util.Log;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
+import android.view.accessibility.AccessibilityWindowInfo;
 import android.widget.Toast;
 import java.util.Locale;
 import java.util.Set;
@@ -65,8 +66,8 @@ public class PressService extends AccessibilityService {
             Toast.makeText(this, R.string.not_found, Toast.LENGTH_LONG).show();
             return;
         }
-        AccessibilityNodeInfo root = getRootInActiveWindow();
-        if (root == null || !CLAUDE.contentEquals(String.valueOf(root.getPackageName()))) {
+        AccessibilityNodeInfo root = claude();
+        if (root == null) {
             claudeSince = 0;
         } else {
             if (claudeSince == 0) claudeSince = now;
@@ -81,6 +82,19 @@ public class PressService extends AccessibilityService {
             }
         }
         handler.postDelayed(look, EVERY);
+    }
+
+    /** Claude's window, or null while it is not on screen. */
+    private AccessibilityNodeInfo claude() {
+        AccessibilityNodeInfo r = getRootInActiveWindow();
+        if (isClaude(r)) return r;
+        for (AccessibilityWindowInfo w : getWindows()) // the system can be late to call a new window active
+            if (w.isFocused() && isClaude(r = w.getRoot())) return r;
+        return null;
+    }
+
+    private static boolean isClaude(AccessibilityNodeInfo r) {
+        return r != null && CLAUDE.contentEquals(String.valueOf(r.getPackageName()));
     }
 
     /** The clickable node that is, or holds, the voice button. */

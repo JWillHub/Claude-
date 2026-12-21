@@ -3,6 +3,7 @@
     android:packageNames="com.anthropic.claude"
     android:accessibilityEventTypes="typeWindowStateChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRetrieveInteractiveWindows"
     android:canRetrieveWindowContent="true"
     android:notificationTimeout="500"
     android:summary="@string/service_sum"

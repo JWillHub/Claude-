@@ -6,7 +6,7 @@ def sh(*a): return subprocess.run(['adb', 'shell', *a], capture_output=True, tex
 def shot(n): open(f'shots/{n}.png', 'wb').write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
 def screen():
     for _ in range(6): # a failed dump must not leave an old screen behind
-        sh('rm', '-f', '/sdcard/u.xml'); sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
+        sh('rm', '-f', '/sdcard/u.xml'); sh('uiautomator', 'dump', '--windows', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
         if '<node' in x: return x
         time.sleep(1.5)
     return ''
