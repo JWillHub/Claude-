@@ -244,6 +244,23 @@ abstract class PlayerControls extends PlayerBase {
     }
     void buildRemote() {
         remote = new FrameLayout(this); remote.setBackgroundColor(Color.BLACK); remote.setClickable(true); remote.setVisibility(View.GONE);
+        // behind everything: the poster blurred and faded, darker toward the bottom so the controls stay clear
+        rBg = new ImageView(this); rBg.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        rBg.setScaleX(1.2f); rBg.setScaleY(1.2f);   // so the blur's soft edges sit off screen
+        int[] fade;
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            android.graphics.ColorMatrix sat = new android.graphics.ColorMatrix(); sat.setSaturation(1.15f);
+            rBg.setRenderEffect(android.graphics.RenderEffect.createChainEffect(
+                    android.graphics.RenderEffect.createColorFilterEffect(new android.graphics.ColorMatrixColorFilter(sat)),
+                    android.graphics.RenderEffect.createBlurEffect(dp(38), dp(38), android.graphics.Shader.TileMode.CLAMP)));
+            fade = new int[]{ 0x80000000, 0x99000000, 0xD1000000 };
+        } else {
+            fade = new int[]{ 0xC7000000, 0xD9000000, 0xF0000000 };   // no blur before Android 12: only a faint wash of colour
+        }
+        remote.addView(rBg, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        View rTint = new View(this);
+        rTint.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, fade));
+        remote.addView(rTint, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL);
         col.setPadding(dp(24), dp(22), dp(24), 0);
         // top: "Casting" and the cast button
@@ -267,10 +284,10 @@ abstract class PlayerControls extends PlayerBase {
         LinearLayout.LayoutParams rtl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); rtl.topMargin = dp(14);
         // (not shown: you already know which TV it's on)
         // title and episode
-        rTitle = text(30, Color.WHITE, "sans-serif-light"); rTitle.setMaxLines(2); rTitle.setEllipsize(TextUtils.TruncateAt.END);
+        rTitle = text(30, Color.WHITE, "sans-serif-light"); rTitle.setShadowLayer(dp(10), 0, dp(1), 0x99000000); rTitle.setMaxLines(2); rTitle.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams ttl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); ttl.topMargin = dp(26); ttl.leftMargin = ttl.rightMargin = dp(4);
         col.addView(rTitle, ttl);
-        rEp = text(14, 0xBFF2F2F2, "sans-serif"); rEp.setMaxLines(2); rEp.setEllipsize(TextUtils.TruncateAt.END);
+        rEp = text(14, 0xBFF2F2F2, "sans-serif"); rEp.setShadowLayer(dp(8), 0, dp(1), 0x99000000); rEp.setMaxLines(2); rEp.setEllipsize(TextUtils.TruncateAt.END);
         LinearLayout.LayoutParams el = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); el.topMargin = dp(8); el.leftMargin = el.rightMargin = dp(4);
         col.addView(rEp, el);
         // the bar and times
@@ -315,8 +332,10 @@ abstract class PlayerControls extends PlayerBase {
         rTitle.setText(curS > 0 && !show.isEmpty() ? show : fullTitle);
         rEp.setText(curS > 0 ? "S" + curS + " \u00b7 E" + curE + (castSub.isEmpty() ? "" : " \u2014 " + castSub) : castSub);
         rEp.setVisibility(rEp.getText().length() > 0 ? View.VISIBLE : View.GONE);
-        rArt.setImageDrawable(null);
-        loadImage(tvArt.isEmpty() ? castArt : tvArt, rArt);
+        rArt.setImageDrawable(null); rBg.setImageDrawable(null);
+        String art = tvArt.isEmpty() ? castArt : tvArt;
+        loadImage(art, rArt);
+        loadImage(art, rBg);
         rTv.setText(castTv.getText());
     }
     // upright remote while casting, back to landscape after; the panels become sheets from the bottom
