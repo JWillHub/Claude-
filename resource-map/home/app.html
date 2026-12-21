@@ -202,6 +202,15 @@ body.locked .withbar.fixedbg.edge{height:calc((100vh - 62px - var(--tabh,66px)) 
 
 .top .brand{cursor:pointer}
 .top.searching .brand{display:block;flex:none;font-size:20px}
+
+body.ss-pill #searchBox,body.ss-line #searchBox,body.ss-row #searchBox{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8502a' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:18px 18px}
+body.ss-pill #searchBox{border:1.5px solid var(--rule);border-radius:999px;background-color:#ebe3d6;background-position:12px 50%;padding:9px 14px 9px 38px;font-size:16px;font-style:normal}
+body.ss-pill #searchBox:focus{border-color:var(--rust);background-color:#f8f3ea}
+body.ss-line #searchBox{border:0;border-bottom:2px solid var(--rust);border-radius:0;background-color:transparent;background-position:0 50%;padding:8px 4px 8px 28px;font-size:19px;font-style:italic}
+body.ss-row .top.searching{flex-wrap:wrap;height:auto;padding:10px 16px 12px;row-gap:10px}
+body.ss-row .top.searching .brand{font-size:25px;flex:1}
+body.ss-row .top.searching #searchBox{order:3;flex:1 0 100%;border:1.5px solid var(--ink);border-radius:2px;background-color:#f8f3ea;background-position:12px 50%;padding:11px 14px 11px 40px;font-size:17px;box-shadow:0 4px 12px rgba(42,34,28,.12)}
+#searchBox::-webkit-search-cancel-button{filter:sepia(1) saturate(4) hue-rotate(-20deg)}
 </style>
 </head>
 <body>
@@ -230,7 +239,7 @@ function mapsUrl(a){return "https://www.google.com/maps/dir/?api=1&destination="
 
 function topList(){
  $("top").className="top"+(searching?" searching":"");
- $("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><input id="searchBox" type="search" placeholder="Search" autocomplete="off" value="${esc(query)}"><button class="icon" id="sBtn" aria-label="${searching?"Close search":"Search"}">${searching?I.close:I.search}</button>`;
+ $("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><input id="searchBox" type="search" placeholder="Search places" autocomplete="off" value="${esc(query)}"><button class="icon" id="sBtn" aria-label="${searching?"Close search":"Search"}">${searching?I.close:I.search}</button>`;
  $("searchBox").oninput=e=>{query=e.target.value;renderList();spy()};
  $("sBtn").onclick=()=>{searching=!searching;if(!searching)query="";topList();renderList();if(searching)$("searchBox").focus()};
 }
@@ -456,6 +465,8 @@ renderSection=function(k){_renderSection(k);if(!(BLURBS&&SECBLURB[k]))return;con
 
 document.addEventListener("click",e=>{const b=e.target.closest(".top .brand");if(!b||!/Resources/.test(b.textContent))return;
  e.preventDefault();searching=false;query="";if(location.hash&&location.hash!=="#")location.hash="";else route()});
+
+const SS=QS.get("ss");if(SS)document.body.classList.add("ss-"+SS);if(QS.get("open")==="1")searching=true;
 window.addEventListener("hashchange",route);
 (async()=>{
  try{const r=await fetch("../listings.json",{cache:"no-store"});data=(await r.json()).listings}
