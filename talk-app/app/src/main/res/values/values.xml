@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Talk Button</string>
+    <string name="talk">Talk</string>
+    <string name="talk_desc">Start a live voice chat with Claude</string>
+    <string name="ready">One tap opens Claude and starts a live voice chat.</string>
+    <string name="not_ready">One switch to turn on, then the button works from your Home screen.</string>
+    <string name="step1">Turn on access</string>
+    <string name="step1_sub">Open Installed apps, choose Talk Button and switch it on.</string>
+    <string name="step2">Says “Restricted setting”?</string>
+    <string name="step2_sub">Open App info, tap the three dots, then Allow restricted settings. Then turn on access again.</string>
+    <string name="privacy">Access lets this app press the voice button in Claude for you. It looks at the screen only after you tap Talk, and it has no internet access.</string>
+    <string name="pin">Add to Home screen</string>
+    <string name="pin_self">Hold an empty spot on your Home screen, tap Widgets, then Talk Button.</string>
+    <string name="service_desc">After you tap Talk, this opens Claude and presses its voice button for you. It looks only at the Claude app, only for a few seconds after your tap. It stores nothing and has no internet access.</string>
+    <string name="service_sum">Presses the voice button in Claude</string>
+    <string name="not_found">Couldn’t find Claude’s voice button. Tap it in the app.</string>
+    <string name="no_claude">The Claude app isn’t installed.</string>
+    <color name="ground">#101319</color>
+    <color name="box">#1C212B</color>
+    <color name="ink">#F4F2EC</color>
+    <color name="soft">#A9AFBC</color>
+    <color name="accent">#8FE3C8</color>
+    <style name="Main" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Clear" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+    <style name="Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">20dp</item>
+        <item name="android:background">@drawable/box</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:layout_marginBottom">12dp</item>
+    </style>
+    <style name="Head">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="Sub">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textColor">@color/soft</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+</resources>

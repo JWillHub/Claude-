@@ -1,0 +1,7 @@
+plugins { id 'com.android.application' }
+// A stand-in for the Claude app, used ONLY on the test emulator. Never published.
+android {
+  namespace 'stub'
+  compileSdk 35
+  defaultConfig { applicationId 'com.anthropic.claude'; minSdk 31; targetSdk 35; versionCode 1; versionName '1' }
+}
