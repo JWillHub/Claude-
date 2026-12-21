@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/widget_bg" android:clipToOutline="true" android:gravity="center" android:contentDescription="@string/talk_desc" android:orientation="horizontal" android:padding="8dp">
+    <ImageView android:src="@drawable/wave" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_width="34dp" android:layout_height="match_parent" android:layout_marginEnd="12dp" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/talk" android:textColor="@color/ink" android:fontFamily="sans-serif-medium" android:includeFontPadding="false" android:importantForAccessibility="no" android:textSize="22sp" />
+</LinearLayout>

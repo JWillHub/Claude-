@@ -14,7 +14,7 @@ public class Sizes extends Activity {
         root.setOrientation(LinearLayout.VERTICAL); root.setGravity(17); root.setBackgroundColor(0xFF6A7F9C);
         try {
             Context c = createPackageContext("io.github.jwillhub.talk", 0);
-            Object[][] all = {{"widget_small", 85, 85}, {"widget_wide", 374, 95}, {"widget_wide", 230, 60}, {"widget_tall", 179, 204}, {"widget_tall", 374, 230}};
+            Object[][] all = {{"widget_small", 85, 85}, {"widget_wide", 374, 95}, {"widget_strip", 230, 60}, {"widget_strip", 150, 42}, {"widget_tall", 112, 142}, {"widget_tall", 179, 204}, {"widget_tall", 374, 150}};
             float d = getResources().getDisplayMetrics().density;
             for (Object[] a : all) {
                 int id = c.getResources().getIdentifier((String) a[0], "layout", c.getPackageName());
