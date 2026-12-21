@@ -42,6 +42,7 @@ def voice(name):
     time.sleep(1); l = log(); print(name, l); shot(name)
     return l.count('VOICE STARTED') == 1 and 'WRONG' not in l and 'claude.ai/new' in l
 S = f'{P}/{P}.PressService'; ok = {}
+sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); time.sleep(25) # let the phone settle after its start
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(4); shot('1-setup')
 sh('settings', 'put', 'secure', 'enabled_accessibility_services', S); sh('settings', 'put', 'secure', 'accessibility_enabled', '1')
 sh('input', 'keyevent', 'HOME'); time.sleep(2)
