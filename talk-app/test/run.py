@@ -29,9 +29,9 @@ def home():
 def widget():
     # the launcher may have put it on the second page
     if not home(): return False
-    if tap(['Start a live voice chat with Claude'], 1, off=P): return True
+    if tap(['Start a live voice chat with Claude'], 1): return True
     sh('input', 'swipe', '900', '1300', '150', '1300', '200'); time.sleep(2)
-    return tap(['Start a live voice chat with Claude'], 3, off=P)
+    return tap(['Start a live voice chat with Claude'], 3)
 def box():
     m = re.search(r'content-desc="Start a live voice chat with Claude"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', screen())
     return [int(v) for v in m.groups()] if m else None
