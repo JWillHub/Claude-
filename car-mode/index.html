@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0A0A0B">
+<title>Car mode</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="css/car.css">
+</head>
+<body>
+<main id="app">
+  <!-- left: places and Claude -->
+  <nav class="col left">
+    <button class="place" data-place="home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg><span>Home</span></button>
+    <button class="place" data-place="work"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg><span>Work</span></button>
+    <button class="place" data-place="school"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg><span>School</span></button>
+    <button class="place claude" id="claudeBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span>Claude live</span></button>
+  </nav>
+
+  <!-- middle: the talk button -->
+  <section class="col mid">
+    <button class="talk" id="talk" aria-label="Talk">
+      <span class="ring" id="ring"></span>
+      <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
+    </button>
+    <div class="say" id="say">Tap to talk</div>
+    <div class="hint" id="hint">"Navigate home" · "Play music"<br>"Call" and a name · "Read my texts"</div>
+  </section>
+
+  <!-- right: clock, texts, music -->
+  <aside class="col right">
+    <div class="topline">
+      <div class="clock" id="clock">--:--</div>
+      <button class="gear" id="setBtn" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <button class="card texts" id="textsCard">
+      <div class="label">READ ALOUD</div>
+      <div class="big" id="textsLine">No new texts.</div>
+    </button>
+    <div class="card music">
+      <div class="track" id="trackBtn">
+        <div class="title" id="mTitle">Nothing playing</div>
+        <div class="artist" id="mArtist">Say "play music"</div>
+      </div>
+      <button class="mbtn" id="mPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-10 7 10 7z"/></svg></button>
+      <button class="mbtn play" id="mPlay" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="mPlayIco"><path d="M7 4l13 8-13 8z"/></svg></button>
+      <button class="mbtn" id="mNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+    </div>
+  </aside>
+</main>
+
+<div class="banner" id="setupBanner" hidden><span>Finish setting up Car mode</span><button id="setupGo">Set up</button></div>
+
+<!-- settings -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheetin">
+    <header class="sh">
+      <h1>Settings</h1>
+      <button class="done" id="sheetDone">Done</button>
+    </header>
+
+    <h2>Places</h2>
+    <p class="note">Type each address the way you'd type it into Google Maps.</p>
+    <label class="field"><span>Home</span><input id="addrHome" placeholder="Home address" autocomplete="off"></label>
+    <label class="field"><span>Work</span><input id="addrWork" placeholder="Work address" autocomplete="off"></label>
+    <label class="field"><span>School pickup</span><input id="addrSchool" placeholder="School address" autocomplete="off"></label>
+
+    <h2>Your car</h2>
+    <div class="row"><div><b>Open Car mode when my car connects</b><small>Uses the car's Bluetooth</small></div><button class="tog" id="togAuto" role="switch"></button></div>
+    <div class="row"><div><b>Car's Bluetooth</b><small id="carNow">Any device with "Kia" in its name</small></div><button class="pill" id="pickCar">Choose</button></div>
+    <div class="devlist" id="devList" hidden></div>
+    <div class="row"><div><b>Test it</b><small>Leave Car mode within 4 seconds; it should come back by itself</small></div><button class="pill" id="testCar">Test</button></div>
+
+    <h2>Texts</h2>
+    <div class="row"><div><b>Read new texts out loud</b><small>While Car mode is open</small></div><button class="tog" id="togRead" role="switch"></button></div>
+
+    <h2>Music</h2>
+    <div class="row"><div><b>Play songs and artists in</b><small>For "play" and a song, artist or playlist</small></div>
+      <select class="pill" id="musicApp">
+        <option value="">Phone's choice</option>
+        <option value="com.spotify.music">Spotify</option>
+        <option value="com.google.android.apps.youtube.music">YouTube Music</option>
+        <option value="com.pandora.android">Pandora</option>
+        <option value="com.amazon.mp3">Amazon Music</option>
+        <option value="com.apple.android.music">Apple Music</option>
+      </select>
+    </div>
+    <div class="row"><div><b>Come back to Car mode after starting music</b><small>Needs "Appear on top" below</small></div><button class="tog" id="togBack" role="switch"></button></div>
+
+    <h2>Allow</h2>
+    <p class="note">Car mode only works with these on. Everything stays on your phone.</p>
+    <div id="perms"></div>
+
+    <h2>Claude live</h2>
+    <p class="note" id="claudeNote"></p>
+    <div class="row"><div><b>Make Claude your phone's assistant</b><small>Settings, Default apps, Digital assistant app</small></div><button class="pill" id="assistBtn">Open</button></div>
+
+    <p class="foot">Car mode · build __BUILD__</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/car.js"></script>
+</body>
+</html>

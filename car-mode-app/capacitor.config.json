@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.jwillhub.carmode",
+  "appName": "Car mode",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0A0A0B" }
+}

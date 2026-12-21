@@ -1,0 +1,7 @@
+node_modules/
+android/
+package-lock.json
+car-mode.apk
+version.json
+www/*
+!www/.gitkeep
