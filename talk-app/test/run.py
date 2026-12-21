@@ -20,7 +20,16 @@ def home():
         sh('input', 'keyevent', 'HOME'); time.sleep(2.5)
         if 'auncher' in sh('dumpsys activity activities | grep -i ResumedActivity'): return True
     print('not home', sh('dumpsys activity activities | grep -i ResumedActivity')); return False
-def widget(): return home() and tap(['Start a live voice chat with Claude'], 4, off=P)
+def widget():
+    # the launcher may have put it on the second page
+    if not home(): return False
+    if tap(['Start a live voice chat with Claude'], 1, off=P): return True
+    sh('input', 'swipe', '900', '1300', '150', '1300', '200'); time.sleep(2)
+    return tap(['Start a live voice chat with Claude'], 3, off=P)
+def box():
+    sh('uiautomator', 'dump', '/sdcard/u.xml')
+    m = re.search(r'content-desc="Start a live voice chat with Claude"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', sh('cat', '/sdcard/u.xml'))
+    return [int(v) for v in m.groups()] if m else None
 def log(): return sh('logcat', '-d', '-s', 'Stub:I', 'Talk:I')
 def voice(name):
     end = time.time() + 14
@@ -34,6 +43,14 @@ sh('input', 'keyevent', 'HOME'); time.sleep(2)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3); shot('2-ready')
 ok['pin'] = tap(['Add to Home screen']) and tap(['Add to home screen', 'Add automatically', 'ADD AUTOMATICALLY', 'Add'])
 time.sleep(3); shot('2b-pinned'); ok['home'] = home(); shot('3-home')
+# resize it by hand: long press, then drag the lower handle up
+a = box()
+if not a: sh('input', 'swipe', '900', '1300', '150', '1300', '200'); time.sleep(2); a = box()
+if a:
+    x, y = (a[0] + a[2]) // 2, (a[1] + a[3]) // 2
+    sh('input', 'swipe', str(x), str(y), str(x), str(y), '1500'); time.sleep(1.5); shot('3b-handles')
+    sh('input', 'swipe', str(x), str(a[3]), str(x), str(y - 40), '1200'); time.sleep(1.5); sh('input', 'tap', '540', '1500'); time.sleep(2); shot('3c-resized')
+    c = box(); print('resize', a, c); ok['resized'] = bool(c) and c[3] - c[1] < a[3] - a[1]
 sh('logcat', '-c')
 ok['tap'] = widget()
 ok['widget starts voice, cold'] = voice('4-voice')
