@@ -332,7 +332,7 @@ function renderHome(){
   if(STYLE==="11"){html=`${FS}<div class="mz mzZ thin">${ZG}</div><div class="post hi">${CARD}</div>`}
   else if(STYLE==="12"||STYLE==="14"){
    const TAP=`<div class="tapcue">Tap below to get started<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>`;
-   const BAR=STYLE==="12";
+   const BAR=STYLE==="12"||STYLE==="14";
    html=`${BAR?STYLE_GRID.replace('class="mz','class="withbar mz'):STYLE_GRID}<div class="fixtop${BAR?" withbar":""}">${BAR?`<a class="fcred" href="#/credits">Photo credits</a>`:FS}</div><div class="spacer"></div>
    <div class="post st"><div class="wmk">${BAR?"Welcome":"<i>my</i>Resources"}</div><div class="wmrule"></div>${blurb}</div>
    <div class="post st2"><div class="wmk sm">Your mental health</div><div class="wmrule"></div><p>You don't have to wait for a crisis to ask for help. Feeling stressed, low, or struggling with substance use is reason enough.</p><div class="mh">In crisis? Call or text <a href="tel:988"><b>988</b></a> any time, or go to <a href="#/18"><b>Guiding Lights Crisis Center</b></a>, open 24/7 at 711 Marshall St. Call <a href="tel:9134164497"><b>913-416-4497</b></a>.</div></div>
@@ -346,7 +346,7 @@ function renderHome(){
  const fs=$("fs");if(fs)fs.onclick=()=>{searching=true;location.hash="#/list"};
  const hs=$("hs");if(hs)hs.oninput=e=>{query=e.target.value;searching=true;location.hash="#/list"};
 }
-function topHome(){$("top").className="top";$("top").style.display=(["4","10","11","13","14"].includes(STYLE))?"none":"";$("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><button class="icon" id="sBtn" aria-label="Search">${I.search}</button>`;
+function topHome(){$("top").className="top";$("top").style.display=(["4","10","11","13"].includes(STYLE))?"none":"";$("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><button class="icon" id="sBtn" aria-label="Search">${I.search}</button>`;
  $("sBtn").onclick=()=>{searching=true;location.hash="#/list";setTimeout(()=>{const b=$("searchBox");if(b)b.focus()},50)}}
 function goGroup(k){if(!location.hash.startsWith("#/list")){location.hash="#/list/"+k;return}
  const el=document.getElementById("g-"+k);if(!el)return;
@@ -392,7 +392,7 @@ function route(){
  const h=location.hash,m=h.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]),g=h.match(/^#\/g\/(\w+)$/);
  if(x){topDetail();renderDetail(x);drawTabs("detail");setActive(x.cat);window.scrollTo(0,0);return}
  if(g&&GROUPS.some(z=>z[0]===g[1])){lastList=h;topSection(g[1]);renderSection(g[1]);drawTabs("section");setActive(g[1]);window.scrollTo(0,0);return}
- if(h==="#/credits"){lastList="";topDetail();$("bBtn").onclick=()=>{location.hash=""};fetch("../photos/credits.json").then(r=>r.json()).then(cs=>{$("main").innerHTML=`<div class="dname">Photo credits</div>`+cs.filter(c=>c.file!=="p5.jpg").map(c=>`<div class="crl">${esc(c.title.replace(/\.(jpe?g|JPG)$/,""))}<br>by ${esc(c.author)}, <a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.license)}</a>, resized</div>`).join("")});drawTabs("detail");window.scrollTo(0,0);return}
+ if(h==="#/credits"){lastList="";topDetail();$("bBtn").onclick=()=>{location.hash=""};fetch("../photos/credits.json").then(r=>r.json()).then(cs=>{$("main").innerHTML=`<div class="dname">Photo credits</div>`+cs.filter(c=>!["p5.jpg","p12.jpg","p15.jpg"].includes(c.file)).map(c=>`<div class="crl">${esc(c.title.replace(/\.(jpe?g|JPG)$/,""))}<br>by ${esc(c.author)}, <a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.license)}</a>, resized</div>`).join("")});drawTabs("detail");window.scrollTo(0,0);return}
  if(h.startsWith("#/list")){lastList=h;topList();renderList();drawTabs("list");setActive(null);if(searching){const b=$("searchBox");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}window.scrollTo(0,0);return}
  lastList="";searching=false;query="";document.body.classList.add("home");topHome();renderHome();drawTabs("home");setActive("home");window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
