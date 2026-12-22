@@ -33,28 +33,28 @@ function boot(stored, cal) {
   L.render();
   // pick purple on the edit card and save
   click(d.querySelector('[data-item="a1"]'));
-  click(d.querySelector('.tdot[data-dc="#A78BFA"]'));
+  click(d.querySelector('.tdot[data-dc="#A855F7"]'));
   click(d.getElementById('dSave'));
   const it = () => L.S.days[k].items.find((x) => x.title === 'JD');
-  t(it().color === '#A78BFA', 'purple saved');
+  t(it().color === '#A855F7', 'purple saved');
   await new Promise((r) => setTimeout(r, 500)); d.getElementById('sheet').hidden = true;
   await L.sync(); if (L.S.sync.err) console.log('sync err', L.S.sync.err);
   t(cal.length === 1 && it().ev === 'e' + cal[0].id, 'sent to the calendar');
   // 1. Outlook reads it back with a color of its own: purple stays
   cal[0].color = '#3366CC';
   await L.sync();
-  t(it().color === '#A78BFA', 'purple kept when Outlook gives its own color');
+  t(it().color === '#A855F7', 'purple kept when Outlook gives its own color');
   // a real color change made in Outlook later still comes through
   cal[0].color = '#FF0000';
   await L.sync();
   t(it().color === '#FF0000', 'later Outlook color change still comes in');
-  it().color = '#A78BFA';
+  it().color = '#A855F7';
   // 2. Outlook saves the event under a new number: same slot, same type and color, no Outlook copy
   const old = cal[0]; cal.length = 0; cal.push(Object.assign({}, old, { id: 999, color: '' }));
   await L.sync();
   const items = L.S.days[k].items;
   t(items.length === 1, 'no duplicate and nothing deleted (' + items.length + ')');
-  t(it() && it().type === 'appt' && it().color === '#A78BFA', 'type and purple kept after renumbering');
+  t(it() && it().type === 'appt' && it().color === '#A855F7', 'type and purple kept after renumbering');
   t(it() && it().ev === 'e999', 'linked to the new event');
   t(!L.S.settings.types.some((x) => x.id === 'outlook'), 'no Outlook type made');
   await L.sync();
@@ -67,10 +67,10 @@ function boot(stored, cal) {
   L.render();
   for (const i of [1, 2, 3]) {
     click(d.querySelector('[data-item="p' + i + '"]'));
-    t(!!d.querySelector('.tdot[data-dc="#A78BFA"]'), 'purple offered on card ' + i);
-    click(d.querySelector('.tdot[data-dc="#A78BFA"]')); click(d.getElementById('dSave'));
+    t(!!d.querySelector('.tdot[data-dc="#A855F7"]'), 'purple offered on card ' + i);
+    click(d.querySelector('.tdot[data-dc="#A855F7"]')); click(d.getElementById('dSave'));
   }
-  t(L.S.days[k].items.every((x) => x.color === '#A78BFA'), 'all three purple');
+  t(L.S.days[k].items.every((x) => x.color === '#A855F7'), 'all three purple');
   console.log(bad ? bad + ' failed, ' + ok + ' ok' : ok + ' ok');
   process.exit(bad ? 1 : 0);
 })().catch((e) => { console.log('ERR', e); process.exit(1); });

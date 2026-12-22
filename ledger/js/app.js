@@ -4,7 +4,9 @@
 const KEY = 'ledger.v1';
 const BUILD = '__BUILD__';
 const ZOOM = { compact: 1, normal: 1.25, large: 1.6 }; // pixels per minute
-const PALETTE = ['#9CA3AF','#52525B','#FB923C','#F87171','#FACC15','#4ADE80','#2DD4BF','#60A5FA','#A78BFA','#F472B6','#C08457'];
+// no grays: every choice is a clear color, and purple is a strong purple (the old lavender #A78BFA read as gray)
+const PURPLE = '#A855F7';
+const PALETTE = ['#FB923C','#F87171','#FACC15','#4ADE80','#2DD4BF','#60A5FA',PURPLE,'#F472B6','#C08457'];
 const DEFAULTS = () => ({
   settings: {
     start: 480, end: 1140, label: 'title',
@@ -12,10 +14,10 @@ const DEFAULTS = () => ({
     presets: [60, 120, 180, 240],
     types: [
       { id: 'appt', name: 'Appointment', color: '#2DD4BF' },
-      { id: 'paper', name: 'Paperwork', color: '#9CA3AF' },
-      { id: 'meet', name: 'Meeting', color: '#A78BFA' },
+      { id: 'paper', name: 'Paperwork', color: '#FACC15' },
+      { id: 'meet', name: 'Meeting', color: PURPLE },
       { id: 'group', name: 'Group', color: '#60A5FA' },
-      { id: 'lunch', name: 'Lunch', color: '#52525B' }
+      { id: 'lunch', name: 'Lunch', color: '#C08457' }
     ]
   },
   days: {},
@@ -34,6 +36,23 @@ S.settings.start = 480; S.settings.end = 1140;
 if (S.settings.presets.join() === '15,30,45,60,90,120') S.settings.presets = [60, 120, 180, 240];
 S.settings.types.forEach((t) => { if (t.color.toUpperCase() === '#F5F5F5') { const used = S.settings.types.map((x) => x.color); t.color = ['#2DD4BF', '#F472B6', '#4ADE80', '#FACC15', '#C08457'].find((c) => !used.includes(c)) || '#2DD4BF'; } });
 ['mode', 'minGap', 'workdays', 'startAt', 'weekFoot'].forEach((k) => delete S.settings[k]);
+// once: the old lavender becomes the new purple everywhere, gray types get a free color, and slots set to gray follow their type
+function migrateColors() {
+  if (S.settings.palV === 2) return;
+  const OLD_PURPLE = '#A78BFA', GRAYS = ['#9CA3AF', '#52525B'];
+  const up = (c) => String(c || '').toUpperCase();
+  S.settings.types.forEach((t) => { if (up(t.color) === OLD_PURPLE) t.color = PURPLE; });
+  S.settings.types.forEach((t) => {
+    if (!GRAYS.includes(up(t.color))) return;
+    const used = S.settings.types.map((x) => up(x.color));
+    t.color = ['#FACC15', '#F472B6', '#C08457', '#F87171', '#4ADE80'].find((c) => !used.includes(c)) || '#C08457';
+  });
+  const fix = (x) => { if (up(x.color) === OLD_PURPLE) x.color = PURPLE; else if (GRAYS.includes(up(x.color))) x.color = ''; };
+  Object.values(S.days).forEach((d) => (d.items || []).forEach(fix));
+  S.repeats.forEach(fix);
+  S.settings.palV = 2;
+}
+migrateColors();
 const NEW_LEN = 30;
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const save = () => { store(); if (S.sync) schedSync(); };
@@ -531,7 +550,8 @@ $('sheet').addEventListener('click', (e) => {
         if (!d.settings || !d.days) throw new Error('not a backup');
         Object.keys(S).forEach((x) => delete S[x]); Object.assign(S, d);
         S.settings = Object.assign(DEFAULTS().settings, S.settings); S.repeats = S.repeats || [];
-        save(); closeSheet(); drawSettings(); scrolledFor = ''; render(); toast('Backup restored');
+        if (!d.settings.palV) S.settings.palV = 0;
+        migrateColors(); save(); closeSheet(); drawSettings(); scrolledFor = ''; render(); toast('Backup restored');
       } catch (err) { toast('That doesn\'t look like a Ledger backup'); }
     } else if (b.id === 'bDoErase') {
       const d = DEFAULTS(); Object.keys(S).forEach((x) => delete S[x]); Object.assign(S, d);
@@ -792,7 +812,7 @@ const DAYCODE = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 function utcStamp(ms) { const d = new Date(ms); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; }
 const ruleOf = (r) => 'FREQ=WEEKLY;BYDAY=' + DAYCODE[r.dow] + (r.until ? ';UNTIL=' + utcStamp(msOf(r.until, 0) - 1000) : '');
 // orange marks the time now and the picked hour, so Outlook events get a cool color that can't be mistaken for it
-const COOL = ['#4ADE80', '#60A5FA', '#2DD4BF', '#A78BFA', '#F472B6', '#9CA3AF'];
+const COOL = ['#4ADE80', '#60A5FA', '#2DD4BF', PURPLE, '#F472B6'];
 function freeColor() { const used = S.settings.types.map((x) => x.color.toUpperCase()); return COOL.find((p) => !used.includes(p)) || '#4ADE80'; }
 if (S.sync.recolored !== 2) { const t = S.settings.types.find((x) => x.id === 'outlook'); if (t && ['#FB923C', '#F87171', '#FACC15', '#C08457'].includes(t.color.toUpperCase())) t.color = freeColor(); S.sync.recolored = 2; }
 function outlookType() {
