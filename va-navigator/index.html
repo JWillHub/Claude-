@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--ch)}
 body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
-.ph{display:none;min-height:100dvh;padding-bottom:calc(78px + env(safe-area-inset-bottom));background:var(--ch);color:#fff;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.ph{display:none;min-height:100dvh;padding-bottom:calc(78px + env(safe-area-inset-bottom));background:var(--ch);color:#fff;flex-direction:column;padding-top:max(env(safe-area-inset-top),22px)}
 .ph.cur{display:flex}
 .back{display:flex;align-items:center;gap:6px;margin:2px 0 0 12px;padding:6px 12px 6px 6px;border:0;background:none;color:inherit;font:600 17px Outfit,sans-serif;align-self:flex-start;cursor:pointer}
 .back svg{width:24px;height:24px}
@@ -25,9 +25,12 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .light .prog i{background:#e3e6ea}
 .prog i.d{background:var(--sky)}.prog i.n{background:#fff}.light .prog i.d{background:#2b7fc2}.light .prog i.n{background:#1b1f24}
 .prog p{margin:8px 0 0;font-size:15px;font-weight:500;color:var(--sky)}.light .prog p{color:#2b7fc2}
-.top{padding:0 20px 0;display:flex;justify-content:space-between;align-items:center;font-size:16px;color:#d6dae0}
-.av{width:42px;height:42px;border-radius:50%;background:#3a4049;display:grid;place-items:center}
-.ring{margin:12px auto 0;width:min(62vw,240px);aspect-ratio:1;position:relative}
+.top{padding:10px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.hi small{display:block;font-size:14px;font-weight:500;letter-spacing:.03em;color:#9aa3ae}
+.hi h1{margin:4px 0 0;font:600 clamp(28px,8.4vw,34px)/1.1 Newsreader,serif;color:#fff}
+.hi h1 em{font-style:normal;color:var(--sky)}
+.av{flex:none;width:46px;height:46px;border-radius:50%;background:#3a4049;display:grid;place-items:center}
+.ring{margin:22px auto 0;cursor:pointer;width:min(62vw,240px);aspect-ratio:1;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 .ring b{font:700 clamp(56px,17vw,72px)/1 Newsreader,serif}
@@ -106,6 +109,21 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .sw{flex:none;width:46px;height:28px;border-radius:99px;background:#2b7fc2;position:relative}
 .sw:after{content:"";position:absolute;right:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff}
 .sw.off{background:#c9ced5}.sw.off:after{right:auto;left:3px}
+.ring b.add{font:500 64px/1 Outfit,sans-serif;color:var(--sky)}
+.grid .t{box-shadow:inset 0 0 0 2px #1b1f24;font-weight:600}
+.empty{margin:16px 16px 0;padding:18px;border-radius:22px;background:#f1f3f5;color:#1b1f24}
+.empty b{display:block;font:700 22px/1.2 Newsreader,serif;margin-bottom:4px}.empty p{margin:0;font-size:15px;color:var(--mut)}
+.empty button{margin-top:14px;min-height:48px;padding:0 20px;border-radius:99px;border:0;background:var(--ch);color:#fff;font:600 16px Outfit,sans-serif}
+.form{margin:16px 16px 0;display:grid;gap:14px}
+.form label,.form .lb{display:grid;gap:6px;font-size:15px;font-weight:600;color:#3d444d}
+.form input,.form select{width:100%;min-height:52px;padding:0 14px;border-radius:14px;border:1.5px solid #d5d9df;background:#f7f8fa;color:#1b1f24;font:500 17px Outfit,sans-serif;-webkit-appearance:none;appearance:none}
+.form select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6370' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:20px;padding-right:40px}
+.form input:focus,.form select:focus{outline:none;border-color:#2b7fc2;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:flex;gap:8px}.seg button{flex:1;min-height:52px;border-radius:14px;border:1.5px solid #d5d9df;background:#f7f8fa;color:#1b1f24;font:600 16px Outfit,sans-serif}
+.seg button.on{background:var(--ch);border-color:var(--ch);color:#fff}
+.save{margin:20px 16px 0;min-height:56px;border:0;border-radius:99px;background:var(--ch);color:#fff;font:600 17px Outfit,sans-serif}
+.pap .li{cursor:pointer}
 .pad{height:24px}
 .hint{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgb(15 18 22/.9);color:#fff;font-size:14px;padding:9px 16px;border-radius:99px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .hint.gone{opacity:0}
@@ -114,15 +132,15 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 
 <!-- Home -->
 <section class="ph cur" id="home" aria-label="Home"><div class="in">
-<div class="top"><span>Good morning</span><span class="av" data-go="me"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span></div>
-<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#3a4049" stroke-width="7"/><circle cx="50" cy="50" r="44" fill="none" stroke="#8fd0ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="63"/></svg><div><b>84</b><span>days left</span></div></div>
-<p class="under">to file your disability claim before your intent to file runs out on March 14</p>
+<div class="top"><div class="hi"><small id="hDate"></small><h1 id="hHi">Good morning</h1></div><span class="av" data-go="me" aria-label="Your profile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span></div>
+<div class="ring" data-go="cal"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#3a4049" stroke-width="7"/></svg><div><b class="add">+</b><span>Add a date</span></div></div>
+<p class="under">Add your intent to file date to start a countdown</p>
 <div class="sheet"><h3>Your benefits</h3>
 <div class="tiles">
-<div class="tile t1" data-go="claim"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg><div><b>Disability claim</b><small>Step 3 of 6</small></div></div>
-<div class="tile t2" data-go="deps"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 20c0-2.5 1-4 3-4s3 1.5 3 4"/></svg><div><b>Dependents</b><small>Ready to add</small></div></div>
-<div class="tile t3" data-go="loan"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/></svg><div><b>Home loan</b><small>Certificate saved</small></div></div>
-<div class="tile t4" data-go="edu"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg><div><b>Education</b><small>1 of 3 checked</small></div></div>
+<div class="tile t1" data-go="claim"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg><div><b>Disability claim</b><small>Not started</small></div></div>
+<div class="tile t2" data-go="deps"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M15 20c0-2.5 1-4 3-4s3 1.5 3 4"/></svg><div><b>Dependents</b><small>Not started</small></div></div>
+<div class="tile t3" data-go="loan"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/></svg><div><b>Home loan</b><small>Not started</small></div></div>
+<div class="tile t4" data-go="edu"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg><div><b>Education</b><small>Not started</small></div></div>
 </div>
 </div></div></section>
 
@@ -149,13 +167,13 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <!-- Home loan -->
 <section class="ph" id="loan" aria-label="Home loan"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar"><i class="d"></i><i class="n"></i><i></i><i></i><i></i></div><p>Home loan, step 2 of 5</p></div>
+<div class="prog"><div class="bar" data-of="loan"></div><p data-lab="loan"></p></div>
 <h2 class="big">Buying a home</h2>
 <p class="why">A VA-backed loan usually needs no down payment and no mortgage insurance.</p>
 <div class="stat"><div><b>$0</b><small>Down payment in most cases</small></div><div><b>Waived</b><small>Funding fee if you get disability pay</small></div></div>
 <div class="sec">Your steps</div>
-<div class="chk">
-<label><em class="y"></em><span>Get your certificate of eligibility<small>Saved Dec 2, 2026</small></span></label>
+<div class="chk" data-grp="loan">
+<label><em></em><span>Get your certificate of eligibility<small>Free on VA.gov</small></span></label>
 <label><em></em><span>Find a lender that does VA loans<small>Compare at least three</small></span></label>
 <label><em></em><span>Get preapproved<small>Shows sellers what you can spend</small></span></label>
 <label><em></em><span>Make an offer and get the VA appraisal</span></label>
@@ -168,12 +186,12 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <!-- Education -->
 <section class="ph light" id="edu" aria-label="Education"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar"><i class="d"></i><i class="n"></i><i></i></div><p>Education, 1 of 3 checked</p></div>
+<div class="prog"><div class="bar"><i class="n"></i><i></i><i></i></div><p>Education, 0 of 3 checked</p></div>
 <h2 class="big">School and training</h2>
 <p class="why">Three programs might fit. Tap one to see if it applies to you.</p>
 <div class="sec">For you</div>
 <div class="list">
-<div class="li" data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><div><b>Post-9/11 GI Bill</b><small>Tuition, housing and books, up to 36 months</small></div><span class="tag ok">Checked</span></div>
+<div class="li" data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg></span><div><b>Post-9/11 GI Bill</b><small>Tuition, housing and books, up to 36 months</small></div><span class="tag info">Check</span></div>
 <div class="li" data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1b1f24" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/></svg></span><div><b>Veteran Readiness and Employment</b><small>Job training for veterans with a service-connected rating</small></div><span class="tag info">Check</span></div>
 </div>
 <div class="sec">For your family</div>
@@ -188,21 +206,18 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <!-- Papers -->
 <section class="ph light" id="papers" aria-label="Papers"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i></div><p>Papers, 5 of 7 ready</p></div>
+<div class="prog"><div class="bar" data-of="pap"></div><p data-lab="pap"></p></div>
 <h2 class="big">Your papers</h2>
-<p class="why">What each benefit asks for. Only checkmarks are kept here, never the papers or numbers.</p>
-<div class="sec">Ready</div>
-<div class="list">
-<div class="li"><div><b>DD214</b><small>Discharge papers, used by every benefit</small></div><span class="tag ok">Ready</span></div>
-<div class="li"><div><b>Intent to file confirmation</b><small>Disability claim</small></div><span class="tag ok">Ready</span></div>
-<div class="li"><div><b>Service treatment records</b><small>Disability claim</small></div><span class="tag ok">Ready</span></div>
-<div class="li"><div><b>Marriage certificate</b><small>Dependents</small></div><span class="tag ok">Ready</span></div>
-<div class="li"><div><b>Certificate of eligibility</b><small>Home loan</small></div><span class="tag ok">Ready</span></div>
-</div>
+<p class="why">What each benefit asks for. Tap one when you have it. Only checkmarks are kept here, never the papers or numbers.</p>
 <div class="sec">Still needed</div>
-<div class="list">
-<div class="li"><div><b>Buddy statements</b><small>Disability claim, step 3</small></div><span class="tag need">Needed</span></div>
+<div class="list pap" data-grp="pap">
+<div class="li"><div><b>DD214</b><small>Discharge papers, used by every benefit</small></div><span class="tag need">Needed</span></div>
+<div class="li"><div><b>Intent to file confirmation</b><small>Disability claim</small></div><span class="tag need">Needed</span></div>
+<div class="li"><div><b>Service treatment records</b><small>Disability claim</small></div><span class="tag need">Needed</span></div>
+<div class="li"><div><b>Buddy statements</b><small>Disability claim</small></div><span class="tag need">Needed</span></div>
+<div class="li"><div><b>Marriage certificate</b><small>Dependents</small></div><span class="tag need">Needed</span></div>
 <div class="li"><div><b>Child's birth certificate</b><small>Dependents</small></div><span class="tag need">Needed</span></div>
+<div class="li"><div><b>Certificate of eligibility</b><small>Home loan</small></div><span class="tag need">Needed</span></div>
 </div>
 <div class="pad"></div>
 </div></section>
@@ -210,7 +225,7 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <!-- Help -->
 <section class="ph" id="help" aria-label="Help"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar"><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i><i></i></div><p>Disability claim, step 3 of 6</p></div>
+<div class="prog"><div class="bar" data-of="claim"></div><p data-lab="claim"></p></div>
 <h2 class="big">Get help</h2>
 <p class="why">This app guides and reminds. For advice on your own case, talk to a person.</p>
 <div class="sec">People who can help</div>
@@ -230,26 +245,31 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <!-- Calendar -->
 <section class="ph light" id="cal" aria-label="Calendar"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar"><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i><i></i></div><p>Disability claim, step 3 of 6</p></div>
-<div class="mon"><b>March</b><span>2027</span></div>
-<div class="grid">
-<span class="h">S</span><span class="h">M</span><span class="h">T</span><span class="h">W</span><span class="h">T</span><span class="h">F</span><span class="h">S</span>
-<span class="x">28</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span>
-<span>7</span><span>8</span><span class="m" data-day="9">9</span><span>10</span><span>11</span><span>12</span><span>13</span>
-<span class="s" data-day="14">14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
-<span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
-<span>28</span><span>29</span><span>30</span><span>31</span><span class="x">1</span><span class="x">2</span><span class="x">3</span>
-</div>
-<div class="ev" id="ev"><small>Sunday, March 14</small><b>Intent to file runs out</b><p>File the claim on VA.gov before this day to keep your start date. Reminder set for March 7.</p></div>
-<div class="ev2"><b>Exam check-in</b><span>Mar 9</span></div>
+<div class="prog"><div class="bar" data-of="claim"></div><p data-lab="claim"></p></div>
+<div class="mon"><b id="mName"></b><span id="mYear"></span></div>
+<div class="grid" id="mGrid"></div>
+<div class="empty"><b>No dates yet</b><p>Add your intent to file date, exam dates and other deadlines. Reminders show up here.</p><button data-soon>Add a date</button></div>
+<div class="pad"></div>
 </div></section>
 
 <!-- Profile -->
 <section class="ph light" id="me" aria-label="Profile and settings"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar"><i class="d"></i><i class="d"></i><i class="n"></i><i></i><i></i><i></i></div><p>Disability claim, step 3 of 6</p></div>
-<h2 class="big">You</h2>
-<div class="stat"><div><b>30%</b><small>Current rating</small></div><div><b>1</b><small>Dependent added</small></div></div>
+<div class="prog"><div class="bar" data-of="claim"></div><p data-lab="claim"></p></div>
+<h2 class="big">Your profile</h2>
+<p class="why">Kept on this phone only. No VA login and no Social Security number.</p>
+<div class="stat"><div><b id="sRate">&mdash;</b><small>Current rating</small></div><div><b id="sDeps">&mdash;</b><small>Dependents</small></div></div>
+<div class="sec">About you</div>
+<div class="form" id="pf">
+<div class="two"><label>First name<input id="fFirst" autocomplete="given-name" placeholder="First"></label><label>Last name<input id="fLast" autocomplete="family-name" placeholder="Last"></label></div>
+<label>Gender<select id="fGender"><option value="">Choose</option><option>Male</option><option>Female</option><option>Prefer not to say</option></select></label>
+<label>Branch of service<select id="fBranch"><option value="">Choose</option><option>Army</option><option>Navy</option><option>Air Force</option><option>Marine Corps</option><option>Coast Guard</option><option>Space Force</option><option>Army National Guard</option><option>Air National Guard</option><option>Reserve</option></select></label>
+<div class="two"><label>Served from<input id="fStart" inputmode="numeric" maxlength="4" placeholder="Year"></label><label>Served to<input id="fEnd" inputmode="numeric" maxlength="4" placeholder="Year"></label></div>
+<label>Current VA rating<select id="fRate"><option value="">Choose</option><option>None yet</option><option>0%</option><option>10%</option><option>20%</option><option>30%</option><option>40%</option><option>50%</option><option>60%</option><option>70%</option><option>80%</option><option>90%</option><option>100%</option></select></label>
+<div class="lb">Married<div class="seg" id="fMar"><button type="button" data-v="Yes">Yes</button><button type="button" data-v="No">No</button></div></div>
+<label>Number of children<input id="fKids" inputmode="numeric" maxlength="2" placeholder="0"></label>
+</div>
+<button class="save" id="pSave">Save</button>
 <div class="sec">Reminders</div>
 <div class="list">
 <div class="li"><div><b>Deadline reminders</b><small>7 days and 1 day before</small></div><span class="sw"></span></div>
@@ -257,8 +277,7 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 </div>
 <div class="sec">Your info</div>
 <div class="list">
-<div class="li" data-soon><div><b>Kept on this phone only</b><small>No VA login, no Social Security numbers</small></div></div>
-<div class="li" data-soon><div><b>Back up to a file</b><small>Last backup Dec 18</small></div><span class="tag info">Back up</span></div>
+<div class="li" data-soon><div><b>Back up to a file</b><small>No backup yet</small></div><span class="tag info">Back up</span></div>
 <div class="li" data-soon><div><b>Recheck VA facts</b><small>Last checked Dec 20, 2026</small></div></div>
 </div>
 <div class="pad"></div>
@@ -281,17 +300,17 @@ function bar(el,n,cur){var h='';for(var i=0;i<n;i++)h+='<i class="'+(i<cur?'d':i
 
 /* claim steps */
 var S=[
-['File your intent to file','This holds your start date for one year while you get ready.',[['Sent intent to file',1],['Saved the confirmation',1]]],
-['List your conditions','Name each health problem you think is tied to your service.',[['Wrote down each condition',1],['Noted when each started',1]]],
-['Gather your records','These back up each condition you listed. You can add more later, so start with what you have.',[['Service treatment records',1],['Private doctor records',1],['Buddy statements',0]]],
+['File your intent to file','This holds your start date for one year while you get ready.',[['Sent intent to file',0],['Saved the confirmation',0]]],
+['List your conditions','Name each health problem you think is tied to your service.',[['Wrote down each condition',0],['Noted when each started',0]]],
+['Gather your records','These back up each condition you listed. You can add more later, so start with what you have.',[['Service treatment records',0],['Private doctor records',0],['Buddy statements',0]]],
 ['Fill out the claim','Do it on VA.gov. You can save and come back to it.',[['Started the claim online',0],['Added your records',0],['Sent the claim',0]]],
 ['Go to your exam','VA may set up an exam to look at each condition. Going matters.',[['Exam date saved to calendar',0],['Went to the exam',0]]],
 ['Get your decision','VA mails a letter with your rating and what it pays.',[['Read the decision letter',0],['Saved it to Papers',0]]]];
-var cs=2;
+var cs=0;
 function claim(){var s=S[cs];bar(document.getElementById('cBar'),6,cs);document.getElementById('cLab').textContent='Disability claim, step '+(cs+1)+' of 6';
 document.getElementById('cTitle').textContent=s[0];document.getElementById('cWhy').textContent=s[1];
 document.getElementById('cChk').innerHTML=s[2].map(function(c){return '<label><em'+(c[1]?' class="y"':'')+'></em>'+c[0]+'</label>'}).join('');
-document.getElementById('cPrev').style.visibility=cs?'visible':'hidden';document.getElementById('cNext').textContent=cs===5?'Done':'Next step';}
+document.getElementById('cPrev').style.visibility=cs?'visible':'hidden';mirror();document.getElementById('cNext').textContent=cs===5?'Done':'Next step';}
 claim();
 document.getElementById('cNext').onclick=function(){if(cs<5){cs++;claim();window.scrollTo(0,0)}else{stack=['home'];show('home')}};
 document.getElementById('cPrev').onclick=function(){if(cs>0){cs--;claim();window.scrollTo(0,0)}};
@@ -313,12 +332,41 @@ deps();
 document.getElementById('dYN').onclick=function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-a');
 if(a==='restart'){dq=0;ans=[];deps();return}if(a==='papers'){stack.push('papers');show('papers');return}ans.push(a.split(',')[0]);dq++;deps();window.scrollTo(0,0)};
 
-/* calendar days */
-var D={'9':['Tuesday, March 9','Exam check-in','Confirm your exam time with the clinic. Bring your list of conditions.'],'14':['Sunday, March 14','Intent to file runs out','File the claim on VA.gov before this day to keep your start date. Reminder set for March 7.']};
-document.querySelectorAll('[data-day]').forEach(function(s){s.onclick=function(){var d=D[s.getAttribute('data-day')];document.getElementById('ev').innerHTML='<small>'+d[0]+'</small><b>'+d[1]+'</b><p>'+d[2]+'</p>'}});
+
+function mirror(){document.querySelectorAll('[data-of="claim"]').forEach(function(el){bar(el,6,cs)});document.querySelectorAll('[data-lab="claim"]').forEach(function(el){el.textContent='Disability claim, step '+(cs+1)+' of 6'});}
+function counts(){var g={loan:['.chk[data-grp="loan"] em','.y',5,'Home loan, ',' of 5 done'],pap:['[data-grp="pap"] .tag','.ok',7,'Papers, ',' of 7 ready']};
+Object.keys(g).forEach(function(k){var c=g[k],all=document.querySelectorAll(c[0]),n=0;all.forEach(function(x){if(x.matches(c[1]))n++});
+var el=document.querySelector('[data-of="'+k+'"]');if(el){var h='';for(var i=0;i<c[2];i++)h+='<i class="'+(i<n?'d':'')+'"></i>';el.innerHTML=h;}
+var lb=document.querySelector('[data-lab="'+k+'"]');if(lb)lb.textContent=c[3]+n+c[4];});}
+counts();mirror();
+
+/* calendar: current month, no events */
+(function(){var d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+document.getElementById('mName').textContent=d.toLocaleDateString('en-US',{month:'long'});document.getElementById('mYear').textContent=y;
+var h='';'SMTWTFS'.split('').forEach(function(c){h+='<span class="h">'+c+'</span>'});
+for(var i=first-1;i>=0;i--)h+='<span class="x">'+(prev-i)+'</span>';
+for(var j=1;j<=days;j++)h+='<span'+(j===d.getDate()?' class="t"':'')+'>'+j+'</span>';
+var tail=(7-((first+days)%7))%7;for(var k=1;k<=tail;k++)h+='<span class="x">'+k+'</span>';
+document.getElementById('mGrid').innerHTML=h;})();
+
+/* greeting + profile, saved on this phone only */
+var KEY='vaNav.profile',P={};try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){P={}}
+function greet(){var d=new Date(),hr=d.getHours(),w=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+document.getElementById('hDate').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+var f=(P.first||'').trim();document.getElementById('hHi').innerHTML=f?w+', <em></em>':w;if(f)document.querySelector('#hHi em').textContent=f;}
+function fill(){var F={fFirst:'first',fLast:'last',fGender:'gender',fBranch:'branch',fStart:'start',fEnd:'end',fRate:'rate',fKids:'kids'};
+Object.keys(F).forEach(function(id){document.getElementById(id).value=P[F[id]]||''});
+document.querySelectorAll('#fMar button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===P.married)});
+var r=P.rate&&P.rate!=='None yet'?P.rate:(P.rate?'None':'\u2014');document.getElementById('sRate').textContent=r;
+var n=(P.married==='Yes'?1:0)+(parseInt(P.kids,10)||0);document.getElementById('sDeps').textContent=(P.married||P.kids)?n:'\u2014';}
+greet();fill();
+document.getElementById('fMar').onclick=function(e){var b=e.target.closest('button');if(!b)return;document.querySelectorAll('#fMar button').forEach(function(x){x.classList.toggle('on',x===b)});};
+document.getElementById('pSave').onclick=function(){var v=function(id){return document.getElementById(id).value.trim()};var on=document.querySelector('#fMar button.on');
+P={first:v('fFirst'),last:v('fLast'),gender:v('fGender'),branch:v('fBranch'),start:v('fStart').replace(/\D/g,''),end:v('fEnd').replace(/\D/g,''),rate:v('fRate'),married:on?on.getAttribute('data-v'):'',kids:v('fKids').replace(/\D/g,'')};
+try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}greet();fill();say('Saved on this phone');};
 
 /* checkboxes toggle */
-document.addEventListener('click',function(e){var l=e.target.closest('.chk label');if(l){l.querySelector('em').classList.toggle('y');}});
+document.addEventListener('click',function(e){var l=e.target.closest('.chk label');if(l){l.querySelector('em').classList.toggle('y');counts();}var pp=e.target.closest('.pap .li');if(pp){var tg=pp.querySelector('.tag'),r=tg.classList.contains('need');tg.className='tag '+(r?'ok':'need');tg.textContent=r?'Ready':'Needed';counts();}});
 
 document.addEventListener('click',function(e){
 var b=e.target.closest('[data-back]');if(b){stack.pop();if(!stack.length)stack=['home'];show(stack[stack.length-1]);return;}
