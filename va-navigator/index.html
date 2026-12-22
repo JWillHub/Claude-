@@ -154,6 +154,15 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .ph:not(.light) .lightnote{background:#2f4a5e;color:#eaf5ff}
 .plist{margin:18px 16px 0;display:grid;gap:8px}
 .plist .li b{font-size:17px}
+.how{margin:18px 16px 0;padding:16px 18px;border-radius:20px;background:#2b3038}
+.how h4{margin:0 0 10px;font:600 13px Outfit,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--sky)}
+.how ol,.how ul{margin:0;padding-left:22px;display:grid;gap:10px;font-size:16px;line-height:1.45;color:#eef0f3}
+.how li::marker{color:var(--sky);font-weight:600}
+.avoid h4{color:#ffb4a8}.avoid li::marker{color:#ffb4a8}
+.kv{margin:10px 16px 0;display:grid;gap:8px}
+.kv div{background:#2b3038;border-radius:16px;padding:12px 16px}
+.kv b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#aab1bb;font-weight:600;margin-bottom:2px}
+.kv span{font-size:16px;color:#eef0f3}
 .big2{font:700 clamp(40px,12vw,52px)/1 Newsreader,serif;margin:8px 0 0}
 </style></head><body>
 <main id="row">
@@ -194,7 +203,8 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <div class="prog"><div class="bar" data-of="walk"></div><p data-lab="walk"></p></div>
 <h2 class="big" id="sTitle"></h2>
 <p class="why" id="sWhy"></p>
-<div class="chk" id="sChk"></div>
+<div id="sHow"></div>
+<div class="chk" id="sChk" style="margin-top:0"></div>
 <div id="sNote"></div>
 <div class="foot"><button class="ghost" id="sPrev">Previous</button><button class="go" id="sNext">Next step</button></div>
 <button class="skip" id="sSkip">Skip for now</button>
@@ -307,34 +317,125 @@ function say(m){hint.textContent=m;hint.classList.remove('gone');clearTimeout(t)
 function bar(el,n,cur){var h='';for(var i=0;i<n;i++)h+='<i class="'+(i<cur?'d':i===cur?'n':'')+'"></i>';el.innerHTML=h;}
 
 /* ---------- the parts of the walkthrough ---------- */
-var EXAM=['Go to your exam','VA may set up an exam for each condition. Going matters, because a missed exam can slow down or hurt your claim.',['Saved the exam date','Went to the exam']];
-var DECIDE=['Get your decision','VA mails a letter with your rating and monthly pay. If you disagree, you can ask for a review.',['Read the decision letter','Saved it to Papers']];
-var ITF=function(w){return ['File your intent to file','This holds your start date for one year while you '+w+'. If VA approves the claim, pay can go back to that date.',['Sent the intent to file on VA.gov or by phone','Saved the confirmation']]};
+var ITF=function(w){return {t:'File your intent to file',why:'An intent to file holds your start date for one year while you '+w+'. If VA approves your claim, back pay can go back to that date. You can only have one active at a time.',
+ how:['The easiest way: sign in to VA.gov and start the disability claim. VA records an intent to file for you automatically, even if you stop partway.','Or fill out the intent to file form online (VA Form 21-0966).','Or call VA at 800-827-1000, Monday to Friday, 8 AM to 9 PM Eastern, and say you want to file an intent to file.','Or print VA Form 21-0966 and mail it to the address on the form.','Write down the date. You have one year from it to send the full claim.'],
+ where:'VA.gov, or by phone',bring:'A VA.gov account (Login.gov or ID.me) and your Social Security number',time:'A few minutes online or by phone',
+ avoid:['Letting the year run out. A claim sent after that may get a later start date.','Thinking this is the claim itself. It only saves your place.'],
+ items:['Sent the intent to file','Wrote down the date','Saved the confirmation']}};
+var EXAM={t:'Go to your claim exam',why:'VA often needs its own exam, called a C&P exam, to see each condition. The examiner writes a report that VA uses to decide your rating.',
+ how:['Watch your mail, phone and email. VA or a VA contractor schedules the exam and sends a letter. You can\'t schedule it yourself.','Call the number on the letter to confirm the time.','If you need a ride or another accommodation, ask when you call.','If you have new non-VA medical records, upload them before the exam in the claim status tool on VA.gov.','Arrive 15 minutes early, in comfortable clothes.','Answer honestly and describe your worst days, not only your good ones.'],
+ where:'A VA medical center or contractor office, usually within 50 miles of home, or by phone or video',bring:'Nothing is required. A short list of your symptoms and medicines can help you remember.',time:'About 15 minutes to an hour or more',
+ avoid:['Missing the exam. It delays your claim, and VA may decide with only the evidence it has.','Rescheduling with less than 48 hours\' notice.','Expecting results there. The examiner doesn\'t decide your claim or share results.'],
+ items:['Confirmed the exam time','Went to the exam']};
+var DECIDE={t:'Read your decision',why:'VA mails a decision letter with a rating for each condition, your combined rating and your monthly pay.',
+ how:['Track your claim on VA.gov in the claim status tool. It shows each stage.','When the letter comes, check each condition, its rating and the start date of your pay.','Save the letter to Papers. You\'ll use it for other benefits.','If you disagree, pick a review. A Supplemental Claim (VA Form 20-0995) is for new evidence. A Higher-Level Review (VA Form 20-0996) is a second look with no new evidence. A Board Appeal (VA Form 10182) goes to a judge.'],
+ where:'VA.gov claim status tool and your mail',bring:'Your decision letter',time:'Claims often take a few months',
+ avoid:['Waiting too long to disagree. A Higher-Level Review or Board Appeal must be asked for within one year of the letter date.'],
+ items:['Read the decision letter','Saved it to Papers','Decided whether I need a review']};
+var FILE=function(kind){return {t:'Fill out the claim',why:'This is the actual application, VA Form 21-526EZ. '+(kind==='first'?'It lists your conditions and the proof for each one.':'You use the same form to ask for more for a rated condition, or to add a new one.'),
+ how:['Go to VA.gov and sign in with Login.gov or ID.me.','Choose "File for disability compensation" (VA Form 21-526EZ).','Check your personal details, address, phone and bank account for payments.',(kind==='first'?'Add each condition from your list.':'Pick each rated condition that got worse, and add any new one.'),'Answer the questions about your service, exposures and where you were treated.','Upload your evidence, or let VA request your private records (the form asks).','Review everything, submit, and save the confirmation.'],
+ where:'VA.gov. A VA-accredited rep from a veterans group can help for free.',bring:'Your DD214, your condition list, doctor names and treatment dates, and your bank routing and account numbers',time:'Often an hour or more. Your progress saves, so you can come back.',
+ avoid:['Paying someone to file. Filing is free, and only VA-accredited people may help with claims.','Leaving your address or phone out of date. VA uses them to schedule your exam.'],
+ items:['Started the claim online',(kind==='first'?'Added every condition':'Added each condition that changed'),'Added records or let VA request them','Submitted and saved the confirmation']}};
 var T={
-first:{name:'First disability claim',c:'#cfe9ff',steps:[ITF('get ready'),
- ['List your conditions','Name each health problem you think is tied to your service.',['Wrote down each condition','Noted when each one started']],
- ['Gather your records','These back up each condition you listed. Start with what you have, since you can add more later.',['Service treatment records','Private doctor records','Buddy statements, if you have them']],
- ['Fill out the claim','Do it on VA.gov with VA Form 21-526EZ. You can save it and come back.',['Started the claim online','Added your records','Sent the claim']],EXAM,DECIDE]},
+first:{name:'First disability claim',c:'#cfe9ff',steps:[
+ {t:'Get your DD214',why:'Your DD214 is your discharge paper. Almost every VA benefit asks for it, because it shows your dates of service and type of discharge.',
+  how:['Look for a copy you already have, such as one from when you left the military.','If you left in the last 20 years or so, sign in to milConnect (from the Department of Defense) and download it. It covers Army after Oct 1, 2002, Navy after Jan 1, 1995, Marine Corps after Jan 1, 1999 and Air Force after Oct 1, 2004.','If not, request it online from the National Archives with eVetRecs. You sign in with ID.me.','Or fill out Standard Form 180 and mail or fax it. The last page of the form says where to send it, based on your branch and when you left.'],
+  where:'milConnect, eVetRecs on archives.gov, or SF-180 by mail or fax',bring:'Your name as used in service, service number or Social Security number, branch, dates of service, and date and place of birth',time:'milConnect is right away. National Archives requests take longer, and you can check one at 314-801-0800.',
+  avoid:['Mailing your only original. Send copies.','Waiting on it to file your intent to file. When you apply, VA can request your DD214 for you.'],
+  items:['Have my DD214, or requested it','Saved a copy to Papers']},
+ ITF('get ready'),
+ {t:'List your conditions',why:'Your claim is built around each condition. VA rates each one on its own, then combines them.',
+  how:['Write down every health problem, physical or mental, that you think started or got worse in service.','For each one, note when it started and what happened in service.','Note how each one affects your work, sleep and daily life.','Add problems caused by another condition, like back pain from a knee injury.'],
+  where:'Notes on your phone or paper',bring:'Your memory, and any medical papers you already have',time:'About an hour',
+  avoid:['Leaving off something because it seems minor.','Worrying about medical names. Plain words are fine.'],
+  items:['Listed each condition','Noted when each one started','Noted how each one affects daily life']},
+ {t:'Gather your evidence',why:'Evidence links each condition to your service and shows how much it affects you.',
+  how:['Service treatment records: VA requests these for you when you file.','VA medical records: VA gets them too. Just list where you were treated.','Private doctor records: get copies yourself, or let VA request them with VA Form 21-4142 and 21-4142a. The online claim asks about this.','Buddy statements: ask people who saw what happened, or how it affects you, to fill out VA Form 21-10210 (Lay or Witness Statement). You can write your own on VA Form 21-4138.','Upload what you have while filing, or later in the claim status tool on VA.gov.'],
+  where:'Your doctors\' offices, and VA.gov for the forms',bring:'Names and addresses of your doctors and the dates you saw them',time:'A few days to a few weeks to collect',
+  avoid:['Waiting for every record before filing. You can add more later.','Sending originals. Send copies.'],
+  items:['Listed my doctors and treatment dates','Got private records, or filled out VA Form 21-4142','Asked for buddy statements, if I have any']},
+ FILE('first'),EXAM,DECIDE]},
 more:{name:'Raise my rating or add a condition',c:'#cfe9ff',steps:[ITF('gather proof'),
- ['Write down what changed','List each rated condition that got worse, and any new one. A new problem caused by a rated condition counts too.',['Conditions that got worse','New conditions']],
- ['Get up-to-date records','VA needs recent medical proof that shows the change.',['Saw my doctor recently','Got records that show the change']],
- ['Fill out the claim','Use the same claim on VA.gov, VA Form 21-526EZ. Pick each condition that got worse or is new.',['Started the claim online','Added your records','Sent the claim']],EXAM,DECIDE]},
+ {t:'Write down what changed',why:'VA needs to know which rated conditions got worse and which problems are new. A new problem caused by a rated condition is called a secondary condition, and it counts.',
+  how:['Find your last decision letter and see what each condition is rated now.','List each rated condition that got worse, and how: more pain, more treatment, more missed work.','List any new condition tied to service or caused by a rated condition.','Note when each change started.'],
+  where:'Your last decision letter, or your letters on VA.gov',bring:'Your decision letter and any recent medical papers',time:'About an hour',
+  avoid:['Asking for more without proof that it got worse. VA needs recent medical evidence of the change.'],
+  items:['Checked my current ratings','Listed what got worse','Listed any new conditions']},
+ {t:'Get up-to-date records',why:'For a rated condition to go up, VA needs recent medical proof that it got worse.',
+  how:['See your doctor about each condition that changed, and tell them how it affects your life.','Ask for copies of the new records, or let VA request them with VA Form 21-4142 and 21-4142a.','VA medical records: VA gets these itself.','Ask family or coworkers who see the change to fill out VA Form 21-10210.'],
+  where:'Your doctors\' offices, and VA.gov for the forms',bring:'Doctor names, addresses and visit dates',time:'A few days to a few weeks',
+  avoid:['Using old records only. They don\'t show the change.'],
+  items:['Saw my doctor recently','Got records that show the change','Asked for statements, if any']},
+ FILE('more'),EXAM,DECIDE]},
 deps:{name:'Add my spouse or children',c:'#d6ead1',steps:[
- ['Check who you can add','With a rating of 30% or higher, VA pays extra each month for a spouse and children.',['Spouse','Children']],
- ['Gather your papers','Have the dates and details ready. VA may ask for copies.',['Marriage certificate','Each child\'s birth certificate']],
- ['Send the add-a-dependent form','Do it on VA.gov with VA Form 21-686c. File within a year of the marriage or birth so the extra pay goes back to that date.',['Filled out the form','Sent it']],
- ['Watch for your new pay','VA sends a letter once they are added, and your monthly pay goes up.',['Got the letter','Saw the new pay amount']]]},
+ {t:'Check who you can add',why:'With a combined rating of 30% or higher, VA pays more each month for a spouse and children.',
+  how:['A spouse counts, including common-law and same-sex marriages.','A child counts if unmarried and under 18, or 18 to 23 and in school, or permanently disabled before 18.','Stepchildren and adopted children count.'],
+  where:'Your rating is on your decision letter',bring:'Your rating',time:'A few minutes',
+  avoid:['Waiting. Filing within a year of the marriage or birth lets the extra pay go back to that date.'],
+  items:['Spouse to add','Children to add']},
+ {t:'Gather the details',why:'The form asks for details about each person. Some situations need papers.',
+  how:['Write down each person\'s full name and date of birth, and the date and place of your marriage.','Adopted child: the adoption decree, placement agreement or new birth certificate.','Child disabled before 18: medical records and a doctor\'s statement.','Common-law marriage: VA Form 21-4170 from you and your spouse, and VA Form 21P-4171 from two people who know about the marriage.','Marriage or child outside the U.S.: the marriage or birth certificate.'],
+  where:'Your own records',bring:'Names, birth dates, marriage date and place, and any papers listed for your case',time:'Less than an hour for most families',
+  avoid:['Mailing originals. Send copies.'],
+  items:['Have each person\'s details','Have any papers my case needs']},
+ {t:'Send the add-a-dependent form',why:'This form, VA Form 21-686c, adds them to your disability pay.',
+  how:['Sign in to VA.gov and choose to add or remove dependents.','Fill in each person\'s details and upload any papers.','Submit and save the confirmation.','Or mail VA Form 21-686c to: Department of Veterans Affairs, Evidence Intake Center, PO Box 4444, Janesville, WI 53547-4444.','For a child 18 to 23 in school, use VA Form 21-674.'],
+  where:'VA.gov, or by mail',bring:'The details from the last step',time:'About 20 minutes online',
+  avoid:['Missing the one-year window after the marriage or birth, which can shorten back pay.','Not answering VA\'s requests for more information within a year.'],
+  items:['Filled out the form','Sent it']},
+ {t:'Watch for your new pay',why:'Once VA approves them, payments start within 2 weeks, including any back pay.',
+  how:['Check your claim status on VA.gov.','Look for the approval letter and the higher payment.','Before a child turns 18, tell VA if they\'ll stay in school, so the higher pay doesn\'t stop.','Tell VA right away if a child stops school or a graduation date changes.'],
+  where:'VA.gov and your bank account',bring:'Nothing',time:'Payments start within 2 weeks of approval',
+  avoid:['Forgetting the age 18 notice for a child in school.'],
+  items:['Got the approval letter','Saw the new pay amount']}]},
 loan:{name:'Buy a home',c:'#f6dfcd',steps:[
- ['Get your certificate of eligibility','It shows lenders you qualify for a VA-backed loan. It\'s free on VA.gov, or a lender can request it for you.',['Requested the certificate','Saved it to Papers'],'fee'],
- ['Find a lender','Compare at least three lenders that do VA loans. Most VA loans need no down payment.',['Talked to three lenders','Picked one']],
- ['Get preapproved','It shows sellers how much you can spend.',['Sent the lender your papers','Got the preapproval letter']],
- ['Make an offer','Once a seller accepts, VA sends an appraiser to check the home\'s value.',['Offer accepted','VA appraisal done']],
- ['Close on the home','Sign the final papers with your lender.',['Closing date set','Got the keys']]]},
+ {t:'Get your certificate of eligibility',why:'The certificate of eligibility (COE) shows lenders you can use a VA-backed home loan.',
+  how:['Sign in to VA.gov and request a COE online (VA Form 26-1880).','Or ask your lender. Many can get it for you in seconds through VA\'s system.','Or mail VA Form 26-1880.','Save the COE to Papers.'],
+  where:'VA.gov, or your lender',bring:'Your DD214, showing your character of service and reason for separation',time:'Often minutes online or through a lender',
+  avoid:['Thinking the COE is loan approval. A lender still has to approve you.'],
+  items:['Requested the COE','Saved it to Papers'],note:'fee'},
+ {t:'Find a lender',why:'VA backs the loan, but a bank or mortgage company makes it. Their rates and fees differ.',
+  how:['Look for lenders that make VA loans.','Ask at least three for their rate, fees and closing costs.','Ask about the VA funding fee and whether you\'re exempt.','Pick the one with the best total cost, not only the lowest rate.'],
+  where:'Banks, credit unions and mortgage companies',bring:'Your COE',time:'A few days',
+  avoid:['Going with the first lender without comparing.'],
+  items:['Talked to three lenders','Picked one']},
+ {t:'Get preapproved',why:'Preapproval tells you and sellers how much you can spend.',
+  how:['Send the lender what they ask for, usually recent pay stubs, tax returns and bank statements.','Let them check your credit.','Get the preapproval letter.'],
+  where:'Your lender',bring:'Pay stubs, tax returns, bank statements and your COE',time:'A few days',
+  avoid:['Opening new credit cards or loans while you shop. It can change your approval.'],
+  items:['Sent the lender my papers','Got the preapproval letter']},
+ {t:'Make an offer',why:'Once a seller accepts, VA sends an appraiser to check the home\'s value and condition.',
+  how:['Work with a real estate agent who knows VA loans.','Make an offer within your preapproval.','After it\'s accepted, your lender orders the VA appraisal.','Get a home inspection too. The appraisal isn\'t an inspection.'],
+  where:'Your agent and lender',bring:'Your preapproval letter',time:'A few weeks',
+  avoid:['Skipping the home inspection.'],
+  items:['Offer accepted','VA appraisal done','Home inspection done']},
+ {t:'Close on the home',why:'Closing is when you sign the loan and the home becomes yours.',
+  how:['Review the closing papers your lender sends a few days before.','Bring ID and any money due at closing.','Sign the papers and get the keys.'],
+  where:'A title office or attorney\'s office',bring:'Photo ID and any money due at closing',time:'One appointment, often an hour or two',
+  avoid:['Not reading the closing papers before the day.'],
+  items:['Closing date set','Got the keys']}]},
 edu:{name:'School or job training',c:'#e2dbf3',steps:[
- ['Pick the program that fits','The Post-9/11 GI Bill pays tuition, housing and books, based on your service.',['Read about the GI Bill','Read about Veteran Readiness and Employment'],'vre'],
- ['Compare schools','The GI Bill Comparison Tool on VA.gov shows what each school pays out.',['Made a short list','Picked a school']],
- ['Apply on VA.gov','Apply for the program you picked. VA mails you a decision.',['Sent the application','Got the approval letter']],
- ['Give your letter to the school','Take a copy to the school\'s certifying official so your benefits start.',['Gave it to the school']]]}
+ {t:'Pick the program that fits',why:'There\'s more than one way VA pays for school or training.',
+  how:['Post-9/11 GI Bill (Chapter 33): tuition, housing and books, based on how long you served after September 10, 2001.','Veteran Readiness and Employment (Chapter 31): training and job help for veterans with a service-connected rating of at least 10% and no dishonorable discharge.','If you aren\'t sure, a VA-accredited rep can help you choose.'],
+  where:'VA.gov education pages',bring:'Your DD214',time:'Less than an hour to read up',
+  avoid:['Using the GI Bill without checking whether Veteran Readiness and Employment fits you better.'],
+  items:['Read about the GI Bill','Read about Veteran Readiness and Employment'],note:'vre'},
+ {t:'Compare schools',why:'Schools differ in what the GI Bill pays and how veterans do there.',
+  how:['Open the GI Bill Comparison Tool on VA.gov.','Search for your schools or training programs.','Compare housing pay, tuition covered and veteran ratings.'],
+  where:'GI Bill Comparison Tool on VA.gov',bring:'A list of schools you like',time:'An hour or two',
+  avoid:['Picking a school that isn\'t approved for VA benefits.'],
+  items:['Made a short list','Picked a school']},
+ {t:'Apply on VA.gov',why:'You apply once, and VA decides how much you get.',
+  how:['Sign in to VA.gov and apply for education benefits.','Or mail VA Form 22-1990 to: Department of Veterans Affairs, Claims Intake Center, PO Box 5215, Janesville, WI 53547.','For Veteran Readiness and Employment, apply on VA.gov with VA Form 28-1900.','If VA asks for papers later, upload them through QuickSubmit.'],
+  where:'VA.gov, or by mail',bring:'Your Social Security number, bank details, education and military history, and the school\'s name',time:'VA takes about 30 days on average to decide',
+  avoid:['Leaving the bank details blank, which can delay payment.'],
+  items:['Sent the application','Got the decision or certificate']},
+ {t:'Give your certificate to the school',why:'The Certificate of Eligibility shows your benefits. Your school must report your enrollment to VA before you get paid.',
+  how:['Take your Certificate of Eligibility, or your latest award letter, to the school\'s certifying official.','Ask them to send your enrollment to VA.','Tuition and fees go to the school, and other payments come to you.'],
+  where:'Your school\'s veterans or certifying office',bring:'Your Certificate of Eligibility',time:'One visit',
+  avoid:['Waiting until classes start. Do it as soon as you\'re enrolled.'],
+  items:['Gave the certificate to the school']}]}
 };
 var ORDER=['first','more','deps','loan','edu'];
 
@@ -345,7 +446,7 @@ function rateNum(){return W.rated==='yes'?parseInt(W.rate,10):-1}
 function plan(){var o=[];(W.parts||[]).forEach(function(p){ORDER.indexOf(p)>-1&&o.push(p)});return ORDER.filter(function(p){return o.indexOf(p)>-1})}
 function flat(){var f=[];plan().forEach(function(p,pi){T[p].steps.forEach(function(s,si){f.push({p:p,pi:pi,si:si,id:p+si,s:s})})});return f}
 function chk(id,n){W.chk=W.chk||{};if(!W.chk[id]){W.chk[id]=[];for(var i=0;i<n;i++)W.chk[id].push(0)}return W.chk[id]}
-function isDone(f){var c=chk(f.id,f.s[2].length);return c.every(function(x){return x})}
+function isDone(f){var c=chk(f.id,f.s.items.length);return c.every(function(x){return x})}
 function doneCount(){return flat().filter(isDone).length}
 function firstOpen(){var f=flat();for(var i=0;i<f.length;i++)if(!isDone(f[i])&&!(W.skip&&W.skip[f[i].id]))return i;for(i=0;i<f.length;i++)if(!isDone(f[i]))return i;return -1}
 
@@ -365,7 +466,7 @@ if(!W.setup){arc.setAttribute('stroke-dashoffset','276.5');$('hMid').innerHTML='
 arc.setAttribute('stroke-dashoffset',String(276.5*(1-(n?d/n:0))));
 $('hMid').innerHTML='<b>'+d+'</b><span>of '+n+' steps done</span>';
 var nx=firstOpen();if(nx<0){$('hUnder').textContent='You finished every step in your plan.';$('hGo').textContent='See your plan'}
-else{$('hUnder').innerHTML='Next up: '+esc(f[nx].s[0]);$('hGo').textContent=d?'Continue the walkthrough':'Start step 1'}
+else{$('hUnder').innerHTML='Next up: '+esc(f[nx].s.t);$('hGo').textContent=d?'Continue the walkthrough':'Start step 1'}
 $('hSheet').textContent='Your plan';
 $('hList').innerHTML=plan().map(function(p,i){var st=f.filter(function(x){return x.p===p}),dn=st.filter(isDone).length,tg=dn===st.length?'<span class="tag ok">Done</span>':dn?'<span class="tag info">'+dn+' of '+st.length+'</span>':'<span class="tag need">Not started</span>';
  return '<div class="li" data-part="'+p+'"><span class="num" style="background:'+T[p].c+'">'+(i+1)+'</span><div><b>'+T[p].name+'</b><small>'+st.length+' steps</small></div>'+tg+'</div>'}).join('');}
@@ -406,16 +507,20 @@ $('pRedo').onclick=function(){startSetup()};
 
 /* ---------- one step at a time ---------- */
 function openStep(i){W.at=i;wsave();if(stack[stack.length-1]!=='step')stack.push('step');go('step');}
-function stepPage(){var f=flat(),x=f[W.at];if(!x)return;var s=x.s,c=chk(x.id,s[2].length);
-$('sTitle').textContent=s[0];$('sWhy').textContent=s[1];
-$('sChk').innerHTML=s[2].map(function(it,k){return '<label data-k="'+k+'"><em'+(c[k]?' class="y"':'')+'></em>'+esc(it)+'</label>'}).join('');
-var note='';if(s[3]==='fee')note=rateNum()>=10?'Since you get disability pay, you most likely don\'t pay the VA funding fee.':'The VA funding fee is waived for veterans who get disability pay.';
-if(s[3]==='vre')note=rateNum()>=10?'Veteran Readiness and Employment helps with training and jobs. Your rating of 10% or higher means you may qualify.':'Veteran Readiness and Employment helps with training and jobs once you have a rating of 10% or higher.';
-$('sNote').innerHTML=note?'<div class="note">'+esc(note)+'</div>':'';
+function stepPage(){var f=flat(),x=f[W.at];if(!x)return;var s=x.s,c=chk(x.id,s.items.length);
+$('sTitle').textContent=s.t;$('sWhy').textContent=s.why;
+var note='';if(s.note==='fee')note=rateNum()>=10?'Since you get disability pay, you most likely don\'t pay the VA funding fee.':'The VA funding fee is waived for veterans who get disability pay.';
+if(s.note==='vre')note=rateNum()>=10?'With your rating of 10% or higher, Veteran Readiness and Employment may fit you.':'Veteran Readiness and Employment opens up once you have a rating of 10% or higher.';
+$('sHow').innerHTML='<div class="how"><h4>How to do it</h4><ol>'+s.how.map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ol></div>'+
+ '<div class="kv"><div><b>Where</b><span>'+esc(s.where)+'</span></div><div><b>Have ready</b><span>'+esc(s.bring)+'</span></div><div><b>How long</b><span>'+esc(s.time)+'</span></div></div>'+
+ (s.avoid&&s.avoid.length?'<div class="how avoid"><h4>Avoid these mistakes</h4><ul>'+s.avoid.map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ul></div>':'')+
+ (note?'<div class="note">'+esc(note)+'</div>':'')+'<div class="sec">Check off when done</div>';
+$('sChk').innerHTML=s.items.map(function(it,k){return '<label data-k="'+k+'"><em'+(c[k]?' class="y"':'')+'></em>'+esc(it)+'</label>'}).join('');
+$('sNote').innerHTML='';
 $('sPrev').style.visibility=W.at?'visible':'hidden';
 var all=c.every(function(v){return v}),last=W.at===f.length-1;$('sNext').disabled=!all;$('sNext').textContent=last?'Finish':'Next step';
 $('sSkip').style.display=all?'none':'block';mirror();}
-$('sChk').onclick=function(e){var l=e.target.closest('label');if(!l)return;e.preventDefault();var x=flat()[W.at],c=chk(x.id,x.s[2].length),k=+l.getAttribute('data-k');c[k]=c[k]?0:1;if(W.skip)delete W.skip[x.id];wsave();stepPage()};
+$('sChk').onclick=function(e){var l=e.target.closest('label');if(!l)return;e.preventDefault();var x=flat()[W.at],c=chk(x.id,x.s.items.length),k=+l.getAttribute('data-k');c[k]=c[k]?0:1;if(W.skip)delete W.skip[x.id];wsave();stepPage()};
 function advance(){var f=flat(),x=f[W.at],nx=f[W.at+1];
 if(!nx||nx.p!==x.p){partDone(x,nx);return}W.at++;wsave();stepPage();window.scrollTo(0,0)}
 $('sNext').onclick=advance;
