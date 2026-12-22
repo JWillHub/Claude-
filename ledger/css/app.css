@@ -232,3 +232,8 @@ button.erow:active{background:rgba(255,255,255,.04)}
 .pick .prng{margin-left:auto;font-weight:700;color:var(--muted);white-space:nowrap}
 .lane{position:absolute;inset:0;will-change:transform}
 .lane.slide{transition:transform .22s ease,opacity .22s ease}
+/* Repeat: weekday circles, like Dawn's */
+.erow.stack .rt .rsub{float:right;color:#60A5FA;font-weight:700}
+.rdays{display:flex;gap:8px;justify-content:space-between}
+.rday{flex:1;max-width:46px;aspect-ratio:1;border-radius:50%;font-size:14px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.02);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:background .2s,color .2s,box-shadow .2s}
+.rday.on{background:#60A5FA;color:#0A0A0A;box-shadow:0 0 14px rgba(96,165,250,.25)}

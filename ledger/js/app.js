@@ -88,9 +88,24 @@ const typeOf = (id) => S.settings.types.find((t) => t.id === id) || { id, name: 
 const colorOf = (it) => it.color || typeOf(it.type).color;
 const dayData = (k) => S.days[k] || { items: [], clock: [] };
 const dateOf = (k) => { const [a, b, c] = k.split('-').map(Number); return new Date(a, b - 1, c); };
+// a repeating slot runs on the weekdays in days (0 = Sunday); older ones kept one day in dow
+const repDays = (r) => (r.days && r.days.length ? r.days : [r.dow]);
+const SHORTDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function daysText(days) {
+  const d = days.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  if (d.join() === '1,2,3,4,5') return 'every weekday';
+  if (d.length === 7) return 'every day';
+  if (d.length === 1) return 'every ' + WEEKDAYS[d[0]];
+  return 'every ' + d.map((x) => SHORTDAY[x]).join(', ');
+}
+// Monday to Friday circles, like Dawn's; a weekend day shows too when the slot is on one
+function repCircles(today) {
+  const list = [1, 2, 3, 4, 5].concat(today === 6 || today === 0 ? [today] : []);
+  return list.map((d) => '<button class="rday" data-rd="' + d + '" aria-label="' + WEEKDAYS[d] + '">' + 'SMTWTFS'[d] + '</button>').join('');
+}
 function itemsFor(k) {
   const dow = dateOf(k).getDay();
-  const reps = S.repeats.filter((r) => r.dow === dow && k >= r.from && (!r.until || k < r.until) && !(r.skip || []).includes(k))
+  const reps = S.repeats.filter((r) => repDays(r).includes(dow) && k >= r.from && (!r.until || k < r.until) && !(r.skip || []).includes(k))
     .map((r) => ({ id: 'r:' + r.id, rep: r.id, type: r.type, s: r.s, e: r.e, title: r.title, color: r.color || '' }));
   return dayData(k).items.concat(reps);
 }
@@ -312,7 +327,7 @@ function go(delta) {
         const it = dayRef(k).items.find((i) => i.id === q.it.id); if (it) { it.s = q.ns; it.e = q.ne; }
       }
       save(); render(); buzz();
-      toast((q.rz ? 'Now ' : 'Moved to ') + range(q.ns, q.ne) + (q.it.rep ? ', every ' + WEEKDAYS[cur.getDay()] : ''), true);
+      toast((q.rz ? 'Now ' : 'Moved to ') + range(q.ns, q.ne) + (q.it.rep ? ', ' + daysText(repDays(S.repeats.find((x) => x.id === q.it.rep) || { dow: cur.getDay() })) : ''), true);
     }, 150);
   };
   day.addEventListener('touchend', end);
@@ -402,7 +417,8 @@ function detailSheet(opts) {
   const firstType = editing ? it.type : (opts.type || st.types[0].id);
   const len = editing ? it.e - it.s : Math.max(5, Math.min(NEW_LEN, opts.ge - s));
   const rep0 = editing && it.rep ? it.rep : null;
-  sheetCtx = { kind: 'detail', editing, id: editing ? it.id : null, rep: rep0, repeat: !!rep0, gs: opts.gs, ge: opts.ge, type: firstType, color: editing ? (it.color || '') : '', s, len, fill: false };
+  const r0 = rep0 ? S.repeats.find((x) => x.id === rep0) : null;
+  sheetCtx = { kind: 'detail', editing, id: editing ? it.id : null, rep: rep0, days: r0 ? repDays(r0).slice() : [], gs: opts.gs, ge: opts.ge, type: firstType, color: editing ? (it.color || '') : '', s, len, fill: false };
   const day = WEEKDAYS[cur.getDay()];
   const dots = PALETTE.map((p) => '<button class="tdot" data-dc="' + p + '" style="background:' + p + '" aria-label="Color ' + p + '"></button>').join('');
   openSheet('<div class="hero" id="dHero"><div class="grab"></div>'
@@ -417,10 +433,10 @@ function detailSheet(opts) {
     + '<button class="erow" id="dStartBtn"><span class="rt">Starts</span><span class="val" id="dStartVal"></span></button>'
     + '<input id="dStart" type="time" step="300" class="jump" value="' + toInput(s) + '" tabindex="-1" aria-hidden="true">'
     + '<button class="erow" id="dLenBtn"><span class="rt">Length</span><span class="val" id="dLenVal"></span></button>'
-    + '<button class="erow" id="dRepBtn"><span class="rt">Repeat</span><span class="val" id="dRepVal"></span></button>'
+    + '<div class="erow stack"><span class="rt">Repeat<span class="rsub" id="dRepVal"></span></span><span class="rdays">' + repCircles(cur.getDay()) + '</span></div>'
     + '</div>'
     + '<div class="note" id="dNote"></div>'
-    + '<div class="ebar">' + (editing ? '<button class="ebtn" id="dDup">Duplicate</button><button class="ebtn go" id="dSave">Save</button>' : '<button class="ebtn" id="dCancel">Cancel</button><button class="ebtn go" id="dSave">Add</button>') + '</div>');
+    + '<div class="ebar">' + (editing ? '<button class="ebtn go" id="dSave">Save</button>' : '<button class="ebtn" id="dCancel">Cancel</button><button class="ebtn go" id="dSave">Add</button>') + '</div>');
   $('sheet').classList.add('edit');
   refreshDetail();
 }
@@ -440,13 +456,15 @@ function refreshDetail() {
   $('dHead').textContent = range(c.s, c.s + c.len) + ' · ' + dur(c.len);
   $('dStartVal').textContent = fmt(c.s);
   $('dLenVal').textContent = c.fill ? 'Fill the open time · ' + dur(c.len) : dur(c.len);
-  $('dRepVal').textContent = c.repeat ? 'Every ' + WEEKDAYS[cur.getDay()] : 'Off';
+  $('dRepVal').textContent = c.days.length ? daysText(c.days).replace(/^e/, 'E') : 'Off';
+  document.querySelectorAll('.rday').forEach((x) => x.classList.toggle('on', c.days.includes(+x.dataset.rd)));
   document.querySelectorAll('.tdot').forEach((x) => x.classList.toggle('on', x.dataset.dc.toUpperCase() === col.toUpperCase()));
   const others = itemsFor(k).filter((i) => i.id !== c.id && i.s < c.s + c.len && i.e > c.s);
   const note = $('dNote');
   if (others.length) { note.className = 'note warn'; note.textContent = 'Overlaps ' + others.map((o) => (o.title || typeOf(o.type).name) + ' at ' + fmt(o.s)).join(', ') + '. You can still save it.'; }
   else if (c.s + c.len > st.end) { note.className = 'note'; note.textContent = 'Runs past ' + fmt(st.end) + '.'; }
-  else if (c.rep && !c.repeat) { note.className = 'note'; note.textContent = 'Saving keeps this ' + WEEKDAYS[cur.getDay()] + ' only and removes the ones after it.'; }
+  else if (c.days.length && !c.days.includes(cur.getDay())) { note.className = 'note'; note.textContent = 'Stays on this ' + WEEKDAYS[cur.getDay()] + ' once, then repeats on the days you picked.'; }
+  else if (c.rep && !c.days.length) { note.className = 'note'; note.textContent = 'Saving keeps this ' + WEEKDAYS[cur.getDay()] + ' only and removes the ones after it.'; }
   else { note.className = 'note'; note.textContent = ''; }
 }
 // a small list that opens beside a row, like the alarm app's options
@@ -473,7 +491,7 @@ function closePop() { ['pop', 'popBg'].forEach((id) => { const x = $(id); if (x)
 // a weekly repeat stops before day k; a series that hadn't started yet is removed
 function endSeries(r, k) { if (r.from >= k) S.repeats = S.repeats.filter((x) => x !== r); else r.until = k; }
 // the rest of a series from day k, keeping its skipped days and end date
-function restOf(r, k, fields) { const c = Object.assign({ id: uid(), dow: r.dow, from: k, skip: (r.skip || []).filter((d) => d >= k), type: r.type, title: r.title, color: r.color || '', s: r.s, e: r.e }, fields); if (r.until) c.until = r.until; return c; }
+function restOf(r, k, fields) { const c = Object.assign({ id: uid(), days: repDays(r).slice(), from: k, skip: (r.skip || []).filter((d) => d >= k), type: r.type, title: r.title, color: r.color || '', s: r.s, e: r.e }, fields); if (r.until) c.until = r.until; return c; }
 function addItem(type, s, e, title, color) {
   closePop();
   const k = keyOf(cur); snapshot(k);
@@ -498,10 +516,7 @@ $('sheet').addEventListener('click', (e) => {
     else if (b.id === 'dTypeBtn') popList(b, S.settings.types.map((t) => ({ label: t.name, on: t.id === c.type, id: t.id })), (x) => { const keep = c.color || ''; c.type = x.id; c.color = keep.toUpperCase() === typeOf(x.id).color.toUpperCase() ? '' : keep; refreshDetail(); });
     else if (b.id === 'dLenBtn') lenPop(b);
     else if (b.id === 'dStartBtn') { const inp = $('dStart'); inp.value = toInput(c.s); try { inp.showPicker(); } catch (err) { inp.focus(); inp.click(); } }
-    else if (b.id === 'dRepBtn') {
-      const d = WEEKDAYS[cur.getDay()];
-      popList(b, [{ label: 'Off', on: !c.repeat, v: false }, { label: 'Every ' + d, on: c.repeat, v: true }], (x) => { c.repeat = x.v; refreshDetail(); });
-    }
+    else if (b.dataset.rd != null) { const n = +b.dataset.rd; c.days = c.days.includes(n) ? c.days.filter((x) => x !== n) : c.days.concat(n); refreshDetail(); }
     else if (b.id === 'dTrash') {
       if (c.rep) popList(b, [{ label: 'Delete this day', danger: true, one: true }, { label: 'Delete from now on', danger: true }], (x) => {
         const k = keyOf(cur); snapshot(k);
@@ -517,31 +532,33 @@ $('sheet').addEventListener('click', (e) => {
         toast('Deleted ' + (gone ? (gone.title || typeOf(gone.type).name) : 'slot'), true);
       }
     }
-    else if (b.id === 'dDup') {
-      const title = $('dTitle').value.trim();
-      const s2 = c.s + c.len;
-      closeSheet(); addItem(c.type, s2, s2 + c.len, title, c.color);
-    }
     else if (b.id === 'dCancel') closeSheet();
     else if (b.id === 'dSave') {
       const title = $('dTitle').value.trim();
       const s = c.s, e2 = c.s + c.len;
       const k = keyOf(cur); snapshot(k);
       const fields = { type: c.type, title, color: c.color || '', s, e: e2 };
+      const days = c.days.slice().sort(), on = days.length > 0;
+      // when this day isn't one of the picked days, the slot stays here once and the repeat starts on the next picked day
+      const keepHere = !on || !days.includes(cur.getDay());
+      const series = () => Object.assign({ id: uid(), days, from: k, skip: [] }, fields);
       if (c.rep) {
         const r = S.repeats.find((x) => x.id === c.rep);
-        const rest = r && c.repeat ? restOf(r, k, fields) : null;
+        const rest = r && on ? restOf(r, k, Object.assign({ days }, fields)) : null;
         if (r) endSeries(r, k);
-        if (c.repeat) S.repeats.push(rest || Object.assign({ id: uid(), dow: cur.getDay(), from: k, skip: [] }, fields));
-        else dayRef(k).items.push(Object.assign({ id: uid() }, fields));
+        if (on) { if (rest) delete rest.dow; S.repeats.push(rest || series()); }
+        if (keepHere) dayRef(k).items.push(Object.assign({ id: uid() }, fields));
       } else if (c.editing) {
         const d = dayRef(k);
-        if (c.repeat) { d.items = d.items.filter((i) => i.id !== c.id); S.repeats.push(Object.assign({ id: uid(), dow: cur.getDay(), from: k, skip: [] }, fields)); }
+        if (on) S.repeats.push(series());
+        if (on && !keepHere) d.items = d.items.filter((i) => i.id !== c.id);
         else { const it = d.items.find((i) => i.id === c.id); if (it) Object.assign(it, fields); }
-      } else if (c.repeat) S.repeats.push(Object.assign({ id: uid(), dow: cur.getDay(), from: k, skip: [] }, fields));
-      else dayRef(k).items.push(Object.assign({ id: uid() }, fields));
+      } else {
+        if (on) S.repeats.push(series());
+        if (keepHere) dayRef(k).items.push(Object.assign({ id: uid() }, fields));
+      }
       save(); closeSheet(); render(); buzz();
-      toast((c.editing ? 'Saved ' : 'Added ') + (title || typeOf(c.type).name) + (c.repeat ? ', every ' + WEEKDAYS[cur.getDay()] : ', ' + range(s, e2)), true);
+      toast((c.editing ? 'Saved ' : 'Added ') + (title || typeOf(c.type).name) + (c.days.length ? ', ' + daysText(c.days) : ', ' + range(s, e2)), true);
     }
     return;
   }
@@ -813,7 +830,7 @@ const sendTitle = (it) => it.title || typeOf(it.type).name;
 const takeTitle = (it, t) => (t === typeOf(it.type).name ? '' : t);
 const DAYCODE = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
 function utcStamp(ms) { const d = new Date(ms); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; }
-const ruleOf = (r) => 'FREQ=WEEKLY;BYDAY=' + DAYCODE[r.dow] + (r.until ? ';UNTIL=' + utcStamp(msOf(r.until, 0) - 1000) : '');
+const ruleOf = (r) => 'FREQ=WEEKLY;BYDAY=' + repDays(r).slice().sort().map((d) => DAYCODE[d]).join(',') + (r.until ? ';UNTIL=' + utcStamp(msOf(r.until, 0) - 1000) : '');
 // orange marks the time now and the picked hour, so Outlook events get a cool color that can't be mistaken for it
 const COOL = ['#4ADE80', '#60A5FA', '#2DD4BF', PURPLE, '#F472B6'];
 function freeColor() { const used = S.settings.types.map((x) => x.color.toUpperCase()); return COOL.find((p) => !used.includes(p)) || '#4ADE80'; }
@@ -859,8 +876,10 @@ async function syncRepeats(P) {
   }
   for (const r of S.repeats.slice()) {
     const st = S.sync.rs[r.id];
-    const want = { s: r.s, e: r.e, t: sendTitle(r), until: r.until || '', from: r.from };
-    const ev = { begin: msOf(r.from, r.s), end: msOf(r.from, r.e), title: want.t, rrule: ruleOf(r) };
+    const want = { s: r.s, e: r.e, t: sendTitle(r), until: r.until || '', from: r.from, d: repDays(r).slice().sort().join() };
+    // the event starts on the first picked day on or after the slot's start, so Outlook shows no extra day
+    let f0 = r.from; for (let i = 0; i < 7 && !repDays(r).includes(dateOf(f0).getDay()); i++) f0 = keyOf(addDays(dateOf(f0), 1));
+    const ev = { begin: msOf(f0, r.s), end: msOf(f0, r.e), title: want.t, rrule: ruleOf(r) };
     if (!st) {
       if (r.until && r.until <= keyOf(new Date())) continue; // already finished, nothing to send
       const res = await P.insert(Object.assign({ cal: S.sync.cal }, ev));
@@ -869,7 +888,7 @@ async function syncRepeats(P) {
       if (!(await P.exists({ id: st.ev })).found) { // the whole series was deleted in Outlook
         S.repeats = S.repeats.filter((x) => x !== r); delete S.sync.rs[r.id]; changed = true; continue;
       }
-      if (st.s !== want.s || st.e !== want.e || st.t !== want.t || st.until !== want.until || st.from !== want.from) {
+      if (st.s !== want.s || st.e !== want.e || st.t !== want.t || st.until !== want.until || st.from !== want.from || (st.d !== undefined && st.d !== want.d)) {
         await P.update(Object.assign({ id: st.ev }, ev)); Object.assign(st, want);
       }
     }
@@ -908,7 +927,7 @@ async function syncDay(P, k) {
   const dow = dateOf(k).getDay();
   for (const r of S.repeats) {
     const st = S.sync.rs[r.id];
-    if (!st || seen.has(st.ev) || r.dow !== dow || k < r.from || (r.until && k >= r.until) || (r.skip || []).includes(k)) continue;
+    if (!st || seen.has(st.ev) || !repDays(r).includes(dow) || k < r.from || (r.until && k >= r.until) || (r.skip || []).includes(k)) continue;
     r.skip = (r.skip || []).concat(k); st.skip.push(k); changed = true;
   }
   if (k === keyOf(cur)) S.sync.found = (res.events || []).filter((x) => !x.allDay && !x.canceled).length;
