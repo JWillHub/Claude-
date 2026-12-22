@@ -331,8 +331,8 @@ function goGroup(k){if(location.hash){pendingGroup=k;location.hash="";return}
 function setActive(k){document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g===k))}
 function drawTabs(onList){
  const top=$("tabsWrap"),bot=$("btabs");
- if(MODE==="top"){top.innerHTML=onList?`<div class="tabs">${GROUPS.map(([k])=>`<button data-g="${k}">${SHORT[k]}</button>`).join("")}</div>`:"";bot.style.display="none"}
- else{top.innerHTML="";document.body.classList.add("bt");bot.style.display="flex";bot.innerHTML=GROUPS.map(([k])=>`<button data-g="${k}">${TI[k]}<span>${SHORT[k]}</span></button>`).join("")}
+ if(MODE==="top"){top.innerHTML=onList?`<div class="tabs">${GROUPS.map(([k])=>`<button data-g="${k}">${SECSHORT[k]}</button>`).join("")}</div>`:"";bot.style.display="none"}
+ else{top.innerHTML="";document.body.classList.add("bt");bot.style.display="flex";bot.innerHTML=GROUPS.map(([k])=>`<button data-g="${k}">${TI[k]}<span>${SECSHORT[k]}</span></button>`).join("")}
  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>goGroup(b.dataset.g));
  if(onList)spy()}
 function spy(){if(location.hash)return;let cur=GROUPS[0][0];GROUPS.forEach(([k])=>{const el=document.getElementById("g-"+k);if(el&&el.getBoundingClientRect().top-tabOffset()<=40)cur=k});
@@ -380,7 +380,7 @@ function renderHome(){
  else if(["8","9","10","11","12","13","14","15","16","17"].includes(STYLE)){
   const P=n=>`<img src="../photos/s/p${n}.jpg" alt="" loading="eager">`;
   const at=(a,el)=>el.replace(/^<(img|a)/,`<$1 style="grid-area:${a}"`);
-  const blk=(k,cls)=>`<a class="blk ${cls}" href="#/g/${k}">${TI[k]}<span>${SHORT[k]}</span></a>`;
+  const blk=(k,cls)=>`<a class="blk ${cls}" href="#/g/${k}">${TI[k]}<span>${SECSHORT[k]}</span></a>`;
   const blurb=`<p>A free guide to help in Leavenworth and Lansing: food, shelter, health care, recovery and jobs, all in one place.</p><p>See what each place offers and when it's open, then call or get directions in one tap.</p>`;
   const rows=GROUPS.map(([k,l])=>`<a class="grow" href="#/g/${k}">${TI[k]}<div class="tx"><div class="nm">${l}</div><div class="d">${DESC[k]}</div></div>${CHEV}</a>`).join("");
   const cred=`<a class="credit" href="#/credits">Photo credits</a>`;
@@ -418,7 +418,7 @@ function goGroup(k){if(!location.hash.startsWith("#/list")){location.hash="#/lis
  window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-tabOffset()-4,behavior:"smooth"});setActive(k)}
 function drawTabs(where){
  const bot=$("btabs");$("tabsWrap").innerHTML="";document.body.classList.add("bt");bot.style.display="flex";
- bot.innerHTML=`<button data-home="1"${where==="home"?' class="on"':""}>${TI.home}<span>Home</span></button>`+GROUPS.map(([k])=>`<button data-g="${k}">${TI[k]}<span>${SHORT[k]}</span></button>`).join("");
+ bot.innerHTML=`<button data-home="1"${where==="home"?' class="on"':""}>${TI.home}<span>Home</span></button>`+GROUPS.map(([k])=>`<button data-g="${k}">${TI[k]}<span>${SECSHORT[k]}</span></button>`).join("");
  bot.querySelector("[data-home]").onclick=()=>{location.hash=""};
  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>goGroup(b.dataset.g));
  if(where==="list")spy()}
@@ -498,7 +498,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".top .brand");if
 /* ---- regular web page mocks: ?look=a (list with pictures) or ?look=b (picture for each section) ---- */
 const LOOK=QS.get("look")||"a";
 const ART=k=>`art/${k}.jpg`;
-const SHORT={food:"Pantries, hot meals, food benefits",shelter:"A bed tonight, day shelter, rent help",health:"Doctors, counseling, crisis care",recovery:"Free meetings and support groups",jobs:"Job help, GED, free computers"};
+const SECSHORT={food:"Pantries, hot meals, food benefits",shelter:"A bed tonight, day shelter, rent help",health:"Doctors, counseling, crisis care",recovery:"Free meetings and support groups",jobs:"Job help, GED, free computers"};
 function lockHome(){unlockHome()}
 function renderHome(){
  const n=k=>data.filter(x=>x.cat===k).length;
@@ -508,7 +508,7 @@ function renderHome(){
  const bg=`<h2>Before you go</h2><div class="rule"></div><p>Most places ask for a photo ID, proof of address and proof of income. Bring what you have, and call ahead if you can.</p><p>If you need help getting these documents, work with your case manager.</p>`;
  let mid;
  if(LOOK==="b") mid=GROUPS.map(([k,l])=>`<div class="ch"><a href="#/g/${k}"><img src="${ART(k)}" alt=""></a><div class="t">${l}</div><div class="d">${SECBLURB[k]}</div><a class="go" href="#/g/${k}">See ${n(k)} places &rarr;</a></div>`).join("");
- else mid=`<h2>Find help</h2><div class="rule"></div><div>${GROUPS.map(([k,l])=>`<a class="row" href="#/g/${k}"><img src="${ART(k)}" alt=""><div><div class="t">${l}</div><div class="d">${SHORT[k]} &middot; ${n(k)} places</div></div>${CH}</a>`).join("")}</div>`;
+ else mid=`<h2>Find help</h2><div class="rule"></div><div>${GROUPS.map(([k,l])=>`<a class="row" href="#/g/${k}"><img src="${ART(k)}" alt=""><div><div class="t">${l}</div><div class="d">${SECSHORT[k]} &middot; ${n(k)} places</div></div>${CH}</a>`).join("")}</div>`;
  $("main").innerHTML=`<div class="pg">${welcome}${LOOK==="b"?mid+mh+bg:mid+mh+bg}<p style="margin-top:26px;font-size:13px;color:var(--soft)">Artwork made for myResources.</p><div class="end"></div></div></div>`}
 const _rsArt=renderSection;
 renderSection=function(k){_rsArt(k);$("main").insertAdjacentHTML("afterbegin",`<img class="secart" src="${ART(k)}" alt="">`)};
