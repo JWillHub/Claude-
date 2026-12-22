@@ -67,6 +67,7 @@ perms = [
     'android.permission.SYSTEM_ALERT_WINDOW',
     'android.permission.USE_FULL_SCREEN_INTENT',
     'android.permission.MODIFY_AUDIO_SETTINGS',
+    'android.permission.VIBRATE',
 ]
 head = ''.join(f'<uses-permission android:name="{x}" />\n    ' for x in perms if x not in s)
 head += '<uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    '

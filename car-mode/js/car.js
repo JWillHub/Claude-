@@ -9,7 +9,8 @@ const $ = id => document.getElementById(id);
 
 // ---------- settings (kept on the phone) ----------
 const KEY = 'carmode.settings.v1';
-const S = Object.assign({ home: '', work: '', school: '', readAloud: true, musicApp: '', comeBack: true, setupSeen: false },
+const S = Object.assign({ home: '', work: '', school: '', readAloud: true, musicApp: '', comeBack: true, setupSeen: false,
+  accent: '#7BE07B', card: '#18191B', bg: '#0A0A0B', clockColor: 'white', clockSize: 1 },
   JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
@@ -24,12 +25,11 @@ const firstName = s => (s || '').split(/\s+/)[0];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------- the talk button's look ----------
-const talk = $('talk'), say = $('say'), hint = $('hint');
+const talk = $('talk'), say = $('say');
 function setTalk(state, text) {
   talk.classList.remove('listening', 'thinking', 'speaking');
   if (state && state !== 'idle') talk.classList.add(state);
   if (text !== undefined) say.textContent = text;
-  hint.style.visibility = state === 'idle' || !state ? 'visible' : 'hidden';
 }
 
 // ---------- talking and listening ----------
@@ -517,14 +517,126 @@ $('mPlay').addEventListener('click', () => { if (Car) Car.media({ action: 'toggl
 $('mNext').addEventListener('click', () => { if (Car) Car.media({ action: 'next' }); });
 $('mPrev').addEventListener('click', () => { if (Car) Car.media({ action: 'previous' }); });
 
-// clock
+// ---------- clock: as wide as the cards under it (times the size picked by long-press) ----------
+let lastClock = '';
 function tick() {
   const d = new Date();
   let h = d.getHours() % 12; if (!h) h = 12;
-  $('clock').textContent = h + ':' + String(d.getMinutes()).padStart(2, '0');
-  $('date').textContent = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  const t = h + '<b>:</b>' + String(d.getMinutes()).padStart(2, '0');
+  if (t !== lastClock) { lastClock = t; $('clock').innerHTML = t; fitClock(); }
+  $('date').textContent = d.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric' });
 }
-tick(); setInterval(tick, 5000);
+function fitClock() {
+  const box = $('clockbox'), el = $('clock');
+  const room = box.clientWidth;
+  if (!room) return;
+  el.style.fontSize = '100px';
+  const w = el.scrollWidth || 1;
+  let fs = 100 * room * S.clockSize / w;
+  // sideways, keep it from pushing the cards off the screen
+  if (innerWidth > innerHeight) fs = Math.min(fs, innerHeight * 0.36);
+  fs = Math.max(fs, 36);
+  el.style.fontSize = fs.toFixed(1) + 'px';
+  $('date').style.fontSize = Math.max(13, Math.min(20, fs * 0.15)).toFixed(1) + 'px';
+}
+tick(); setInterval(tick, 2000);
+addEventListener('resize', () => requestAnimationFrame(fitClock));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitClock);
+
+// resize like Dawn: long-press the clock, then drag the corner
+const CMIN = 0.4, CMAX = 1;
+let cEdit = false;
+(function () {
+  const box = $('clockbox'), h = $('cHdl');
+  const edit = on => {
+    cEdit = on; document.body.classList.toggle('cedit', on); $('cbar').hidden = !on;
+    if (on) { try { navigator.vibrate && navigator.vibrate(12); } catch (_) {} }
+    else save();
+  };
+  let t = null, x0 = 0, y0 = 0;
+  box.addEventListener('pointerdown', e => {
+    if (cEdit || e.target === h) return;
+    x0 = e.clientX; y0 = e.clientY; clearTimeout(t); box.classList.add('pressing');
+    t = setTimeout(() => { t = null; box.classList.remove('pressing'); edit(true); }, 480);
+  });
+  const stop = () => { clearTimeout(t); t = null; box.classList.remove('pressing'); };
+  box.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => box.addEventListener(n, stop));
+  box.addEventListener('contextmenu', e => e.preventDefault());
+  // the corner: right or down grows it, left or up shrinks it; the size eases toward the finger every frame
+  let s0 = 1, hx = 0, hy = 0, drag = false, cur = 1, goal = 1, raf = 0;
+  const step = () => {
+    const dlt = goal - cur;
+    if (Math.abs(dlt) < .002) { cur = goal; raf = 0; } else { cur += dlt * .25; raf = requestAnimationFrame(step); }
+    S.clockSize = Math.round(cur * 1000) / 1000; fitClock();
+  };
+  h.addEventListener('pointerdown', e => {
+    if (!cEdit) return; e.preventDefault(); e.stopPropagation();
+    drag = true; h.setPointerCapture(e.pointerId); hx = e.clientX; hy = e.clientY; s0 = cur = goal = S.clockSize; box.classList.add('sizing');
+  });
+  h.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const span = Math.max(180, box.clientWidth);
+    goal = Math.max(CMIN, Math.min(CMAX, s0 + ((e.clientX - hx) + (e.clientY - hy)) / span));
+    if (!raf) raf = requestAnimationFrame(step);
+  });
+  const up = () => { if (!drag) return; drag = false; box.classList.remove('sizing'); save(); };
+  h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+  $('cDone').addEventListener('click', () => edit(false));
+  // a tap anywhere outside the clock also finishes
+  document.addEventListener('pointerdown', e => {
+    if (cEdit && !e.target.closest('#clockbox, #cbar')) { e.preventDefault(); e.stopPropagation(); edit(false); }
+  }, true);
+})();
+
+// ---------- colors ----------
+const ACCENTS = [['#7BE07B', 'Green'], ['#4CC3FF', 'Blue'], ['#FF8A3D', 'Orange'], ['#F5D547', 'Yellow'], ['#FF7EB6', 'Pink'],
+  ['#A98BFF', 'Purple'], ['#FF5C5C', 'Red'], ['#5EE0D0', 'Teal'], ['#F4F4F2', 'White']];
+const CARDS = [['#18191B', 'Graphite'], ['#1B2430', 'Slate'], ['#141E33', 'Navy'], ['#142019', 'Forest'], ['#22172A', 'Plum'],
+  ['#2A1418', 'Wine'], ['#261D15', 'Brown'], ['#2A2A2D', 'Light gray']];
+const BGS = [['#0A0A0B', 'Black'], ['#000000', 'Pure black'], ['#141416', 'Charcoal'], ['#070B14', 'Midnight'], ['#0B120D', 'Deep green']];
+const hex2rgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const mix = (a, b, t) => { const x = hex2rgb(a), y = hex2rgb(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',') + ')'; };
+function applyColors() {
+  const r = document.documentElement.style, ac = hex2rgb(S.accent);
+  r.setProperty('--ac', S.accent);
+  r.setProperty('--ac-dim', mix(S.card, S.accent, 0.08));
+  r.setProperty('--ac-glow', 'rgba(' + ac.join(',') + ',.16)');
+  r.setProperty('--ac-ring', 'rgba(' + ac.join(',') + ',.06)');
+  r.setProperty('--ac-line', 'rgba(' + ac.join(',') + ',.38)');
+  r.setProperty('--tile', S.card);
+  r.setProperty('--tile2', mix(S.card, '#FFFFFF', 0.07));
+  r.setProperty('--bg', S.bg);
+  r.setProperty('--clock', S.clockColor === 'accent' ? S.accent : 'var(--text)');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = S.bg;
+}
+function swatches(id, list, key) {
+  const box = $(id); box.innerHTML = '';
+  for (const [v, name] of list) {
+    const b = document.createElement('button');
+    b.className = 'sw' + (S[key].toLowerCase() === v.toLowerCase() ? ' on' : '');
+    b.style.background = v; b.setAttribute('aria-label', name); b.title = name;
+    b.addEventListener('click', () => { S[key] = v; save(); applyColors(); drawSwatches(); });
+    box.appendChild(b);
+  }
+}
+function drawSwatches() {
+  swatches('swAccent', ACCENTS, 'accent');
+  swatches('swCard', CARDS, 'card');
+  swatches('swBg', BGS, 'bg');
+  const cb = $('swClock'); cb.innerHTML = '';
+  for (const [v, name] of [['white', 'White'], ['accent', 'Accent']]) {
+    const b = document.createElement('button');
+    b.className = 'pill' + (S.clockColor === v ? ' go' : '');
+    b.textContent = name;
+    b.addEventListener('click', () => { S.clockColor = v; save(); applyColors(); drawSwatches(); });
+    cb.appendChild(b);
+  }
+}
+$('colorReset').addEventListener('click', () => {
+  Object.assign(S, { accent: '#7BE07B', card: '#18191B', bg: '#0A0A0B', clockColor: 'white' }); save(); applyColors(); drawSwatches();
+});
+applyColors();
 
 // ---------- settings ----------
 const PERMS = [
@@ -592,6 +704,7 @@ function openSheet(focusId) {
   $('togRead').classList.toggle('on', S.readAloud);
   $('togBack').classList.toggle('on', S.comeBack);
   $('musicApp').value = S.musicApp;
+  drawSwatches();
   refreshStatus(); loadCar();
   if (Car) Car.getOrientation().then(r => { $('orient').value = r.mode || 'auto'; }).catch(() => {});
   $('sheet').scrollTop = 0;
@@ -603,6 +716,7 @@ function closeSheet() {
   save(); drawPlaces();
   $('sheet').hidden = true;
   $('devList').hidden = true;
+  requestAnimationFrame(fitClock);
   refreshStatus();
 }
 window.carBack = () => { if (!$('sheet').hidden) { closeSheet(); return true; } return false; };

@@ -21,20 +21,19 @@
 
   <!-- middle: the talk button -->
   <section class="col mid">
+    <button class="gear" id="setBtn" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <button class="talk" id="talk" aria-label="Talk">
       <span class="ring" id="ring"></span>
       <svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
     </button>
     <div class="say" id="say">Tap to talk</div>
-    <div class="hint" id="hint">"Navigate home" · "Play music"<br>"Call" and a name · "Read my texts"</div>
     <button class="setup" id="setupBanner" hidden><span>Finish setting up</span><b>Set up</b></button>
   </section>
 
   <!-- right: clock, texts, music -->
   <aside class="col right">
     <div class="topline">
-      <div class="clockbox"><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
-      <button class="gear" id="setBtn" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <div class="clockbox" id="clockbox"><div class="clock" id="clock">--:--</div><div class="date" id="date"></div><div class="cframe"><i class="hdl" id="cHdl"></i></div></div>
     </div>
     <button class="card texts" id="textsCard">
       <div class="label">READ ALOUD</div>
@@ -76,8 +75,15 @@
     <h2>Texts</h2>
     <div class="row"><div><b>Read new texts out loud</b><small>While Car mode is open</small></div><button class="tog" id="togRead" role="switch"></button></div>
 
+    <h2>Colors</h2>
+    <div class="row col2"><div><b>Accent</b><small>Talk button, Claude live, play button and switches</small></div><div class="swatches" id="swAccent"></div></div>
+    <div class="row col2"><div><b>Cards and buttons</b><small>Home, Work, School, texts and music</small></div><div class="swatches" id="swCard"></div></div>
+    <div class="row col2"><div><b>Background</b></div><div class="swatches" id="swBg"></div></div>
+    <div class="row col2"><div><b>Clock</b></div><div class="swatches" id="swClock"></div></div>
+    <div class="row"><div><b>Back to the original look</b></div><button class="pill" id="colorReset">Reset</button></div>
+
     <h2>Screen</h2>
-    <div class="row"><div><b>Which way the screen faces</b><small>"Turns with the phone" works even with auto-rotate off</small></div>
+    <div class="row"><div><b>Which way the screen faces</b><small>"Turns with the phone" works even with auto-rotate off. Long-press the clock to resize it.</small></div>
       <select class="pill" id="orient">
         <option value="auto">Turns with the phone</option>
         <option value="landscape">Always sideways</option>
@@ -109,6 +115,7 @@
   </div>
 </div>
 
+<div class="cbar" id="cbar" hidden><span>Drag the corner to resize the clock</span><button id="cDone">Done</button></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="js/car.js"></script>
