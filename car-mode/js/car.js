@@ -593,7 +593,9 @@ function openSheet(focusId) {
   $('togBack').classList.toggle('on', S.comeBack);
   $('musicApp').value = S.musicApp;
   refreshStatus(); loadCar();
-  if (focusId) setTimeout(() => { const el = $(focusId); el.scrollIntoView({ block: 'center' }); el.focus(); }, 200);
+  if (Car) Car.getOrientation().then(r => { $('orient').value = r.mode || 'auto'; }).catch(() => {});
+  $('sheet').scrollTop = 0;
+  if (focusId) setTimeout(() => { const el = $(focusId); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 200);
   if (!S.setupSeen) { S.setupSeen = true; save(); }
 }
 function closeSheet() {
@@ -613,6 +615,7 @@ $('sheetDone').addEventListener('click', closeSheet);
 }));
 $('togRead').addEventListener('click', () => { S.readAloud = !S.readAloud; save(); $('togRead').classList.toggle('on', S.readAloud); });
 $('togBack').addEventListener('click', () => { S.comeBack = !S.comeBack; save(); $('togBack').classList.toggle('on', S.comeBack); });
+$('orient').addEventListener('change', () => { if (Car) Car.setOrientation({ mode: $('orient').value }); });
 $('musicApp').addEventListener('change', () => { S.musicApp = $('musicApp').value; save(); });
 $('togAuto').addEventListener('click', async () => {
   carCfg.autoOpen = !carCfg.autoOpen; drawCar();

@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         } catch (Exception ignored) {}
+        applyOrientation(this);
         noteLaunch(getIntent());
 
         // Android's back: close settings first, then leave the app
@@ -64,6 +65,16 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onPause() { visible = false; super.onPause(); }
+
+    // "auto" turns with the phone (its auto-rotate setting decides); "landscape" or "portrait" stays put
+    static void applyOrientation(android.app.Activity a) {
+        String mode = a.getSharedPreferences(CarPlugin.PREFS, MODE_PRIVATE).getString("orientation", "auto");
+        int o;
+        if ("landscape".equals(mode)) o = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        else if ("portrait".equals(mode)) o = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT;
+        else o = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER;
+        try { a.setRequestedOrientation(o); } catch (Exception ignored) {}
+    }
 
     private void noteLaunch(Intent i) {
         if (i != null && i.getBooleanExtra("fromCar", false)) {

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/car.css">
 </head>
 <body>
-<main id="app">
+<main id="app" class="scroll">
   <!-- left: places and Claude -->
   <nav class="col left">
     <button class="place" data-place="home"><svg class="ico" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg><span>Home</span></button>
@@ -54,7 +54,7 @@
 <div class="banner" id="setupBanner" hidden><span>Finish setting up Car mode</span><button id="setupGo">Set up</button></div>
 
 <!-- settings -->
-<div class="sheet" id="sheet" hidden>
+<div class="sheet scroll" id="sheet" hidden>
   <div class="sheetin">
     <header class="sh">
       <h1>Settings</h1>
@@ -75,6 +75,15 @@
 
     <h2>Texts</h2>
     <div class="row"><div><b>Read new texts out loud</b><small>While Car mode is open</small></div><button class="tog" id="togRead" role="switch"></button></div>
+
+    <h2>Screen</h2>
+    <div class="row"><div><b>Which way the screen faces</b><small>Turns with the phone uses your phone's auto-rotate setting</small></div>
+      <select class="pill" id="orient">
+        <option value="auto">Turns with the phone</option>
+        <option value="landscape">Always sideways</option>
+        <option value="portrait">Always upright</option>
+      </select>
+    </div>
 
     <h2>Music</h2>
     <div class="row"><div><b>Play songs and artists in</b><small>For "play" and a song, artist or playlist</small></div>

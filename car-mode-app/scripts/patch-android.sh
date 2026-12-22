@@ -55,9 +55,8 @@ parts = (
     '        </receiver>\n'
 )
 s = s.replace('</application>', parts + '    </application>', 1)
-# landscape, for a phone in a dash mount (either way up); one Car mode screen only
-s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="sensorLandscape"\n            android:showWhenLocked="true"', 1)
-s = s.replace('android:launchMode="singleTask"', 'android:launchMode="singleTask"', 1)
+# turns with the phone (follows its auto-rotate setting); settings can lock it to landscape or portrait
+s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="fullUser"\n            android:showWhenLocked="true"', 1)
 perms = [
     'android.permission.INTERNET',
     'android.permission.RECORD_AUDIO',
@@ -82,7 +81,6 @@ head += ('<queries>\n'
 s = s.replace('<application', head + '<application', 1)
 open(p, 'w').write(s)
 PY
-grep -q 'launchMode' "$MANIFEST" && echo "launchMode present" || true
 
 # App icon: the same picture for every size
 rm -rf "$RES"/mipmap-anydpi-v26

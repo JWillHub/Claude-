@@ -250,6 +250,21 @@ public class CarPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void setOrientation(PluginCall call) {
+        String mode = call.getString("mode", "auto");
+        getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("orientation", mode).apply();
+        getActivity().runOnUiThread(() -> MainActivity.applyOrientation(getActivity()));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void getOrientation(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("mode", getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("orientation", "auto"));
+        call.resolve(o);
+    }
+
+    @PluginMethod
     public void bringBack(PluginCall call) {
         long delay = call.getLong("delay", 3000L);
         CarLauncher.bringBack(getContext(), delay);
