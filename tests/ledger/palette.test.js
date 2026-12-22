@@ -29,6 +29,13 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   click(w, d.querySelector('.tdot[data-dc="' + PURPLE + '"]')); click(w, d.getElementById('dSave'));
   t(L.S.days[k].items[0].color === PURPLE, 'purple saved on the slot');
   t(d.querySelector('[data-item="a1"]').style.background === 'rgb(168, 85, 247)', 'slot shows purple');
+  t(d.querySelector('[data-item="a1"]').style.color === 'rgb(10, 10, 10)', 'dark text on purple');
+  // every offered color gets the same dark text, on slots and on the edit card's top
+  L.S.days[k].items = dots.map((c, i) => ({ id: 'c' + i, type: 'appt', s: 480 + i * 30, e: 500 + i * 30, title: '', color: c })); L.render();
+  t(dots.every((c, i) => d.querySelector('[data-item="c' + i + '"]').style.color === 'rgb(10, 10, 10)'), 'dark text on every color');
+  click(w, d.querySelector('[data-item="c' + dots.indexOf('#C08457') + '"]'));
+  t(d.getElementById('dHero').style.color === 'rgb(10, 10, 10)', 'dark text on the edit card top for brown');
+  click(w, d.getElementById('dCancel') || d.getElementById('dSave'));
 }
 // saved data from the old palette
 {

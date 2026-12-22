@@ -76,7 +76,10 @@ function dur(m) { m = Math.max(0, Math.round(m)); const h = Math.floor(m / 60), 
 const toInput = (m) => pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60);
 const fromInput = (v) => { const p = /^(\d{1,2}):(\d{2})/.exec(v || ''); return p ? (+p[1]) * 60 + (+p[2]) : null; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+// every color Ledger offers gets the same dark text; only a dark color from elsewhere (an Outlook color, a removed
+// type) switches to light text so it stays readable
 function inkFor(hex) {
+  if (PALETTE.includes(String(hex).toUpperCase())) return '#0A0A0A';
   const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#0A0A0A' : '#F5F5F5';
 }
