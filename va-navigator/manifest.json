@@ -1,0 +1,14 @@
+{
+  "name": "VA Benefits Navigator",
+  "short_name": "VA Navigator",
+  "description": "Design mockup of a VA benefits navigator.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#20242a",
+  "theme_color": "#20242a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
