@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>myResources</title>
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#e6f2fb">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<style>
+:root{--bg:#f3ede3;--ink:#2a221c;--soft:#6d6155;--rule:#cfc2ae;--rule2:#d8ccba;--rust:#b8502a;--ok:#3d6b3a;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-tap-highlight-color:transparent}
+a{color:var(--rust)}
+button{font:inherit}
+.top{position:sticky;top:0;z-index:1000;background:var(--bg);height:62px;padding:0 16px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--ink)}
+.brand{font-family:var(--serif);font-size:25px;flex:1;white-space:nowrap;color:var(--ink)}
+.brand i{font-style:italic;color:var(--rust)}
+.icon{width:42px;height:42px;border-radius:10px;border:0;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon:active{background:var(--rule2)}
+.icon svg{width:24px;height:24px}
+#searchBox{flex:1;font-family:var(--serif);font-size:18px;padding:9px 2px;border:0;border-bottom:1.5px solid var(--rust);background:none;color:var(--ink);outline:none;display:none;min-width:0;border-radius:0}
+#searchBox::placeholder{color:var(--soft);font-style:italic}
+.top.searching .brand{display:none}
+.top.searching #searchBox{display:block}
+main{max-width:720px;margin:0 auto;padding:4px 18px 48px}
+h2{font-family:var(--serif);font-size:21px;font-style:italic;font-weight:400;color:var(--ink);margin:26px 2px 2px;padding-bottom:7px;border-bottom:1px solid var(--rule2)}
+.group{display:block}
+.tile{display:flex;align-items:center;gap:12px;padding:15px 2px;text-decoration:none;color:var(--ink);border-bottom:1px dashed var(--rule)}
+.tile:last-child{border-bottom:0}
+.tile:active{background:rgba(184,80,42,.06)}
+.tile .txt{flex:1;min-width:0}
+.tile .t{font-family:var(--serif);font-size:18.5px;line-height:1.3}
+.tile .b{font-size:14px;color:var(--soft);margin-top:4px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile svg{width:19px;height:19px;color:var(--rust);flex:none}
+.empty{text-align:center;color:var(--soft);font-family:var(--serif);font-style:italic;font-size:17px;padding:40px 10px}
+.dname{font-family:var(--serif);font-size:31px;line-height:1.15;margin:20px 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{font-size:12.5px;padding:4px 10px;border-radius:3px;font-weight:600}
+.tag.open{background:var(--ink);color:var(--bg)}
+.tag.closed{background:none;border:1px solid var(--soft);color:var(--soft)}
+.tag.warn{background:none;border:1px solid var(--rust);color:var(--rust)}
+.blurb{font-family:var(--serif);font-size:18px;font-style:italic;line-height:1.55;color:#4a3f35;border-left:3px solid var(--rust);padding-left:13px;margin:14px 0 20px}
+.info{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.row{padding:13px 2px;border-top:1px dashed var(--rule)}
+.row:first-child{border-top:0}
+.row .l{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--rust);margin-bottom:3px}
+.row .v{font-size:16.5px;line-height:1.45;word-break:break-word}
+.row a{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+.btns{display:flex;gap:10px;margin:18px 0}
+.btn{flex:1;text-align:center;text-decoration:none;padding:14px;border-radius:2px;font-size:16px;font-weight:600;border:1.5px solid var(--ink);color:var(--ink);background:none}
+.btn.primary{background:var(--rust);border-color:var(--rust);color:#fff}
+#dmap{height:220px;border:1.5px solid var(--ink);margin:4px 0 16px;filter:sepia(.35) saturate(.85)}
+.pin{width:20px;height:20px;border-radius:50%;border:3px solid #fff;background:var(--rust);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+details.more{font-size:14px;color:var(--soft);margin-top:6px}
+details.more summary{cursor:pointer;padding:6px 0;font-family:var(--serif);font-style:italic}
+details.more p{margin:6px 0 0;line-height:1.5}
+details.more a{color:var(--soft)}
+
+.tabs{background:var(--bg);display:flex;gap:4px;overflow-x:auto;padding:0 12px;border-bottom:1px solid var(--rule2);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:none;color:var(--soft);font-family:var(--serif);font-size:16px;padding:12px 10px 10px;border-bottom:2.5px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--rust)}
+#tabsWrap{position:sticky;top:62px;z-index:999}
+.btabs{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--bg);border-top:1.5px solid var(--ink);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.btabs button{flex:1;border:0;background:none;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11.5px;cursor:pointer}
+.btabs button svg{width:23px;height:23px}
+.btabs button.on{color:var(--rust)}
+.btabs button span{font-family:var(--serif)}
+body.bt main{padding-bottom:96px}
+
+.hm{padding:6px 2px 20px}
+.hdate{font-family:var(--serif);font-style:italic;color:var(--soft);font-size:15px;margin:22px 2px 2px}
+.hbig{font-family:var(--serif);font-size:38px;line-height:1.1;margin:2px 2px 16px}
+.toc{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.toc a{display:flex;align-items:baseline;gap:10px;padding:16px 2px;text-decoration:none;color:var(--ink);border-top:1px dashed var(--rule)}
+.toc li:first-child a{border-top:0}
+.toc .n{font-family:var(--serif);font-style:italic;color:var(--rust);width:28px}
+.toc .nm{font-family:var(--serif);font-size:22px}
+.toc .dots{flex:1;border-bottom:2px dotted var(--rule);transform:translateY(-5px)}
+.toc .ct{font-family:var(--serif);font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.card{border:1.5px solid var(--ink);padding:16px 14px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:10px;min-height:128px;background:#f8f3ea}
+.card svg{width:30px;height:30px;color:var(--rust)}
+.card .nm{font-family:var(--serif);font-size:20px;line-height:1.15}
+.card .ct{font-size:13px;color:var(--soft);margin-top:auto}
+.card.wide{grid-column:1/-1;min-height:0;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card.wide .nm{font-size:22px}.card.wide .ct{color:#d8ccba}
+.card.wide .names{font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.5;color:#efe6d8}
+.sec{font-family:var(--serif);font-size:21px;font-style:italic;margin:24px 2px 2px;padding-bottom:7px;border-bottom:1px solid var(--rule2)}
+.grow{display:flex;align-items:center;gap:14px;padding:15px 2px;text-decoration:none;color:var(--ink);border-bottom:1px dashed var(--rule)}
+.grow:last-child{border-bottom:0}
+.grow>svg:first-child{width:26px;height:26px;color:var(--rust);flex:none}
+.grow .tx{flex:1;min-width:0}.grow .nm{font-family:var(--serif);font-size:19px}.grow .d{font-size:13.5px;color:var(--soft);margin-top:3px}
+.grow>svg:last-child{width:18px;height:18px;color:var(--rust);flex:none}
+.wm{text-align:center;font-family:var(--serif);font-size:44px;margin:46px 0 4px}.wm i{color:var(--rust)}
+.wmrule{width:60px;height:2px;background:var(--rust);margin:10px auto 26px}
+.bigsearch{display:flex;align-items:center;gap:10px;border-bottom:2px solid var(--ink);padding:6px 2px;margin:0 4px 10px}
+.bigsearch svg{width:24px;height:24px;color:var(--rust);flex:none}
+.bigsearch input{flex:1;border:0;background:none;font-family:var(--serif);font-size:21px;color:var(--ink);outline:none;padding:8px 0;min-width:0}
+.bigsearch input::placeholder{color:var(--soft);font-style:italic}
+.nonehere{font-family:var(--serif);font-style:italic;color:var(--soft);padding:14px 2px}
+
+.fw{padding:6px 4px 24px}
+.fw .kick{font-family:var(--serif);font-style:italic;color:var(--rust);font-size:15px;margin:24px 0 2px}
+.fw .head{font-family:var(--serif);font-size:38px;line-height:1.1;margin:0 0 14px;padding-bottom:12px;border-bottom:1.5px solid var(--ink)}
+.fw p{font-family:var(--serif);font-size:18px;line-height:1.6;margin:14px 0}
+.fw p.drop::first-letter{float:left;font-size:58px;line-height:.9;padding:6px 8px 0 0;color:var(--rust)}
+.fw .rule{border:0;border-top:1px dashed var(--rule);margin:18px 0}
+.fw .sig{font-family:var(--serif);font-style:italic;color:var(--soft);text-align:right;margin-top:6px}
+.fw .foot{font-size:13.5px;color:var(--soft);font-style:italic;font-family:var(--serif);border-top:1px solid var(--rule2);padding-top:10px;margin-top:22px}
+.fw .foot a{color:var(--rust)}
+.ch{display:flex;gap:14px;padding:16px 0;border-top:1px dashed var(--rule)}
+.ch:first-of-type{border-top:0}
+.ch .n{font-family:var(--serif);font-style:italic;color:var(--rust);font-size:20px;width:34px;flex:none}
+.ch .ct{flex:1}.ch .tt{font-family:var(--serif);font-size:21px;margin-bottom:4px}
+.ch .bd{font-size:15.5px;line-height:1.55;color:#4a3f35}
+.chs{border-bottom:1.5px solid var(--ink);margin-bottom:18px}
+.begin{display:block;text-align:center;text-decoration:none;font-family:var(--serif);font-size:19px;padding:14px;border:1.5px solid var(--ink);color:var(--ink);margin-top:20px}
+.begin.fill{background:var(--rust);border-color:var(--rust);color:#fff}
+
+.mz{display:grid;gap:4px;margin:0 -18px}
+.mz img,.mz .blk{width:100%;height:100%;object-fit:cover;display:block}
+.mzX{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,68px)}
+.mzY{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(6,94px);margin:8px 0 0}
+.mzZ{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(5,92px)}
+.blk{display:flex!important;flex-direction:column;justify-content:flex-end;gap:6px;padding:12px;text-decoration:none;font-family:var(--serif);font-size:19px;line-height:1.1}
+.blk svg{width:26px;height:26px}
+.blk.r{background:var(--rust);color:#fff}.blk.k{background:var(--ink);color:var(--bg)}.blk.m{background:#c99a3b;color:#2a221c}.blk.s{background:#6f7f5a;color:#fff}.blk.c{background:#e6dccb;color:var(--ink);flex-direction:row;align-items:center;justify-content:center;gap:12px;font-size:21px}
+.wel{padding:4px 4px 10px}
+.wel .kick{font-family:var(--serif);font-style:italic;color:var(--rust);font-size:15px;margin:20px 0 2px}
+.wel .head{font-family:var(--serif);font-size:34px;line-height:1.1;margin:0 0 6px}
+.wel p{font-family:var(--serif);font-size:17.5px;line-height:1.6;margin:10px 0}
+.post{position:relative;margin:-150px 10px 0;background:var(--bg);border:1.5px solid var(--ink);padding:22px 20px 18px;box-shadow:0 10px 30px rgba(42,34,28,.25);text-align:center}
+.post .wmk{font-family:var(--serif);font-size:36px}.post .wmk i{color:var(--rust)}
+.post .wmrule{margin:10px auto 14px}
+.post p{font-family:var(--serif);font-size:17px;line-height:1.6;margin:8px 0}
+.credit{display:block;text-align:center;font-size:12.5px;color:var(--soft);font-family:var(--serif);font-style:italic;margin:20px 0 4px}
+.crl{font-size:14px;line-height:1.5;padding:12px 2px;border-bottom:1px dashed var(--rule)}
+.crl a{color:var(--rust)}
+
+.tapcue{margin-top:14px;font-family:var(--serif);font-style:italic;font-size:18px;color:var(--rust);display:flex;flex-direction:column;align-items:center;gap:4px}
+.tapcue svg{width:24px;height:24px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.tapcue svg{animation:none}}
+
+.fsearch{position:absolute;top:14px;right:14px;z-index:5;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);display:grid;place-items:center;box-shadow:0 4px 14px rgba(42,34,28,.3);cursor:pointer}
+.fsearch svg{width:22px;height:22px}
+main{position:relative}
+
+.fcred{position:absolute;top:22px;left:14px;z-index:5;font-family:var(--serif);font-style:italic;font-size:12px;color:var(--ink);background:rgba(243,237,227,.85);padding:4px 9px;border-radius:99px;text-decoration:none}
+
+.mz.thin{gap:2px}
+.post.hi{margin-top:-230px}
+.post.mid{margin-top:-190px}
+.mzM{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(6,76px)}
+.fixedbg{position:fixed!important;top:0;left:0;right:0;margin:0!important;z-index:0}
+.spacer{height:170px}
+.post.st{margin-top:0;z-index:2}
+.extra{position:relative;z-index:2;background:var(--bg);margin:0 -18px;padding:8px 18px 24px}
+
+.mh{display:block;text-align:left;text-decoration:none;color:var(--ink);font-size:15px;line-height:1.5;border-left:3px solid var(--rust);padding:4px 0 4px 12px;margin:14px 0 4px}
+.mh b{color:var(--rust);font-weight:600}
+
+body.home main{padding-top:0}
+
+.fixtop .fsearch,.fixtop .fcred{position:fixed}
+.post.st2{margin-top:14px;z-index:2}
+.post .wmk.sm{font-size:26px}
+.post .mh{font-size:15.5px}
+
+.mh a{color:var(--rust);text-decoration:none}
+.mh .gap{display:block;height:10px}
+
+.withbar.fixedbg{top:62px}
+.fixtop.withbar .fcred{top:72px}
+
+.fixedbg::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:150px;pointer-events:none;background:linear-gradient(to bottom,rgba(243,237,227,0) 0%,rgba(243,237,227,.55) 55%,#f3ede3 100%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 70%);mask-image:linear-gradient(to bottom,transparent 0%,#000 70%)}
+
+.withbar.mzM{grid-template-rows:repeat(6,1fr);height:calc(82vh - 62px);min-height:520px}
+
+html.locked,body.locked{height:100%;overflow:hidden;overscroll-behavior:none}
+body.locked main{position:fixed;top:62px;left:0;right:0;bottom:var(--tabh,66px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 18px 24px;max-width:none;margin:0;z-index:2;background:transparent}
+body.locked .post{max-width:684px;margin-left:auto;margin-right:auto}
+body.locked .spacer{height:150px}
+/* photos let swipes pass through, so the whole home screen scrolls the cards */
+body.locked .fixedbg,body.locked .fixedbg *{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.locked .fixtop{pointer-events:none}body.locked .fixtop a{pointer-events:auto}
+body.locked .withbar.fixedbg{position:fixed!important;top:62px;left:0;right:0;height:calc((100vh - 62px - var(--tabh,66px)) * .78);height:calc((100dvh - 62px - var(--tabh,66px)) * .78);min-height:0;grid-template-rows:repeat(6,minmax(0,1fr));z-index:0}
+.mz img{min-height:0;min-width:0}
+.fixtop .fcred{transition:opacity .2s}
+
+.secblurb{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.55;color:var(--ink);border-left:3px solid var(--rust);padding:2px 0 2px 13px;margin:18px 2px 10px}
+
+body.locked .withbar.fixedbg.mzL{grid-template-rows:repeat(8,minmax(0,1fr))}
+body.locked .withbar.fixedbg.full{height:calc(100vh - 62px - var(--tabh,66px));height:calc(100dvh - 62px - var(--tabh,66px))}
+body.locked .withbar.fixedbg.edge{height:calc((100vh - 62px - var(--tabh,66px)) * .9);height:calc((100dvh - 62px - var(--tabh,66px)) * .9);border-bottom:1.5px solid var(--ink)}
+.fixedbg.shortfade::after{height:70px;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;background:linear-gradient(to bottom,rgba(243,237,227,0),#f3ede3)}
+.fixedbg.nofade::after{display:none}
+
+.secrule{height:1.5px;background:var(--ink);margin:16px 2px 4px}
+.secsub{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--rust);margin:20px 2px 0;padding-bottom:7px;border-bottom:1px solid var(--rule2)}
+.seccard{background:#f8f3ea;border:1.5px solid var(--ink);padding:14px 16px;margin:16px 0 4px;box-shadow:0 6px 18px rgba(42,34,28,.12)}
+.seccard .secblurb{margin:0;border-left:3px solid var(--rust)}
+
+.top .brand{cursor:pointer}
+.top.searching .brand{display:block;flex:none;font-size:20px}
+
+
+/* faint light blue mock */
+:root{--sky:#e6f2fb;--skyline:#bfd5e6}
+.top,.btabs{background:var(--sky)!important;border-color:var(--skyline)!important}
+.post{background:var(--sky)!important;border:1px solid var(--skyline)!important;border-radius:10px;box-shadow:0 8px 24px rgba(40,70,100,.16)!important;overflow:hidden}
+.post .hero{display:block;width:calc(100% + 40px);margin:-22px -20px 12px;height:auto;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.fcred{border-radius:99px}
+.mz{background:#f3ede3}
+body.locked{background:#f3ede3}
+</style>
+</head>
+<body>
+<div class="top" id="top"></div>
+<div id="tabsWrap"></div>
+<main id="main"></main>
+<nav class="btabs" id="btabs" style="display:none"></nav>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+const GROUPS=[["food","Food"],["shelter","Shelter & Housing"],["health","Health & Crisis"],["recovery","Recovery & Support"],["jobs","Jobs"]];
+const TZ="America/Chicago", STALE_DAYS=90;
+const I={search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+ close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'};
+let STYLE_GRID="", data=[], coords={}, query="", searching=false, dmap=null, listScroll=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tel=p=>{const d=String(p).replace(/[^0-9]/g,"");return d.length>=3?d:null};
+function nowCT(){const p=new Intl.DateTimeFormat("en-US",{timeZone:TZ,weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{d:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday")),m:(+g("hour"))*60+(+g("minute"))}}
+const mins=s=>{const[h,m]=s.split(":").map(Number);return h*60+m};
+function openState(x){if(!x.open)return null;if(x.open==="24/7")return true;const n=nowCT(),sl=x.open[String(n.d)]||[];return sl.some(([a,b])=>n.m>=mins(a)&&n.m<mins(b))}
+function daysOld(d){return Math.floor((Date.now()-new Date(d+"T12:00:00").getTime())/864e5)}
+function fmtDate(d){return new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+function mapsUrl(a){return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(a)}
+
+function topList(){
+ $("top").className="top"+(searching?" searching":"");
+ $("top").innerHTML=`<div class="brand"><i>my</i>Resources</div><input id="searchBox" type="search" placeholder="Search" autocomplete="off" value="${esc(query)}"><button class="icon" id="sBtn" aria-label="${searching?"Close search":"Search"}">${searching?I.close:I.search}</button>`;
+ $("searchBox").oninput=e=>{query=e.target.value;renderList();spy()};
+ $("sBtn").onclick=()=>{searching=!searching;if(!searching)query="";topList();renderList();if(searching)$("searchBox").focus()};
+}
+function topDetail(){
+ $("top").className="top";
+ $("top").innerHTML=`<button class="icon" id="bBtn" aria-label="Back">${I.back}</button><div class="brand"><i>my</i>Resources</div>`;
+ $("bBtn").onclick=()=>{if(history.length>1&&location.hash)history.back();else location.hash=""};
+}
+function renderList(){
+ const q=query.trim().toLowerCase();
+ const f=data.filter(x=>!q||[x.name,x.sub,x.blurb,x.address,(GROUPS.find(g=>g[0]===x.cat)||[])[1]].join(" ").toLowerCase().includes(q));
+ const html=GROUPS.map(([k,label])=>{const xs=f.filter(x=>x.cat===k);if(!xs.length)return"";
+  return `<h2 id="g-${k}">${label}</h2><div class="group">${xs.map(x=>`<a class="tile" href="#/${x.id}"><div class="txt"><div class="t">${esc(x.name)}</div><div class="b">${esc(x.blurb)}</div></div>${I.chev}</a>`).join("")}</div>`}).join("");
+ $("main").innerHTML=html||`<div class="empty">Nothing matches "${esc(query)}".</div>`;
+}
+function renderDetail(x){
+ const st=openState(x),t=x.phone?tel(x.phone):null,c=x.address&&coords[x.mapAddress||x.address];
+ const tags=[];
+ if(st===true)tags.push(`<span class="tag open">Open now</span>`);else if(st===false)tags.push(`<span class="tag closed">Closed now</span>`);
+ if(!x.confirmed)tags.push(`<span class="tag warn">Call to confirm</span>`);
+ if(daysOld(x.checked)>STALE_DAYS)tags.push(`<span class="tag warn">May be out of date</span>`);
+ $("main").innerHTML=`<div class="dname">${esc(x.name)}</div>
+  ${tags.length?`<div class="tags">${tags.join("")}</div>`:""}
+  <div class="blurb">${esc(x.blurb)}</div>
+  <div class="info">
+   <div class="row"><div class="l">Hours</div><div class="v">${esc(x.hours||"Call to ask")}</div></div>
+   ${x.phone?`<div class="row"><div class="l">Phone</div><div class="v"><a href="tel:${t}">${esc(x.phone)}</a></div></div>`:""}
+   ${x.email?`<div class="row"><div class="l">Email</div><div class="v"><a href="mailto:${esc(x.email)}">${esc(x.email)}</a></div></div>`:""}
+   <div class="row"><div class="l">Address</div><div class="v">${x.address?`<a href="${mapsUrl(x.address)}" target="_blank" rel="noopener">${esc(x.address)}</a>`:"Phone or online only"}</div></div>
+  </div>
+  ${t||x.address?`<div class="btns">${t?`<a class="btn primary" href="tel:${t}">Call</a>`:""}${x.address?`<a class="btn" href="${mapsUrl(x.address)}" target="_blank" rel="noopener">Directions</a>`:""}</div>`:""}
+  ${c?`<div id="dmap"></div>`:""}
+  <details class="more"><summary>More info</summary>
+   ${x.note?`<p>${esc(x.note)}</p>`:""}
+   <p>Last checked ${fmtDate(x.checked)}. <a href="${esc(x.source)}" target="_blank" rel="noopener">Where this came from</a>${x.website?` · <a href="${esc(x.website)}" target="_blank" rel="noopener">Website</a>`:""}</p>
+  </details>`;
+ if(c&&window.L){if(dmap){dmap.remove();dmap=null}
+  dmap=L.map("dmap",{zoomControl:false,attributionControl:true,dragging:true,scrollWheelZoom:false}).setView(c,16);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(dmap);
+  L.marker(c,{icon:L.divIcon({className:"",html:'<div class="pin"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(dmap)}
+}
+function route(){
+ const m=location.hash.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]);
+ if(x){if(!document.querySelector(".dname"))listScroll=window.scrollY;if(dmap){dmap.remove();dmap=null}topDetail();renderDetail(x);drawTabs(false);window.scrollTo(0,0)}
+ else{if(dmap){dmap.remove();dmap=null}topList();renderList();drawTabs(true);if(pendingGroup){const g=pendingGroup;pendingGroup=null;setTimeout(()=>goGroup(g),0)}else window.scrollTo(0,listScroll)}
+}
+
+const MODE="bottom";
+const SHORT={food:"Food",shelter:"Shelter",health:"Health",recovery:"Recovery",jobs:"Jobs"};
+const TI={food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5"/></svg>',
+ shelter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
+ health:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+ recovery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.2-5 5-5s5 2 5 5M11 20c0-3 2.2-5 5-5s5 2 5 5"/></svg>',
+ jobs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></svg>'};
+let pendingGroup=null;
+function tabOffset(){return 62+(MODE==="top"?46:0)}
+function goGroup(k){if(location.hash){pendingGroup=k;location.hash="";return}
+ const el=document.getElementById("g-"+k);if(!el)return;
+ window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-tabOffset()-4,behavior:"smooth"});setActive(k)}
+function setActive(k){document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g===k))}
+function drawTabs(onList){
+ const top=$("tabsWrap"),bot=$("btabs");
+ if(MODE==="top"){top.innerHTML=onList?`<div class="tabs">${GROUPS.map(([k])=>`<button data-g="${k}">${SHORT[k]}</button>`).join("")}</div>`:"";bot.style.display="none"}
+ else{top.innerHTML="";document.body.classList.add("bt");bot.style.display="flex";bot.innerHTML=GROUPS.map(([k])=>`<button data-g="${k}">${TI[k]}<span>${SHORT[k]}</span></button>`).join("")}
+ document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>goGroup(b.dataset.g));
+ if(onList)spy()}
+function spy(){if(location.hash)return;let cur=GROUPS[0][0];GROUPS.forEach(([k])=>{const el=document.getElementById("g-"+k);if(el&&el.getBoundingClientRect().top-tabOffset()<=40)cur=k});
+ if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4){const vis=GROUPS.filter(([k])=>document.getElementById("g-"+k));if(vis.length)cur=vis[vis.length-1][0]}
+ setActive(cur)}
+window.addEventListener("scroll",spy,{passive:true});
+
+const STYLE="17";
+const DESC={food:"Pantries, free meals, WIC, food stamps",shelter:"Shelters, day center, rent and bill help",health:"Crisis lines, clinics, mental health, ER",recovery:"AA, NA, Al-Anon, support groups",jobs:"Job center, GED, free computers"};
+const ROMAN=["I.","II.","III.","IV.","V."];
+TI.home='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>';
+const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+function count(k){return data.filter(x=>x.cat===k).length}
+function todayStr(){return new Date().toLocaleDateString("en-US",{timeZone:TZ,weekday:"long",month:"long",day:"numeric"})}
+function renderHome(){
+ const openNow=data.filter(x=>openState(x)===true&&x.address);
+ const gl=k=>`#/g/${k}`;
+ let html="";
+ if(STYLE==="1"){html=`<div class="hm"><div class="hdate">${todayStr()}</div><div class="hbig">Contents</div><ol class="toc">${GROUPS.map(([k,l],i)=>`<li><a href="${gl(k)}"><span class="n">${ROMAN[i]}</span><span class="nm">${l}</span><span class="dots"></span><span class="ct">${count(k)}</span></a></li>`).join("")}</ol></div>`}
+ else if(STYLE==="2"){html=`<div class="hm"><div class="grid"><a class="card wide" href="#/list"><div class="ct">${todayStr()}</div><div class="nm">Open right now</div><div class="names">${openNow.slice(0,4).map(x=>esc(x.name)).join(" · ")||"Nothing open at this hour"}</div></a>${GROUPS.map(([k,l])=>`<a class="card" href="${gl(k)}">${TI[k]}<div class="nm">${l}</div><div class="ct">${count(k)} places</div></a>`).join("")}</div></div>`}
+ else if(STYLE==="3"){html=`<div class="hm"><div class="hdate">${todayStr()}</div><div class="sec">Open right now</div>${openNow.length?`<div class="group">${openNow.map(x=>`<a class="tile" href="#/${x.id}"><div class="txt"><div class="t">${esc(x.name)}</div><div class="b">${esc(x.hours)}</div></div>${CHEV}</a>`).join("")}</div>`:`<div class="nonehere">Nothing open at this hour.</div>`}<div class="sec">Browse</div>${GROUPS.map(([k,l])=>`<a class="grow" href="${gl(k)}">${TI[k]}<div class="tx"><div class="nm">${l}</div></div>${CHEV}</a>`).join("")}</div>`}
+
+ else if(STYLE==="5"){html=`<div class="fw"><div class="kick">${todayStr()}</div><div class="head">Foreword</div>
+  <p class="drop">This is a free guide to help in Leavenworth and Lansing. It brings food, shelter, health care, recovery meetings and job help together in one place.</p>
+  <p>Every place lists what it does, when it's open, and how to reach it. Tap to call, or get directions in one step.</p>
+  <hr class="rule"><p>You don't have to know where to start. Pick a section below, or search for what you need. Asking for help is a strong first step.</p>
+  <a class="begin fill" href="#/list">Find help</a>
+  <div class="foot">In crisis? Call or text <a href="tel:988">988</a>, any time.</div></div>`}
+ else if(STYLE==="6"){html=`<div class="fw"><div class="kick">${todayStr()}</div><div class="head">Contents</div>
+  <div class="chs">
+   <div class="ch"><div class="n">I.</div><div class="ct"><div class="tt">What this is</div><div class="bd">A free guide to food, shelter, health care, recovery and job help in Leavenworth and Lansing.</div></div></div>
+   <div class="ch"><div class="n">II.</div><div class="ct"><div class="tt">How it helps</div><div class="bd">See what each place offers, when it's open, and how to reach it, all on one page.</div></div></div>
+   <div class="ch"><div class="n">III.</div><div class="ct"><div class="tt">Getting help</div><div class="bd">Tap a section below or search. Then call, email, or get directions with one tap.</div></div></div>
+  </div>
+  <a class="begin" href="#/list">Begin</a>
+  <div class="foot">In crisis? Call or text <a href="tel:988">988</a>, any time.</div></div>`}
+ else if(STYLE==="7"){html=`<div class="fw"><div class="kick">A note before you start</div><div class="head">Dear neighbor,</div>
+  <p>Whatever brought you here, you're in the right place. This guide lists places in Leavenworth and Lansing that can help with food, a safe place to stay, your health, recovery and finding work.</p>
+  <p>Most of it is free. Each listing tells you what they do, when they're open, and how to reach them.</p>
+  <p>Take it one step at a time. You're not alone in this.</p>
+  <div class="sig">myResources</div>
+  <a class="begin fill" href="#/list">See what's available</a>
+  <div class="foot">In crisis? Call or text <a href="tel:988">988</a>, any time.</div></div>`}
+
+ else if(["8","9","10","11","12","13","14","15","16","17"].includes(STYLE)){
+  const P=n=>`<img src="../photos/s/p${n}.jpg" alt="" loading="eager">`;
+  const at=(a,el)=>el.replace(/^<(img|a)/,`<$1 style="grid-area:${a}"`);
+  const blk=(k,cls)=>`<a class="blk ${cls}" href="#/g/${k}">${TI[k]}<span>${SHORT[k]}</span></a>`;
+  const blurb=`<p>A free guide to help in Leavenworth and Lansing: food, shelter, health care, recovery and jobs, all in one place.</p><p>See what each place offers and when it's open, then call or get directions in one tap.</p>`;
+  const rows=GROUPS.map(([k,l])=>`<a class="grow" href="#/g/${k}">${TI[k]}<div class="tx"><div class="nm">${l}</div><div class="d">${DESC[k]}</div></div>${CHEV}</a>`).join("");
+  const cred=`<a class="credit" href="#/credits">Photo credits</a>`;
+  if(STYLE==="8"){html=`<div class="mz mzX">${[at("1/1/3/3",P(1)),at("1/3/2/5",P(4)),at("2/3/4/4",P(6)),at("2/4/3/5",P(8)),at("3/1/4/2",P(10)),at("3/2/4/3",P(7)),at("3/4/5/5",P(3)),at("4/1/5/3",P(2)),at("4/3/5/4",P(9))].join("")}</div>
+   <div class="wel"><div class="kick">${todayStr()}</div><div class="head">Welcome</div>${blurb}<a class="begin fill" href="#/list">Find help</a></div><div class="sec">Browse</div>${rows}${cred}`}
+  else if(STYLE==="9"){html=`<div class="mz mzY">${[at("1/1/3/3",P(1)),at("1/3/2/4",blk("food","r")),at("2/3/4/4",P(6)),at("3/1/4/2",blk("shelter","k")),at("3/2/4/3",P(8)),at("4/1/5/3",P(4)),at("4/3/5/4",blk("health","m")),at("5/1/6/2",P(2)),at("5/2/6/3",blk("recovery","s")),at("5/3/7/4",P(3)),at("6/1/7/3",blk("jobs","c"))].join("")}</div>
+   <div class="wel"><div class="kick">${todayStr()}</div><div class="head">Find help near you</div>${blurb}</div>${cred}`}
+  const FS=`<button class="fsearch" id="fs" aria-label="Search">${I.search}</button><a class="fcred" href="#/credits">Photo credits</a>`;
+  const CARD=`<div class="wmk"><i>my</i>Resources</div><div class="wmrule"></div>${blurb}<a class="mh" href="#/g/health">Feeling stressed, low, or struggling with substance use? Counseling, peer support and 24/7 crisis help are under <b>Health</b>.</a><div class="tapcue">Tap below to get started<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>`;
+  const ZG=[at("1/1/2/3",P(1)),at("1/3/3/4",P(6)),at("2/1/3/2",P(8)),at("2/2/4/3",P(3)),at("3/1/4/2",P(9)),at("3/3/4/4",P(10)),at("4/1/5/3",P(4)),at("4/3/6/4",P(7)),at("5/1/6/3",P(2))].join("");
+  const MG=[at("1/1/3/3",P(1)),at("1/3/2/5",P(4)),at("2/3/4/4",P(14)),at("2/4/3/5",P(8)),at("3/1/4/3",P(13)),at("3/4/5/5",P(11)),at("4/1/5/2",P(17)),at("4/2/6/3",P(3)),at("4/3/5/4",P(10)),at("5/1/6/2",P(2)),at("5/3/7/4",P(16)),at("5/4/6/5",P(9)),at("6/1/7/3",P(7)),at("6/4/7/5",P(6))].join("");
+  const LG=MG+[at("7/1/8/3",P(12)),at("7/3/9/5",P(19)),at("8/1/9/3",P(20))].join("");
+  const LCLS={"15":"full shortfade","16":"edge nofade","17":"full nofade"}[STYLE];
+  if(LCLS){STYLE_GRID=`<div class="mz mzL thin fixedbg ${LCLS}">${LG}</div>`}else if(STYLE==="14"){STYLE_GRID=`<div class="mz mzM thin fixedbg">${MG}</div>`}else{STYLE_GRID=`<div class="mz mzZ thin fixedbg">${ZG}</div>`}
+  if(STYLE==="11"){html=`${FS}<div class="mz mzZ thin">${ZG}</div><div class="post hi">${CARD}</div>`}
+  else if(["12","14","15","16","17"].includes(STYLE)){
+   const TAP=`<div class="tapcue">Tap below to get started<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>`;
+   const BAR=["12","14","15","16","17"].includes(STYLE);
+   html=`${BAR?STYLE_GRID.replace('class="mz','class="withbar mz'):STYLE_GRID}<div class="fixtop${BAR?" withbar":""}">${BAR?`<a class="fcred" href="#/credits">Photo credits</a>`:FS}</div><div class="spacer"></div>
+   <div class="post st"><img class="hero" src="welcome-art.jpg" alt=""><div class="wmk">${BAR?"Welcome":"<i>my</i>Resources"}</div><div class="wmrule"></div>${blurb}</div>
+   <div class="post st2"><div class="wmk sm">Your mental health</div><div class="wmrule"></div><p>You don't have to wait for a crisis to ask for help. Feeling stressed, low, or struggling with substance use is reason enough.</p><div class="mh">In crisis? Call or text <a href="tel:988"><b>988</b></a> any time, or go to <a href="#/18"><b>Guiding Lights Crisis Center</b></a>, open 24/7 at 711 Marshall St. Call <a href="tel:9134164497"><b>913-416-4497</b></a>.</div></div>
+   <div class="post st2"><div class="wmk sm">Before you go</div><div class="wmrule"></div><p>Most places ask for a photo ID, proof of address and proof of income. Bring what you have, and call ahead if you can.</p><p>If you need help getting these documents, work with your case manager.</p>${TAP}</div><div style="height:24px"></div>`}
+  else if(STYLE==="13"){html=`${FS}<div class="mz mzM thin">${[at("1/1/3/3",P(1)),at("1/3/2/5",P(4)),at("2/3/4/4",P(14)),at("2/4/3/5",P(8)),at("3/1/4/3",P(13)),at("3/4/5/5",P(11)),at("4/1/5/2",P(17)),at("4/2/6/3",P(3)),at("4/3/5/4",P(10)),at("5/1/6/2",P(2)),at("5/3/7/4",P(16)),at("5/4/6/5",P(9)),at("6/1/7/3",P(7)),at("6/4/7/5",P(6))].join("")}</div><div class="post mid">${CARD}</div>`}
+  else{html=`<button class="fsearch" id="fs" aria-label="Search">${I.search}</button><a class="fcred" href="#/credits">Photo credits</a><div class="mz mzZ">${[at("1/1/2/3",P(1)),at("1/3/3/4",P(6)),at("2/1/3/2",P(8)),at("2/2/4/3",P(3)),at("3/1/4/2",P(9)),at("3/3/4/4",P(10)),at("4/1/5/3",P(4)),at("4/3/6/4",P(7)),at("5/1/6/3",P(2))].join("")}</div>
+   <div class="post"><div class="wmk"><i>my</i>Resources</div><div class="wmrule"></div>${blurb}<div class="tapcue">Tap below to get started<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div></div>`}
+ }
+ else{html=`<div class="hm"><div class="wm"><i>my</i>Resources</div><div class="wmrule"></div><label class="bigsearch">${I.search}<input id="hs" type="search" placeholder="What do you need?"></label>${GROUPS.map(([k,l])=>`<a class="grow" href="${gl(k)}">${TI[k]}<div class="tx"><div class="nm">${l}</div><div class="d">${DESC[k]}</div></div>${CHEV}</a>`).join("")}</div>`}
+ $("main").innerHTML=html;
+ const fs=$("fs");if(fs)fs.onclick=()=>{searching=true;location.hash="#/list"};
+ const hs=$("hs");if(hs)hs.oninput=e=>{query=e.target.value;searching=true;location.hash="#/list"};
+}
+function topHome(){$("top").className="top";$("top").style.display=(["4","10","11","13"].includes(STYLE))?"none":"";$("top").innerHTML=`<div class="brand"><i>my</i>Resources</div>`}
+function goGroup(k){if(!location.hash.startsWith("#/list")){location.hash="#/list/"+k;return}
+ const el=document.getElementById("g-"+k);if(!el)return;
+ window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-tabOffset()-4,behavior:"smooth"});setActive(k)}
+function drawTabs(where){
+ const bot=$("btabs");$("tabsWrap").innerHTML="";document.body.classList.add("bt");bot.style.display="flex";
+ bot.innerHTML=`<button data-home="1"${where==="home"?' class="on"':""}>${TI.home}<span>Home</span></button>`+GROUPS.map(([k])=>`<button data-g="${k}">${TI[k]}<span>${SHORT[k]}</span></button>`).join("");
+ bot.querySelector("[data-home]").onclick=()=>{location.hash=""};
+ document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>goGroup(b.dataset.g));
+ if(where==="list")spy()}
+function spy(){if(!location.hash.startsWith("#/list"))return;let cur=GROUPS[0][0];GROUPS.forEach(([k])=>{const el=document.getElementById("g-"+k);if(el&&el.getBoundingClientRect().top-tabOffset()<=40)cur=k});
+ if(window.innerHeight+window.scrollY>=document.body.scrollHeight-4){const vis=GROUPS.filter(([k])=>document.getElementById("g-"+k));if(vis.length)cur=vis[vis.length-1][0]}
+ setActive(cur)}
+function route(){
+ if(dmap){dmap.remove();dmap=null}
+ $("top").style.display="";document.body.classList.remove("home");
+ const h=location.hash,m=h.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]);
+ if(x){topDetail();renderDetail(x);drawTabs("detail");window.scrollTo(0,0);return}
+ const lm=h.match(/^#\/list(?:\/(\w+))?$/);
+ if(lm){topList();renderList();drawTabs("list");if(searching){const b=$("searchBox");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}
+  if(lm[1]){setTimeout(()=>{const el=document.getElementById("g-"+lm[1]);if(el)window.scrollTo(0,el.getBoundingClientRect().top+window.scrollY-tabOffset()-4);setActive(lm[1])},0)}else window.scrollTo(0,0);return}
+ searching=false;query="";document.body.classList.add("home");topHome();renderHome();drawTabs("home");window.scrollTo(0,0)}
+
+/* each tab opens its own section page */
+function topSection(k){$("top").className="top";$("top").style.display="";
+ $("top").innerHTML=`<button class="icon" id="bBtn" aria-label="Back">${I.back}</button><div class="brand">${GROUPS.find(g=>g[0]===k)[1]}</div>`;
+ $("bBtn").onclick=()=>{location.hash=HOME_HASH}}
+function goBack(){if(window.__navDepth>0){history.back()}else{location.hash=HOME_HASH}}
+window.__navDepth=0;
+function renderSection(k){const xs=data.filter(x=>x.cat===k);
+ $("main").innerHTML=`<div class="group" style="margin-top:8px">${xs.map(x=>`<a class="tile" href="#/${x.id}"><div class="txt"><div class="t">${esc(x.name)}</div><div class="b">${esc(x.blurb)}</div></div>${I.chev}</a>`).join("")}</div>`}
+function goGroup(k){location.hash="#/g/"+k}
+function setActive(k){document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g===k));document.querySelectorAll("[data-home]").forEach(b=>b.classList.toggle("on",k==="home"))}
+function spy(){}
+
+const HOME_HASH="";let lastList="";
+function topDetail(){$("top").className="top";$("top").style.display="";
+ $("top").innerHTML=`<button class="icon" id="bBtn" aria-label="Back">${I.back}</button><div class="brand"><i>my</i>Resources</div>`;
+ $("bBtn").onclick=()=>{location.hash=lastList}}
+function route(){
+ if(dmap){dmap.remove();dmap=null}unlockHome();document.body.classList.remove("home");
+ $("top").style.display="";
+ const h=location.hash,m=h.match(/^#\/(\d+)$/),x=m&&data.find(d=>d.id===+m[1]),g=h.match(/^#\/g\/(\w+)$/);
+ if(x){topDetail();renderDetail(x);drawTabs("detail");setActive(x.cat);window.scrollTo(0,0);return}
+ if(g&&GROUPS.some(z=>z[0]===g[1])){lastList=h;topSection(g[1]);renderSection(g[1]);drawTabs("section");setActive(g[1]);window.scrollTo(0,0);return}
+ if(h==="#/credits"){lastList="";topDetail();$("bBtn").onclick=()=>{location.hash=""};fetch("../photos/credits.json").then(r=>r.json()).then(cs=>{$("main").innerHTML=`<div class="dname">Photo credits</div>`+cs.filter(c=>!["p5.jpg","p15.jpg","p18.jpg","p21.jpg"].includes(c.file)).map(c=>`<div class="crl">${esc(c.title.replace(/\.(jpe?g|JPG)$/,""))}<br>by ${esc(c.author)}, <a href="${esc(c.page)}" target="_blank" rel="noopener">${esc(c.license)}</a>, resized</div>`).join("")});drawTabs("detail");window.scrollTo(0,0);return}
+ if(h.startsWith("#/list")){location.replace(location.pathname+location.search);return}
+ if(false){lastList=h;topList();renderList();drawTabs("list");setActive(null);if(searching){const b=$("searchBox");if(b){b.focus();b.setSelectionRange(b.value.length,b.value.length)}}window.scrollTo(0,0);return}
+ lastList="";searching=false;query="";document.body.classList.add("home");topHome();renderHome();drawTabs("home");setActive("home");lockHome();window.scrollTo(0,0)}
+
+function lockHome(){if(!["12","14","15","16","17"].includes(STYLE))return;document.documentElement.classList.add("locked");document.body.classList.add("locked");
+ const t=$("btabs");document.documentElement.style.setProperty("--tabh",((t&&t.offsetHeight)||66)+"px");
+ const m=$("main"),c=document.querySelector(".fixtop .fcred");m.scrollTop=0;
+ m.onscroll=()=>{if(c){const hide=m.scrollTop>16;c.style.opacity=hide?"0":"";c.style.pointerEvents=hide?"none":""}}}
+function unlockHome(){document.documentElement.classList.remove("locked");document.body.classList.remove("locked");const m=$("main");if(m)m.onscroll=null}
+
+const QS=new URLSearchParams(location.search),THEME=null,BLURBS=true;
+const SECBLURB={food:"Free groceries, hot meals and help signing up for food benefits. Most pantries ask for a photo ID.",
+ shelter:"A safe place to sleep tonight, a warm place to spend the day, and help with rent or utility bills.",
+ health:"Doctors, counseling and crisis care. Many places charge based on what you can pay.",
+ recovery:"Free meetings and support groups. You don't need to sign up, and newcomers are always welcome.",
+ jobs:"Help finding work, earning your GED, or using a free computer to apply for jobs."};
+if(THEME){const T={royal:{bg:"#f4f6fb",ink:"#14213d",soft:"#56627c",rule:"#c3cce0",rule2:"#d5dcec",rust:"#1f4fb5",card:"#f8f9fd",quote:"#2b3a5c",fade:"31,79,181",fadeTo:"#1f4fb5"},
+ light:{bg:"#f2f8fd",ink:"#16324a",soft:"#5b7489",rule:"#bcd5e9",rule2:"#d2e4f2",rust:"#2b7bc4",card:"#f7fbfe",quote:"#24445f",fade:"143,196,234",fadeTo:"#8fc4ea"}}[THEME];
+ if(T){const s=document.createElement("style");s.textContent=`:root{--bg:${T.bg};--ink:${T.ink};--soft:${T.soft};--rule:${T.rule};--rule2:${T.rule2};--rust:${T.rust}}
+ .card{background:${T.card}}.blurb{color:${T.quote}}.fw .ch .bd{color:${T.quote}}
+ .fixedbg::after{background:linear-gradient(to bottom,rgba(${T.fade},0) 0%,rgba(${T.fade},.6) 55%,${T.fadeTo} 100%)!important}
+ body.locked{background:${T.fadeTo}}
+ .post{box-shadow:0 10px 30px rgba(20,33,61,.22)}`;document.head.appendChild(s);
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=T.bg}}
+const _renderSection=renderSection;
+const SEP="sub";
+renderSection=function(k){_renderSection(k);if(!(BLURBS&&SECBLURB[k]))return;const n=data.filter(x=>x.cat===k).length;
+ let top=`<div class="secblurb">${SECBLURB[k]}</div>`;
+ if(SEP==="rule")top+=`<div class="secrule"></div>`;
+ else if(SEP==="sub")top+=`<div class="secsub">${n} places</div>`;
+ else if(SEP==="card")top=`<div class="seccard"><div class="secblurb">${SECBLURB[k]}</div></div><div class="secsub">${n} places</div>`;
+ $("main").insertAdjacentHTML("afterbegin",top);
+ if(SEP)$("main").querySelector(".group").style.marginTop="0"};
+
+document.addEventListener("click",e=>{const b=e.target.closest(".top .brand");if(!b||!/Resources/.test(b.textContent))return;
+ e.preventDefault();searching=false;query="";if(location.hash&&location.hash!=="#")location.hash="";else route()});
+window.addEventListener("hashchange",route);
+(async()=>{
+ try{const r=await fetch("../listings.json",{cache:"no-store"});data=(await r.json()).listings}
+ catch(e){topList();$("main").innerHTML=`<div class="empty">Couldn't load the list. Check your connection and refresh.</div>`;return}
+ try{const r=await fetch("../coords.json",{cache:"no-store"});if(r.ok)coords=await r.json()}catch(e){}
+ route();
+})();
+</script>
+</body>
+</html>
