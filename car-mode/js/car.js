@@ -494,7 +494,7 @@ async function openClaude(spoken) {
   if (spoken) await speak('Opening Claude.');
   try {
     const r = await Car.openClaude();
-    if (r.route === 'app') toast('In Claude, tap the sound-wave button to talk', 6000);
+    if (r.route === 'chat' || r.route === 'app') toast('In Claude, tap the sound-wave button to talk', 6000);
     else if (r.route === 'missing') toast("Claude isn't installed, so the Play Store opened", 6000);
   } catch (e) { toast("Couldn't open Claude"); }
 }
@@ -522,6 +522,7 @@ function tick() {
   const d = new Date();
   let h = d.getHours() % 12; if (!h) h = 12;
   $('clock').textContent = h + ':' + String(d.getMinutes()).padStart(2, '0');
+  $('date').textContent = d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 }
 tick(); setInterval(tick, 5000);
 
@@ -543,8 +544,7 @@ async function refreshStatus() {
   drawPerms();
   $('setupBanner').hidden = !!(status.mic && status.notifAccess) || !$('sheet').hidden;
   const notes = {
-    assistant: 'The Claude live button opens Claude\'s assistant, the same as holding the side button when Claude is your phone\'s assistant.',
-    voice: 'The Claude live button opens Claude\'s voice screen.',
+    chat: 'The Claude live button opens a new chat in the Claude app. Claude doesn\'t let other apps start its voice chat, so tap the sound-wave button next to the message box.',
     app: 'The Claude live button opens the Claude app. Claude doesn\'t let other apps start its voice chat directly, so tap the sound-wave button there.',
     missing: 'The Claude app isn\'t installed. The Claude live button opens it in the Play Store.',
   };
@@ -608,7 +608,7 @@ function closeSheet() {
 window.carBack = () => { if (!$('sheet').hidden) { closeSheet(); return true; } return false; };
 
 $('setBtn').addEventListener('click', () => openSheet());
-$('setupGo').addEventListener('click', () => openSheet());
+$('setupBanner').addEventListener('click', () => openSheet());
 $('sheetDone').addEventListener('click', closeSheet);
 ['addrHome', 'addrWork', 'addrSchool'].forEach(id => $(id).addEventListener('change', () => {
   S.home = $('addrHome').value.trim(); S.work = $('addrWork').value.trim(); S.school = $('addrSchool').value.trim(); save(); drawPlaces();
@@ -649,7 +649,6 @@ $('testCar').addEventListener('click', async () => {
   await Car.testCarOpen();
   toast('Go to your home screen now. Car mode should open again in about 4 seconds.', 5000);
 });
-$('assistBtn').addEventListener('click', () => { if (Car) Car.openSetting({ what: 'assistant' }); });
 
 // ---------- start ----------
 drawPlaces(); drawTexts(); drawMedia();

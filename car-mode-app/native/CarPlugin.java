@@ -591,18 +591,19 @@ public class CarPlugin extends Plugin {
     }
 
     // ---------- Claude ----------
-    // Claude has no public link straight into its voice chat. In order, this tries:
-    //  assistant: Claude's own assistant screen (Android's "assist" action, aimed at the Claude app only)
-    //  voice:     Claude's voice-command screen, if it has one
-    //  app:       the Claude app's home screen (tap the sound-wave button for voice mode)
-    //  missing:   Claude isn't installed: opens it in the Play Store
+    // Claude has no public link straight into its voice chat. The button opens a new chat in the Claude app
+    // (the same link Claude's own app answers: claude.ai/new), where the voice button sits next to the message box.
+    //  chat:    a new chat in the Claude app
+    //  app:     the Claude app's home screen, if the link doesn't open in it
+    //  missing: Claude isn't installed: opens it in the Play Store
+    private Intent claudeChat() {
+        return new Intent(Intent.ACTION_VIEW, Uri.parse("https://claude.ai/new")).setPackage(CLAUDE);
+    }
+
     private String claudeRoute() {
         PackageManager pm = getContext().getPackageManager();
         try {
-            Intent a = new Intent(Intent.ACTION_ASSIST).setPackage(CLAUDE);
-            if (pm.resolveActivity(a, 0) != null) return "assistant";
-            Intent v = new Intent(Intent.ACTION_VOICE_COMMAND).setPackage(CLAUDE);
-            if (pm.resolveActivity(v, 0) != null) return "voice";
+            if (pm.resolveActivity(claudeChat(), 0) != null) return "chat";
             if (pm.getLaunchIntentForPackage(CLAUDE) != null) return "app";
         } catch (Exception ignored) {}
         return "missing";
@@ -614,8 +615,7 @@ public class CarPlugin extends Plugin {
         String route = claudeRoute();
         Intent i;
         switch (route) {
-            case "assistant": i = new Intent(Intent.ACTION_ASSIST).setPackage(CLAUDE); break;
-            case "voice": i = new Intent(Intent.ACTION_VOICE_COMMAND).setPackage(CLAUDE); break;
+            case "chat": i = claudeChat(); break;
             case "app": i = c.getPackageManager().getLaunchIntentForPackage(CLAUDE); break;
             default: i = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + CLAUDE));
         }

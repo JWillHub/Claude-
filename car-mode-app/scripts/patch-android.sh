@@ -55,8 +55,8 @@ parts = (
     '        </receiver>\n'
 )
 s = s.replace('</application>', parts + '    </application>', 1)
-# turns with the phone (follows its auto-rotate setting); settings can lock it to landscape or portrait
-s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="fullUser"\n            android:showWhenLocked="true"', 1)
+# turns with the phone, even with auto-rotate off; settings can lock it to landscape or portrait
+s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="fullSensor"\n            android:showWhenLocked="true"', 1)
 perms = [
     'android.permission.INTERNET',
     'android.permission.RECORD_AUDIO',

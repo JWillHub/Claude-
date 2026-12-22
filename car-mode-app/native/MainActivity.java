@@ -66,13 +66,13 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onPause() { visible = false; super.onPause(); }
 
-    // "auto" turns with the phone (its auto-rotate setting decides); "landscape" or "portrait" stays put
+    // "auto" turns with the phone even when auto-rotate is off (a car mount needs it); "landscape" or "portrait" stays put
     static void applyOrientation(android.app.Activity a) {
         String mode = a.getSharedPreferences(CarPlugin.PREFS, MODE_PRIVATE).getString("orientation", "auto");
         int o;
         if ("landscape".equals(mode)) o = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
         else if ("portrait".equals(mode)) o = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT;
-        else o = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER;
+        else o = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
         try { a.setRequestedOrientation(o); } catch (Exception ignored) {}
     }
 
