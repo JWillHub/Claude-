@@ -133,7 +133,8 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .prog p small{display:block;font-size:14px;font-weight:500;color:#aab1bb;margin-top:1px}.light .prog p small{color:var(--mut)}
 .cta{display:block;margin:18px 20px 0;min-height:56px;border:0;border-radius:99px;background:var(--sky);color:#0f2233;font:600 17px Outfit,sans-serif;width:calc(100% - 40px)}
 .sheet .li{cursor:pointer}
-.sheet .num{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 17px Newsreader,serif;color:#111}
+.ph .sheet .li{background:#f1f3f5}.ph .sheet .li small{color:var(--mut)}
+.num{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 17px Newsreader,serif;color:#111}
 .go:disabled{opacity:.45}
 .skip{align-self:center;margin:-6px 0 18px;border:0;background:none;color:#aab1bb;font:500 15px Outfit,sans-serif;text-decoration:underline;padding:8px}
 .light .skip{color:var(--mut)}
@@ -373,10 +374,10 @@ $('hGo').onclick=function(){if(!W.setup){startSetup();return}var i=firstOpen();i
 /* ---------- getting started questions ---------- */
 var qi=0,pick=[];
 function startSetup(){qi=0;pick=(W.parts||[]).slice();go('setup');setupQ()}
-function qTotal(){return W.rated==='yes'?3:2}
+function qTotal(){return W.rated==='no'?2:3}
 function setupQ(){var tot=qTotal(),num=qi===2&&W.rated!=='yes'?2:qi+1;bar($('qBar'),tot,num-1);$('qLab').textContent='Getting started, question '+num+' of '+tot;
 if(qi===0){$('qQ').textContent='Do you have a VA disability rating yet?';$('qS').textContent='Either answer is fine. The walkthrough changes to fit you.';
- $('qA').innerHTML='<div class="opts"><button data-r="no"'+(W.rated==='no'?' class="on"':'')+'>No, not yet<small>I\'ll walk you through your first claim</small></button><button data-r="yes"'+(W.rated==='yes'?' class="on"':'')+'>Yes, I have a rating<small>We\'ll look at what you can do next</small></button></div>';return}
+ $('qA').innerHTML='<div class="opts"><button data-r="no"'+(W.rated==='no'?' class="on"':'')+'><span>No, not yet<small>I\'ll walk you through your first claim</small></span></button><button data-r="yes"'+(W.rated==='yes'?' class="on"':'')+'><span>Yes, I have a rating<small>We\'ll look at what you can do next</small></span></button></div>';return}
 if(qi===1){$('qQ').textContent='What is your rating?';$('qS').textContent='It\'s on your VA decision letter. A 0% rating counts.';
  var h='<div class="rates">';for(var r=0;r<=100;r+=10)h+='<button data-v="'+r+'"'+(String(r)===String(W.rate)?' style="background:#20242a;color:#fff;border-color:#20242a"':'')+'>'+r+'%</button>';$('qA').innerHTML=h+'</div>';return}
 var rn=rateNum(),opts=W.rated==='yes'?[['more','Raise my rating or add a condition','Something got worse, or there\'s a new problem'],['deps','Add my spouse or children',rn>=30?'Extra monthly pay':'Needs a 30% rating or higher'],['loan','Buy a home','VA-backed home loan'],['edu','School or job training','GI Bill and job training']]:[['first','Get my first disability rating','The main walkthrough'],['loan','Buy a home','VA-backed home loan'],['edu','School or job training','GI Bill and job training']];
