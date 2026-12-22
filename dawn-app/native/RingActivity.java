@@ -22,6 +22,7 @@ import android.os.Looper;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -299,6 +300,19 @@ public class RingActivity extends Activity {
             // leave the lock screen as it was: just close
             finishAndRemoveTask();
         }, 2600);
+    }
+
+    // Volume up or down snoozes (Settings > Alarms > Volume buttons snooze). The press never changes a volume here,
+    // and with no snoozes left it does nothing: the alarm keeps ringing until it's held to dismiss.
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        if ((k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN) && RingService.volSnooze(this)) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && !done && alarm != null
+                && RingService.snoozesLeft(this, alarm) != 0) act(RingService.ACTION_SNOOZE);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
     }
 
     @Override public void onBackPressed() { /* the alarm keeps ringing until Snooze or Dismiss */ }

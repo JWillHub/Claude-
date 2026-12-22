@@ -505,12 +505,13 @@ function stopPlaying(){ if (playing){ playing = null; api.stopPreview(); } }
 // ---------- settings ----------
 $('setBtn').onclick = () => {
   $('stPause').checked = !!set().paused; $('st24').checked = s24(); $('stSec').checked = !!set().sec; $('stDate').checked = !!set().hideDate;
-  $('stSunrise').checked = set().sunrise !== false; $('stVib').checked = set().vibrate !== false; calmSub(); drawLimits();
+  $('stSunrise').checked = set().sunrise !== false; $('stVib').checked = set().vibrate !== false; $('stVolSnz').checked = set().volSnooze !== false; calmSub(); drawLimits();
   renderSetup(); fillVersion(); apSub(); open('st');
 };
 $('stDate').onchange = e => { change(api.setSettings({ hideDate: e.target.checked })); };
 $('stSunrise').onchange = e => change(api.setSettings({ sunrise: e.target.checked }));
 $('stVib').onchange = e => change(api.setSettings({ vibrate: e.target.checked }));
+$('stVolSnz').onchange = e => change(api.setSettings({ volSnooze: e.target.checked }));
 $('stPause').onchange = e => change(api.setSettings({ paused: e.target.checked }), e.target.checked ? 'All alarms paused' : 'Alarms are back on');
 $('st24').onchange = e => change(api.setSettings({ s24: e.target.checked }));
 $('stSec').onchange = e => change(api.setSettings({ sec: e.target.checked }));

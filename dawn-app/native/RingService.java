@@ -11,6 +11,11 @@ import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
+import android.media.VolumeProvider;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
@@ -52,6 +57,12 @@ public class RingService extends Service {
     private final Handler h = new Handler(Looper.getMainLooper());
     private Runnable fadeStep, timeout;
     private boolean previewOnly = false;
+    private MediaSession volSession;
+    private BroadcastReceiver volWatch;
+    private boolean restoring = false;
+
+    /** "Volume buttons snooze" (Settings > Alarms), on unless turned off. */
+    static boolean volSnooze(Context c) { return AlarmStore.settings(c).optBoolean("volSnooze", true); }
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -85,6 +96,7 @@ public class RingService extends Service {
         Scheduler.channels(this);
         if (ringingIds != null) {   // a second alarm while one rings: the new one takes over
             stopSound();
+            releaseVolume();
             if (timeout != null) h.removeCallbacks(timeout);
             if (wake != null && wake.isHeld()) try { wake.release(); } catch (Exception ignored) {}
         }
@@ -113,6 +125,7 @@ public class RingService extends Service {
         if (prefs.optBoolean("vibrate", true)) vibrate();
         timeout = () -> dismiss(true);
         if (ringFor > 0) { ringMs = ringFor * 60_000L; h.postDelayed(timeout, ringMs); }
+        if (volSnooze(this)) catchVolume();
         Scheduler.schedule(this);   // line up the next one now, in case the phone restarts while this rings
         // when the phone is in use, the alarm shows as a banner; this opens the full screen too if Android allows it
         try { startActivity(new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)); } catch (Exception ignored) {}
@@ -231,6 +244,7 @@ public class RingService extends Service {
     }
 
     private void finishRing() {
+        releaseVolume();
         stopSound();
         if (timeout != null) h.removeCallbacks(timeout);
         ringingIds = null;
@@ -239,6 +253,57 @@ public class RingService extends Service {
         Scheduler.schedule(this);
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true);
         stopSelf();
+    }
+
+    // ---------------- volume buttons snooze ----------------
+    // The alarm screen catches the buttons itself when it is in front. When it isn't (the alarm shows as a banner
+    // while the phone is in use), a stand-in "player" claims the volume buttons for as long as the alarm rings,
+    // so a press snoozes instead of changing a volume. If some other app or a phone call holds the buttons and a
+    // volume changes anyway, that change is put back and the alarm snoozes all the same.
+    private void catchVolume() {
+        releaseVolume();
+        try {
+            volSession = new MediaSession(this, "dawn-ring");
+            volSession.setPlaybackToRemote(new VolumeProvider(VolumeProvider.VOLUME_CONTROL_RELATIVE, 10, 5) {
+                @Override public void onAdjustVolume(int direction) { if (direction != 0) h.post(() -> volumePressed()); }
+                @Override public void onSetVolumeTo(int volume) { h.post(() -> volumePressed()); }
+            });
+            volSession.setPlaybackState(new PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 0, 1f)
+                .setActions(PlaybackState.ACTION_PLAY_PAUSE).build());
+            volSession.setActive(true);
+        } catch (Exception e) { volSession = null; }
+        try {
+            final long armed = System.currentTimeMillis() + 1500;   // skip Dawn's own "make sure it's audible" change
+            volWatch = new BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    if (ringingIds == null || System.currentTimeMillis() < armed) return;
+                    int type = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1);
+                    int now = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1);
+                    int was = i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1);
+                    if (now < 0 || was < 0 || now == was) return;
+                    if (type != AudioManager.STREAM_ALARM && type != AudioManager.STREAM_MUSIC && type != AudioManager.STREAM_RING
+                        && type != AudioManager.STREAM_NOTIFICATION && type != AudioManager.STREAM_SYSTEM) return;
+                    if (restoring) return;   // the change below, putting the volume back
+                    restoring = true;
+                    try { ((AudioManager) getSystemService(AUDIO_SERVICE)).setStreamVolume(type, was, 0); } catch (Exception ignored) {}
+                    h.postDelayed(() -> restoring = false, 600);
+                    volumePressed();
+                }
+            };
+            IntentFilter f = new IntentFilter("android.media.VOLUME_CHANGED_ACTION");
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(volWatch, f, Context.RECEIVER_EXPORTED);
+            else registerReceiver(volWatch, f);
+        } catch (Exception e) { volWatch = null; }
+    }
+
+    private void volumePressed() {
+        if (ringingIds == null || previewOnly) return;
+        snooze();   // with no snoozes left this does nothing and the alarm keeps ringing
+    }
+
+    private void releaseVolume() {
+        if (volSession != null) { try { volSession.setActive(false); volSession.release(); } catch (Exception ignored) {} volSession = null; }
+        if (volWatch != null) { try { unregisterReceiver(volWatch); } catch (Exception ignored) {} volWatch = null; }
     }
 
     private void snooze() {
@@ -296,6 +361,7 @@ public class RingService extends Service {
 
     @Override
     public void onDestroy() {
+        releaseVolume();
         stopSound();
         h.removeCallbacksAndMessages(null);
         if (wake != null && wake.isHeld()) try { wake.release(); } catch (Exception ignored) {}
