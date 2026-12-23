@@ -38,7 +38,10 @@ button{background:none;border:0;padding:0;cursor:pointer}
 .place.claude:active{filter:brightness(1.25)}
 
 .mid{position:relative;align-items:center;justify-content:center;text-align:center}
-.mid .gear{position:absolute;top:0;right:0;z-index:2}
+.daterow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.daterow .date{margin-top:0;flex:1;min-width:0}
+.gear.sm{width:38px;height:38px}
+.gear.sm .ico{width:19px;height:19px}
 .talk{position:relative;flex:none;aspect-ratio:1/1;border-radius:50%;border:6px solid var(--ac);background:var(--ac-dim);color:var(--ac);
   display:grid;place-items:center;box-shadow:0 0 0 14px var(--ac-ring),0 0 70px var(--ac-glow);transition:transform .15s,background .15s}
 .talk:active{transform:scale(.97)}
@@ -55,7 +58,7 @@ button{background:none;border:0;padding:0;cursor:pointer}
   padding:5px 5px 5px 16px;font-size:15px;font-weight:600}
 .setup b{background:var(--warn);color:#141414;border-radius:999px;padding:7px 14px;font-weight:700}
 
-.topline{display:flex;align-items:center;gap:12px}
+.topline{display:flex;flex-direction:column;align-items:stretch;gap:0}
 .clockbox{position:relative;width:100%;min-width:0;-webkit-touch-callout:none}
 .clock{display:inline-block;white-space:nowrap;font-family:'Barlow Condensed',var(--font);font-weight:700;line-height:.86;letter-spacing:-.01em;
   color:var(--clock);font-variant-numeric:tabular-nums;transition:transform .2s}
@@ -88,18 +91,23 @@ body.cedit .cframe{opacity:1;visibility:visible}
 .mbtn.play{background:var(--ac);color:var(--on-ac);width:50px;height:50px}
 .mbtn:active{transform:scale(.92)}
 
-/* ---------- sideways (landscape): places | talk | clock, texts, music ---------- */
+/* ---------- sideways (landscape): clock, texts, music | talk | places (body.classic puts it back the other way) ---------- */
 @media (orientation:landscape){
-  main{height:100%;display:grid;grid-template-columns:minmax(180px,24vw) 1fr minmax(220px,28vw);grid-template-rows:minmax(100%,auto);
+  main{height:100%;display:grid;grid-template-columns:minmax(220px,28vw) 1fr minmax(180px,24vw);grid-template-rows:minmax(100%,auto);
     gap:min(3vw,24px);align-items:stretch;
     padding:calc(var(--st) + 3vh) calc(var(--sr) + 3vw) calc(var(--sb) + 3vh) calc(var(--sl) + 3vw)}
   .left{gap:2.4vh;justify-content:center}
   .place{flex:1;max-height:84px;min-height:56px;font-size:clamp(17px,2.3vw,21px)}
   .mid{gap:2.2vh}
-  .talk{width:min(44vh,28vw);min-width:130px}
+  .talk{width:min(36vh,22vw);min-width:120px}
   .say{font-size:clamp(19px,2.6vw,24px)}
   .hint{font-size:clamp(14px,1.7vw,16px)}
-  .right{gap:12px;justify-content:center}
+  .right{order:1;gap:12px;justify-content:center}
+  .mid{order:2}
+  .left{order:3}
+  body.classic main{grid-template-columns:minmax(180px,24vw) 1fr minmax(220px,28vw)}
+  body.classic .right{order:3}
+  body.classic .left{order:1}
   .texts{padding:11px 16px}
   /* music: song on top, buttons under it, so the title has room */
   .music{flex-wrap:wrap;justify-content:center;gap:4px 10px;padding:10px 12px}
@@ -114,7 +122,7 @@ body.cedit .cframe{opacity:1;visibility:visible}
   .left,.right{display:contents}
   .topline{order:1;grid-column:1/-1}
   .mid{order:2;grid-column:1/-1;gap:12px;padding:10px 0 14px}
-  .talk{width:min(58vw,250px)}
+  .talk{width:min(46vw,200px)}
   .say{font-size:clamp(21px,6vw,25px);margin-top:10px}
   .hint{font-size:15px}
   .place{order:3;flex-direction:column;justify-content:center;gap:6px;height:96px;padding:0 6px;text-align:center;font-size:18px}

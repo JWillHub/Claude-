@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 // ---------- settings (kept on the phone) ----------
 const KEY = 'carmode.settings.v1';
 const S = Object.assign({ home: '', work: '', school: '', readAloud: true, musicApp: '', comeBack: true, setupSeen: false,
-  accent: '#7BE07B', card: '#18191B', bg: '#0A0A0B', clockColor: 'white', clockSize: 1 },
+  accent: '#7BE07B', card: '#18191B', bg: '#0A0A0B', clockColor: 'white', clockSize: 1, sideways: 'flip' },
   JSON.parse(localStorage.getItem(KEY) || '{}'));
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
@@ -637,6 +637,7 @@ $('colorReset').addEventListener('click', () => {
   Object.assign(S, { accent: '#7BE07B', card: '#18191B', bg: '#0A0A0B', clockColor: 'white' }); save(); applyColors(); drawSwatches();
 });
 applyColors();
+document.body.classList.toggle('classic', S.sideways === 'classic');
 
 // ---------- settings ----------
 const PERMS = [
@@ -704,6 +705,7 @@ function openSheet(focusId) {
   $('togRead').classList.toggle('on', S.readAloud);
   $('togBack').classList.toggle('on', S.comeBack);
   $('musicApp').value = S.musicApp;
+  $('sideways').value = S.sideways;
   drawSwatches();
   refreshStatus(); loadCar();
   if (Car) Car.getOrientation().then(r => { $('orient').value = r.mode || 'auto'; }).catch(() => {});
@@ -730,6 +732,11 @@ $('sheetDone').addEventListener('click', closeSheet);
 $('togRead').addEventListener('click', () => { S.readAloud = !S.readAloud; save(); $('togRead').classList.toggle('on', S.readAloud); });
 $('togBack').addEventListener('click', () => { S.comeBack = !S.comeBack; save(); $('togBack').classList.toggle('on', S.comeBack); });
 $('orient').addEventListener('change', () => { if (Car) Car.setOrientation({ mode: $('orient').value }); });
+$('sideways').addEventListener('change', () => {
+  S.sideways = $('sideways').value; save();
+  document.body.classList.toggle('classic', S.sideways === 'classic');
+  requestAnimationFrame(fitClock);
+});
 $('musicApp').addEventListener('change', () => { S.musicApp = $('musicApp').value; save(); });
 $('togAuto').addEventListener('click', async () => {
   carCfg.autoOpen = !carCfg.autoOpen; drawCar();
