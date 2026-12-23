@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Glass Edge</string>
+    <string name="shot_label">Glass Edge screenshot button</string>
+    <string name="shot_desc">Lets the Screenshot tool in your Glass Edge panel take a screenshot for you. It does nothing else: it doesn’t read the screen or what you type, and the app has no internet access.</string>
+    <color name="ground">#07080C</color>
+    <color name="accent">#8FD8FF</color>
+    <style name="Main" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/ground</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="Panel" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+    <style name="FromRight"><item name="android:windowEnterAnimation">@anim/in_right</item><item name="android:windowExitAnimation">@anim/out_right</item></style>
+    <style name="FromLeft"><item name="android:windowEnterAnimation">@anim/in_left</item><item name="android:windowExitAnimation">@anim/out_left</item></style>
+</resources>

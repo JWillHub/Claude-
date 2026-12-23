@@ -1,0 +1,86 @@
+# Builds Glass Edge (edge-panel-app/), tests it on an emulator, then publishes the APK as the "edge-panel-latest" release.
+name: Glass Edge app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['edge-panel-app/**', '.github/workflows/edge-panel-app.yml']
+permissions:
+  contents: write
+concurrency: edge-panel-app-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: edge-panel-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Unlock the private signing key (SIGNING_PASSPHRASE secret)
+        env:
+          PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          if [ -n "$PASSPHRASE" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing.keystore.enc -out signing.keystore -pass env:PASSPHRASE
+          else
+            echo "::warning::SIGNING_PASSPHRASE secret is not set, so this build uses the old public key"
+            cp debug.keystore signing.keystore
+            PASSPHRASE=android
+          fi
+          echo "KS_PASS=$PASSPHRASE" >> "$GITHUB_ENV"
+          echo "KS_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
+      - name: Build
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Check the signature
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk edge-panel.apk
+          want=$(keytool -list -v -keystore signing.keystore -storepass "$KS_PASS" | grep -m1 'SHA256:' | awk '{print $2}' | tr -d : | tr A-F a-f)
+          "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs edge-panel.apk | tee certs.txt
+          grep -q "$want" certs.txt
+          rm signing.keystore
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          cores: 4
+          ram-size: 4096M
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          working-directory: edge-panel-app
+          script: |
+            adb install edge-panel.apk
+            python3 test/run.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: edge-panel-app/shots
+      - name: Print small screenshots into the log
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          for f in shots/*.png; do convert "$f" -resize 540x -quality 80 s.jpg; echo "SHOT $(basename $f .png) $(base64 -w0 s.jpg)"; done
+      - name: Publish as the edge-panel-latest release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: edge-panel-latest
+          name: Glass Edge for Android (latest build)
+          body: "Latest build from ${{ github.sha }}. Download edge-panel.apk on your phone and open it to install or update."
+          prerelease: false
+          make_latest: false
+          files: edge-panel-app/edge-panel.apk

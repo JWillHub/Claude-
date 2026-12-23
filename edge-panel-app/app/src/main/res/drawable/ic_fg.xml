@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- frosted glass panel -->
+    <path android:pathData="M38,34h22a8,8 0,0 1,8 8v24a8,8 0,0 1,-8 8h-22a8,8 0,0 1,-8 -8v-24a8,8 0,0 1,8 -8z"
+        android:fillColor="#2EFFFFFF" android:strokeColor="#5CFFFFFF" android:strokeWidth="1.2" />
+    <path android:fillColor="#59FFFFFF" android:pathData="M37,42h6v6h-6z M46,42h6v6h-6z M55,42h6v6h-6z M37,51h6v6h-6z M46,51h6v6h-6z M55,51h6v6h-6z" />
+    <!-- glow -->
+    <path android:fillColor="#338FD8FF" android:pathData="M73,36h6a3,3 0,0 1,3 3v30a3,3 0,0 1,-3 3h-6a3,3 0,0 1,-3 -3v-30a3,3 0,0 1,3 -3z" />
+    <!-- handle -->
+    <path android:pathData="M75,38h2a1,1 0,0 1,1 1v30a1,1 0,0 1,-1 1h-2a1,1 0,0 1,-1 -1v-30a1,1 0,0 1,1 -1z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="76" android:startY="38" android:endX="76" android:endY="70" android:startColor="#FFFFFFFF" android:endColor="#FF8FD8FF" />
+        </aapt:attr>
+    </path>
+</vector>
