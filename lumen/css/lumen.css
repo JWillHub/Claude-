@@ -328,12 +328,15 @@ body.playing #player{display:block}
 /* ---------- Watching, cinema layout: the show in focus fills the top, the rest in a sideways row ---------- */
 #watch.cine>.shead{display:none}
 #watch.cine #watchbody{padding-top:0}
-.wcin{position:relative;margin:0 -20px;height:max(430px,min(58vh,560px));display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.wcin{position:relative;margin:0 -20px;height:max(430px,min(58vh,560px));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .wcbg{position:absolute;inset:0;background:#0b0b0d center 25%/cover no-repeat;animation:wfade .5s ease both}
 @keyframes wfade{from{opacity:0}}
 .wcin::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 26%,rgba(0,0,0,.5) 58%,var(--bgc))}
-.wctop,.wctx{position:relative;z-index:1}
-.wctop{display:flex;align-items:baseline;gap:12px;padding:calc(var(--st) + 16px) 20px 0;transition:padding-top .4s var(--ease)}
+.wctx{position:relative;z-index:1}
+/* the Continue watching header stays put: it doesn't scroll or stretch with the page; a soft shade fades in behind it once the page scrolls under it */
+.wctop{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;align-items:baseline;gap:12px;padding:calc(var(--st) + 16px) 20px 22px;pointer-events:none;transition:padding-top .4s var(--ease)}
+.wctop::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,.4) 60%,transparent);opacity:0;transition:opacity .3s}
+.wctop.sc::before{opacity:1}
 .wctop h2{margin:0;flex:1;font-weight:400;font-size:15px;letter-spacing:.08em;color:rgba(255,255,255,.92);text-shadow:0 1px 10px rgba(0,0,0,.55)}
 body.isl-on .wctop{padding-top:calc(var(--st) + 68px)}
 .wctx{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:0 22px 4px;width:100%;max-width:640px}

@@ -91,6 +91,8 @@ function drawWatch(){
     </div></section>`
     + (rest.length ? `<div class="wsh">Also watching</div><div class="wrail">${rest.map(([k, p, g], i) => { const t = tFor(p.tid);
         return `<div class="wc" data-g="${esc(g)}" style="animation-delay:${Math.min(i, 10) * 30}ms"><button class="wo press" aria-label="Show ${esc(name(t, p))}"><div class="im"${bg(wArt(t, p, 'w780'))}>${p.t ? '' : '<span class="nw">NEW</span>'}<div class="wbar"><i style="width:${pct(p)}%"></i></div></div><b>${esc(name(t, p))}</b><span>${esc([(p.label || '').split(' · ')[0], lf(p)].filter(Boolean).join(' · '))}</span></button><button class="wp" aria-label="${p.t ? 'Resume' : 'Play'} ${esc(name(t, p))}">${PLAY}</button></div>`; }).join('')}</div>` : '');
+  const wtop = $('.wctop', b), shade = () => wtop.classList.toggle('sc', b.scrollTop > 6);
+  b.onscroll = shade; shade();
   $('.go', b).onclick = () => resume(k0);
   const eps = $('[data-a="eps"]', b); if(eps) eps.onclick = () => openTitle(t0.id);
   const more = $('[data-a="more"]', b); if(more) more.onclick = () => titleActions(t0, $('.wcin', b));
