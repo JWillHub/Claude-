@@ -13,24 +13,6 @@
 <div class="bg"><div class="glow"></div></div>
 
 <main id="app">
-  <header class="top">
-    <div class="brand">Beam</div>
-    <div class="tright">
-    <button class="round glass sm" id="padBtn" aria-label="Switch between arrows and swipe pad">
-      <svg class="ico" id="padIcoSwipe" viewBox="0 0 24 24"><path d="M9 11.5V5a1.6 1.6 0 0 1 3.2 0v5.2"/><path d="M12.2 10V8.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M15.4 10.4a1.6 1.6 0 0 1 3.2 0v3.8c0 3.6-2.4 6.3-5.8 6.3-2.2 0-3.6-.9-4.9-2.6l-2.6-3.6a1.6 1.6 0 0 1 2.5-2l1.4 1.6"/><path d="M3 4.5h3M4.5 3v3"/></svg>
-      <svg class="ico" id="padIcoArrows" viewBox="0 0 24 24" hidden><path d="M12 3l-3 3h6zM12 21l-3-3h6zM3 12l3-3v6zM21 12l-3-3v6z"/><circle cx="12" cy="12" r="2.4"/></svg>
-    </button>
-    <button class="round glass sm" id="setBtn" aria-label="Settings">
-      <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    </button>
-    </div>
-  </header>
-
-  <!-- which TV -->
-  <div class="tvbar">
-    <div class="seg glass" id="tvSeg"></div>
-    <button class="round glass sm" id="tvsBtn" aria-label="Your TVs"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>
-  </div>
   <div class="status" id="status"><i></i><span id="statusTxt"></span></div>
 
   <!-- first run -->
@@ -45,7 +27,7 @@
     <div class="row top3">
       <button class="key round glass power" data-k="power" aria-label="Power"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
       <button class="lumen" id="lumenBtn" aria-label="Open Lumen on the TV"><span class="lmark"></span><span>Lumen</span></button>
-      <button class="round glass" id="kbBtn" aria-label="Keyboard"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8"/></svg></button>
+      <button class="round glass" id="setBtn" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
 
     <div class="quick" id="quick"></div>
@@ -61,7 +43,7 @@
     <!-- swipe pad: swipe to move, tap for OK -->
     <div class="pad glass" id="pad" hidden>
       <div class="padglow" id="padGlow"></div>
-      <div class="padhint" id="padHint"><b>Swipe to move</b><span>Tap for OK · hold after a swipe to keep going</span></div>
+      <div class="padhint" id="padHint"><b>Swipe to move</b><span>Tap for OK</span></div>
       <i class="paddot" id="padDot"></i>
     </div>
 
@@ -69,12 +51,6 @@
       <button class="key round glass" data-k="back" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
       <button class="key round glass" data-k="home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/></svg></button>
       <button class="key round glass" data-k="options" aria-label="Options"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7"/></svg></button>
-    </div>
-
-    <div class="row three media">
-      <button class="key round glass" data-k="rew" data-rep="1" aria-label="Rewind"><svg class="ico" viewBox="0 0 24 24"><path d="M11 6l-7 6 7 6zM20 6l-7 6 7 6z"/></svg></button>
-      <button class="key round glass play" data-k="play" aria-label="Play or pause"><svg class="ico" viewBox="0 0 24 24"><path d="M5 5l8 7-8 7z"/><path d="M16 5.5v13M20 5.5v13"/></svg></button>
-      <button class="key round glass" data-k="fwd" data-rep="1" aria-label="Fast forward"><svg class="ico" viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
     </div>
 
     <div class="row bottom">
@@ -129,26 +105,13 @@
   <div id="appsBody"></div>
 </div></div>
 
-<!-- keyboard -->
-<div class="scrim" id="kb"><div class="sheet glass kbsheet">
-  <div class="grab"></div>
-  <div class="shead"><span></span><b>Type on the TV</b><button class="txt strong" data-close>Done</button></div>
-  <div id="kbOn">
-    <p class="note">Open a search box on the TV first. What you type here appears there, letter by letter.</p>
-    <input class="field" id="kbIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="Search">
-    <div class="btnrow">
-      <button class="pill" id="kbSearch">Roku search</button>
-      <button class="pill" id="kbClear">Clear</button>
-      <button class="pill solid" id="kbEnter">Enter</button>
-    </div>
-  </div>
-  <p class="note big" id="kbOff" hidden>The VIZIO's phone controls don't include typing. To search on it, use the arrows and OK on its on-screen keyboard, or search in Lumen or YouTube on your phone and cast.</p>
-</div></div>
-
 <!-- settings -->
 <div class="scrim" id="set"><div class="sheet glass">
   <div class="grab"></div>
   <div class="shead"><span></span><b>Settings</b><button class="txt strong" data-close>Done</button></div>
+  <div class="lab first">TV to control</div>
+  <div class="seg glass" id="tvSeg"></div>
+  <div class="btnrow"><button class="pill" id="tvsBtn">Your TVs</button></div>
   <div class="prow"><div><b>Phone volume buttons</b><span>Turn the TV up and down while Beam is open</span></div><label class="sw"><input type="checkbox" id="optVol"><i></i></label></div>
   <div class="prow"><div><b>Swipe pad</b><span>Swipe and tap in place of the arrows</span></div><label class="sw"><input type="checkbox" id="optPad"><i></i></label></div>
   <div class="prow"><div><b>Tap feel</b><span>A light buzz on every press</span></div><label class="sw"><input type="checkbox" id="optHap"><i></i></label></div>

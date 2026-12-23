@@ -224,10 +224,7 @@ pad.addEventListener('pointercancel', () => padEnd(true));
 pad.addEventListener('contextmenu', e => e.preventDefault());
 function drawPad(){
   $('dpad').hidden = !!OPT.pad; pad.hidden = !OPT.pad;
-  $('padIcoSwipe').toggleAttribute('hidden', !!OPT.pad);
-  $('padIcoArrows').toggleAttribute('hidden', !OPT.pad);
 }
-$('padBtn').onclick = () => { OPT.pad = !OPT.pad; save('opt', OPT); tick(); drawPad(); toast(OPT.pad ? 'Swipe pad: swipe to move, tap for OK' : 'Arrow buttons'); };
 
 // ---------- quick buttons: the apps used most on each TV ----------
 const quickOf = t => (t && QUICK[t.id]) || [];
@@ -278,14 +275,14 @@ function setStatus(kind, text){
 let stateBusy = false;
 async function refreshState(){
   const t = cur(); if (!t || stateBusy || document.hidden) return;
-  if (t.kind === 'vizio' && !t.token) { setStatus('away', 'Not paired yet'); return; }
+  if (t.kind === 'vizio' && !t.token) { setStatus('away', t.name + ' · not paired yet'); return; }
   stateBusy = true;
   try {
     const st = await drv(t).state(t);
-    setStatus(st === 'On' ? 'on' : '', (t.model ? t.model + ' · ' : '') + st);
+    setStatus(st === 'On' ? 'on' : '', t.name + ' · ' + st);
   } catch(e){
-    if (e && /AUTH|PAIR|DENIED/.test(e.code || '')) setStatus('away', 'Needs pairing again');
-    else setStatus('away', t.kind === 'vizio' ? 'Off or not answering' : 'Not answering');
+    if (e && /AUTH|PAIR|DENIED/.test(e.code || '')) setStatus('away', t.name + ' · needs pairing again');
+    else setStatus('away', t.name + (t.kind === 'vizio' ? ' · off or not answering' : ' · not answering'));
   } finally { stateBusy = false; }
 }
 
@@ -297,7 +294,7 @@ function render(){
   TVS.forEach(t => {
     const b = document.createElement('button');
     b.textContent = t.name; b.className = t.id === CUR ? 'on' : '';
-    b.onclick = () => { if (CUR === t.id) return; CUR = t.id; saveTvs(); tick(); render(); setStatus('', ''); refreshState(); };
+    b.onclick = () => { if (CUR === t.id) return; CUR = t.id; saveTvs(); tick(); render(); setStatus('', t.name); refreshState(); };
     seg.appendChild(b);
   });
   $('welcome').hidden = !!TVS.length;
@@ -317,7 +314,7 @@ document.querySelectorAll('.scrim').forEach(s => {
   s.addEventListener('click', e => { if (e.target === s) close(s.id); });
   s.querySelectorAll('[data-close]').forEach(b => b.onclick = () => close(s.id));
 });
-$('tvsBtn').onclick = () => open('tvs');
+$('tvsBtn').onclick = () => { close('set'); open('tvs'); };
 $('setBtn').onclick = () => open('set');
 
 // ---------- your TVs ----------
@@ -551,29 +548,6 @@ function drawApps(){
   }
 }
 $('appsBtn').onclick = () => openApps(false);
-
-// ---------- keyboard (Roku) ----------
-let kbLast = '';
-$('kbBtn').onclick = () => {
-  const t = cur(); if (!t){ open('tvs'); return; }
-  const isRoku = t.kind === 'roku';
-  $('kbOn').hidden = !isRoku; $('kbOff').hidden = isRoku;
-  kbLast = ''; $('kbIn').value = '';
-  open('kb'); tick();
-  if (isRoku) setTimeout(() => $('kbIn').focus(), 250);
-};
-$('kbIn').addEventListener('input', () => {
-  const t = cur(); if (!t || t.kind !== 'roku') return;
-  const now = $('kbIn').value, was = kbLast; kbLast = now;
-  let same = 0; while (same < now.length && same < was.length && now[same] === was[same]) same++;
-  const del = was.length - same, add = now.slice(same);
-  for (let i = 0; i < del; i++) send(() => roku.press(t, 'Backspace'));
-  for (const ch of add) send(() => roku.char(t, ch));
-});
-$('kbIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('kbEnter').click(); } });
-$('kbEnter').onclick = () => { const t = cur(); if (t && t.kind === 'roku'){ tick(); send(() => roku.press(t, 'Enter')); } };
-$('kbClear').onclick = () => { const t = cur(); if (!t || t.kind !== 'roku') return; tick(); for (let i = 0; i < kbLast.length; i++) send(() => roku.press(t, 'Backspace')); kbLast = ''; $('kbIn').value = ''; };
-$('kbSearch').onclick = () => { const t = cur(); if (t && t.kind === 'roku'){ tick(); send(() => roku.press(t, 'Search')); kbLast = ''; $('kbIn').value = ''; $('kbIn').focus(); } };
 
 // ---------- phone volume buttons ----------
 if (Net){ try { Net.addListener('volumeKey', e => { const t = cur(); if (!t) return; if (t.kind === 'vizio' && !t.token) return; send(() => drv(t).key(t, e.key === 'up' ? 'volup' : 'voldown'), true); }); } catch(e){} }
