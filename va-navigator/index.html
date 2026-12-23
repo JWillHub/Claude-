@@ -163,6 +163,36 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .kv div{background:#2b3038;border-radius:16px;padding:12px 16px}
 .kv b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#aab1bb;font-weight:600;margin-bottom:2px}
 .kv span{font-size:16px;color:#eef0f3}
+.swipe{position:relative;border-radius:18px;overflow:hidden;touch-action:pan-y}
+.swipe .del{position:absolute;inset:0;background:#b3261e;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;font-weight:600;font-size:16px;border-radius:18px}
+.swipe .li{position:relative;transition:transform .2s}
+.swipe.drag .li{transition:none}
+.addrow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:1.5px dashed #c9ced5;border-radius:18px;background:none;color:#1b1f24;font:600 16px Outfit,sans-serif;width:100%;margin-top:2px}
+.swipehint{margin:8px 4px 0;font-size:13px;color:var(--mut);text-align:center}
+.undo{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f1216;color:#fff;font-size:15px;padding:8px 8px 8px 18px;border-radius:99px;display:flex;align-items:center;gap:12px;z-index:9;white-space:nowrap;transition:opacity .3s}
+.undo.gone{opacity:0;pointer-events:none}
+.undo button{border:0;border-radius:99px;background:var(--sky);color:#0f2233;font:600 15px Outfit,sans-serif;padding:8px 16px}
+.dfield{margin:18px 16px 0;padding:14px 16px;border-radius:18px;background:#2f4a5e;color:#eaf5ff}
+.dfield label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.dfield input{width:100%;min-height:50px;border-radius:12px;border:0;padding:0 12px;font:500 17px Outfit,sans-serif;background:#fff;color:#1b1f24}
+.dfield small{display:block;margin-top:8px;font-size:14px;color:#cfe3f3}
+.mon button{border:0;background:#eef0f3;width:40px;height:40px;border-radius:50%;font-size:20px;color:#1b1f24}
+.mon .mt{flex:1;padding-left:12px}.mon .mt b{display:block}
+.grid span.e{position:relative;background:#cfe9ff;font-weight:600;cursor:pointer}
+.grid span.dl{background:#f6dfcd}
+.grid span.sel{outline:2px solid #2b7fc2}
+.evl{margin:10px 16px 0;display:grid;gap:8px}
+.evr{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:#f1f3f5}
+.evr .dt{flex:none;width:52px;text-align:center;border-radius:12px;background:#fff;padding:6px 0;font-size:12px;font-weight:600;color:var(--mut);text-transform:uppercase}
+.evr .dt b{display:block;font:700 22px/1 Newsreader,serif;color:#1b1f24}
+.evr div{flex:1}.evr strong{display:block;font-size:16px}.evr small{font-size:14px;color:var(--mut)}
+.evr.dl .dt{background:#f6dfcd}
+.evr .x{flex:none;border:0;background:none;font-size:22px;color:var(--mut);padding:4px 8px}
+.addf{margin:12px 16px 0;padding:16px;border-radius:18px;background:#f1f3f5;display:grid;gap:10px}
+.addf input{width:100%;min-height:50px;border-radius:12px;border:1.5px solid #d5d9df;padding:0 12px;font:500 17px Outfit,sans-serif;background:#fff;color:#1b1f24}
+.addf .row{display:flex;gap:10px}.addf .row button{flex:1;min-height:50px;border-radius:99px;border:0;font:600 16px Outfit,sans-serif}
+.hnext{margin:10px 20px 0;padding:10px 14px;border-radius:14px;background:#2b3038;color:#eef0f3;font-size:15px;text-align:center;cursor:pointer}
+.hnext b{color:#ffcf9e;font-weight:600}
 .big2{font:700 clamp(40px,12vw,52px)/1 Newsreader,serif;margin:8px 0 0}
 </style></head><body>
 <main id="row">
@@ -172,10 +202,22 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <div class="top"><div class="hi"><small id="hDate"></small><h1 id="hHi">Good morning</h1></div><span class="av" data-go="me" aria-label="Your profile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span></div>
 <div class="ring" id="hRing"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#3a4049" stroke-width="7"/><circle id="hArc" cx="50" cy="50" r="44" fill="none" stroke="#8fd0ff" stroke-width="7" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="276.5"/></svg><div id="hMid"></div></div>
 <p class="under" id="hUnder"></p>
+<div class="hnext" id="hNext" data-go="cal" style="display:none"></div>
 <button class="cta" id="hGo"></button>
 <div class="sheet"><h3 id="hSheet"></h3>
 <div class="list" id="hList"></div>
 </div></div></section>
+
+<!-- Add a plan -->
+<section class="ph light" id="add" aria-label="Add a plan"><div class="in">
+<button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+<div class="prog"><div class="bar" data-of="walk"></div><p data-lab="walk"></p></div>
+<h2 class="big">Add a plan</h2>
+<p class="why">Each plan walks you through one benefit, step by step. Pick one to add it to the end of your plan.</p>
+<div class="opts" id="aList"></div>
+<div class="lightnote" id="aNote"></div>
+<div class="foot"><button class="ghost" id="aRedo">Change my answers</button></div>
+</div></section>
 
 <!-- Getting started questions -->
 <section class="ph light" id="setup" aria-label="Getting started"><div class="in">
@@ -204,8 +246,8 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <h2 class="big" id="sTitle"></h2>
 <p class="why" id="sWhy"></p>
 <div id="sHow"></div>
-<div class="chk" id="sChk" style="margin-top:0"></div>
 <div id="sNote"></div>
+<div class="chk" id="sChk"></div>
 <div class="foot"><button class="ghost" id="sPrev">Previous</button><button class="go" id="sNext">Next step</button></div>
 <button class="skip" id="sSkip">Skip for now</button>
 </div></section>
@@ -263,9 +305,11 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <section class="ph light" id="cal" aria-label="Calendar"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
 <div class="prog"><div class="bar" data-of="walk"></div><p data-lab="walk"></p></div>
-<div class="mon"><b id="mName"></b><span id="mYear"></span></div>
+<div class="mon" style="align-items:center"><button id="mPrev" aria-label="Previous month">&#8249;</button><div class="mt"><b id="mName"></b><span id="mYear"></span></div><button id="mNext" aria-label="Next month">&#8250;</button></div>
 <div class="grid" id="mGrid"></div>
-<div class="empty"><b>No dates yet</b><p>Add your intent to file date, exam dates and other deadlines. Reminders show up here.</p><button data-soon>Add a date</button></div>
+<div class="sec" id="evHead">Coming up</div>
+<div class="evl" id="evList"></div>
+<div id="evAdd"></div>
 <div class="pad"></div>
 </div></section>
 
@@ -304,6 +348,7 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 </main>
 <nav class="dock" id="dock"></nav>
 <div class="hint gone" id="hint"></div>
+<div class="undo gone" id="undo"></div>
 <script>
 (function(){
 var I={home:'<path d="M3 11l9-7 9 7v9H3z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',papers:'<path d="M6 3h9l4 4v14H6z"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"/>'};
@@ -317,17 +362,17 @@ function say(m){hint.textContent=m;hint.classList.remove('gone');clearTimeout(t)
 function bar(el,n,cur){var h='';for(var i=0;i<n;i++)h+='<i class="'+(i<cur?'d':i===cur?'n':'')+'"></i>';el.innerHTML=h;}
 
 /* ---------- the parts of the walkthrough ---------- */
-var ITF=function(w){return {t:'File your intent to file',why:'An intent to file holds your start date for one year while you '+w+'. If VA approves your claim, back pay can go back to that date. You can only have one active at a time.',
+var ITF=function(w){return {date:'itf',dateHelp:'Your 1-year deadline, and a reminder 30 days before it, go on your calendar.',t:'File your intent to file',why:'An intent to file holds your start date for one year while you '+w+'. If VA approves your claim, back pay can go back to that date. You can only have one active at a time.',
  how:['The easiest way: sign in to VA.gov and start the disability claim. VA records an intent to file for you automatically, even if you stop partway.','Or fill out the intent to file form online (VA Form 21-0966).','Or call VA at 800-827-1000, Monday to Friday, 8 AM to 9 PM Eastern, and say you want to file an intent to file.','Or print VA Form 21-0966 and mail it to the address on the form.','Write down the date. You have one year from it to send the full claim.'],
  where:'VA.gov, or by phone',bring:'A VA.gov account (Login.gov or ID.me) and your Social Security number',time:'A few minutes online or by phone',
  avoid:['Letting the year run out. A claim sent after that may get a later start date.','Thinking this is the claim itself. It only saves your place.'],
  items:['Sent the intent to file','Wrote down the date','Saved the confirmation']}};
-var EXAM={t:'Go to your claim exam',why:'VA often needs its own exam, called a C&P exam, to see each condition. The examiner writes a report that VA uses to decide your rating.',
+var EXAM={date:'exam',t:'Go to your claim exam',why:'VA often needs its own exam, called a C&P exam, to see each condition. The examiner writes a report that VA uses to decide your rating.',
  how:['Watch your mail, phone and email. VA or a VA contractor schedules the exam and sends a letter. You can\'t schedule it yourself.','Call the number on the letter to confirm the time.','If you need a ride or another accommodation, ask when you call.','If you have new non-VA medical records, upload them before the exam in the claim status tool on VA.gov.','Arrive 15 minutes early, in comfortable clothes.','Answer honestly and describe your worst days, not only your good ones.'],
  where:'A VA medical center or contractor office, usually within 50 miles of home, or by phone or video',bring:'Nothing is required. A short list of your symptoms and medicines can help you remember.',time:'About 15 minutes to an hour or more',
  avoid:['Missing the exam. It delays your claim, and VA may decide with only the evidence it has.','Rescheduling with less than 48 hours\' notice.','Expecting results there. The examiner doesn\'t decide your claim or share results.'],
  items:['Confirmed the exam time','Went to the exam']};
-var DECIDE={t:'Read your decision',why:'VA mails a decision letter with a rating for each condition, your combined rating and your monthly pay.',
+var DECIDE={date:'dec',dateHelp:'The last day to ask for a Higher-Level Review or Board Appeal goes on your calendar.',t:'Read your decision',why:'VA mails a decision letter with a rating for each condition, your combined rating and your monthly pay.',
  how:['Track your claim on VA.gov in the claim status tool. It shows each stage.','When the letter comes, check each condition, its rating and the start date of your pay.','Save the letter to Papers. You\'ll use it for other benefits.','If you disagree, pick a review. A Supplemental Claim (VA Form 20-0995) is for new evidence. A Higher-Level Review (VA Form 20-0996) is a second look with no new evidence. A Board Appeal (VA Form 10182) goes to a judge.'],
  where:'VA.gov claim status tool and your mail',bring:'Your decision letter',time:'Claims often take a few months',
  avoid:['Waiting too long to disagree. A Higher-Level Review or Board Appeal must be asked for within one year of the letter date.'],
@@ -369,7 +414,7 @@ more:{name:'Raise my rating or add a condition',c:'#cfe9ff',steps:[ITF('gather p
   items:['Saw my doctor recently','Got records that show the change','Asked for statements, if any']},
  FILE('more'),EXAM,DECIDE]},
 deps:{name:'Add my spouse or children',c:'#d6ead1',steps:[
- {t:'Check who you can add',why:'With a combined rating of 30% or higher, VA pays more each month for a spouse and children.',
+ {date:'depev',dateHelp:'The last day to file for full back pay goes on your calendar.',t:'Check who you can add',why:'With a combined rating of 30% or higher, VA pays more each month for a spouse and children.',
   how:['A spouse counts, including common-law and same-sex marriages.','A child counts if unmarried and under 18, or 18 to 23 and in school, or permanently disabled before 18.','Stepchildren and adopted children count.'],
   where:'Your rating is on your decision letter',bring:'Your rating',time:'A few minutes',
   avoid:['Waiting. Filing within a year of the marriage or birth lets the extra pay go back to that date.'],
@@ -410,7 +455,7 @@ loan:{name:'Buy a home',c:'#f6dfcd',steps:[
   where:'Your agent and lender',bring:'Your preapproval letter',time:'A few weeks',
   avoid:['Skipping the home inspection.'],
   items:['Offer accepted','VA appraisal done','Home inspection done']},
- {t:'Close on the home',why:'Closing is when you sign the loan and the home becomes yours.',
+ {date:'close',t:'Close on the home',why:'Closing is when you sign the loan and the home becomes yours.',
   how:['Review the closing papers your lender sends a few days before.','Bring ID and any money due at closing.','Sign the papers and get the keys.'],
   where:'A title office or attorney\'s office',bring:'Photo ID and any money due at closing',time:'One appointment, often an hour or two',
   avoid:['Not reading the closing papers before the day.'],
@@ -431,7 +476,7 @@ edu:{name:'School or job training',c:'#e2dbf3',steps:[
   where:'VA.gov, or by mail',bring:'Your Social Security number, bank details, education and military history, and the school\'s name',time:'VA takes about 30 days on average to decide',
   avoid:['Leaving the bank details blank, which can delay payment.'],
   items:['Sent the application','Got the decision or certificate']},
- {t:'Give your certificate to the school',why:'The Certificate of Eligibility shows your benefits. Your school must report your enrollment to VA before you get paid.',
+ {date:'school',t:'Give your certificate to the school',why:'The Certificate of Eligibility shows your benefits. Your school must report your enrollment to VA before you get paid.',
   how:['Take your Certificate of Eligibility, or your latest award letter, to the school\'s certifying official.','Ask them to send your enrollment to VA.','Tuition and fees go to the school, and other payments come to you.'],
   where:'Your school\'s veterans or certifying office',bring:'Your Certificate of Eligibility',time:'One visit',
   avoid:['Waiting until classes start. Do it as soon as you\'re enrolled.'],
@@ -458,21 +503,97 @@ document.querySelectorAll('[data-lab="walk"]').forEach(function(el){
  var on=el.closest('#step')&&cur;el.innerHTML=on?('Step '+(W.at+1)+' of '+n+'<small>'+esc(T[cur.p].name)+', '+(cur.si+1)+' of '+T[cur.p].steps.length+'</small>'):(d+' of '+n+' steps done')});}
 
 /* ---------- home ---------- */
-function home(){var f=flat(),n=f.length,d=doneCount(),arc=$('hArc');
+var removed=null,undoT;
+function home(){var f=flat(),n=f.length,d=doneCount(),arc=$('hArc');$('hNext').style.display='none';
 if(!W.setup){arc.setAttribute('stroke-dashoffset','276.5');$('hMid').innerHTML='<b class="add">+</b><span>Let\'s start</span>';
  $('hUnder').textContent='Answer a few quick questions and I\'ll walk you through only what applies to you, one step at a time.';
  $('hGo').textContent='Start the walkthrough';$('hSheet').textContent='What it can walk you through';
  $('hList').innerHTML=[['first','Your first disability claim','For veterans without a rating yet'],['more','Raise your rating or add a condition','For veterans who have a rating'],['deps','Add your spouse or children','At a 30% rating or higher'],['loan','Buy a home','VA-backed home loan'],['edu','School or job training','GI Bill and job training']].map(function(r){return '<div class="li" data-start><span class="num" style="background:'+T[r[0]].c+'">&bull;</span><div><b>'+r[1]+'</b><small>'+r[2]+'</small></div></div>'}).join('');return}
-arc.setAttribute('stroke-dashoffset',String(276.5*(1-(n?d/n:0))));
+var up=upcoming()[0];if(up){var dd=Math.round((up.d-today())/864e5);$('hNext').innerHTML=(up.dl?'<b>Deadline:</b> ':'Next date: ')+esc(up.t)+', '+fmt(up.d,1)+' ('+(dd===0?'today':dd===1?'tomorrow':'in '+dd+' days')+')';$('hNext').style.display='block'}
+$('hSheet').textContent='Your plans';
+if(!n){arc.setAttribute('stroke-dashoffset','276.5');$('hMid').innerHTML='<b class="add">+</b><span>No plans</span>';$('hUnder').textContent='You have no plans right now. Add one to start walking through it.';$('hGo').textContent='Add a plan';$('hList').innerHTML='<button class="addrow" data-go="add">+ Add a plan</button>';return}
+arc.setAttribute('stroke-dashoffset',String(276.5*(1-d/n)));
 $('hMid').innerHTML='<b>'+d+'</b><span>of '+n+' steps done</span>';
-var nx=firstOpen();if(nx<0){$('hUnder').textContent='You finished every step in your plan.';$('hGo').textContent='See your plan'}
+var nx=firstOpen();if(nx<0){$('hUnder').textContent='You finished every step in your plans.';$('hGo').textContent='See your plans'}
 else{$('hUnder').innerHTML='Next up: '+esc(f[nx].s.t);$('hGo').textContent=d?'Continue the walkthrough':'Start step 1'}
-$('hSheet').textContent='Your plan';
+var avail=addable().filter(function(a){return !a.lock}).length;
 $('hList').innerHTML=plan().map(function(p,i){var st=f.filter(function(x){return x.p===p}),dn=st.filter(isDone).length,tg=dn===st.length?'<span class="tag ok">Done</span>':dn?'<span class="tag info">'+dn+' of '+st.length+'</span>':'<span class="tag need">Not started</span>';
- return '<div class="li" data-part="'+p+'"><span class="num" style="background:'+T[p].c+'">'+(i+1)+'</span><div><b>'+T[p].name+'</b><small>'+st.length+' steps</small></div>'+tg+'</div>'}).join('');}
-$('hGo').onclick=function(){if(!W.setup){startSetup();return}var i=firstOpen();if(i<0){go('plan');return}openStep(i)};
+ return '<div class="swipe" data-sw="'+p+'"><div class="del">Delete</div><div class="li" data-part="'+p+'"><span class="num" style="background:'+T[p].c+'">'+(i+1)+'</span><div><b>'+T[p].name+'</b><small>'+st.length+' steps</small></div>'+tg+'</div></div>'}).join('')+
+ (avail?'<button class="addrow" data-go="add">+ Add a plan</button>':'')+'<p class="swipehint">Swipe a plan left to delete it</p>';}
+$('hGo').onclick=function(){if(!W.setup){startSetup();return}if(!flat().length){stack=['home','add'];go('add');return}var i=firstOpen();if(i<0){go('plan');return}openStep(i)};
 
-/* ---------- getting started questions ---------- */
+/* swipe left to delete a plan, with undo */
+(function(){var sw=null,x0=0,y0=0,dx=0,moved=false;
+$('hList').addEventListener('pointerdown',function(e){var s=e.target.closest('.swipe');if(!s)return;sw=s;x0=e.clientX;y0=e.clientY;dx=0;moved=false});
+$('hList').addEventListener('pointermove',function(e){if(!sw)return;var mx=e.clientX-x0,my=e.clientY-y0;
+ if(!moved&&Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)){moved=true;sw.classList.add('drag');try{sw.setPointerCapture(e.pointerId)}catch(_){}}
+ if(moved){dx=Math.min(0,mx);sw.querySelector('.li').style.transform='translateX('+dx+'px)'}});
+function end(){if(!sw)return;var s=sw;sw=null;s.classList.remove('drag');var li=s.querySelector('.li');
+ if(moved&&dx<-s.offsetWidth*0.35){li.style.transform='translateX(-110%)';setTimeout(function(){removePlan(s.getAttribute('data-sw'))},180)}else{li.style.transform=''}
+ if(moved){s.dataset.justSwiped='1';setTimeout(function(){delete s.dataset.justSwiped},50)}}
+$('hList').addEventListener('pointerup',end);$('hList').addEventListener('pointercancel',end);
+$('hList').addEventListener('click',function(e){var s=e.target.closest('.swipe');if(s&&s.dataset.justSwiped){e.stopPropagation();e.preventDefault()}},true);})();
+function removePlan(p){removed={p:p,at:W.at};W.parts=(W.parts||[]).filter(function(x){return x!==p});W.at=null;wsave();home();mirror();
+ var u=$('undo');u.innerHTML='<span>'+esc(T[p].name)+' removed</span><button id="undoB">Undo</button>';u.classList.remove('gone');clearTimeout(undoT);undoT=setTimeout(function(){u.classList.add('gone');removed=null},5000);
+ $('undoB').onclick=function(){if(!removed)return;W.parts=(W.parts||[]).concat([removed.p]);W.at=null;wsave();removed=null;u.classList.add('gone');home();mirror()};}
+
+/* ---------- add a plan ---------- */
+function addable(){var rn=rateNum(),have=W.parts||[];return ORDER.filter(function(p){return have.indexOf(p)<0}).map(function(p){var lock='',sub={first:'For veterans who don\'t have a rating yet',more:'Something got worse, or there\'s a new problem',deps:'Extra monthly pay for a spouse or children',loan:'VA-backed home loan',edu:'GI Bill and job training'}[p];
+ if(p==='first'&&W.rated==='yes')lock='You already have a rating';
+ if(p==='more'&&W.rated!=='yes')lock='Needs a rating first';
+ if(p==='deps'&&rn<30)lock='Needs a 30% rating or higher';
+ return {p:p,sub:sub,lock:lock}})}
+function addPage(){var a=addable();
+$('aList').innerHTML=a.length?a.map(function(x){return '<button data-add="'+x.p+'"'+(x.lock?' disabled':'')+'><span class="num" style="background:'+T[x.p].c+'">+</span><span>'+T[x.p].name+'<small>'+esc(x.lock||(T[x.p].steps.length+' steps. '+x.sub))+'</small></span></button>'}).join(''):'<p class="qs" style="padding:0">Every plan is already on your list.</p>';
+$('aNote').textContent=W.rated==='yes'?'If your rating changes, update it with Change my answers so the right plans open up.':'Once you get a rating, change your answers to open up more plans.';}
+$('aList').onclick=function(e){var b=e.target.closest('[data-add]');if(!b||b.disabled)return;var p=b.getAttribute('data-add');W.parts=(W.parts||[]).concat([p]);W.at=null;wsave();stack=['home'];go('home');say(T[p].name+' added')};
+$('aRedo').onclick=function(){startSetup()};
+
+/* ---------- dates: from plan steps and your own ---------- */
+function today(){var t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
+function pd(v){var a=String(v||'').split('-');return a.length===3?new Date(+a[0],+a[1]-1,+a[2]):null}
+function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function addY(d,n){return new Date(d.getFullYear()+n,d.getMonth(),d.getDate())}
+function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+function fmt(d,short){return d.toLocaleDateString('en-US',short?{month:'short',day:'numeric'}:{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+var DK={itf:'Date you filed your intent to file',exam:'Date and day of your claim exam',dec:'Date on your decision letter',depev:'Date of the marriage or birth',close:'Your closing day',school:'First day of classes'};
+function events(){var E=[],D=W.dates||{},d;
+if(d=pd(D.itf)){E.push({d:d,t:'Intent to file sent'});E.push({d:addD(addY(d,1),-30),t:'30 days left to send your claim'});E.push({d:addY(d,1),t:'Intent to file runs out',n:'Send the full claim before this day to keep your start date.',dl:1})}
+if(d=pd(D.exam))E.push({d:d,t:'Claim exam',n:'Arrive 15 minutes early.'});
+if(d=pd(D.dec)){E.push({d:d,t:'Decision letter dated'});E.push({d:addY(d,1),t:'Last day for a Higher-Level Review or Board Appeal',dl:1})}
+if(d=pd(D.depev))E.push({d:addY(d,1),t:'File the add-a-dependent form by today',n:'Filing by this day lets extra pay go back to the marriage or birth.',dl:1});
+if(d=pd(D.close))E.push({d:d,t:'Closing day'});
+if(d=pd(D.school))E.push({d:d,t:'Classes start',n:'Give your Certificate of Eligibility to the school first.'});
+(W.ev||[]).forEach(function(x,i){var d=pd(x.d);if(d)E.push({d:d,t:x.t,n:x.n,own:i})});
+return E.sort(function(a,b){return a.d-b.d})}
+function upcoming(){var t=today();return events().filter(function(e){return e.d>=t})}
+
+/* ---------- calendar ---------- */
+var cm=null,csel=null,cadd=false;
+function calPage(){var t=today();if(!cm)cm=new Date(t.getFullYear(),t.getMonth(),1);var y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate(),E=events();
+$('mName').textContent=cm.toLocaleDateString('en-US',{month:'long'});$('mYear').textContent=y;
+var h='';'SMTWTFS'.split('').forEach(function(c){h+='<span class="h">'+c+'</span>'});
+for(var i=first-1;i>=0;i--)h+='<span class="x">'+(prev-i)+'</span>';
+for(var j=1;j<=days;j++){var dt=new Date(y,m,j),k=ymd(dt),ev=E.filter(function(e){return ymd(e.d)===k}),cl=[];if(+dt===+t)cl.push('t');if(ev.length)cl.push('e');if(ev.some(function(e){return e.dl}))cl.push('dl');if(csel===k)cl.push('sel');h+='<span data-day="'+k+'"'+(cl.length?' class="'+cl.join(' ')+'"':'')+'>'+j+'</span>'}
+var tail=(7-((first+days)%7))%7;for(var q=1;q<=tail;q++)h+='<span class="x">'+q+'</span>';
+$('mGrid').innerHTML=h;
+var list=csel?E.filter(function(e){return ymd(e.d)===csel}):upcoming().slice(0,8);
+$('evHead').textContent=csel?fmt(pd(csel)):'Coming up';
+$('evList').innerHTML=list.length?list.map(function(e){return '<div class="evr'+(e.dl?' dl':'')+'"><span class="dt">'+e.d.toLocaleDateString('en-US',{month:'short'})+'<b>'+e.d.getDate()+'</b></span><div><strong>'+esc(e.t)+'</strong>'+(e.n?'<small>'+esc(e.n)+'</small>':(csel?'':'<small>'+fmt(e.d)+'</small>'))+'</div>'+(e.own!=null?'<button class="x" data-del="'+e.own+'" aria-label="Remove">&times;</button>':'')+'</div>'}).join(''):
+ '<div class="empty" style="margin:0"><b>'+(csel?'Nothing on this day':'No dates yet')+'</b><p>'+(csel?'Add a date for this day below.':'Dates you enter in your plan steps, like your intent to file or exam, show up here with their deadlines. You can also add your own.')+'</p></div>';
+$('evAdd').innerHTML=cadd?'<div class="addf"><input id="nT" placeholder="What is it? For example, doctor visit" maxlength="60"><input id="nD" type="date" value="'+(csel||ymd(t))+'"><input id="nN" placeholder="Note (optional)" maxlength="80"><div class="row"><button class="ghost" id="nCancel" style="color:#1b1f24;border-color:#c9ced5!important">Cancel</button><button class="go" id="nSave" style="background:#20242a;color:#fff">Save date</button></div></div>':
+ '<div style="display:flex;gap:10px;margin:14px 16px 0"><button class="cta" id="nOpen" style="margin:0;width:auto;flex:1;background:#20242a;color:#fff">+ Add a date</button>'+(csel?'<button class="cta" id="nAll" style="margin:0;width:auto;flex:1;background:#eef0f3;color:#1b1f24">See all</button>':'')+'</div>';}
+$('mPrev').onclick=function(){cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);csel=null;calPage()};
+$('mNext').onclick=function(){cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);csel=null;calPage()};
+$('mGrid').onclick=function(e){var s=e.target.closest('[data-day]');if(!s)return;var k=s.getAttribute('data-day');csel=csel===k?null:k;calPage()};
+$('cal').addEventListener('click',function(e){var id=e.target.id;
+ if(id==='nOpen'){cadd=true;calPage();$('nT').focus();return}
+ if(id==='nAll'){csel=null;calPage();return}
+ if(id==='nCancel'){cadd=false;calPage();return}
+ if(id==='nSave'){var tt=$('nT').value.trim(),dd=$('nD').value;if(!tt||!pd(dd)){say('Add a name and a date');return}W.ev=(W.ev||[]).concat([{t:tt,d:dd,n:$('nN').value.trim()}]);wsave();cadd=false;var nd=pd(dd);cm=new Date(nd.getFullYear(),nd.getMonth(),1);csel=null;calPage();say('Date saved');return}
+ var x=e.target.closest('[data-del]');if(x){var i=+x.getAttribute('data-del');W.ev.splice(i,1);wsave();calPage();say('Date removed')}});
+
+/* ---------- getting started questions ---------- *//* ---------- getting started questions ---------- */
 var qi=0,pick=[];
 function startSetup(){qi=0;pick=(W.parts||[]).slice();go('setup');setupQ()}
 function qTotal(){return W.rated==='no'?2:3}
@@ -514,9 +635,10 @@ if(s.note==='vre')note=rateNum()>=10?'With your rating of 10% or higher, Veteran
 $('sHow').innerHTML='<div class="how"><h4>How to do it</h4><ol>'+s.how.map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ol></div>'+
  '<div class="kv"><div><b>Where</b><span>'+esc(s.where)+'</span></div><div><b>Have ready</b><span>'+esc(s.bring)+'</span></div><div><b>How long</b><span>'+esc(s.time)+'</span></div></div>'+
  (s.avoid&&s.avoid.length?'<div class="how avoid"><h4>Avoid these mistakes</h4><ul>'+s.avoid.map(function(h){return '<li>'+esc(h)+'</li>'}).join('')+'</ul></div>':'')+
- (note?'<div class="note">'+esc(note)+'</div>':'')+'<div class="sec">Check off when done</div>';
-$('sChk').innerHTML=s.items.map(function(it,k){return '<label data-k="'+k+'"><em'+(c[k]?' class="y"':'')+'></em>'+esc(it)+'</label>'}).join('');
-$('sNote').innerHTML='';
+ (note?'<div class="note">'+esc(note)+'</div>':'');
+$('sChk').innerHTML='<div class="sec" style="margin:20px 4px 0">Check off when done</div>'+s.items.map(function(it,k){return '<label data-k="'+k+'"><em'+(c[k]?' class="y"':'')+'></em>'+esc(it)+'</label>'}).join('');
+var dk=s.date;$('sNote').innerHTML=dk?'<div class="dfield"><label for="sDate">'+esc(DK[dk])+'</label><input type="date" id="sDate" value="'+esc((W.dates||{})[dk]||'')+'"><small>'+esc(s.dateHelp||'It goes on your calendar with any deadline that follows from it.')+'</small></div>':'';
+if(dk)$('sDate').onchange=function(){W.dates=W.dates||{};W.dates[dk]=this.value;wsave();say(this.value?'Added to your calendar':'Removed from your calendar')};
 $('sPrev').style.visibility=W.at?'visible':'hidden';
 var all=c.every(function(v){return v}),last=W.at===f.length-1;$('sNext').disabled=!all;$('sNext').textContent=last?'Finish':'Next step';
 $('sSkip').style.display=all?'none':'block';mirror();}
@@ -535,7 +657,7 @@ stack=['home','part'];go('part');}
 
 /* ---------- navigation ---------- */
 function go(id){tab(id);document.querySelectorAll('.ph').forEach(function(p){p.classList.toggle('cur',p.id===id)});
-if(id==='home')home();if(id==='plan')planPage();if(id==='step')stepPage();if(id==='setup'&&stack[stack.length-1]!=='setup')stack.push('setup');
+if(id==='home')home();if(id==='add')addPage();if(id==='cal'){cadd=false;calPage()}if(id==='plan')planPage();if(id==='step')stepPage();if(id==='setup'&&stack[stack.length-1]!=='setup')stack.push('setup');
 if(id!=='step')mirror();window.scrollTo(0,0)}
 document.addEventListener('click',function(e){
 var b=e.target.closest('[data-back]');if(b){if(b.closest('#setup')&&qBack())return;stack.pop();if(!stack.length)stack=['home'];go(stack[stack.length-1]);return}
@@ -550,15 +672,6 @@ var pp=e.target.closest('.pap .li');if(pp){var tg=pp.querySelector('.tag'),r=tg.
 function papCount(){var all=document.querySelectorAll('[data-grp="pap"] .tag'),n=0;all.forEach(function(x){if(x.classList.contains('ok'))n++});
 var h='';for(var i=0;i<7;i++)h+='<i class="'+(i<n?'d':'')+'"></i>';document.querySelector('[data-of="pap"]').innerHTML=h;document.querySelector('[data-lab="pap"]').textContent='Papers, '+n+' of 7 ready';}
 papCount();
-
-/* calendar: current month, no events */
-(function(){var d=new Date(),y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
-$('mName').textContent=d.toLocaleDateString('en-US',{month:'long'});$('mYear').textContent=y;
-var h='';'SMTWTFS'.split('').forEach(function(c){h+='<span class="h">'+c+'</span>'});
-for(var i=first-1;i>=0;i--)h+='<span class="x">'+(prev-i)+'</span>';
-for(var j=1;j<=days;j++)h+='<span'+(j===d.getDate()?' class="t"':'')+'>'+j+'</span>';
-var tail=(7-((first+days)%7))%7;for(var k=1;k<=tail;k++)h+='<span class="x">'+k+'</span>';
-$('mGrid').innerHTML=h;})();
 
 /* greeting + profile, saved on this phone only */
 var KEY='vaNav.profile',P={};try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){P={}}
