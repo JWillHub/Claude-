@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Tiles</title>
+<link rel="stylesheet" href="css/tiles.css">
+</head>
+<body>
+<div id="dim"></div>
+<main id="home">
+  <header id="clock"><button id="time" aria-label="Clock"></button><button id="date" aria-label="Calendar"></button></header>
+  <div id="pager"><div id="strip"></div></div>
+  <div id="dots"></div>
+  <div id="dock" class="grid"></div>
+</main>
+
+<section id="drawer" class="sheet" aria-label="All apps">
+  <div class="head">
+    <h1>All apps</h1>
+    <div style="display:flex;gap:8px">
+      <button id="dgear" aria-label="Drawer settings"></button>
+      <button id="dclose" aria-label="Close"></button>
+    </div>
+  </div>
+  <div id="dbody">
+    <input id="dq" class="search" type="search" placeholder="Find an app" autocomplete="off" enterkeyhint="go">
+    <div id="dchips" class="chips"></div>
+    <div id="dlist" class="scroll"></div>
+  </div>
+</section>
+
+<section id="settings" class="overlay" aria-label="Settings"><div id="sview"></div></section>
+<div id="toast"></div>
+
+<script src="js/core.js"></script>
+<script src="js/home.js"></script>
+<script src="js/sheets.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

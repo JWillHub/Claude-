@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tiles_lock_desc">Lets Tiles lock your screen when you double-tap an empty spot on home. Tiles doesn\'t read anything on your screen.</string>
+</resources>

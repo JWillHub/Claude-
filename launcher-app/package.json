@@ -1,0 +1,13 @@
+{
+  "name": "tiles-launcher-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android app build of Tiles: a home screen launcher in the Tiles look, with folders, a Today widget panel and wallpaper tools",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.jwillhub.tiles",
+  "appName": "Tiles",
+  "webDir": "www",
+  "android": { "backgroundColor": "#00000000", "adjustMarginsForEdgeToEdge": "disable" },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}
