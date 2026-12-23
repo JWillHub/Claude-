@@ -43,7 +43,8 @@
                 android:contentDescription="Switch TV" />
         </LinearLayout>
 
-        <View
+        <!-- spacer: widgets can't use a plain View, so this is an empty FrameLayout -->
+        <FrameLayout
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
