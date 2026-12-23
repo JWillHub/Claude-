@@ -80,14 +80,10 @@ function drawWatch(){
   if(!inProg.some(x => x[2] === watchFocus)) watchFocus = inProg[0][2];
   const [k0, p0] = inProg.find(x => x[2] === watchFocus), t0 = tFor(p0.tid), d0 = det(t0);
   const rest = inProg.filter(x => x[2] !== watchFocus);
-  const tv = t0 ? t0.tv : !!p0.label;
-  const sn = (p0.label || '').match(/^S(\d+)/);
-  const kick = tv ? (sn ? 'Continue season ' + sn[1] : 'Continue watching') : 'Continue the film';
   const sub = p0.label || (t0 && t0.year ? String(t0.year) : '');
   b.innerHTML = `<section class="wcin" data-g="${esc(watchFocus)}"><div class="wcbg"${bg(wArt(t0, p0, 'w1280'))}></div>
-    <div class="wctop"><h2>Watching</h2><small>${inProg.length} in progress</small></div>
+    <div class="wctop"><h2>Continue watching</h2></div>
     <div class="wctx">
-      <span class="k">${esc(kick)}</span>
       ${d0 && d0.logo ? `<img class="lg" src="${IMG}w500${d0.logo}" alt="${esc(name(t0, p0))}">` : `<b>${esc(name(t0, p0))}</b>`}
       ${sub ? `<span class="s">${esc(sub)}</span>` : ''}
       ${p0.t ? `<span class="row"><span class="wbar"><i style="width:${pct(p0)}%"></i></span><em>${esc(lf(p0))}</em></span>` : '<span class="row"><em>New episode, not started</em></span>'}
