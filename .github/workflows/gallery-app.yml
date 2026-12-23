@@ -1,0 +1,63 @@
+# Builds Josh's Gallery app (gallery-app/, native Android) and publishes the APK as the "gallery-latest" release.
+name: Gallery app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['gallery-app/**', '.github/workflows/gallery-app.yml']
+permissions:
+  contents: write
+concurrency: gallery-app
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: gallery-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unlock the private signing key (SIGNING_PASSPHRASE secret)
+        env:
+          PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          if [ -n "$PASSPHRASE" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing.keystore.enc -out debug.keystore -pass env:PASSPHRASE
+            echo "KS_PASS=$PASSPHRASE" >> "$GITHUB_ENV"
+          else
+            echo "::warning::SIGNING_PASSPHRASE secret is not set, so this build uses the old public key"
+            echo "KS_PASS=android" >> "$GITHUB_ENV"
+          fi
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+      - name: Rename and check it's signed with the app's own key
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk gallery.apk
+          echo "{\"build\": ${GITHUB_RUN_NUMBER}}" > version.json
+          want=$(keytool -list -v -keystore debug.keystore -storepass "$KS_PASS" | grep -m1 'SHA256:' | awk '{print $2}')
+          got=$(keytool -printcert -jarfile gallery.apk | grep -m1 'SHA256:' | awk '{print $2}')
+          echo "want $want"; echo "got  $got"
+          test "$want" = "$got"
+          ls -la gallery.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gallery.apk
+          path: gallery-app/gallery.apk
+      - name: Publish as the gallery-latest release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: gallery-latest
+          name: Gallery for Android (latest build)
+          body: "Latest build from ${{ github.sha }}. Download gallery.apk on your phone and open it to install or update."
+          prerelease: false
+          make_latest: false
+          files: |
+            gallery-app/gallery.apk
+            gallery-app/version.json
