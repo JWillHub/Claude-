@@ -427,3 +427,6 @@ body.cedit main > *:not(.clock),body.cedit .island{opacity:.28;filter:blur(1.5px
 .ddstop:active{transform:scale(.88)}
 .dd.canstop .ddstop{opacity:1;transform:none;pointer-events:auto}
 .dd.canstop .ddhead{padding-right:58px}
+
+.opt .vlog{display:block;margin-top:6px;font-size:11.5px;opacity:.55;line-height:1.35}
+.opt .vlog[hidden]{display:none}

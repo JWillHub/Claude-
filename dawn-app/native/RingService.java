@@ -59,10 +59,22 @@ public class RingService extends Service {
     private boolean previewOnly = false;
     private MediaSession volSession;
     private BroadcastReceiver volWatch;
-    private boolean restoring = false;
 
     /** "Volume buttons snooze" (Settings > Alarms), on unless turned off. */
     static boolean volSnooze(Context c) { return AlarmStore.settings(c).optBoolean("volSnooze", true); }
+
+    /** A short record of what the last alarm saw of the volume buttons, shown under the switch in Settings. */
+    static void vlog(Context c, String what) {
+        try {
+            JSONObject s = AlarmStore.settings(c);
+            String prev = what.startsWith("Rang") ? "" : s.optString("volLog", "");
+            String line = android.text.format.DateFormat.format("h:mm", new java.util.Date()) + " " + what;
+            String all = prev.isEmpty() ? line : prev + " · " + line;
+            if (all.length() > 260) all = all.substring(all.length() - 260);
+            s.put("volLog", all);
+            AlarmStore.saveSettings(c, s);
+        } catch (Exception ignored) {}
+    }
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -125,7 +137,7 @@ public class RingService extends Service {
         if (prefs.optBoolean("vibrate", true)) vibrate();
         timeout = () -> dismiss(true);
         if (ringFor > 0) { ringMs = ringFor * 60_000L; h.postDelayed(timeout, ringMs); }
-        if (volSnooze(this)) catchVolume();
+        if (volSnooze(this)) { vlog(this, "Rang"); catchVolume(); }
         Scheduler.schedule(this);   // line up the next one now, in case the phone restarts while this rings
         // when the phone is in use, the alarm shows as a banner; this opens the full screen too if Android allows it
         try { startActivity(new Intent(this, RingActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)); } catch (Exception ignored) {}
@@ -265,43 +277,69 @@ public class RingService extends Service {
         try {
             volSession = new MediaSession(this, "dawn-ring");
             volSession.setPlaybackToRemote(new VolumeProvider(VolumeProvider.VOLUME_CONTROL_RELATIVE, 10, 5) {
-                @Override public void onAdjustVolume(int direction) { if (direction != 0) h.post(() -> volumePressed()); }
-                @Override public void onSetVolumeTo(int volume) { h.post(() -> volumePressed()); }
+                @Override public void onAdjustVolume(int direction) { if (direction != 0) h.post(() -> { vlog(RingService.this, "banner got button"); volumePressed(); }); }
+                @Override public void onSetVolumeTo(int volume) { h.post(() -> { vlog(RingService.this, "banner got button"); volumePressed(); }); }
             });
             volSession.setPlaybackState(new PlaybackState.Builder().setState(PlaybackState.STATE_PLAYING, 0, 1f)
                 .setActions(PlaybackState.ACTION_PLAY_PAUSE).build());
             volSession.setActive(true);
         } catch (Exception e) { volSession = null; }
+        // Fallback: if a volume moves anyway (another app or Android kept the button), put it back and snooze.
+        // Watched two ways: Android's "volume changed" notice, and a check of the volumes four times a second.
+        final AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        startWatch = () -> {   // after Dawn's own "make sure it's audible" change has settled
+            if (ringingIds == null) return;
+            for (int i = 0; i < WATCH.length; i++) try { base[i] = am.getStreamVolume(WATCH[i]); } catch (Exception e) { base[i] = -1; }
+            watching = true;
+            h.post(poll);
+        };
+        h.postDelayed(startWatch, 1200);
         try {
-            final long armed = System.currentTimeMillis() + 1500;   // skip Dawn's own "make sure it's audible" change
             volWatch = new BroadcastReceiver() {
-                @Override public void onReceive(Context c, Intent i) {
-                    if (ringingIds == null || System.currentTimeMillis() < armed) return;
-                    int type = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1);
-                    int now = i.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1);
-                    int was = i.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1);
-                    if (now < 0 || was < 0 || now == was) return;
-                    if (type != AudioManager.STREAM_ALARM && type != AudioManager.STREAM_MUSIC && type != AudioManager.STREAM_RING
-                        && type != AudioManager.STREAM_NOTIFICATION && type != AudioManager.STREAM_SYSTEM) return;
-                    if (restoring) return;   // the change below, putting the volume back
-                    restoring = true;
-                    try { ((AudioManager) getSystemService(AUDIO_SERVICE)).setStreamVolume(type, was, 0); } catch (Exception ignored) {}
-                    h.postDelayed(() -> restoring = false, 600);
-                    volumePressed();
-                }
+                @Override public void onReceive(Context c, Intent i) { if (watching) h.post(poll); }
             };
             IntentFilter f = new IntentFilter("android.media.VOLUME_CHANGED_ACTION");
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(volWatch, f, Context.RECEIVER_EXPORTED);
             else registerReceiver(volWatch, f);
         } catch (Exception e) { volWatch = null; }
+        watching = false;
     }
+
+    private static final int[] WATCH = { AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC, AudioManager.STREAM_NOTIFICATION,
+        AudioManager.STREAM_SYSTEM, AudioManager.STREAM_ALARM };
+    private final int[] base = new int[WATCH.length];
+    private boolean watching = false;
+    private Runnable startWatch;
+    private final Runnable poll = new Runnable() {
+        @Override public void run() {
+            h.removeCallbacks(this);
+            if (!watching || ringingIds == null) return;
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            for (int i = 0; i < WATCH.length; i++) {
+                int now;
+                try { now = am.getStreamVolume(WATCH[i]); } catch (Exception e) { continue; }
+                if (base[i] >= 0 && now != base[i]) {
+                    vlog(RingService.this, "volume moved");
+                    for (int j = 0; j < WATCH.length; j++) if (base[j] >= 0) try { am.setStreamVolume(WATCH[j], base[j], 0); } catch (Exception ignored) {}
+                    volumePressed();   // snoozes, which ends the watching; with no snoozes left it keeps watching
+                    break;
+                }
+            }
+            if (watching && ringingIds != null) h.postDelayed(this, 250);
+        }
+    };
 
     private void volumePressed() {
         if (ringingIds == null || previewOnly) return;
-        snooze();   // with no snoozes left this does nothing and the alarm keeps ringing
+        if (snoozesLeft(this, first(this, ringingIds)) == 0) { vlog(this, "no snoozes left"); return; }   // keeps ringing
+        snooze();
+        vlog(this, "snoozed");
     }
 
     private void releaseVolume() {
+        watching = false;
+        h.removeCallbacks(poll);
+        if (startWatch != null) { h.removeCallbacks(startWatch); startWatch = null; }
         if (volSession != null) { try { volSession.setActive(false); volSession.release(); } catch (Exception ignored) {} volSession = null; }
         if (volWatch != null) { try { unregisterReceiver(volWatch); } catch (Exception ignored) {} volWatch = null; }
     }

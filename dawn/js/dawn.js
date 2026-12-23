@@ -505,7 +505,7 @@ function stopPlaying(){ if (playing){ playing = null; api.stopPreview(); } }
 // ---------- settings ----------
 $('setBtn').onclick = () => {
   $('stPause').checked = !!set().paused; $('st24').checked = s24(); $('stSec').checked = !!set().sec; $('stDate').checked = !!set().hideDate;
-  $('stSunrise').checked = set().sunrise !== false; $('stVib').checked = set().vibrate !== false; $('stVolSnz').checked = set().volSnooze !== false; calmSub(); drawLimits();
+  $('stSunrise').checked = set().sunrise !== false; $('stVib').checked = set().vibrate !== false; $('stVolSnz').checked = set().volSnooze !== false; { const v = set().volLog || ''; $('stVolLog').hidden = !v; $('stVolLog').textContent = v ? 'Last alarm: ' + v : ''; } calmSub(); drawLimits();
   renderSetup(); fillVersion(); apSub(); open('st');
 };
 $('stDate').onchange = e => { change(api.setSettings({ hideDate: e.target.checked })); };

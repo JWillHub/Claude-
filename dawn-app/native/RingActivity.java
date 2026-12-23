@@ -49,7 +49,7 @@ public class RingActivity extends Activity {
     private Glow glow;
     private Typeface thin, regular, medium;
     private JSONObject alarm;
-    private boolean done = false;
+    private boolean done = false, logged = false;
     private int answer;
 
     private final BroadcastReceiver stopped = new BroadcastReceiver() {
@@ -138,6 +138,7 @@ public class RingActivity extends Activity {
         if (ids == null) { if (!done) finishAndRemoveTask(); return; }
         alarm = RingService.first(this, ids);
         if (alarm == null) { finishAndRemoveTask(); return; }
+        if (!logged) { logged = true; RingService.vlog(this, "alarm screen opened"); }
         String label = alarm.optString("label", "").trim();
         labelV.setText(label.isEmpty() ? "Alarm" : label);
         dateV.setText(DateFormat.format("EEEE, MMMM d", new Date()));
@@ -308,8 +309,10 @@ public class RingActivity extends Activity {
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
         if ((k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN) && RingService.volSnooze(this)) {
-            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && !done && alarm != null
-                && RingService.snoozesLeft(this, alarm) != 0) act(RingService.ACTION_SNOOZE);
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0 && !done && alarm != null) {
+                if (RingService.snoozesLeft(this, alarm) != 0) { RingService.vlog(this, "alarm screen got button"); act(RingService.ACTION_SNOOZE); }
+                else RingService.vlog(this, "alarm screen got button, no snoozes left");
+            }
             return true;
         }
         return super.dispatchKeyEvent(e);
