@@ -51,6 +51,7 @@ ok['app opens'] = tap('Settings') and (time.sleep(3) or 'settings' in sh('dumpsy
 shot('11-app-opened')
 sh('input', 'keyevent', 'HOME'); time.sleep(2)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3)
+for _ in range(5): sh('input', 'swipe', str(w // 2), str(h // 4), str(w // 2), str(h * 3 // 4), '300'); time.sleep(.5)
 tap('Left'); time.sleep(1); sh('input', 'keyevent', 'HOME'); time.sleep(2); shot('12-left-handle')
 sh('input', 'swipe', '6', str(y), '260', str(y), '250'); time.sleep(2); shot('13-left-open')
 ok['left side opens'] = has('Quick tools')

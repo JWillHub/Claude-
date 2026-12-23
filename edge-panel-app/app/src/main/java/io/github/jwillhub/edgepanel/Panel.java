@@ -53,7 +53,6 @@ final class Panel {
         boolean blur = wm.isCrossWindowBlurEnabled();
         Rect b = wm.getCurrentWindowMetrics().getBounds();
         int width = Math.min(dp(272), Math.round(b.width() * 0.74f));
-        int top = Math.round(b.height() * 0.13f), height = Math.round(b.height() * 0.71f);
 
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -70,6 +69,13 @@ final class Panel {
         edit.setOnClickListener(v -> { close(); Tools.go(s, new Intent(s, MainActivity.class)); });
         root.addView(edit, new LinearLayout.LayoutParams(-1, -2));
         setTab(0);
+
+        // as tall as the Apps page needs (other tabs scroll), centered on the handle
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int H = b.height();
+        int height = Math.max(dp(430), Math.min(root.getMeasuredHeight() + dp(6), Math.round(H * 0.78f)));
+        int center = Math.round(H * Prefs.pos(s) / 100f);
+        int top = Math.max(Math.round(H * 0.06f), Math.min(H - height - Math.round(H * 0.09f), center - height / 2));
 
         d = new Dialog(c, R.style.Panel);
         Window w = d.getWindow();
