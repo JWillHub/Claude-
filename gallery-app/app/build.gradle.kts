@@ -23,6 +23,9 @@ android {
             storePassword = System.getenv("KS_PASS") ?: "android"
             keyAlias = "androiddebugkey"
             keyPassword = System.getenv("KS_PASS") ?: "android"
+            // v1 too, so the workflow can check the key the same way as the other apps
+            enableV1Signing = true
+            enableV2Signing = true
         }
     }
     buildTypes {
