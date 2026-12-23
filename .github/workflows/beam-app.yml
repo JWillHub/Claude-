@@ -33,6 +33,8 @@ jobs:
           # the screens are the Beam screens, so the app and the web version always match
           cp ../beam/index.html ../beam/manifest.json ../beam/icon-192.png ../beam/icon-512.png www/
           cp -r ../beam/css ../beam/js ../beam/fonts www/
+          # the streaming apps' logos, kept inside the app (from their Google Play pages)
+          node scripts/fetch-logos.mjs || echo "::warning::logos not fetched"
           sed -i 's#<head>#<head>\n<script src="capacitor.js"></script>#' www/index.html
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
           sed -i "s/__BUILDNUM__/${GITHUB_RUN_NUMBER}/g" www/index.html www/js/*.js

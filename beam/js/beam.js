@@ -549,8 +549,32 @@ async function phoneIcon(name, el){
     iconCache[key] = 'url(data:image/png;base64,' + r.base64 + ')'; apply();
   } catch(e){}
 }
+// Logos kept inside the app (img/apps/, added at build time), matched by the app's name on either TV
+let LOGOS = {};
+const logoKey = n => String(n || '').toLowerCase().replace(/\+/g, 'plus').replace(/[^a-z0-9]/g, '');
+const LOGO_ALIAS = { hbomax: 'max', maxhbo: 'max', peacocktv: 'peacock', paramount: 'paramountplus', amazonprimevideo: 'primevideo',
+  amazonvideo: 'primevideo', prime: 'primevideo', disney: 'disneyplus', appletvplus: 'appletv', plutotv: 'pluto', fubo: 'fubotv',
+  slingtv: 'sling', amcplus: 'amc', spotifymusic: 'spotify', youtubetvlive: 'youtubetv' };
+function bundledLogo(name){
+  const k = logoKey(name);
+  if (LOGOS[k]) return LOGOS[k];
+  if (LOGO_ALIAS[k] && LOGOS[LOGO_ALIAS[k]]) return LOGOS[LOGO_ALIAS[k]];
+  return '';
+}
+fetch('img/apps/logos.json').then(r => r.json()).then(j => {
+  (j.apps || []).forEach(k => { LOGOS[k] = 'img/apps/' + k + '.png'; });
+  drawQuick(); if ($('apps').classList.contains('open') && appsData) drawApps();
+}).catch(() => {});
 function logoFor(t, q, el){
   if (!q || q.type !== 'app') return;
+  const b = bundledLogo(q.name);
+  if (b){
+    const name = el.textContent;
+    const img = new Image(); img.className = 'lg'; img.alt = ''; img.src = b;
+    img.onerror = () => { el.classList.remove('haslg'); el.textContent = name; if (t.kind === 'roku') rokuIcon(t, q.id, el); };
+    el.textContent = ''; el.appendChild(img); el.classList.add('haslg');
+    return;
+  }
   if (t.kind === 'roku') rokuIcon(t, q.id, el); else phoneIcon(q.name, el);
 }
 function tile(label, sub, fn, cls, q, t){
@@ -605,7 +629,7 @@ function drawApps(){
     const go = a => () => { close('apps'); send(() => roku.launch(t, a.id)); toast('Opening ' + a.name); };
     const qOf = a => ({ type: a.type === 'tvin' ? 'input' : 'app', id: a.id, name: a.type === 'tvin' ? a.name.replace(/^HDMI\s*/i, 'HDMI ') : a.name });
     const ins = apps.filter(a => a.type === 'tvin').map(a => { const x = tile(a.name.replace(/^HDMI\s*/i, 'HDMI '), a.name, go(a), a.id === act ? 'cur' : '', qOf(a), t); x.p.classList.add('word'); return x; });
-    const chans = apps.filter(a => a.type !== 'tvin').map(a => { const x = tile(a.name.slice(0, 2), a.name, go(a), a.id === act ? 'cur' : '', qOf(a), t); rokuIcon(t, a.id, x.p); return x; });
+    const chans = apps.filter(a => a.type !== 'tvin').map(a => { const x = tile(a.name.slice(0, 2), a.name, go(a), a.id === act ? 'cur' : '', qOf(a), t); logoFor(t, { type: 'app', id: a.id, name: a.name }, x.p); return x; });
     if (!appsEdit) section('Lumen', [lumenTile]);
     section('Inputs', ins);
     section('Channels', chans);
@@ -619,7 +643,7 @@ function drawApps(){
     if (!ins.length && !appsEdit){ const x = tile('Next input', 'Input', () => send(() => vizio.key(t, 'input'))); x.p.classList.add('word'); section('Inputs', [x]); }
     section('Apps', VIZIO_APPS.map(([n, ns, id]) => {
       const x = tile(n, n, () => { close('apps'); send(() => vizio.launch(t, ns, id)); toast('Opening ' + n); }, '', { type: 'app', ns, id, name: n }, t);
-      x.p.classList.add('word'); phoneIcon(n, x.p); return x;
+      x.p.classList.add('word'); logoFor(t, { type: 'app', ns, id, name: n }, x.p); return x;
     }));
   }
 }
