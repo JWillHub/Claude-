@@ -13,8 +13,6 @@
 <div class="bg"><div class="glow"></div></div>
 
 <main id="app">
-  <div class="status" id="status"><i></i><span id="statusTxt"></span></div>
-
   <!-- first run -->
   <section class="welcome glass" id="welcome" hidden>
     <svg class="big" viewBox="0 0 48 48"><circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="4.5" class="f"/></svg>
@@ -24,13 +22,23 @@
   </section>
 
   <section id="remote">
+    <!-- power in the middle: tap turns the TV on, hold turns it off -->
     <div class="row top3">
-      <button class="key round glass power" data-k="power" aria-label="Power"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
-      <button class="lumen" id="lumenBtn" aria-label="Open Lumen on the TV"><span class="lmark"></span><span>Lumen</span></button>
-      <button class="round glass" id="setBtn" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button class="key round glass" data-k="replay" aria-label="Back 10 seconds"><svg class="ico replay" viewBox="0 0 24 24"><path d="M12 3.5A8.5 8.5 0 1 1 3.5 12"/><path d="M14.4 1.3L12 3.5l2.4 2.2"/><text x="12.4" y="15.3" text-anchor="middle">10</text></svg></button>
+      <button class="pwr" id="pwrBtn" aria-label="Power"><i class="ring"></i><span class="core"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span></button>
+      <button class="round glass" id="micBtn" aria-label="Voice search"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+      <div class="pwrhint" id="pwrHint">Hold to turn off</div>
     </div>
 
-    <div class="quick" id="quick"></div>
+    <div class="row five">
+      <button class="round glass" id="setBtn" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      <button class="key round glass" data-k="back" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="key round glass" data-k="home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/></svg></button>
+      <button class="key round glass" data-k="options" aria-label="Options"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7"/></svg></button>
+      <button class="round glass" id="appsBtn" aria-label="All apps and inputs"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></button>
+    </div>
+
+    <button class="lumen" id="lumenBtn" aria-label="Open Lumen on the TV"><span class="lmark"></span><span>Lumen</span></button>
 
     <div class="dpad glass" id="dpad">
       <button class="key wedge up" data-k="up" data-rep="1" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button>
@@ -47,20 +55,14 @@
       <i class="paddot" id="padDot"></i>
     </div>
 
-    <div class="row three">
-      <button class="key round glass" data-k="back" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-      <button class="key round glass" data-k="home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/></svg></button>
-      <button class="key round glass" data-k="options" aria-label="Options"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7"/></svg></button>
+    <div class="vol glass">
+      <button class="key" data-k="voldown" data-rep="1" aria-label="Volume down"><svg class="ico" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+      <button class="key mute" data-k="mute" aria-label="Mute"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button class="key" data-k="volup" data-rep="1" aria-label="Volume up"><svg class="ico" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
     </div>
 
-    <div class="row bottom">
-      <button class="round glass" id="appsBtn" aria-label="Apps and inputs"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></button>
-      <div class="vol glass">
-        <button class="key" data-k="voldown" data-rep="1" aria-label="Volume down"><svg class="ico" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
-        <button class="key mute" data-k="mute" aria-label="Mute"><svg class="ico" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
-        <button class="key" data-k="volup" data-rep="1" aria-label="Volume up"><svg class="ico" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
-      </div>
-    </div>
+    <!-- favorite apps for this TV (added and removed in Settings) -->
+    <div class="quick" id="quick"></div>
   </section>
 </main>
 
@@ -105,23 +107,32 @@
   <div id="appsBody"></div>
 </div></div>
 
-<!-- settings -->
-<div class="scrim" id="set"><div class="sheet glass">
-  <div class="grab"></div>
-  <div class="shead"><span></span><b>Settings</b><button class="txt strong" data-close>Done</button></div>
-  <div class="lab first">TV to control</div>
-  <div class="seg glass" id="tvSeg"></div>
-  <div class="btnrow"><button class="pill" id="tvsBtn">Your TVs</button></div>
-  <div class="prow"><div><b>Phone volume buttons</b><span>Turn the TV up and down while Beam is open</span></div><label class="sw"><input type="checkbox" id="optVol"><i></i></label></div>
-  <div class="prow"><div><b>Swipe pad</b><span>Swipe and tap in place of the arrows</span></div><label class="sw"><input type="checkbox" id="optPad"><i></i></label></div>
-  <div class="prow"><div><b>Tap feel</b><span>A light buzz on every press</span></div><label class="sw"><input type="checkbox" id="optHap"><i></i></label></div>
-  <div class="lab">Home screen widget</div>
-  <p class="note">Power, volume and mute without opening Beam. Tap the TV's name on the widget to switch TVs.</p>
-  <div class="btnrow" id="widgetRow"><button class="pill" id="widgetBtn">Add the widget</button></div>
-  <p class="note" id="widgetNote">Or long-press an empty spot on your home screen, tap Widgets, and find Beam.</p>
+<!-- settings: a full page -->
+<div class="scrim page" id="set"><div class="sheet">
+  <div class="phead"><button class="round glass sm" data-close aria-label="Back to the remote"><svg class="ico" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><h1>Settings</h1></div>
+
+  <div class="lab first">TV</div>
+  <div class="card" id="tvCard"></div>
+
+  <div class="lab">Control style</div>
+  <div class="seg2" id="padSeg"><button data-v="0">Arrows</button><button data-v="1">Swipe pad</button></div>
+
+  <div class="lab">TV input</div>
+  <div class="chips" id="inChips"><div class="note">Asking the TV</div></div>
+
+  <div class="lab">Favorite apps</div>
+  <div class="chips favs" id="favChips"></div>
+
+  <div class="card list">
+    <div class="li"><div><b>Phone volume buttons control TV</b></div><label class="sw"><input type="checkbox" id="optVol"><i></i></label></div>
+    <div class="li"><div><b>Tap feel</b></div><label class="sw"><input type="checkbox" id="optHap"><i></i></label></div>
+    <button class="li go" id="widgetBtn"><b>Add the home screen widget</b><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button class="li go" id="tvsBtn"><b>Pair a TV</b><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+
   <div class="lab">If a TV doesn't answer</div>
   <p class="note">Roku: Settings, System, Advanced system settings, Control by mobile apps. Set Network access to Default or Permissive.</p>
-  <p class="note">VIZIO: it only answers while it's on or in Quick Start mode (Menu, System, Power Mode). If you reset the TV, pair again from Your TVs.</p>
+  <p class="note">VIZIO: it only answers while it's on or in Quick Start mode (Menu, System, Power Mode). If you reset the TV, pair again with Pair a TV.</p>
   <div class="ver"><span id="appver"></span><button class="pill solid" id="updBtn" hidden>Update</button></div>
 </div></div>
 

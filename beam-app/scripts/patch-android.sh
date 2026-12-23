@@ -74,8 +74,12 @@ perms = [
     'android.permission.REQUEST_INSTALL_PACKAGES',
 ]
 head = ''.join(f'<uses-permission android:name="{x}" />\n    ' for x in perms if x not in s)
-# lets Beam open Lumen on the phone
-head += '<queries><package android:name="io.github.jwillhub.lumen" /></queries>\n    '
+# lets Beam open Lumen on the phone, borrow the logos of the streaming apps installed on it, and open Android's speech box
+pk = ['io.github.jwillhub.lumen', 'com.netflix.mediaclient', 'com.google.android.youtube', 'com.amazon.avod.thirdpartyclient',
+      'com.disney.disneyplus', 'com.hulu.plus', 'com.wbd.stream', 'com.hbo.hbonow', 'com.peacocktv.peacockandroid', 'com.cbs.app',
+      'com.plexapp.android', 'com.tubitv', 'com.google.android.apps.youtube.unplugged', 'com.apple.atve.android.appletv']
+head += '<queries>' + ''.join(f'<package android:name="{x}" />' for x in pk)
+head += '<intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent></queries>\n    '
 s = s.replace('<application', head + '<application', 1)
 open(p, 'w').write(s)
 PY

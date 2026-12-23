@@ -78,19 +78,41 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 #remote{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;min-height:0;padding-top:4px;transition:opacity .3s}
 #remote.dim{opacity:.38}
 .row{display:flex;align-items:center;width:100%}
-.row.top3{justify-content:space-between;padding:0 6px}
-.row.three{justify-content:space-between;padding:0 34px}
-.row.bottom{gap:12px;padding:0 6px}
+.row.top3{justify-content:center;gap:34px;padding-top:2px}
+.row.five{justify-content:space-between;padding:0 2px}
+.row.five .round{width:54px;height:54px}
+.row.five .ico{width:21px;height:21px}
+.replay{stroke-width:1.5}
+.replay text{fill:currentColor;stroke:none;font:600 7.2px var(--font)}
 .key{transition:transform .14s var(--ease),background .2s}
 .round.pressed{transform:scale(.92);background-color:rgba(var(--lc),var(--press))}
-.power .ico{width:21px;height:21px}
+/* power: a dark circle with a red ring that glows while the TV is on; hold to turn it off */
+@property --p{syntax:'<percentage>';inherits:false;initial-value:0%}
+.pwr{position:relative;width:70px;height:70px;border-radius:50%;flex:none;transition:transform .16s var(--ease)}
+.pwr .ring{position:absolute;inset:0;border-radius:50%;background:rgba(var(--lc),.16);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2.5px))}
+.pwr .core{position:absolute;inset:4px;border-radius:50%;display:grid;place-items:center;color:var(--muted);
+  background:linear-gradient(150deg,rgba(var(--lc),var(--g1)),rgba(var(--lc),var(--g2)));box-shadow:inset 0 1px 0 rgba(var(--lc),calc(var(--rim) * .6))}
+.pwr .core .ico{width:25px;height:25px;stroke-width:1.9}
+.pwr.on{box-shadow:0 0 18px 2px rgba(255,59,48,.38)}
+.pwr.on .ring{background:conic-gradient(rgba(255,255,255,.95) var(--p),#ff3b30 0)}
+.pwr.on .core{color:#ff3b30}
+.pwr.on .core .ico{filter:drop-shadow(0 0 5px rgba(255,59,48,.85))}
+.pwr.away .core{opacity:.55}
+.pwr.holding{transform:scale(.96)}
+.pwr.holding .ring{animation:pwrfill .9s linear forwards}
+@keyframes pwrfill{from{--p:0%}to{--p:100%}}
+.pwr.pressed{transform:scale(.92)}
+.row.top3{position:relative}
+.pwrhint{position:absolute;left:0;right:0;top:100%;margin-top:2px;text-align:center;font-size:11.5px;color:var(--muted);opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;pointer-events:none;flex:none}
+.pwrhint.show{opacity:1;transform:translateY(2px)}
 .play{width:68px;height:68px}
 .play .ico{width:25px;height:25px}
 .media .ico{stroke-width:1.5}
 .media .key:not(.play) .ico path{fill:none}
 
 /* Lumen: its own little light */
-.lumen{display:flex;align-items:center;gap:10px;height:48px;padding:0 22px 0 18px;border-radius:999px;font-size:14.5px;font-weight:500;letter-spacing:.02em;
+.lumen{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;flex:none;height:56px;padding:0 22px 0 18px;border-radius:999px;font-size:14.5px;font-weight:500;letter-spacing:.02em;
   background:rgba(var(--ac),.94);color:var(--on-ac);box-shadow:0 0 28px rgba(var(--ac),.22),0 10px 30px rgba(0,0,0,.4);transition:transform .16s var(--ease),opacity .3s}
 .lumen.pressed{transform:scale(.95)}
 .lumen.off{opacity:.45}
@@ -138,20 +160,18 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 .padglow.on{animation:padflash .38s ease-out}
 @keyframes padflash{0%{opacity:1}100%{opacity:0}}
 
-/* quick buttons for the apps used most on each TV */
-.quick{display:flex;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;padding:6px 6px;flex:none;-webkit-overflow-scrolling:touch}
+/* favorite apps: three across, the same height as the volume bar, more slide sideways */
+.quick{display:flex;gap:10px;width:100%;overflow-x:auto;scrollbar-width:none;flex:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}
 .quick::-webkit-scrollbar{display:none}
-.quick>:first-child{margin-left:auto}
-.quick>:last-child{margin-right:auto}
-.qchip{flex:none;height:38px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;letter-spacing:.01em;white-space:nowrap;transition:transform .14s var(--ease)}
+.qchip{flex:0 0 calc((100% - 20px) / 3);height:56px;padding:0 8px;border-radius:999px;font-size:13.5px;font-weight:500;letter-spacing:.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;scroll-snap-align:start;background-position:center;background-repeat:no-repeat;transition:transform .14s var(--ease)}
 .qchip:active{transform:scale(.95)}
-.qchip.add{display:flex;align-items:center;gap:6px;padding:0 11px;color:var(--muted);box-shadow:inset 0 0 0 1px rgba(var(--lc),.16)}
-.qchip.add:not(.only){padding:0 14px 0 12px}
-.qchip.add.only{width:38px;padding:0;justify-content:center}
-.qchip.add .ico{width:16px;height:16px}
+.qchip.logo-wide{background-size:cover}
+.qchip.logo-sq{background-size:auto 64%}
+.qempty{width:100%;height:56px;border-radius:999px;font-size:13px;color:var(--muted);box-shadow:inset 0 0 0 1px rgba(var(--lc),.14)}
 
 /* volume */
-.vol{flex:1;display:flex;align-items:center;justify-content:space-between;height:56px;border-radius:999px;padding:0 6px}
+.vol{width:100%;flex:none;display:flex;align-items:center;justify-content:space-between;height:56px;border-radius:999px;padding:0 6px}
 .vol .key{width:64px;height:48px;border-radius:999px;display:grid;place-items:center;transition:background .2s,transform .14s var(--ease)}
 .vol .key.pressed{background:rgba(var(--lc),var(--press));transform:scale(.94)}
 .vol .mute .ico{width:20px;height:20px}
@@ -215,6 +235,7 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 .tile:active{transform:scale(.95)}
 .tile .pic{width:100%;aspect-ratio:16/9;border-radius:12px;background:rgba(var(--lc),.07) center/cover no-repeat;display:grid;place-items:center;font-size:19px;font-weight:500;letter-spacing:-.01em;overflow:hidden}
 .tile .pic.word{font-size:13px;letter-spacing:.02em;padding:0 6px;text-align:center;line-height:1.15}
+.tile .pic.logo-sq{background-size:auto 70%;background-color:rgba(var(--lc),.04)}
 .tile em{font-style:normal;font-size:11.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .tile.lum .pic{background:rgba(var(--ac),.94);color:var(--on-ac)}
 .tile.cur{box-shadow:inset 0 0 0 1.5px rgba(var(--ac),.7)}
@@ -249,7 +270,41 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 .toast:not(.show){pointer-events:none}
 .toast button{font-size:13px;font-weight:500;color:rgb(var(--ac));padding:5px 12px;border-radius:999px;background:rgba(var(--lc),.08);flex:none}
 
-@media (max-height:700px){.round{width:50px;height:50px}.play{width:60px;height:60px}.vol{height:50px}.lumen{height:44px}}
+@media (max-height:740px){.round,.row.five .round{width:48px;height:48px}.pwr{width:60px;height:60px}.vol,.qchip,.qempty{height:48px}.lumen{height:48px}}
 
 .sheet .lab.first{margin-top:6px}
 #set .seg{display:flex}
+
+/* settings: a full page in the same black, cards of dark gray, picks shown in white */
+.scrim.page{z-index:9;align-items:stretch;background:var(--bg)}
+.scrim.page .sheet{max-width:560px;max-height:none;height:100%;border-radius:0;transform:translateY(10px);
+  padding:calc(var(--st) + 12px) 20px calc(var(--sb) + 30px);background:var(--bg)!important;box-shadow:none;border:0}
+.scrim.page.open .sheet{transform:none}
+.phead{display:flex;align-items:center;gap:14px;height:52px}
+.phead h1{margin:0;font-size:24px;font-weight:500;letter-spacing:-.01em}
+.card{border-radius:22px;overflow:hidden;background:rgba(var(--lc),.05);box-shadow:inset 0 0 0 1px rgba(var(--lc),.1)}
+.card .note.in{margin:14px 16px}
+.tvpick{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;min-height:62px;text-align:left}
+.tvpick+.tvpick{border-top:1px solid rgba(var(--lc),.07)}
+.tvpick.on{background:rgba(var(--lc),.08)}
+.tvpick .nm b{display:block;font-weight:500;font-size:15.5px}
+.tvpick .nm span{display:block;font-size:12.5px;color:var(--muted)}
+.radio{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(var(--lc),.3);flex:none;position:relative}
+.tvpick.on .radio{background:rgb(var(--ac));box-shadow:none}
+.tvpick.on .radio::after{content:"";position:absolute;left:8px;top:4px;width:5px;height:10px;border:solid var(--on-ac);border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;height:52px;padding:4px;border-radius:999px;background:rgba(var(--lc),.05);box-shadow:inset 0 0 0 1px rgba(var(--lc),.1)}
+.seg2 button{border-radius:999px;font-size:14.5px;color:var(--muted);transition:background .2s,color .2s}
+.seg2 button.on{background:rgb(var(--ac));color:var(--on-ac);font-weight:500}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{height:44px;padding:0 6px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(var(--lc),.06);box-shadow:inset 0 0 0 1px rgba(var(--lc),.12);transition:transform .14s var(--ease),background .2s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:rgba(var(--lc),.12);box-shadow:inset 0 0 0 1.5px rgb(var(--ac))}
+.chip.add{background:none;box-shadow:none;border:1.5px dashed rgba(var(--lc),.35)}
+.chip.arm{background:rgba(255,59,48,.16);box-shadow:inset 0 0 0 1px rgba(255,59,48,.5)}
+.chips .note{grid-column:1/-1}
+.card.list{margin-top:22px}
+.li{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:0 18px;text-align:left}
+.li+.li{border-top:1px solid rgba(var(--lc),.07)}
+.li b{font-weight:500;font-size:14.5px}
+.li .chev{width:18px;height:18px;color:var(--muted)}

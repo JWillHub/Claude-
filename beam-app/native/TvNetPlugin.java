@@ -14,6 +14,13 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.ActivityCallback;
+import androidx.activity.result.ActivityResult;
+import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.speech.RecognizerIntent;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -468,6 +475,64 @@ public class TvNetPlugin extends Plugin {
         getContext().startActivity(i);
         o.put("opened", true);
         call.resolve(o);
+    }
+
+    // Voice search: Android's own speech box turns what's said into words, which the app then sends to the TV
+    @PluginMethod
+    public void listen(PluginCall call) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH);
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, call.getString("prompt", "Say what to search for"));
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            startActivityForResult(call, i, "listenDone");
+        } catch (Exception e) {
+            call.reject("no-speech");
+        }
+    }
+
+    @ActivityCallback
+    private void listenDone(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        JSObject o = new JSObject();
+        String text = "";
+        try {
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                ArrayList<String> r = result.getData().getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) text = r.get(0);
+            }
+        } catch (Exception ignored) {}
+        o.put("text", text);
+        call.resolve(o);
+    }
+
+    // The icon of an app installed on this phone, as a PNG, so the remote can show real logos.
+    // Takes a list of package names and answers with the first one that's installed.
+    @PluginMethod
+    public void appIcon(PluginCall call) {
+        final JSArray pkgs = call.getArray("pkgs", new JSArray());
+        pool.execute(() -> {
+            JSObject o = new JSObject();
+            try {
+                android.content.pm.PackageManager pm = getContext().getPackageManager();
+                for (int n = 0; n < pkgs.length(); n++) {
+                    String pkg = pkgs.getString(n);
+                    Drawable d;
+                    try { d = pm.getApplicationIcon(pkg); } catch (Exception e) { continue; }
+                    int size = 144;
+                    Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                    Canvas c = new Canvas(b);
+                    d.setBounds(0, 0, size, size);
+                    d.draw(c);
+                    ByteArrayOutputStream bos = new ByteArrayOutputStream();
+                    b.compress(Bitmap.CompressFormat.PNG, 100, bos);
+                    o.put("pkg", pkg);
+                    o.put("base64", Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP));
+                    break;
+                }
+            } catch (Exception ignored) {}
+            call.resolve(o);
+        });
     }
 
     @PluginMethod

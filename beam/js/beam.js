@@ -42,27 +42,42 @@ const gi = (o, k) => { if (!o || typeof o !== 'object') return undefined; if (k 
 const xmlTag = (x, t) => { const m = new RegExp('<' + t + '>([^<]*)</' + t + '>', 'i').exec(x || ''); return m ? m[1].replace(/&amp;/g, '&').replace(/&apos;/g, "'") : ''; };
 
 const ROKU_KEYS = { up:'Up', down:'Down', left:'Left', right:'Right', ok:'Select', back:'Back', home:'Home', options:'Info',
-  play:'Play', rew:'Rev', fwd:'Fwd', volup:'VolumeUp', voldown:'VolumeDown', mute:'VolumeMute' };
+  play:'Play', rew:'Rev', fwd:'Fwd', volup:'VolumeUp', voldown:'VolumeDown', mute:'VolumeMute',
+  replay:'InstantReplay', poweron:'PowerOn', poweroff:'PowerOff' };
 const VIZIO_KEYS = { up:[3,8], down:[3,0], left:[3,1], right:[3,7], ok:[3,2], back:[4,0], home:[4,15], options:[4,8],
-  play:[2,3], pause:[2,2], rew:[2,1], fwd:[2,0], volup:[5,1], voldown:[5,0], mute:[5,4], power:[11,2], input:[7,1] };
-// The VIZIO's own app list (from its SmartCast app catalog). Shown as words, no logos.
+  play:[2,3], pause:[2,2], rew:[2,1], fwd:[2,0], volup:[5,1], voldown:[5,0], mute:[5,4], power:[11,2], input:[7,1],
+  replay:[2,1], poweron:[11,1], poweroff:[11,0] };
+// The VIZIO's own app list (from its SmartCast app catalog). Logos come from the same apps on the phone, when installed.
 const VIZIO_APPS = [
   ['Netflix', 3, '1'], ['YouTube', 5, '1'], ['Prime Video', 2, '4'], ['Disney+', 2, '75'], ['Hulu', 2, '3'],
   ['Max', 2, '128'], ['Peacock', 2, '88'], ['Paramount+', 2, '37'], ['Plex', 2, '9'], ['Tubi', 2, '61'],
   ['YouTube TV', 5, '3'], ['Apple TV', 3, '4'],
 ];
+// the phone apps whose icons stand in as logos (first one installed wins)
+const PHONE_PKGS = {
+  'Netflix': ['com.netflix.mediaclient'], 'YouTube': ['com.google.android.youtube'], 'Prime Video': ['com.amazon.avod.thirdpartyclient'],
+  'Disney+': ['com.disney.disneyplus'], 'Hulu': ['com.hulu.plus'], 'Max': ['com.wbd.stream', 'com.hbo.hbonow'],
+  'Peacock': ['com.peacocktv.peacockandroid'], 'Paramount+': ['com.cbs.app'], 'Plex': ['com.plexapp.android'], 'Tubi': ['com.tubitv'],
+  'YouTube TV': ['com.google.android.apps.youtube.unplugged'], 'Apple TV': ['com.apple.atve.android.appletv'],
+};
 
 const roku = {
   base: t => 'http://' + t.ip + ':8060',
   async key(t, k){
     const name = k === 'power' ? (t._power === 'off' ? 'PowerOn' : 'PowerOff') : ROKU_KEYS[k];
     if (!name) return;
+    const pw = k === 'power' || k === 'poweron' || k === 'poweroff';
     const r = await req(this.base(t) + '/keypress/' + name, { method: 'POST' });
     if (r.status === 403) throw new Error('roku-locked');
-    if (k === 'power' && r.status >= 400) await req(this.base(t) + '/keypress/Power', { method: 'POST' });
-    if (k === 'power') t._power = t._power === 'off' ? 'on' : 'off';
+    if (pw && r.status >= 400) await req(this.base(t) + '/keypress/Power', { method: 'POST' });
+    if (pw) t._power = name === 'PowerOn' ? 'on' : 'off';
   },
   char(t, ch){ return req(this.base(t) + '/keypress/Lit_' + encodeURIComponent(ch), { method: 'POST' }); },
+  // Roku's own search, with the words already filled in
+  async search(t, words){
+    const r = await req(this.base(t) + '/search/browse?keyword=' + encodeURIComponent(words), { method: 'POST' });
+    if (r.status >= 400){ for (const ch of words) await this.char(t, ch); }
+  },
   press(t, name){ return req(this.base(t) + '/keypress/' + name, { method: 'POST' }); },
   async state(t){
     const r = await req(this.base(t) + '/query/device-info', { timeout: 2500 });
@@ -101,6 +116,14 @@ const vizio = {
     const c = VIZIO_KEYS[k]; if (!c) return;
     try { await this.call(t, '/key_command/', 'PUT', { KEYLIST: [{ CODESET: c[0], CODE: c[1], ACTION: 'KEYPRESS' }] }); }
     catch(e){ if (/AUTH|PAIR|DENIED|BLOCK/.test(e.code || '')) throw new Error('vizio-unpaired'); throw e; }
+    if (k === 'poweron') t._power = 'on'; if (k === 'poweroff') t._power = 'off';
+  },
+  // Typing: each letter is sent as its ASCII code (code set 0), one at a time, into whatever box is open on the TV
+  async type(t, words){
+    for (const ch of words){
+      const code = ch.charCodeAt(0); if (code < 32 || code > 126) continue;
+      await this.call(t, '/key_command/', 'PUT', { KEYLIST: [{ CODESET: 0, CODE: code, ACTION: 'KEYPRESS' }] });
+    }
   },
   async state(t){
     const j = await this.call(t, '/state/device/power_mode');
@@ -174,9 +197,54 @@ function pressKey(k, rep){
   const t = cur(); if (!t) { open('tvs'); return false; }
   if (t.kind === 'vizio' && !t.token) { startPair(t); return false; }
   send(() => drv(t).key(t, k), rep);
-  if (k === 'power') setTimeout(refreshState, 2500);
+  if (/^power/.test(k)) setTimeout(refreshState, 2500);
   return true;
 }
+const esc = x => String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+// ---------- power: tap turns the TV on; while it's on, hold for about a second to turn it off ----------
+(function(){
+  const b = $('pwrBtn'), hint = $('pwrHint');
+  let hold = 0, done = false, down = false, ht = 0;
+  const showHint = () => { hint.classList.add('show'); clearTimeout(ht); ht = setTimeout(() => hint.classList.remove('show'), 1700); };
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); down = true; done = false; tick();
+    const t = cur(); if (!t){ down = false; open('tvs'); return; }
+    if (POWER === 'on'){
+      b.classList.add('holding');
+      hold = setTimeout(() => {
+        done = true; b.classList.remove('holding'); tick(true);
+        if (pressKey('poweroff')) setStatus('off', t.name);
+      }, 900);
+    } else b.classList.add('pressed');
+  });
+  const up = cancel => {
+    if (!down) return; down = false; clearTimeout(hold); b.classList.remove('holding', 'pressed');
+    if (done || cancel) return;
+    if (POWER === 'on'){ showHint(); return; }
+    if (pressKey(POWER === 'away' ? 'power' : 'poweron')) toast('Turning on ' + cur().name);
+  };
+  b.addEventListener('pointerup', () => up(false));
+  b.addEventListener('pointerleave', () => up(true));
+  b.addEventListener('pointercancel', () => up(true));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+})();
+
+// ---------- voice search: the phone listens, the TV gets the words ----------
+$('micBtn').onclick = async () => {
+  tick();
+  const t = cur(); if (!t){ open('tvs'); return; }
+  if (t.kind === 'vizio' && !t.token){ startPair(t); return; }
+  if (t.kind === 'vizio' && !OPT.micTip){ OPT.micTip = true; save('opt', OPT); toast('On ' + t.name + ', open an app\'s search box first, then tap the mic'); return; }
+  let words = '';
+  if (NATIVE){
+    try { const r = await Net.listen({ prompt: t.kind === 'roku' ? 'Say a show, movie or app' : 'Say what to type on the TV' }); words = ((r && r.text) || '').trim(); }
+    catch(e){ toast('This phone has no speech to text'); return; }
+  } else words = 'the office';
+  if (!words) return;
+  if (t.kind === 'roku'){ toast('Searching for \u201c' + words + '\u201d'); send(() => roku.search(t, words)); }
+  else { toast('Typing \u201c' + words + '\u201d on ' + t.name); send(() => vizio.type(t, words)); }
+};
 document.querySelectorAll('.key[data-k]').forEach(el => {
   bindPress(el, rep => pressKey(el.dataset.k, rep), el.dataset.rep === '1');
 });
@@ -234,7 +302,7 @@ function toggleQuick(t, q){
   let L = quickOf(t).slice();
   if (isQuick(t, q)) L = L.filter(x => quickKey(x) !== quickKey(q));
   else { if (L.length >= QUICK_MAX){ toast('Quick buttons are full. Tap one to remove it first'); return false; } L.push(q); }
-  QUICK[t.id] = L; save('quick', QUICK); drawQuick(); return true;
+  QUICK[t.id] = L; save('quick', QUICK); drawQuick(); if ($('set').classList.contains('open')) drawFavs(); return true;
 }
 function launchQuick(t, q){
   if (t.kind === 'roku'){ send(() => roku.launch(t, q.id)); }
@@ -249,28 +317,26 @@ function drawQuick(){
   const box = $('quick'); box.innerHTML = '';
   const t = cur(); if (!t) return;
   const L = quickOf(t);
+  if (!L.length){
+    const a = document.createElement('button'); a.className = 'qempty'; a.textContent = 'Add favorite apps in Settings';
+    a.onclick = () => { tick(); open('set'); };
+    box.appendChild(a); return;
+  }
   L.forEach(q => {
-    const b = document.createElement('button'); b.className = 'qchip glass'; b.textContent = q.name;
-    let lp = 0, long = false;
-    b.addEventListener('pointerdown', () => { long = false; lp = setTimeout(() => { long = true; tick(true); openApps(true); }, 550); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(lp)));
-    b.addEventListener('contextmenu', e => e.preventDefault());
-    b.onclick = () => { if (long) return; tick(); launchQuick(t, q); };
+    const b = document.createElement('button'); b.className = 'qchip glass'; b.setAttribute('aria-label', q.name);
+    b.textContent = q.name;
+    logoFor(t, q, b);
+    b.onclick = () => { tick(); launchQuick(t, q); };
     box.appendChild(b);
   });
-  if (L.length < QUICK_MAX){
-    const a = document.createElement('button');
-    a.className = 'qchip add' + (L.length ? ' only' : '');
-    a.setAttribute('aria-label', 'Add quick buttons');
-    a.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>' + (L.length ? '' : '<span>Quick buttons</span>');
-    a.onclick = () => { tick(); openApps(true); };
-    box.appendChild(a);
-  }
 }
 
-// ---------- status ----------
+// ---------- status: the power button glows red while the TV is on ----------
+let POWER = '';  // 'on', 'off' or 'away'
 function setStatus(kind, text){
-  const s = $('status'); s.className = 'status ' + (kind || ''); $('statusTxt').textContent = text || '';
+  POWER = kind === 'on' ? 'on' : (kind === 'away' ? 'away' : 'off');
+  const b = $('pwrBtn'); b.classList.toggle('on', POWER === 'on'); b.classList.toggle('away', POWER === 'away');
+  b.setAttribute('aria-label', (text || 'TV') + (POWER === 'on' ? '. Hold to turn off' : '. Tap to turn on'));
 }
 let stateBusy = false;
 async function refreshState(){
@@ -289,14 +355,6 @@ async function refreshState(){
 // ---------- drawing ----------
 function brand(t){ return t.kind === 'roku' ? 'Roku' : 'VIZIO'; }
 function render(){
-  const seg = $('tvSeg'); seg.innerHTML = '';
-  if (!TVS.length){ const s = document.createElement('div'); s.className = 'empty'; s.textContent = 'No TVs yet'; seg.appendChild(s); }
-  TVS.forEach(t => {
-    const b = document.createElement('button');
-    b.textContent = t.name; b.className = t.id === CUR ? 'on' : '';
-    b.onclick = () => { if (CUR === t.id) return; CUR = t.id; saveTvs(); tick(); render(); setStatus('', t.name); refreshState(); };
-    seg.appendChild(b);
-  });
   $('welcome').hidden = !!TVS.length;
   $('remote').hidden = !TVS.length;
   const t = cur();
@@ -314,7 +372,7 @@ document.querySelectorAll('.scrim').forEach(s => {
   s.addEventListener('click', e => { if (e.target === s) close(s.id); });
   s.querySelectorAll('[data-close]').forEach(b => b.onclick = () => close(s.id));
 });
-$('tvsBtn').onclick = () => { close('set'); open('tvs'); };
+$('tvsBtn').onclick = () => { tick(); open('tvs'); };
 $('setBtn').onclick = () => open('set');
 
 // ---------- your TVs ----------
@@ -468,14 +526,32 @@ async function openLumenPhone(){
 const iconCache = {};
 async function rokuIcon(t, id, el){
   const key = t.ip + '/' + id;
-  if (iconCache[key]){ el.style.backgroundImage = iconCache[key]; el.textContent = ''; return; }
+  if (iconCache[key]){ el.style.backgroundImage = iconCache[key]; el.textContent = ''; el.classList.add('logo-wide'); return; }
   if (!NATIVE) return;
   try {
     const r = await Net.request({ url: roku.base(t) + '/query/icon/' + encodeURIComponent(id), binary: true, timeout: 5000 });
     if (r.status !== 200 || !r.base64) return;
     iconCache[key] = 'url(data:' + (r.type || 'image/png') + ';base64,' + r.base64 + ')';
-    el.style.backgroundImage = iconCache[key]; el.textContent = '';
+    el.style.backgroundImage = iconCache[key]; el.textContent = ''; el.classList.add('logo-wide');
   } catch(e){}
+}
+// VIZIO apps: the icon of the same app on the phone, when it's installed there
+async function phoneIcon(name, el){
+  const pk = PHONE_PKGS[name]; if (!pk) return;
+  const key = 'phone/' + name;
+  if (iconCache[key] === null) return;
+  const apply = () => { el.style.backgroundImage = iconCache[key]; el.textContent = ''; el.classList.add('logo-sq'); };
+  if (iconCache[key]) return apply();
+  if (!Net || !Net.appIcon) return;
+  try {
+    const r = await Net.appIcon({ pkgs: pk });
+    if (!r || !r.base64){ iconCache[key] = null; return; }
+    iconCache[key] = 'url(data:image/png;base64,' + r.base64 + ')'; apply();
+  } catch(e){}
+}
+function logoFor(t, q, el){
+  if (!q || q.type !== 'app') return;
+  if (t.kind === 'roku') rokuIcon(t, q.id, el); else phoneIcon(q.name, el);
 }
 function tile(label, sub, fn, cls, q, t){
   const b = document.createElement('button'); b.className = 'tile' + (cls ? ' ' + cls : '');
@@ -543,7 +619,7 @@ function drawApps(){
     if (!ins.length && !appsEdit){ const x = tile('Next input', 'Input', () => send(() => vizio.key(t, 'input'))); x.p.classList.add('word'); section('Inputs', [x]); }
     section('Apps', VIZIO_APPS.map(([n, ns, id]) => {
       const x = tile(n, n, () => { close('apps'); send(() => vizio.launch(t, ns, id)); toast('Opening ' + n); }, '', { type: 'app', ns, id, name: n }, t);
-      x.p.classList.add('word'); return x;
+      x.p.classList.add('word'); phoneIcon(n, x.p); return x;
     }));
   }
 }
@@ -552,15 +628,74 @@ $('appsBtn').onclick = () => openApps(false);
 // ---------- phone volume buttons ----------
 if (Net){ try { Net.addListener('volumeKey', e => { const t = cur(); if (!t) return; if (t.kind === 'vizio' && !t.token) return; send(() => drv(t).key(t, e.key === 'up' ? 'volup' : 'voldown'), true); }); } catch(e){} }
 
-// ---------- settings ----------
-function drawSet(){
-  $('optVol').checked = !!OPT.vol; $('optHap').checked = !!OPT.hap; $('optPad').checked = !!OPT.pad;
-  $('widgetRow').hidden = !NATIVE;
-  fillVersion();
+// ---------- settings (a full page) ----------
+function drawSet(){ drawSetTop(); drawFavs(); drawInputs(); fillVersion(); }
+function drawSetTop(){
+  const card = $('tvCard'); card.innerHTML = '';
+  if (!TVS.length){ const n = document.createElement('div'); n.className = 'note in'; n.textContent = 'No TVs yet. Tap Pair a TV below.'; card.appendChild(n); }
+  TVS.forEach(t => {
+    const b = document.createElement('button'); b.className = 'tvpick' + (t.id === CUR ? ' on' : '');
+    b.innerHTML = '<span class="nm"><b></b><span></span></span><i class="radio"></i>';
+    b.querySelector('b').textContent = t.name; b.querySelector('.nm span').textContent = brand(t);
+    b.onclick = () => { if (CUR === t.id) return; CUR = t.id; saveTvs(); tick(); render(); drawSet(); refreshState(); };
+    card.appendChild(b);
+  });
+  $('padSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.v === '1') === !!OPT.pad));
+  $('optVol').checked = !!OPT.vol; $('optHap').checked = !!OPT.hap;
+  $('widgetBtn').hidden = !NATIVE;
+}
+$('padSeg').querySelectorAll('button').forEach(b => b.onclick = () => { OPT.pad = b.dataset.v === '1'; save('opt', OPT); tick(); drawPad(); drawSetTop(); });
+function drawFavs(){
+  const box = $('favChips'); box.innerHTML = '';
+  const t = cur(); if (!t) return;
+  const L = quickOf(t);
+  L.forEach(q => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = q.name;
+    b.onclick = () => {
+      tick();
+      if (b.dataset.arm !== '1'){ b.dataset.arm = '1'; b.textContent = 'Remove?'; b.classList.add('arm');
+        setTimeout(() => { if (b.isConnected){ b.dataset.arm = ''; b.textContent = q.name; b.classList.remove('arm'); } }, 2500); return; }
+      toggleQuick(t, q);
+    };
+    box.appendChild(b);
+  });
+  if (L.length < QUICK_MAX){ const a = document.createElement('button'); a.className = 'chip add'; a.textContent = '+ Add'; a.onclick = () => openApps(true); box.appendChild(a); }
+}
+let inSeq = 0;
+async function drawInputs(){
+  const box = $('inChips'); const t = cur(); const my = ++inSeq;
+  if (!t){ box.innerHTML = '<div class="note">No TV yet</div>'; return; }
+  if (t.kind === 'vizio' && !t.token){ box.innerHTML = '<div class="note">Pair the VIZIO first</div>'; return; }
+  box.innerHTML = '<div class="note">Asking ' + esc(t.name) + '</div>';
+  let list = [], now = '';
+  try {
+    if (t.kind === 'roku'){
+      const [apps, act] = await Promise.all([roku.apps(t), roku.active(t)]);
+      list = apps.filter(a => a.type === 'tvin').map(a => ({ id: a.id, label: a.name.replace(/^HDMI\s*/i, 'HDMI ') })); now = act;
+    } else {
+      const [ins, c] = await Promise.all([vizio.inputs(t), vizio.currentInput(t).catch(() => null)]);
+      list = ins.map(i => ({ id: i.name, label: i.label })); now = c ? c.name : '';
+    }
+  } catch(e){ if (my === inSeq) box.innerHTML = '<div class="note">Couldn\'t reach ' + esc(t.name) + '</div>'; return; }
+  if (my !== inSeq) return;
+  box.innerHTML = '';
+  if (!list.length && t.kind === 'vizio') list = [{ id: '', label: 'Next input' }];
+  if (!list.length){ box.innerHTML = '<div class="note">No inputs on this TV</div>'; return; }
+  list.forEach(i => {
+    const b = document.createElement('button'); b.className = 'chip' + (i.id && i.id === now ? ' on' : ''); b.textContent = i.label;
+    b.onclick = () => {
+      tick();
+      if (t.kind === 'roku') send(() => roku.launch(t, i.id));
+      else if (!i.id) send(() => vizio.key(t, 'input'));
+      else send(() => vizio.setInput(t, i.id));
+      if (i.id){ box.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+      toast('Switching to ' + i.label);
+    };
+    box.appendChild(b);
+  });
 }
 $('optVol').onchange = () => { OPT.vol = $('optVol').checked; save('opt', OPT); render(); };
 $('optHap').onchange = () => { OPT.hap = $('optHap').checked; save('opt', OPT); tick(); syncWidget(); };
-$('optPad').onchange = () => { OPT.pad = $('optPad').checked; save('opt', OPT); drawPad(); };
 $('widgetBtn').onclick = async () => {
   tick();
   try { const r = await Net.pinWidget(); if (!r.asked) toast('Your home screen doesn\'t allow this. Add it from the Widgets list'); }
