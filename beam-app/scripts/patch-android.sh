@@ -4,9 +4,14 @@ set -euo pipefail
 PKG=io/github/jwillhub/beam
 SRC=android/app/src/main/java/$PKG
 RES=android/app/src/main/res
-mkdir -p "$SRC" "$RES"/xml
+mkdir -p "$SRC" "$RES"/xml "$RES"/layout "$RES"/drawable "$RES"/values "$RES"/values-night
 cp native/*.java "$SRC/"
 cp native/res/xml/*.xml "$RES"/xml/
+# the home screen widget: its layout, buttons, and light and dark colors
+cp native/res/layout/*.xml "$RES"/layout/
+cp native/res/drawable/*.xml "$RES"/drawable/
+cp native/res/values/*.xml "$RES"/values/
+cp native/res/values-night/*.xml "$RES"/values-night/
 
 # Sign every build with the same private key (unlocked in the workflow from signing.keystore.enc), so a new version installs over the old one
 cat >> android/app/build.gradle <<'GRADLE'
@@ -47,6 +52,12 @@ parts = (
     '            android:exported="false" android:grantUriPermissions="true">\n'
     '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" />\n'
     '        </provider>\n'
+)
+parts += (
+    '        <receiver android:name="io.github.jwillhub.beam.BeamWidget" android:exported="true" android:label="Beam remote">\n'
+    '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
+    '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beam_widget_info" />\n'
+    '        </receiver>\n'
 )
 s = s.replace('</application>', parts + '    </application>', 1)
 # the Roku answers on plain http on the home network

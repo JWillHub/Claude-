@@ -15,9 +15,15 @@
 <main id="app">
   <header class="top">
     <div class="brand">Beam</div>
+    <div class="tright">
+    <button class="round glass sm" id="padBtn" aria-label="Switch between arrows and swipe pad">
+      <svg class="ico" id="padIcoSwipe" viewBox="0 0 24 24"><path d="M9 11.5V5a1.6 1.6 0 0 1 3.2 0v5.2"/><path d="M12.2 10V8.6a1.6 1.6 0 0 1 3.2 0V11"/><path d="M15.4 10.4a1.6 1.6 0 0 1 3.2 0v3.8c0 3.6-2.4 6.3-5.8 6.3-2.2 0-3.6-.9-4.9-2.6l-2.6-3.6a1.6 1.6 0 0 1 2.5-2l1.4 1.6"/><path d="M3 4.5h3M4.5 3v3"/></svg>
+      <svg class="ico" id="padIcoArrows" viewBox="0 0 24 24" hidden><path d="M12 3l-3 3h6zM12 21l-3-3h6zM3 12l3-3v6zM21 12l-3-3v6z"/><circle cx="12" cy="12" r="2.4"/></svg>
+    </button>
     <button class="round glass sm" id="setBtn" aria-label="Settings">
       <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
+    </div>
   </header>
 
   <!-- which TV -->
@@ -42,12 +48,21 @@
       <button class="round glass" id="kbBtn" aria-label="Keyboard"><svg class="ico" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8"/></svg></button>
     </div>
 
+    <div class="quick" id="quick"></div>
+
     <div class="dpad glass" id="dpad">
       <button class="key wedge up" data-k="up" data-rep="1" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button>
       <button class="key wedge right" data-k="right" data-rep="1" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></button>
       <button class="key wedge down" data-k="down" data-rep="1" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></button>
       <button class="key wedge left" data-k="left" data-rep="1" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M14 7l-5 5 5 5"/></svg></button>
       <button class="key ok" data-k="ok" aria-label="OK"><span>OK</span></button>
+    </div>
+
+    <!-- swipe pad: swipe to move, tap for OK -->
+    <div class="pad glass" id="pad" hidden>
+      <div class="padglow" id="padGlow"></div>
+      <div class="padhint" id="padHint"><b>Swipe to move</b><span>Tap for OK · hold after a swipe to keep going</span></div>
+      <i class="paddot" id="padDot"></i>
     </div>
 
     <div class="row three">
@@ -109,7 +124,8 @@
 <!-- apps and inputs -->
 <div class="scrim" id="apps"><div class="sheet glass">
   <div class="grab"></div>
-  <div class="shead"><span></span><b id="appsTitle">Apps and inputs</b><button class="txt strong" data-close>Done</button></div>
+  <div class="shead"><button class="txt" id="appsEdit">Edit</button><b id="appsTitle">Apps and inputs</b><button class="txt strong" data-close>Done</button></div>
+  <p class="note" id="appsEditNote" hidden>Tap apps and inputs to add or remove them from the quick buttons on the remote. Up to 6 for each TV.</p>
   <div id="appsBody"></div>
 </div></div>
 
@@ -134,7 +150,12 @@
   <div class="grab"></div>
   <div class="shead"><span></span><b>Settings</b><button class="txt strong" data-close>Done</button></div>
   <div class="prow"><div><b>Phone volume buttons</b><span>Turn the TV up and down while Beam is open</span></div><label class="sw"><input type="checkbox" id="optVol"><i></i></label></div>
+  <div class="prow"><div><b>Swipe pad</b><span>Swipe and tap in place of the arrows</span></div><label class="sw"><input type="checkbox" id="optPad"><i></i></label></div>
   <div class="prow"><div><b>Tap feel</b><span>A light buzz on every press</span></div><label class="sw"><input type="checkbox" id="optHap"><i></i></label></div>
+  <div class="lab">Home screen widget</div>
+  <p class="note">Power, volume and mute without opening Beam. Tap the TV's name on the widget to switch TVs.</p>
+  <div class="btnrow" id="widgetRow"><button class="pill" id="widgetBtn">Add the widget</button></div>
+  <p class="note" id="widgetNote">Or long-press an empty spot on your home screen, tap Widgets, and find Beam.</p>
   <div class="lab">If a TV doesn't answer</div>
   <p class="note">Roku: Settings, System, Advanced system settings, Control by mobile apps. Set Network access to Default or Permissive.</p>
   <p class="note">VIZIO: it only answers while it's on or in Quick Start mode (Menu, System, Power Mode). If you reset the TV, pair again from Your TVs.</p>

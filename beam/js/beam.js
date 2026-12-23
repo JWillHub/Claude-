@@ -19,11 +19,19 @@ const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(K + k))
 const save = (k, v) => { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch(e){} };
 let TVS = load('tvs', []);
 let CUR = load('cur', null);
-let OPT = Object.assign({ vol: true, hap: true }, load('opt', {}));
+let OPT = Object.assign({ vol: true, hap: true, pad: false }, load('opt', {}));
+let QUICK = load('quick', {});            // quick buttons, per TV: [{ type: 'app' | 'input', id, ns, name }]
+const QUICK_MAX = 6;
 let DEVID = load('devid', null);
 if (!DEVID) { DEVID = 'beam-' + Math.random().toString(36).slice(2, 10); save('devid', DEVID); }
 const cur = () => TVS.find(t => t.id === CUR) || null;
-const saveTvs = () => { save('tvs', TVS); save('cur', CUR); };
+const saveTvs = () => { save('tvs', TVS); save('cur', CUR); syncWidget(); };
+// The home screen widget reads the saved TVs from the phone side
+function syncWidget(){
+  if (!Net || !Net.syncWidget) return;
+  const tvs = TVS.map(t => ({ id: t.id, kind: t.kind, ip: t.ip, port: t.port || 0, name: t.name, token: t.token || '' }));
+  Net.syncWidget({ data: JSON.stringify({ tvs, cur: CUR, hap: !!OPT.hap }) }).catch(() => {});
+}
 
 // ---------- talking to the TVs ----------
 async function req(url, opt = {}){
@@ -162,15 +170,106 @@ function bindPress(el, fire, rep){
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => el.addEventListener(ev, stop));
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
+function pressKey(k, rep){
+  const t = cur(); if (!t) { open('tvs'); return false; }
+  if (t.kind === 'vizio' && !t.token) { startPair(t); return false; }
+  send(() => drv(t).key(t, k), rep);
+  if (k === 'power') setTimeout(refreshState, 2500);
+  return true;
+}
 document.querySelectorAll('.key[data-k]').forEach(el => {
-  const k = el.dataset.k;
-  bindPress(el, rep => {
-    const t = cur(); if (!t) { open('tvs'); return; }
-    if (t.kind === 'vizio' && !t.token) { startPair(t); return; }
-    send(() => drv(t).key(t, k), rep);
-    if (k === 'power') setTimeout(refreshState, 2500);
-  }, el.dataset.rep === '1');
+  bindPress(el, rep => pressKey(el.dataset.k, rep), el.dataset.rep === '1');
 });
+
+// ---------- swipe pad ----------
+// Each swipe moves one step; a longer drag moves more steps; keeping the finger down after a swipe keeps going. A tap is OK.
+const pad = $('pad'), padDot = $('padDot'), padGlow = $('padGlow');
+const STEP = 44;
+let P = null;
+function padFire(k, rep){
+  if (!pressKey(k, rep)){ padStopRepeat(); P = null; pad.classList.remove('touch'); return; }
+  tick();
+  padGlow.dataset.dir = k;
+  padGlow.classList.remove('on'); void padGlow.offsetWidth; padGlow.classList.add('on');
+}
+function padStopRepeat(){ if (!P) return; clearTimeout(P.hold); clearInterval(P.rep); P.hold = 0; P.rep = 0; }
+function padDotAt(x, y){ const r = pad.getBoundingClientRect(); padDot.style.transform = 'translate(' + (x - r.left) + 'px,' + (y - r.top) + 'px)'; }
+pad.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  try { pad.setPointerCapture(e.pointerId); } catch(x){}
+  P = { sx: e.clientX, sy: e.clientY, ax: e.clientX, ay: e.clientY, moved: false, dir: null, hold: 0, rep: 0 };
+  pad.classList.add('touch'); padDotAt(e.clientX, e.clientY);
+});
+pad.addEventListener('pointermove', e => {
+  if (!P) return;
+  padDotAt(e.clientX, e.clientY);
+  if (Math.hypot(e.clientX - P.sx, e.clientY - P.sy) > 12) P.moved = true;
+  const dx = e.clientX - P.ax, dy = e.clientY - P.ay;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < STEP) return;
+  const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  P.ax = e.clientX; P.ay = e.clientY; P.dir = dir;
+  padStopRepeat();
+  padFire(dir, false);
+  // finger stays put after the swipe: keep going that way
+  P.hold = setTimeout(() => { if (P) P.rep = setInterval(() => padFire(dir, true), 160); }, 480);
+});
+function padEnd(cancelled){
+  if (!P) return;
+  padStopRepeat();
+  if (!cancelled && !P.moved) padFire('ok', false);
+  P = null; pad.classList.remove('touch');
+}
+pad.addEventListener('pointerup', () => padEnd(false));
+pad.addEventListener('pointercancel', () => padEnd(true));
+pad.addEventListener('contextmenu', e => e.preventDefault());
+function drawPad(){
+  $('dpad').hidden = !!OPT.pad; pad.hidden = !OPT.pad;
+  $('padIcoSwipe').toggleAttribute('hidden', !!OPT.pad);
+  $('padIcoArrows').toggleAttribute('hidden', !OPT.pad);
+}
+$('padBtn').onclick = () => { OPT.pad = !OPT.pad; save('opt', OPT); tick(); drawPad(); toast(OPT.pad ? 'Swipe pad: swipe to move, tap for OK' : 'Arrow buttons'); };
+
+// ---------- quick buttons: the apps used most on each TV ----------
+const quickOf = t => (t && QUICK[t.id]) || [];
+const quickKey = q => q.type + ':' + (q.ns == null ? '' : q.ns + ':') + q.id;
+const isQuick = (t, q) => quickOf(t).some(x => quickKey(x) === quickKey(q));
+function toggleQuick(t, q){
+  let L = quickOf(t).slice();
+  if (isQuick(t, q)) L = L.filter(x => quickKey(x) !== quickKey(q));
+  else { if (L.length >= QUICK_MAX){ toast('Quick buttons are full. Tap one to remove it first'); return false; } L.push(q); }
+  QUICK[t.id] = L; save('quick', QUICK); drawQuick(); return true;
+}
+function launchQuick(t, q){
+  if (t.kind === 'roku'){ send(() => roku.launch(t, q.id)); }
+  else {
+    if (!t.token){ startPair(t); return; }
+    if (q.type === 'input') send(() => vizio.setInput(t, q.id));
+    else send(() => vizio.launch(t, q.ns, q.id));
+  }
+  toast((q.type === 'input' ? 'Switching to ' : 'Opening ') + q.name);
+}
+function drawQuick(){
+  const box = $('quick'); box.innerHTML = '';
+  const t = cur(); if (!t) return;
+  const L = quickOf(t);
+  L.forEach(q => {
+    const b = document.createElement('button'); b.className = 'qchip glass'; b.textContent = q.name;
+    let lp = 0, long = false;
+    b.addEventListener('pointerdown', () => { long = false; lp = setTimeout(() => { long = true; tick(true); openApps(true); }, 550); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearTimeout(lp)));
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    b.onclick = () => { if (long) return; tick(); launchQuick(t, q); };
+    box.appendChild(b);
+  });
+  if (L.length < QUICK_MAX){
+    const a = document.createElement('button');
+    a.className = 'qchip add' + (L.length ? ' only' : '');
+    a.setAttribute('aria-label', 'Add quick buttons');
+    a.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>' + (L.length ? '' : '<span>Quick buttons</span>');
+    a.onclick = () => { tick(); openApps(true); };
+    box.appendChild(a);
+  }
+}
 
 // ---------- status ----------
 function setStatus(kind, text){
@@ -205,6 +304,7 @@ function render(){
   $('remote').hidden = !TVS.length;
   const t = cur();
   $('lumenBtn').classList.toggle('off', !t);
+  drawQuick(); drawPad();
   if (Net) Net.setVolumeKeys({ on: !!(OPT.vol && t) }).catch(() => {});
 }
 
@@ -236,6 +336,7 @@ function tvRow(t, saved){
     const rm = document.createElement('button'); rm.className = 'act'; rm.textContent = 'Remove';
     rm.onclick = () => {
       if (rm.dataset.arm !== '1'){ rm.dataset.arm = '1'; rm.textContent = 'Sure?'; setTimeout(() => { rm.dataset.arm = ''; rm.textContent = 'Remove'; }, 3000); return; }
+      delete QUICK[t.id]; save('quick', QUICK);
       TVS = TVS.filter(x => x.id !== t.id); if (CUR === t.id) CUR = TVS[0] ? TVS[0].id : null; saveTvs(); render(); drawTvs(); refreshState();
     };
     r.appendChild(rm);
@@ -379,12 +480,18 @@ async function rokuIcon(t, id, el){
     el.style.backgroundImage = iconCache[key]; el.textContent = '';
   } catch(e){}
 }
-function tile(label, sub, fn, cls){
+function tile(label, sub, fn, cls, q, t){
   const b = document.createElement('button'); b.className = 'tile' + (cls ? ' ' + cls : '');
   const p = document.createElement('div'); p.className = 'pic'; p.textContent = label;
   b.append(p);
   if (sub && sub.toLowerCase() !== String(label).toLowerCase()){ const e = document.createElement('em'); e.textContent = sub; b.append(e); }
-  b.onclick = () => { tick(); fn(); };
+  if (appsEdit && q){
+    const mark = () => b.classList.toggle('pinned', isQuick(t, q));
+    const pin = document.createElement('i'); pin.className = 'pin'; b.append(pin);
+    mark(); b.classList.add('pickable');
+    b.onclick = () => { tick(); if (toggleQuick(t, q)) mark(); };
+  } else if (appsEdit){ b.classList.add('nopick'); b.onclick = () => {}; }
+  else b.onclick = () => { tick(); fn(); };
   return { b, p };
 }
 function section(title, items){
@@ -393,39 +500,57 @@ function section(title, items){
   const l = document.createElement('div'); l.className = 'lab'; l.textContent = title; body.appendChild(l);
   const g = document.createElement('div'); g.className = 'grid'; items.forEach(i => g.appendChild(i.b)); body.appendChild(g);
 }
-$('appsBtn').onclick = async () => {
+let appsEdit = false, appsData = null;
+async function openApps(edit){
   const t = cur(); if (!t){ open('tvs'); return; }
+  if (t.kind === 'vizio' && !t.token){ startPair(t); return; }
+  appsEdit = !!edit;
   const body = $('appsBody'); body.innerHTML = '<div class="scan"><i></i><span>Asking ' + t.name.replace(/</g, '') + ' what it has</span></div>';
-  $('appsTitle').textContent = t.name;
+  drawAppsHead(t);
   open('apps'); tick();
+  appsData = { t, fail: false };
+  if (t.kind === 'roku'){
+    try { [appsData.apps, appsData.act] = await Promise.all([roku.apps(t), roku.active(t)]); } catch(e){ appsData.fail = true; }
+  } else {
+    try { [appsData.ins, appsData.curIn] = await Promise.all([vizio.inputs(t), vizio.currentInput(t).catch(() => null)]); } catch(e){ appsData.ins = []; }
+  }
+  if (appsData.t === cur()) drawApps();
+}
+function drawAppsHead(t){
+  $('appsTitle').textContent = appsEdit ? 'Quick buttons' : t.name;
+  $('appsEdit').textContent = appsEdit ? 'Back' : 'Edit';
+  $('appsEditNote').hidden = !appsEdit;
+}
+$('appsEdit').onclick = () => { if (!appsData) return; appsEdit = !appsEdit; tick(); drawAppsHead(appsData.t); drawApps(); };
+function drawApps(){
+  const D = appsData; if (!D) return; const t = D.t;
+  const body = $('appsBody'); body.innerHTML = '';
   const lumenTile = tile('Lumen', 'Lumen', () => { close('apps'); openLumen(); }, 'lum');
   if (t.kind === 'roku'){
-    let apps = [], act = '';
-    try { [apps, act] = await Promise.all([roku.apps(t), roku.active(t)]); } catch(e){ body.innerHTML = ''; const n = document.createElement('p'); n.className = 'note big'; n.textContent = 'Couldn\'t reach ' + t.name + '.'; body.appendChild(n); return; }
-    body.innerHTML = '';
+    if (D.fail){ const n = document.createElement('p'); n.className = 'note big'; n.textContent = 'Couldn\'t reach ' + t.name + '.'; body.appendChild(n); return; }
+    const apps = D.apps || [], act = D.act || '';
     const go = a => () => { close('apps'); send(() => roku.launch(t, a.id)); toast('Opening ' + a.name); };
-    const ins = apps.filter(a => a.type === 'tvin').map(a => { const x = tile(a.name.replace(/^HDMI\s*/i, 'HDMI '), a.name, go(a), a.id === act ? 'cur' : ''); x.p.classList.add('word'); return x; });
-    const chans = apps.filter(a => a.type !== 'tvin').map(a => { const x = tile(a.name.slice(0, 2), a.name, go(a), a.id === act ? 'cur' : ''); rokuIcon(t, a.id, x.p); return x; });
-    section('Lumen', [lumenTile]);
+    const qOf = a => ({ type: a.type === 'tvin' ? 'input' : 'app', id: a.id, name: a.type === 'tvin' ? a.name.replace(/^HDMI\s*/i, 'HDMI ') : a.name });
+    const ins = apps.filter(a => a.type === 'tvin').map(a => { const x = tile(a.name.replace(/^HDMI\s*/i, 'HDMI '), a.name, go(a), a.id === act ? 'cur' : '', qOf(a), t); x.p.classList.add('word'); return x; });
+    const chans = apps.filter(a => a.type !== 'tvin').map(a => { const x = tile(a.name.slice(0, 2), a.name, go(a), a.id === act ? 'cur' : '', qOf(a), t); rokuIcon(t, a.id, x.p); return x; });
+    if (!appsEdit) section('Lumen', [lumenTile]);
     section('Inputs', ins);
     section('Channels', chans);
   } else {
-    if (!t.token){ close('apps'); startPair(t); return; }
-    let ins = [], curIn = null;
-    try { [ins, curIn] = await Promise.all([vizio.inputs(t), vizio.currentInput(t).catch(() => null)]); } catch(e){}
-    body.innerHTML = '';
-    section('Lumen', [lumenTile]);
+    const ins = D.ins || [], curIn = D.curIn;
+    if (!appsEdit) section('Lumen', [lumenTile]);
     section('Inputs', ins.map(i => {
-      const x = tile(i.label, i.name, () => { close('apps'); send(() => vizio.setInput(t, i.name)); toast('Switching to ' + i.label); }, curIn && curIn.name === i.name ? 'cur' : '');
+      const x = tile(i.label, i.name, () => { close('apps'); send(() => vizio.setInput(t, i.name)); toast('Switching to ' + i.label); }, curIn && curIn.name === i.name ? 'cur' : '', { type: 'input', id: i.name, name: i.label }, t);
       x.p.classList.add('word'); return x;
     }));
-    if (!ins.length){ const x = tile('Next input', 'Input', () => send(() => vizio.key(t, 'input'))); x.p.classList.add('word'); section('Inputs', [x]); }
+    if (!ins.length && !appsEdit){ const x = tile('Next input', 'Input', () => send(() => vizio.key(t, 'input'))); x.p.classList.add('word'); section('Inputs', [x]); }
     section('Apps', VIZIO_APPS.map(([n, ns, id]) => {
-      const x = tile(n, n, () => { close('apps'); send(() => vizio.launch(t, ns, id)); toast('Opening ' + n); });
+      const x = tile(n, n, () => { close('apps'); send(() => vizio.launch(t, ns, id)); toast('Opening ' + n); }, '', { type: 'app', ns, id, name: n }, t);
       x.p.classList.add('word'); return x;
     }));
   }
-};
+}
+$('appsBtn').onclick = () => openApps(false);
 
 // ---------- keyboard (Roku) ----------
 let kbLast = '';
@@ -455,11 +580,18 @@ if (Net){ try { Net.addListener('volumeKey', e => { const t = cur(); if (!t) ret
 
 // ---------- settings ----------
 function drawSet(){
-  $('optVol').checked = !!OPT.vol; $('optHap').checked = !!OPT.hap;
+  $('optVol').checked = !!OPT.vol; $('optHap').checked = !!OPT.hap; $('optPad').checked = !!OPT.pad;
+  $('widgetRow').hidden = !NATIVE;
   fillVersion();
 }
 $('optVol').onchange = () => { OPT.vol = $('optVol').checked; save('opt', OPT); render(); };
-$('optHap').onchange = () => { OPT.hap = $('optHap').checked; save('opt', OPT); tick(); };
+$('optHap').onchange = () => { OPT.hap = $('optHap').checked; save('opt', OPT); tick(); syncWidget(); };
+$('optPad').onchange = () => { OPT.pad = $('optPad').checked; save('opt', OPT); drawPad(); };
+$('widgetBtn').onclick = async () => {
+  tick();
+  try { const r = await Net.pinWidget(); if (!r.asked) toast('Your home screen doesn\'t allow this. Add it from the Widgets list'); }
+  catch(e){ toast('Add it from the Widgets list on your home screen'); }
+};
 
 // ---------- updates ----------
 let latest = 0;
@@ -518,6 +650,7 @@ async function demoReq(url, opt){
 
 // ---------- start ----------
 render();
+syncWidget();
 refreshState();
 setInterval(refreshState, 9000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden){ refreshState(); render(); } });

@@ -507,6 +507,30 @@ public class TvNetPlugin extends Plugin {
         call.resolve();
     }
 
+    // The home screen widget gets the saved TVs from the app
+    @PluginMethod
+    public void syncWidget(PluginCall call) {
+        String d = call.getString("data", "{}");
+        try { new JSONObject(d); } catch (Exception e) { call.reject("Bad data"); return; }
+        Context c = getContext().getApplicationContext();
+        BeamWidget.prefs(c).edit().putString("data", d).apply();
+        try { BeamWidget.updateAll(c); } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    // Asks the home screen to place the widget (Android shows its own "Add" box)
+    @PluginMethod
+    public void pinWidget(PluginCall call) {
+        JSObject o = new JSObject();
+        try {
+            android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(getContext());
+            boolean ok = m.isRequestPinAppWidgetSupported()
+                && m.requestPinAppWidget(new android.content.ComponentName(getContext(), BeamWidget.class), null, null);
+            o.put("asked", ok);
+        } catch (Exception e) { o.put("asked", false); }
+        call.resolve(o);
+    }
+
     // Called by MainActivity when a phone volume button is pressed while Beam is open
     void volumeKey(String which) {
         JSObject o = new JSObject();
