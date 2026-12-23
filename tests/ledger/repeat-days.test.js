@@ -31,11 +31,11 @@ const key = (x) => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.g
   const circles = [...d.querySelectorAll('.rday')];
   t(circles.map((x) => x.textContent).join('') === 'MTWTF', 'circles read M T W T F (' + circles.map((x) => x.textContent).join('') + ')');
   t(circles.every((x) => !x.classList.contains('on')), 'all off for a one-time slot');
-  t(d.getElementById('dRepVal').textContent === 'Off', 'Repeat reads Off');
   const rd = (n) => d.querySelector('.rday[data-rd="' + n + '"]');
+  t(!d.getElementById('dRepVal'), 'no Off text');
+  t(rd(1).closest('.erow').querySelector('.rt').textContent === 'Repeat', 'circles sit on the Repeat row');
   click(rd(1)); click(rd(3)); click(rd(5));
   t(rd(1).classList.contains('on') && rd(3).classList.contains('on') && !rd(2).classList.contains('on'), 'picked circles light up');
-  t(d.getElementById('dRepVal').textContent === 'Every Mon, Wed, Fri', 'Repeat reads Every Mon, Wed, Fri (' + d.getElementById('dRepVal').textContent + ')');
   click(rd(3)); click(rd(3));
   click(d.getElementById('dSave'));
   t(L.S.repeats.length === 1 && L.S.repeats[0].days.join() === '1,3,5', 'saved as one repeat on Mon, Wed, Fri');
@@ -49,13 +49,11 @@ const key = (x) => x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.g
   open(blk.dataset.item);
   t([1, 3, 5].every((n) => rd(n).classList.contains('on')), 'circles show the saved days');
   click(rd(2)); click(rd(4));
-  t(d.getElementById('dRepVal').textContent === 'Every weekday', 'all five read Every weekday');
   click(d.getElementById('dSave'));
   t(L.S.repeats.length === 1 && L.S.repeats[0].days.join() === '1,2,3,4,5', 'now repeats every weekday');
   // turn it off: keeps this day only
   L.render(); open(d.querySelector('.blk').dataset.item);
   [1, 2, 3, 4, 5].forEach((n) => click(rd(n)));
-  t(d.getElementById('dRepVal').textContent === 'Off', 'all off reads Off');
   click(d.getElementById('dSave'));
   t(L.S.repeats.length === 0 && L.S.days[mon].items.length === 1, 'turned off keeps a one-time slot today');
   // on a day that isn't picked, the slot stays that day once and the repeat runs on the picked days

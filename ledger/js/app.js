@@ -6,7 +6,17 @@ const BUILD = '__BUILD__';
 const ZOOM = { compact: 1, normal: 1.25, large: 1.6 }; // pixels per minute
 // no grays: every choice is a clear color, and purple is a strong purple (the old lavender #A78BFA read as gray)
 const PURPLE = '#A855F7';
-const PALETTE = ['#FB923C','#F87171','#FACC15','#4ADE80','#2DD4BF','#60A5FA',PURPLE,'#F472B6','#C08457'];
+const BROWN = '#C08457'; // was a choice until Dec 23; Josh had it taken out
+const PALETTE = ['#FB923C','#F87171','#FACC15','#4ADE80','#2DD4BF','#60A5FA',PURPLE,'#F472B6'];
+// a color from outside the picker (one Outlook sends) becomes the nearest picker color, never orange, which marks now
+function snapColor(hex) {
+  const h = String(hex || '').toUpperCase(); if (!h || PALETTE.includes(h)) return h;
+  if (!/^#[0-9A-F]{6}$/.test(h)) return '';
+  const rgb = (x) => { const n = parseInt(x.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  const a = rgb(h); let best = '', bd = Infinity;
+  PALETTE.filter((c) => c !== '#FB923C').forEach((c) => { const b = rgb(c), dd = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2; if (dd < bd) { bd = dd; best = c; } });
+  return best;
+}
 const DEFAULTS = () => ({
   settings: {
     start: 480, end: 1140, label: 'title',
@@ -17,7 +27,7 @@ const DEFAULTS = () => ({
       { id: 'paper', name: 'Paperwork', color: '#FACC15' },
       { id: 'meet', name: 'Meeting', color: PURPLE },
       { id: 'group', name: 'Group', color: '#60A5FA' },
-      { id: 'lunch', name: 'Lunch', color: '#C08457' }
+      { id: 'lunch', name: 'Lunch', color: '#F472B6' }
     ]
   },
   days: {},
@@ -34,23 +44,37 @@ S.repeats = S.repeats || [];
 S.settings.start = 480; S.settings.end = 1140;
 // lengths now default to whole hours
 if (S.settings.presets.join() === '15,30,45,60,90,120') S.settings.presets = [60, 120, 180, 240];
-S.settings.types.forEach((t) => { if (t.color.toUpperCase() === '#F5F5F5') { const used = S.settings.types.map((x) => x.color); t.color = ['#2DD4BF', '#F472B6', '#4ADE80', '#FACC15', '#C08457'].find((c) => !used.includes(c)) || '#2DD4BF'; } });
+S.settings.types.forEach((t) => { if (t.color.toUpperCase() === '#F5F5F5') { const used = S.settings.types.map((x) => x.color); t.color = ['#2DD4BF', '#F472B6', '#4ADE80', '#FACC15', '#F87171'].find((c) => !used.includes(c)) || '#2DD4BF'; } });
 ['mode', 'minGap', 'workdays', 'startAt', 'weekFoot'].forEach((k) => delete S.settings[k]);
 // once: the old lavender becomes the new purple everywhere, gray types get a free color, and slots set to gray follow their type
 function migrateColors() {
-  if (S.settings.palV === 2) return;
+  if (S.settings.palV >= 3) return;
+  if (S.settings.palV !== 2) {
   const OLD_PURPLE = '#A78BFA', GRAYS = ['#9CA3AF', '#52525B'];
   const up = (c) => String(c || '').toUpperCase();
   S.settings.types.forEach((t) => { if (up(t.color) === OLD_PURPLE) t.color = PURPLE; });
   S.settings.types.forEach((t) => {
     if (!GRAYS.includes(up(t.color))) return;
     const used = S.settings.types.map((x) => up(x.color));
-    t.color = ['#FACC15', '#F472B6', '#C08457', '#F87171', '#4ADE80'].find((c) => !used.includes(c)) || '#C08457';
+    t.color = ['#FACC15', '#F472B6', '#F87171', '#4ADE80'].find((c) => !used.includes(c)) || '#F472B6';
   });
   const fix = (x) => { if (up(x.color) === OLD_PURPLE) x.color = PURPLE; else if (GRAYS.includes(up(x.color))) x.color = ''; };
   Object.values(S.days).forEach((d) => (d.items || []).forEach(fix));
   S.repeats.forEach(fix);
-  S.settings.palV = 2;
+  }
+  // Dec 23: brown is no longer a choice; brown types get a free picker color, slots set to brown follow their type,
+  // and any other color from outside the picker becomes the nearest picker color
+  const up = (c) => String(c || '').toUpperCase();
+  S.settings.types.forEach((t) => {
+    if (up(t.color) !== BROWN) return;
+    const used = S.settings.types.map((x) => up(x.color));
+    const pick = t.id === 'outlook' ? ['#4ADE80', '#60A5FA', '#2DD4BF', PURPLE, '#F472B6'] : ['#F472B6', '#4ADE80', '#F87171', '#FACC15', '#2DD4BF', '#60A5FA', PURPLE];
+    t.color = pick.find((c) => !used.includes(c)) || pick[0];
+  });
+  const fix3 = (x) => { if (!x.color) return; x.color = up(x.color) === BROWN ? '' : snapColor(x.color); };
+  Object.values(S.days).forEach((d) => (d.items || []).forEach(fix3));
+  S.repeats.forEach(fix3);
+  S.settings.palV = 3;
 }
 migrateColors();
 const NEW_LEN = 30;
@@ -433,7 +457,7 @@ function detailSheet(opts) {
     + '<button class="erow" id="dStartBtn"><span class="rt">Starts</span><span class="val" id="dStartVal"></span></button>'
     + '<input id="dStart" type="time" step="300" class="jump" value="' + toInput(s) + '" tabindex="-1" aria-hidden="true">'
     + '<button class="erow" id="dLenBtn"><span class="rt">Length</span><span class="val" id="dLenVal"></span></button>'
-    + '<div class="erow stack"><span class="rt">Repeat<span class="rsub" id="dRepVal"></span></span><span class="rdays">' + repCircles(cur.getDay()) + '</span></div>'
+    + '<div class="erow"><span class="rt">Repeat</span><span class="rdays">' + repCircles(cur.getDay()) + '</span></div>'
     + '</div>'
     + '<div class="note" id="dNote"></div>'
     + '<div class="ebar">' + (editing ? '<button class="ebtn go" id="dSave">Save</button>' : '<button class="ebtn" id="dCancel">Cancel</button><button class="ebtn go" id="dSave">Add</button>') + '</div>');
@@ -456,7 +480,6 @@ function refreshDetail() {
   $('dHead').textContent = range(c.s, c.s + c.len) + ' · ' + dur(c.len);
   $('dStartVal').textContent = fmt(c.s);
   $('dLenVal').textContent = c.fill ? 'Fill the open time · ' + dur(c.len) : dur(c.len);
-  $('dRepVal').textContent = c.days.length ? daysText(c.days).replace(/^e/, 'E') : 'Off';
   document.querySelectorAll('.rday').forEach((x) => x.classList.toggle('on', c.days.includes(+x.dataset.rd)));
   document.querySelectorAll('.tdot').forEach((x) => x.classList.toggle('on', x.dataset.dc.toUpperCase() === col.toUpperCase()));
   const others = itemsFor(k).filter((i) => i.id !== c.id && i.s < c.s + c.len && i.e > c.s);
@@ -954,10 +977,10 @@ async function syncDay(P, k) {
       // slot Ledger sent, so a color picked in Ledger (such as purple) stays
       const fresh = sy && sy.c === undefined;
       if (fresh) sy.c = E.color;
-      else if (sy && E.color && E.color !== sy.c) { it.color = E.color; sy.c = E.color; changed = true; } // color set in Outlook
+      else if (sy && E.color && E.color !== sy.c) { it.color = snapColor(E.color); sy.c = E.color; changed = true; } // color set in Outlook
       if (!sy || E.s !== sy.s || E.e !== sy.e || E.title !== sy.t) { // changed in Outlook
         it.s = E.s; it.e = E.e; it.title = takeTitle(it, E.title);
-        if (E.color && (!sy || E.color !== sy.c)) it.color = E.color;
+        if (E.color && (!sy || E.color !== sy.c)) it.color = snapColor(E.color);
         S.sync.sy[it.ev] = { s: E.s, e: E.e, t: E.title, c: E.color }; changed = true;
       } else if (!ro && (it.s !== sy.s || it.e !== sy.e || sendTitle(it) !== sy.t)) { // changed in Ledger
         const t = sendTitle(it), b = msOf(k, it.s), en = msOf(k, it.e);
@@ -983,7 +1006,7 @@ async function syncDay(P, k) {
       delete S.sync.sy[E.key];
     } else { // new in Outlook
       const b = E.base;
-      const it = { id: uid(), type: b ? b.type : outlookType(), s: E.s, e: E.e, title: '', color: E.color || (b ? (b.color || '') : ''), ev: E.key, imp: true };
+      const it = { id: uid(), type: b ? b.type : outlookType(), s: E.s, e: E.e, title: '', color: snapColor(E.color) || (b ? (b.color || '') : ''), ev: E.key, imp: true };
       it.title = takeTitle(it, E.title);
       day.items.push(it); S.sync.sy[E.key] = { s: E.s, e: E.e, t: E.title, c: E.color }; changed = true;
     }

@@ -23,7 +23,8 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   L.S.days[k] = { items: [{ id: 'a1', type: 'appt', s: 600, e: 660, title: '', color: '' }] }; L.render();
   click(w, d.querySelector('[data-item="a1"]'));
   const dots = [...d.querySelectorAll('.tdot')].map((x) => x.dataset.dc.toUpperCase());
-  t(dots.length === 9, 'nine colors on the edit card (' + dots.length + ')');
+  t(dots.length === 8, 'eight colors on the edit card (' + dots.length + ')');
+  t(!dots.includes('#C08457'), 'no brown');
   t(!dots.some((c) => GRAYS.includes(c)), 'no gray on the edit card');
   t(dots.includes(PURPLE) && !dots.includes('#A78BFA'), 'purple is the strong purple');
   click(w, d.querySelector('.tdot[data-dc="' + PURPLE + '"]')); click(w, d.getElementById('dSave'));
@@ -33,8 +34,8 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   // every offered color gets the same dark text, on slots and on the edit card's top
   L.S.days[k].items = dots.map((c, i) => ({ id: 'c' + i, type: 'appt', s: 480 + i * 30, e: 500 + i * 30, title: '', color: c })); L.render();
   t(dots.every((c, i) => d.querySelector('[data-item="c' + i + '"]').style.color === 'rgb(10, 10, 10)'), 'dark text on every color');
-  click(w, d.querySelector('[data-item="c' + dots.indexOf('#C08457') + '"]'));
-  t(d.getElementById('dHero').style.color === 'rgb(10, 10, 10)', 'dark text on the edit card top for brown');
+  click(w, d.querySelector('[data-item="c' + dots.indexOf(PURPLE) + '"]'));
+  t(d.getElementById('dHero').style.color === 'rgb(10, 10, 10)', 'dark text on the edit card top for purple');
   click(w, d.getElementById('dCancel') || d.getElementById('dSave'));
 }
 // saved data from the old palette
@@ -55,6 +56,20 @@ const click = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   t(L.S.repeats[0].color === PURPLE, 'weekly slot lavender is now purple');
   const ty2 = JSON.stringify(L.S.settings.types); L.render();
   t(JSON.stringify(L.S.settings.types) === ty2, 'runs once');
+}
+// brown and outside colors from before Dec 23
+{
+  const old = { settings: { palV: 2, types: [{ id: 'appt', name: 'Appointment', color: '#2DD4BF' }, { id: 'lunch', name: 'Lunch', color: '#C08457' },
+      { id: 'outlook', name: 'Outlook', color: '#C08457' }] },
+    days: { '2026-12-23': { items: [{ id: 'u1', type: 'outlook', s: 450, e: 540, title: 'UA Testing', color: '#C08457' }, { id: 'u2', type: 'outlook', s: 600, e: 660, title: '', color: '#1E88E5' }] } },
+    repeats: [] };
+  const { L } = boot(old);
+  const ty = (id) => L.S.settings.types.find((x) => x.id === id).color;
+  t(ty('lunch') !== '#C08457' && ty('outlook') !== '#C08457', 'brown types got a picker color');
+  t(ty('outlook') === '#4ADE80', 'Outlook type is green (' + ty('outlook') + ')');
+  const it = L.S.days['2026-12-23'].items;
+  t(it[0].color === '', 'brown slot follows its type');
+  t(it[1].color === '#60A5FA', 'an outside blue becomes the picker blue (' + it[1].color + ')');
 }
 console.log(bad ? bad + ' failed, ' + ok + ' ok' : ok + ' ok');
 process.exit(bad ? 1 : 0);

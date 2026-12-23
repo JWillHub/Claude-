@@ -47,7 +47,7 @@ function boot(stored, cal) {
   // a real color change made in Outlook later still comes through
   cal[0].color = '#FF0000';
   await L.sync();
-  t(it().color === '#FF0000', 'later Outlook color change still comes in');
+  t(it().color === '#F87171', 'later Outlook color change still comes in, as the nearest picker color (' + it().color + ')');
   it().color = '#A855F7';
   // 2. Outlook saves the event under a new number: same slot, same type and color, no Outlook copy
   const old = cal[0]; cal.length = 0; cal.push(Object.assign({}, old, { id: 999, color: '' }));
