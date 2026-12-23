@@ -18,6 +18,16 @@ const normMem = new Map();
 const norm = s => { s = String(s || ''); let n = normMem.get(s);
   if(n === undefined){ n = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); if(normMem.size > 20000) normMem.clear(); normMem.set(s, n); }
   return n; };
+// each title's search words, worked out once and kept until its title, genres or cast change
+const srchMem = new Map();
+function srchOf(t){
+  const ix = idx[t.id] || {}, e = srchMem.get(t.id);
+  if(e && e.title === t.title && e.ix === ix) return e;
+  const n = norm(t.title), split = x => { const nx = norm(x); return [x, nx, nx.split(' ')]; };
+  const out = { title:t.title, ix, n, nw:n.split(' '), g:(ix.g || []).map(split), c:(ix.c || []).map(split) };
+  if(srchMem.size > 20000) srchMem.clear();
+  srchMem.set(t.id, out); return out;
+}
 function drawHome(){
   const all = titles(), key = store.get(K_RD, '');
   $('#hint').textContent = !key ? 'Add your Real-Debrid token in Settings to begin' : all.length ? '' : syncing ? 'Reading your library…' : 'Your library is empty';
@@ -116,14 +126,14 @@ function drawResults(){
   const gq = GEN[q] || q, yr = /^\d{4}$/.test(q) ? q : null, dec = q.match(/^(19|20)?(\d)0 ?s$/);
   const decRange = dec ? (dec[1] ? +(dec[1] + dec[2] + '0') : +dec[2] < 3 ? 2000 + +dec[2] * 10 : 1900 + +dec[2] * 10) : null;
   const list = titles().map(t => {
-    const n = norm(t.title), ix = idx[t.id] || {};
-    if(words.every(w => n.includes(w))) return [n === q ? 0 : n.startsWith(q) ? 1 : n.split(' ').some(w => w.startsWith(words[0])) ? 2 : 3, t, ''];
+    const e = srchOf(t), n = e.n;
+    if(words.every(w => n.includes(w))) return [n === q ? 0 : n.startsWith(q) ? 1 : e.nw.some(w => w.startsWith(words[0])) ? 2 : 3, t, ''];
     if(yr && t.year === yr) return [4, t, ''];
     if(decRange && +t.year >= decRange && +t.year < decRange + 10) return [4, t, ''];
-    const g = q.length >= 3 && (ix.g || []).find(x => { const ng = norm(x); return ng === gq || ng.startsWith(gq) || ng.split(' ').includes(gq); });
-    if(g) return [5, t, g];
-    const c = q.length >= 3 && (ix.c || []).find(x => { const nc = norm(x); return words.every(w => nc.split(' ').some(p => p.startsWith(w))); });
-    if(c) return [6, t, 'with ' + c];
+    const g = q.length >= 3 && e.g.find(([, ng, gw]) => ng === gq || ng.startsWith(gq) || gw.includes(gq));
+    if(g) return [5, t, g[0]];
+    const c = q.length >= 3 && e.c.find(([, , cw]) => words.every(w => cw.some(p => p.startsWith(w))));
+    if(c) return [6, t, 'with ' + c[0]];
     return null;
   }).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1].title.localeCompare(b[1].title)).slice(0, 60);
   $('#resin').innerHTML = list.length ? list.map(([, t, why], i) => { const p = progOf(t);
@@ -132,10 +142,16 @@ function drawResults(){
     : `<div class="empty">${indexing ? 'Still learning your library’s cast and genres…' : `Nothing in your library matches “${esc(qi.value.trim())}”.`}</div>`;
   $$('.ri').forEach(b => b.onclick = () => { qi.blur(); openTitle(b.dataset.id, $('img', b)); });
 }
-let resRaf = 0;
-qi.addEventListener('input', () => { if(!resRaf) resRaf = requestAnimationFrame(() => { resRaf = 0; drawResults(); }); });
-qi.addEventListener('keydown', e => { if(e.key === 'Enter'){ qi.blur(); const f = $('.ri'); if(f && $$('.ri').length === 1) f.click(); } });
+// the first letter (and clearing) shows straight away; while typing on, the list waits for a short pause
+let resRaf = 0, resT = 0;
+const resNow = () => { clearTimeout(resT); resT = 0; if(!resRaf) resRaf = requestAnimationFrame(() => { resRaf = 0; drawResults(); }); };
+qi.addEventListener('input', () => {
+  clearTimeout(resT);
+  if(!qi.value.trim() || !document.body.classList.contains('q')) resNow();
+  else resT = setTimeout(resNow, 140);
+});
+qi.addEventListener('keydown', e => { if(e.key === 'Enter'){ if(resT || resRaf){ clearTimeout(resT); resT = 0; cancelAnimationFrame(resRaf); resRaf = 0; drawResults(); } qi.blur(); const f = $('.ri'); if(f && $$('.ri').length === 1) f.click(); } });
 qi.addEventListener('focus', () => document.body.classList.add('kb'));
 qi.addEventListener('blur', () => setTimeout(() => document.body.classList.remove('kb'), 120));
-$('#clr').onclick = e => { e.preventDefault(); qi.value = ''; drawResults(); qi.focus(); };
+$('#clr').onclick = e => { e.preventDefault(); clearTimeout(resT); resT = 0; qi.value = ''; drawResults(); qi.focus(); };
 

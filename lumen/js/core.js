@@ -12,7 +12,18 @@ const store = {
   set(k, v){
     const j = JSON.stringify(v);
     try{ localStorage.setItem(k, j); return true; }catch(e){}
-    try{ Object.keys(localStorage).filter(x => x.startsWith(P + 'd.')).forEach(x => localStorage.removeItem(x)); localStorage.setItem(k, j); return true; }catch(e){ return false; }
+    // storage is full: clear the oldest saved title details a quarter at a time until it fits, instead of all of them
+    try{
+      const old = Object.keys(localStorage).filter(x => x.startsWith(P + 'd.') && x !== k)
+        .map(x => { let at = 0; try{ at = +(JSON.parse(localStorage.getItem(x)) || {}).at || 0; }catch(e){} return [x, at]; })
+        .sort((a, b) => a[1] - b[1]);
+      const step = Math.max(5, Math.ceil(old.length / 4));
+      for(let i = 0; i < old.length; i += step){
+        old.slice(i, i + step).forEach(([x]) => localStorage.removeItem(x));
+        try{ localStorage.setItem(k, j); return true; }catch(e){}
+      }
+      localStorage.setItem(k, j); return true;
+    }catch(e){ return false; }
   }
 };
 // First launch: copy the keys, library list and resume points from the Rolling Credits library app on this site. Its data is only read.

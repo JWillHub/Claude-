@@ -336,10 +336,14 @@ if(NATIVE){
     if(e.target.closest('.pp')){ e.stopPropagation(); if(!isl) return; isl.playing = !isl.playing; islHeld = Date.now(); islDraw(); callNative('RCPlayer', 'castToggle', {}).catch(() => {}); return; }
     islOpen();
   };
-  // every second while something is on the TV, every 5 seconds otherwise (coming back to the app checks straight away)
-  let islLast = 0;
-  setInterval(() => { if((isl && isl.on) || Date.now() - islLast >= 5000){ islLast = Date.now(); islPoll(); } }, 1000); islPoll();
-  document.addEventListener('visibilitychange', () => { if(!document.hidden) islPoll(); });
+  // every second while a TV is connected; otherwise only when the app tells us a TV joined, when coming back to the app,
+  // and a slow 30-second safety check (the old every-5-seconds check woke the native side for nothing)
+  let islLast = 0, islHear = false;
+  const islTick = () => { islLast = Date.now(); islPoll(); };
+  setInterval(() => { if((isl && isl.on) || Date.now() - islLast >= (islHear ? 30000 : 5000)) islTick(); }, 1000); islTick();
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) islTick(); });
+  try{ const C = window.Capacitor || {}, Pl = (C.Plugins && C.Plugins.RCPlayer) || (C.registerPlugin && C.registerPlugin('RCPlayer'));
+    if(Pl && Pl.addListener) Promise.resolve(Pl.addListener('castState', () => islTick())).then(() => { islHear = true; }).catch(() => {}); }catch(e){}
 }
 if(NATIVE){ setTimeout(recoverSpot, 1500); document.addEventListener('visibilitychange', () => { if(!document.hidden) setTimeout(recoverSpot, 1500); }); }
 // app version, with an Update button when a newer build is out

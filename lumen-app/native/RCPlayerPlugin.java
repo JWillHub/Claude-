@@ -86,9 +86,33 @@ public class RCPlayerPlugin extends Plugin {
                     wl.rotationAnimation = android.view.WindowManager.LayoutParams.ROTATION_ANIMATION_CROSSFADE;
                     getActivity().getWindow().setAttributes(wl);
                 } catch (Exception ignored) {}
+                // tell the page when a TV joins or leaves, so it only checks the TV while one is connected
+                try {
+                    com.google.android.gms.cast.framework.CastContext.getSharedInstance(getContext()).getSessionManager()
+                        .addSessionManagerListener(castWatch, com.google.android.gms.cast.framework.CastSession.class);
+                } catch (Throwable ignored) {}
             });
         } catch (Exception ignored) {}
     }
+
+    private void castState(boolean on) {
+        JSObject o = new JSObject();
+        o.put("on", on);
+        notifyListeners("castState", o);
+    }
+
+    private final com.google.android.gms.cast.framework.SessionManagerListener<com.google.android.gms.cast.framework.CastSession> castWatch =
+        new com.google.android.gms.cast.framework.SessionManagerListener<com.google.android.gms.cast.framework.CastSession>() {
+            @Override public void onSessionStarted(com.google.android.gms.cast.framework.CastSession s, String id) { castState(true); }
+            @Override public void onSessionResumed(com.google.android.gms.cast.framework.CastSession s, boolean wasSuspended) { castState(true); }
+            @Override public void onSessionEnded(com.google.android.gms.cast.framework.CastSession s, int error) { castState(false); }
+            @Override public void onSessionSuspended(com.google.android.gms.cast.framework.CastSession s, int reason) { castState(false); }
+            @Override public void onSessionStarting(com.google.android.gms.cast.framework.CastSession s) {}
+            @Override public void onSessionStartFailed(com.google.android.gms.cast.framework.CastSession s, int error) {}
+            @Override public void onSessionEnding(com.google.android.gms.cast.framework.CastSession s) {}
+            @Override public void onSessionResuming(com.google.android.gms.cast.framework.CastSession s, String id) {}
+            @Override public void onSessionResumeFailed(com.google.android.gms.cast.framework.CastSession s, int error) {}
+        };
 
     // What's on the TV right now, for the "On the TV" island: { on, tv, media, playing, posMs, durMs, title, art, key }
     @PluginMethod
