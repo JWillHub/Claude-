@@ -116,7 +116,7 @@ public class AppPickerActivity extends Activity {
         LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1); nl.leftMargin = dp(14);
         row.addView(n, nl);
         TextView mark = Ui.text(this, "", 13, 600, 0xFF07080C);
-        mark.setGravity(Gravity.CENTER);
+        Ui.center(mark);
         row.addView(mark, new LinearLayout.LayoutParams(dp(28), dp(28)));
         row.setOnClickListener(v -> {
             if (!picked.remove(a.pkg)) picked.add(a.pkg);

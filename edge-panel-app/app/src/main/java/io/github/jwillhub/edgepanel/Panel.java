@@ -64,8 +64,8 @@ final class Panel {
         bl.topMargin = dp(14);
         root.addView(body, bl);
         TextView edit = Ui.text(c, "Edit", 13, 600, Ui.MUTED);
-        edit.setGravity(Gravity.CENTER);
         edit.setPadding(0, dp(12), 0, dp(4));
+        Ui.center(edit);
         edit.setOnClickListener(v -> { close(); Tools.go(s, new Intent(s, MainActivity.class)); });
         root.addView(edit, new LinearLayout.LayoutParams(-1, -2));
         setTab(0);
@@ -118,8 +118,8 @@ final class Panel {
         for (int i = 0; i < 3; i++) {
             final int n = i;
             TextView t = Ui.text(c, TABS[i], 13, 600, Ui.SOFT);
-            t.setGravity(Gravity.CENTER);
             t.setPadding(0, dp(8), 0, dp(8));
+            Ui.center(t);
             t.setOnClickListener(v -> setTab(n));
             tabViews[i] = t;
             row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
@@ -164,7 +164,7 @@ final class Panel {
         }
         if (shown < 4) {
             TextView plus = Ui.text(c, "+", 18, 300, Ui.SOFT);
-            plus.setGravity(Gravity.CENTER);
+            plus.setLineSpacing(0, 1f); plus.setGravity(Gravity.CENTER);
             GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL);
             g.setStroke(dp(1), 0x66FFFFFF, dp(4), dp(3));
             plus.setBackground(g);
@@ -255,6 +255,7 @@ final class Panel {
     private TextView small(String s) {
         TextView t = Ui.text(c, s, 12, 600, Ui.LABEL);
         t.setPadding(dp(10), dp(7), dp(10), dp(7));
+        Ui.center(t);
         t.setBackground(Ui.round(0x1AFFFFFF, dp(12), 0x26FFFFFF, dp(1)));
         return t;
     }
@@ -281,7 +282,6 @@ final class Panel {
             String tool = tools.get(i);
             boolean on = tool.equals("flash") && Tools.torchOn;
             TextView t = Ui.pill(c, Prefs.toolName(tool), on, accent);
-            t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
             if (on) { t.setElevation(dp(6)); t.setOutlineAmbientShadowColor(accent); t.setOutlineSpotShadowColor(accent); }
             ripple(t, 14);
             t.setOnClickListener(v -> { if (Tools.run(s, tool, this::close)) setTab(tab); });
@@ -308,7 +308,7 @@ final class Panel {
         } else {
             String initial = p.name == null || p.name.isEmpty() ? "?" : p.name.substring(0, 1).toUpperCase();
             TextView t = Ui.text(c, initial, size > 40 ? 15 : 14, 600, Ui.INK);
-            t.setGravity(Gravity.CENTER);
+            Ui.center(t);
             v = t;
         }
         GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL);

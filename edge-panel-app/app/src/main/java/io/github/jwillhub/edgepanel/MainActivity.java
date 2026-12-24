@@ -317,7 +317,7 @@ public class MainActivity extends Activity {
     private View step(String n, String title, String sub, boolean done, Runnable go) {
         LinearLayout row = new LinearLayout(this);
         TextView num = Ui.text(this, done ? "\u2713" : n, 14, 600, done ? 0xFF07080C : Ui.INK);
-        num.setGravity(Gravity.CENTER);
+        Ui.center(num);
         GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL);
         if (done) g.setColor(accent); else { g.setColor(0x1AFFFFFF); g.setStroke(dp(1), 0x40FFFFFF); }
         num.setBackground(g);

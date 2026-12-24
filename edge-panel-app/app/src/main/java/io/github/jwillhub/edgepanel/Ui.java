@@ -71,11 +71,27 @@ final class Ui {
 
     static int withAlpha(int color, int alpha) { return (color & 0x00FFFFFF) | (alpha << 24); }
 
+    /**
+     * Centers a one-line label in its pill or circle, both ways. Manrope's line box sits a little
+     * above its letters, so the text is nudged up by a small part of its size to look centered.
+     * Call it after setting padding.
+     */
+    static void center(TextView t) {
+        t.setLineSpacing(0, 1f);
+        t.setGravity(Gravity.CENTER);
+        t.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
+        int n = Math.round(t.getTextSize() * 0.068f);
+        int top = t.getPaddingTop(), bottom = t.getPaddingBottom();
+        if (top >= n) t.setPadding(t.getPaddingLeft(), top - n, t.getPaddingRight(), bottom + n);
+        else t.setPadding(t.getPaddingLeft(), top, t.getPaddingRight(), bottom + 2 * n);
+    }
+
     static TextView pill(Context c, String s, boolean on, int accent) {
         TextView t = text(c, s, 13, 600, on ? 0xFFFFFFFF : LABEL);
-        t.setGravity(Gravity.CENTER);
         int p = dp(c, 10);
         t.setPadding(p + dp(c, 4), p, p + dp(c, 4), p);
+        t.setSingleLine(true);
+        center(t);
         t.setBackground(on ? round(withAlpha(accent, 0x47), dp(c, 14), withAlpha(accent, 0x99), dp(c, 1))
                 : round(0x14FFFFFF, dp(c, 14), 0x1FFFFFFF, dp(c, 1)));
         return t;
