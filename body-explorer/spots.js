@@ -9,7 +9,7 @@ window.SPOTS = {
  back: {
   organs: [['brain',50,6.5,'R'],['spinal-cord',50,16,'R'],['lungs',39,24,'L'],['spleen',38,31.8,'L'],['adrenal-glands',44.5,34.6,'L'],['kidneys',57.5,36.5,'R'],['large-intestine',63,43.5,'R']],
   bones: [['skull',50,8,'R'],['shoulder-blade',36.5,23.5,'L'],['spine',50,30,'R'],['pelvis',50,46,'R'],['femur',60.8,60,'R']],
-  muscles: [['trapezius',44,18,'L'],['shoulder-muscles',68.5,23.2,'L'],['back-muscles',56,30,'R'],['glutes',42,50,'L'],['hamstrings',58.3,64.1,'R'],['calf',37.9,82.4,'L']],
+  muscles: [['trapezius',44,18,'L'],['shoulder-muscles',68.5,23.2,'L'],['back-muscles',56,30,'R'],['glutes',41,46,'L'],['hamstrings',58.3,64.1,'R'],['calf',37.9,82.4,'L']],
   skin: [['skin',50,30,'R']]
  }
 };
