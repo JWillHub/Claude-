@@ -109,8 +109,9 @@ public class EdgeService extends Service {
 
     void openPanel(boolean dragged) {
         if (panel != null) return;
-        handle.setVisibility(View.INVISIBLE);
-        panel = new Panel(this, () -> { panel = null; if (handle != null) handle.setVisibility(View.VISIBLE); });
+        // fade the line out but keep its window on screen, so the finger that's pulling the panel isn't cut off
+        handle.setAlpha(0f);
+        panel = new Panel(this, () -> { panel = null; if (handle != null) handle.setAlpha(Prefs.opacity(this) / 100f); });
         panel.show(dragged);
         Log.i("Edge", "panel opened");
     }

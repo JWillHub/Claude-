@@ -78,7 +78,9 @@ final class HandleView extends View {
                 vt.computeCurrentVelocity(1000);
                 float v = vt.getXVelocity(); if (right) v = -v;
                 vt.recycle(); vt = null;
-                if (dragging) { dragging = false; onOpen.dragEnd(Math.max(0, dx), e.getActionMasked() == MotionEvent.ACTION_CANCEL ? 9999 : v); }
+                if (dragging) { dragging = false; // if Android takes the swipe over (say, as Back), finish opening once it was clearly pulled
+                    boolean taken = e.getActionMasked() == MotionEvent.ACTION_CANCEL && dx > Ui.dp(getContext(), 24);
+                    onOpen.dragEnd(Math.max(0, dx), taken ? 9999 : v); }
                 else if (e.getActionMasked() == MotionEvent.ACTION_UP && !fired
                         && Math.hypot(e.getRawX() - downX, e.getRawY() - downY) < Ui.dp(getContext(), 12)
                         && e.getEventTime() - downAt < 400) { fired = true; performClick(); onOpen.tap(); }
