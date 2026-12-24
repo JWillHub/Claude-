@@ -167,8 +167,18 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 .qchip:active{transform:scale(.95)}
 .qchip.logo-wide{background-size:cover}
 .qchip.logo-sq{background-size:auto 64%}
-.qchip.haslg{display:grid;place-items:center;padding:0}
-.qchip .lg{width:38px;height:38px;border-radius:10px;object-fit:cover;display:block}
+/* a favorite with a logo: no pill, just the logo, bigger, in liquid glass */
+.quick{row-gap:16px}
+.qchip.haslg{height:auto;padding:0;display:grid;place-items:center;background:none!important;box-shadow:none;overflow:visible}
+.qchip.haslg::before{display:none}
+.qchip.haslg:active{transform:scale(.93)}
+.lgw{position:relative;display:block;width:78px;height:78px;border-radius:24px;overflow:hidden;
+  box-shadow:0 12px 28px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4),0 0 22px rgba(var(--lc),.06)}
+.lgw .lg{width:100%;height:100%;object-fit:cover;display:block}
+.lgw::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(162deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.12) 24%,rgba(255,255,255,0) 42%),
+    radial-gradient(110% 55% at 50% 112%,rgba(255,255,255,.18),transparent 62%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(255,255,255,.2),inset 0 -10px 18px rgba(0,0,0,.28)}
 .qempty{grid-column:1/-1;width:100%;height:56px;border-radius:999px;font-size:13px;color:var(--muted);box-shadow:inset 0 0 0 1px rgba(var(--lc),.14)}
 
 /* volume */
@@ -238,7 +248,7 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 .tile .pic.word{font-size:13px;letter-spacing:.02em;padding:0 6px;text-align:center;line-height:1.15}
 .tile .pic.logo-sq{background-size:auto 70%;background-color:rgba(var(--lc),.04)}
 .tile .pic.haslg{background-color:rgba(var(--lc),.04)}
-.tile .pic .lg{height:76%;aspect-ratio:1;border-radius:12px;object-fit:cover;display:block}
+.tile .pic .lgw{width:auto;height:76%;aspect-ratio:1;border-radius:14px;box-shadow:0 6px 14px rgba(0,0,0,.45)}
 .tile em{font-style:normal;font-size:11.5px;color:var(--muted);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .tile.lum .pic{background:rgba(var(--ac),.94);color:var(--on-ac)}
 .tile.cur{box-shadow:inset 0 0 0 1.5px rgba(var(--ac),.7)}
@@ -273,7 +283,7 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 .toast:not(.show){pointer-events:none}
 .toast button{font-size:13px;font-weight:500;color:rgb(var(--ac));padding:5px 12px;border-radius:999px;background:rgba(var(--lc),.08);flex:none}
 
-@media (max-height:740px){.round,.row.five .round{width:48px;height:48px}.pwr{width:60px;height:60px}.vol,.qchip,.qempty{height:48px}.lumen{height:48px}}
+@media (max-height:740px){.round,.row.five .round{width:48px;height:48px}.pwr{width:60px;height:60px}.vol,.qchip,.qempty{height:48px}.lumen{height:48px}.quick .lgw{width:62px;height:62px;border-radius:19px}}
 
 .sheet .lab.first{margin-top:6px}
 #set .seg{display:flex}

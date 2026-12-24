@@ -570,9 +570,11 @@ function logoFor(t, q, el){
   const b = bundledLogo(q.name);
   if (b){
     const name = el.textContent;
-    const img = new Image(); img.className = 'lg'; img.alt = ''; img.src = b;
+    // the logo sits in a glass frame: a soft sheen and a bright rim over the app's own icon
+    const w = document.createElement('span'); w.className = 'lgw';
+    const img = new Image(); img.className = 'lg'; img.alt = ''; img.src = b; w.appendChild(img);
     img.onerror = () => { el.classList.remove('haslg'); el.textContent = name; if (t.kind === 'roku') rokuIcon(t, q.id, el); };
-    el.textContent = ''; el.appendChild(img); el.classList.add('haslg');
+    el.textContent = ''; el.appendChild(w); el.classList.add('haslg');
     return;
   }
   if (t.kind === 'roku') rokuIcon(t, q.id, el); else phoneIcon(q.name, el);
