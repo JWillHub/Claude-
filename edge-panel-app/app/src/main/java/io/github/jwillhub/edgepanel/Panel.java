@@ -118,7 +118,8 @@ final class Panel {
     /** on release: open fully if pulled far or fast enough, else slide back and close */
     void settle(float px, float velocity) {
         if (d == null || closing) return;
-        boolean open = velocity > 600 || -width + px * 1.15f > -width * 0.55f;
+        boolean open = velocity > 600 || px > width * 0.2f;
+        android.util.Log.i("Edge", "pull " + Math.round(px) + "px at " + Math.round(velocity) + "px/s, " + (open ? "open" : "back"));
         int from = a.x, to = open ? restX : -width;
         anim = ValueAnimator.ofInt(from, to);
         anim.setDuration(open ? 200 : 160);
