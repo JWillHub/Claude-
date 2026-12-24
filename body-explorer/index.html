@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Body Explorer</title>
+<meta name="theme-color" content="#2B2A4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Body">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{--cream:#F7F4EF;--ink:#1A1416;--yellow:#FFD23F;--muted:#5A5256;
+ --disp:'Bebas Neue',Impact,'Arial Narrow',sans-serif;--body:'Hanken Grotesk','Helvetica Neue',Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2B2A4A;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--body);color:#fff;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:inherit}
+.d{font-family:var(--disp);font-weight:400;letter-spacing:.03em}
+[hidden]{display:none!important}
+
+/* ---------- Home: the body ---------- */
+#home{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;transition:background-color .35s ease;
+ padding:calc(env(safe-area-inset-top,0px) + 10px) 0 calc(env(safe-area-inset-bottom,0px) + 8px)}
+#home .word{position:absolute;left:-14px;top:calc(env(safe-area-inset-top,0px) + 70px);font-family:var(--disp);font-size:clamp(150px,44vw,200px);line-height:.8;
+ color:rgba(255,255,255,.08);writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;pointer-events:none}
+.top{position:relative;display:flex;align-items:center;gap:8px;padding:0 16px;height:48px;flex:none}
+.top .title{font-family:var(--disp);font-size:26px;letter-spacing:.04em;margin-right:auto;white-space:nowrap}
+.btn{height:44px;padding:0 12px;border:2px solid #fff;border-radius:4px;background:transparent;font-family:var(--disp);font-size:19px;letter-spacing:.04em;white-space:nowrap}
+.btn.ghost{border-color:rgba(255,255,255,.55)}
+#stage{position:relative;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#stage::-webkit-scrollbar{display:none}
+#fig{position:relative;width:100%;aspect-ratio:1080/2376}
+#fig img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .25s ease}
+.spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;z-index:2}
+.spot i{display:block;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #1A1416}
+.spot.on i{width:9px;height:9px;background:var(--yellow);box-shadow:0 0 0 1.5px #1A1416}
+.tag{position:absolute;transform:translateY(-50%);background:#fff;color:#1A1416;font-family:var(--disp);font-size:15px;letter-spacing:.03em;padding:2px 6px 0;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:1}
+.tag.on{background:var(--yellow);font-size:17px;z-index:3}
+.info{position:relative;flex:none;padding:8px 16px 0;display:flex;flex-direction:column;gap:2px}
+.info .nm{font-family:var(--disp);font-size:42px;line-height:.95}
+.info .ds{font-size:16px;line-height:1.4;color:#E4E8F0;min-height:2.8em}
+.go{align-self:flex-start;min-height:44px;display:flex;align-items:center;font-family:var(--disp);font-size:22px;letter-spacing:.04em;color:var(--yellow);text-decoration:none}
+.layers{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:2px 16px 0}
+.layers button{height:48px;border:2px solid rgba(255,255,255,.55);border-radius:4px;background:transparent;font-family:var(--disp);font-size:21px;letter-spacing:.04em}
+.layers button[aria-pressed=true]{background:#fff;border-color:#fff;color:#1A1416}
+.credit{font-size:10px;color:#E4E8F0;padding:6px 16px 0;flex:none;opacity:.85}
+
+/* ---------- Pages (systems list, system, part) ---------- */
+.page{min-height:100%;background:var(--cream);color:var(--ink)}
+.hero{position:relative;overflow:hidden;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 90px;
+ background:linear-gradient(to bottom,var(--c) 0,var(--c) calc(100% - 110px),color-mix(in srgb,var(--c) 55%,var(--cream)) calc(100% - 50px),var(--cream) 100%)}
+.hero .ghostword{position:absolute;font-family:var(--disp);line-height:.8;color:rgba(255,255,255,.09);white-space:nowrap;pointer-events:none}
+.back{position:relative;display:inline-flex;align-items:center;min-height:44px;font-family:var(--disp);font-size:20px;letter-spacing:.04em;text-decoration:none;color:#fff}
+.kicker{position:relative;font-size:13px;font-weight:700;letter-spacing:.1em}
+.hero h1{position:relative;margin:0;font-family:var(--disp);font-weight:400;line-height:.88}
+.soft{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 12%,#000 82%,transparent 100%);
+ -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 12%,#000 82%,transparent 100%);mask-composite:intersect}
+.wrap{padding:0 18px 28px;display:flex;flex-direction:column;gap:18px;margin-top:-24px;position:relative}
+.h2{font-family:var(--disp);font-size:34px;line-height:1;color:var(--c)}
+.rule{border-top:2px solid var(--ink)}
+.credit2{font-size:10px;color:var(--muted)}
+
+/* systems list */
+.sys{display:flex;align-items:stretch;gap:8px;text-decoration:none;color:#fff;background:var(--c);border-radius:4px;overflow:hidden;min-height:128px}
+.sys .t{flex:1;padding:12px 0 12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.sys .t b{font-family:var(--disp);font-weight:400;font-size:32px;line-height:.95;letter-spacing:.02em}
+.sys .t span{font-size:14px;line-height:1.35;color:#ECE7EA}
+.sys .t em{font-style:normal;font-family:var(--disp);font-size:17px;letter-spacing:.04em;color:var(--yellow);margin-top:auto}
+.sys img{width:84px;height:128px;object-fit:cover;object-position:50% 0;align-self:flex-end;flex:none}
+
+/* system page */
+.sysrow{position:relative;display:flex;gap:10px;align-items:flex-end}
+.stat b{display:block;font-family:var(--disp);font-weight:400;font-size:38px;line-height:1;color:var(--yellow)}
+.stat span{font-size:13px}
+.partrow{display:flex;gap:10px;align-items:baseline;padding:12px 0;border-top:2px solid var(--ink);text-decoration:none;color:var(--ink)}
+.partrow b{font-family:var(--disp);font-weight:400;font-size:28px;line-height:1;width:128px;flex:none;color:var(--c)}
+.partrow span{font-size:15px;line-height:1.4}
+.partrow i{font-style:normal;font-family:var(--disp);font-size:24px;color:var(--c);margin-left:auto}
+.also{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+
+/* part page */
+.lv{display:flex;gap:6px}
+.lv button{flex:1;height:48px;border:2px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);font-family:var(--disp);font-size:19px;letter-spacing:.03em}
+.lv button[aria-pressed=true]{background:var(--ink);color:#fff}
+.what{font-size:18px;line-height:1.55}
+.step{display:flex;gap:14px;padding:10px 0;border-top:2px solid var(--ink)}
+.step b{font-family:var(--disp);font-weight:400;font-size:46px;line-height:.9;color:var(--c);width:26px;flex:none}
+.step span{font-size:16px;line-height:1.45;padding-top:4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink);border-left:2px solid var(--ink)}
+.grid div{padding:10px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.grid b{display:block;font-family:var(--disp);font-weight:400;font-size:26px;line-height:1.05}
+.grid span{font-size:13px}
+.fact{background:var(--yellow);padding:16px;display:flex;flex-direction:column;gap:4px}
+.fact b{font-family:var(--disp);font-weight:400;font-size:28px}
+.fact span{font-size:16px;line-height:1.45}
+.prob{font-size:16px;line-height:1.45;padding:10px 0;border-top:2px solid var(--ink)}
+.links{display:flex;flex-direction:column}
+.links a{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-family:var(--disp);font-size:22px;letter-spacing:.03em;text-decoration:none;color:var(--c);border-top:2px solid var(--ink)}
+</style>
+</head>
+<body>
+
+<section id="home" aria-label="Body">
+ <div class="word" id="hWord" aria-hidden="true">ORGANS</div>
+ <div class="top">
+  <div class="title">Body explorer</div>
+  <a class="btn ghost" href="#/systems" style="display:flex;align-items:center;text-decoration:none">Systems</a>
+  <button class="btn" id="turn">See back</button>
+ </div>
+ <div id="stage"><div id="fig"><img id="bodyImg" alt=""></div></div>
+ <div class="info">
+  <div class="nm" id="selName"></div>
+  <div class="ds" id="selDesc"></div>
+  <a class="go" id="selGo" href="#"></a>
+ </div>
+ <div class="layers" id="layers"></div>
+ <div class="credit">Anatomy art: BodyParts3D © DBCLS (CC BY 4.0), via open-anatomy-3d</div>
+</section>
+
+<main id="page" hidden></main>
+
+<script src="data1.js"></script>
+<script src="data2.js"></script>
+<script src="data3.js"></script>
+<script src="spots.js"></script>
+<script>
+(function(){
+const LAYERS=[{id:'skin',label:'Skin',bg:'#1E3A5F'},{id:'muscles',label:'Muscles',bg:'#173F3C'},{id:'bones',label:'Bones',bg:'#3A2340'},{id:'organs',label:'Organs',bg:'#2B2A4A'}];
+const LEVELS=[{id:'std',label:'Standard'},{id:'hs',label:'High school'},{id:'ms',label:'Middle school'}];
+const SYS=Object.fromEntries(SYSTEMS.map((s,i)=>[s.id,{...s,n:i+1}]));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CREDIT='Anatomy art: BodyParts3D © DBCLS (CC BY 4.0), via open-anatomy-3d. Lung shapes and spinal cord drawn from the same models.';
+
+// ---- saved state ----
+let st={side:'front',layer:'organs',sel:{},level:'std'};
+try{Object.assign(st,JSON.parse(localStorage.getItem('bodyx')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bodyx',JSON.stringify(st))}catch(e){}};
+const scrollKey=()=>st.side+'-'+st.layer;
+let scrollMem={};
+
+// preload body pictures so switching is instant
+const imgSrc=(side,layer)=>`img/body-${side}-${layer}.webp`;
+['front','back'].forEach(s=>LAYERS.forEach(l=>{const i=new Image();i.src=imgSrc(s,l.id)}));
+
+// ---- home ----
+function list(){return SPOTS[st.side][st.layer]}
+function selId(){const l=list();const k=scrollKey();const id=st.sel[k];return l.some(s=>s[0]===id)?id:l[0][0]}
+function renderHome(){
+ const L=LAYERS.find(l=>l.id===st.layer);
+ $('home').style.backgroundColor=L.bg;
+ document.querySelector('meta[name=theme-color]').content=L.bg;
+ $('hWord').textContent=L.label.toUpperCase();
+ $('turn').textContent=st.side==='front'?'See back':'See front';
+ const img=$('bodyImg');img.src=imgSrc(st.side,st.layer);img.alt=`Human body, ${st.side} view, ${L.label.toLowerCase()} layer`;
+ const fig=$('fig');fig.querySelectorAll('.spot,.tag').forEach(n=>n.remove());
+ const sel=selId();
+ list().forEach(([id,x,y,side])=>{
+  const p=PARTS[id],on=id===sel;
+  const b=document.createElement('button');b.className='spot'+(on?' on':'');b.style.left=x+'%';b.style.top=y+'%';
+  b.setAttribute('aria-label',p.name);b.innerHTML='<i></i>';b.onclick=()=>{st.sel[scrollKey()]=id;save();renderHome()};
+  const t=document.createElement('span');t.className='tag'+(on?' on':'');t.textContent=p.name;t.style.top=y+'%';
+  if(side==='R')t.style.left=`calc(${x}% + 8px)`;else t.style.right=`calc(${100-x}% + 8px)`;
+  fig.append(b,t);
+ });
+ const p=PARTS[sel];
+ $('selName').textContent=p.name;$('selDesc').textContent=p.short;
+ const g=$('selGo');g.textContent=`Explore the ${p.name.toLowerCase()} →`;g.href='#/part/'+sel;
+ $('layers').innerHTML=LAYERS.map(l=>`<button data-l="${l.id}" aria-pressed="${l.id===st.layer}">${l.label}</button>`).join('');
+ $('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>{rememberScroll();st.layer=b.dataset.l;save();renderHome();restoreScroll()});
+}
+function rememberScroll(){scrollMem[scrollKey()]=$('stage').scrollTop}
+function restoreScroll(){const v=scrollMem[scrollKey()];$('stage').scrollTop=v==null?$('stage').scrollTop:v}
+$('turn').onclick=()=>{rememberScroll();st.side=st.side==='front'?'back':'front';save();renderHome();restoreScroll()};
+
+// ---- pages ----
+function hero(c,inner,word,wordStyle){
+ return `<header class="hero" style="--c:${c}"><div class="ghostword" aria-hidden="true" style="${wordStyle}">${esc(word)}</div>${inner}</header>`;
+}
+function systemsPage(){
+ const inner=`<a class="back" href="#/">← Body</a><h1 style="font-size:74px;margin-top:6px">Body systems</h1>
+  <div style="position:relative;font-size:16px;line-height:1.4;margin-top:6px;max-width:30ch">Ten teams of organs that keep you alive. Tap one to see its parts.</div>`;
+ return `<div class="page" style="--c:#2B2A4A">${hero('#2B2A4A',inner,'SYSTEMS','right:-16px;top:60px;font-size:200px;writing-mode:vertical-rl')}
+ <div class="wrap">${SYSTEMS.map(s=>`<a class="sys" href="#/system/${s.id}" style="--c:${s.color}"><div class="t"><b>${esc(s.name)}</b><span>${esc(s.line)}</span><em>${s.parts.length} part${s.parts.length>1?'s':''} →</em></div><img src="img/sys-${s.id}.webp" alt="" loading="lazy"></a>`).join('')}
+ <div class="credit2">${CREDIT}</div></div></div>`;
+}
+function systemPage(id){
+ const s=SYS[id];if(!s)return null;
+ const inner=`<a class="back" href="#/systems">← Systems</a>
+  <div class="kicker">SYSTEM ${s.n} OF ${SYSTEMS.length}</div>
+  <h1 style="font-size:${s.name.length>14?60:74}px">${esc(s.name)}</h1>
+  <div class="sysrow"><div style="flex:1;display:flex;flex-direction:column;gap:14px;padding-bottom:10px;min-width:0">
+   <div style="font-size:16px;line-height:1.4">${esc(s.line)}</div>
+   ${s.stats.map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}
+  </div><img class="soft" src="img/sys-${s.id}.webp" alt="${esc(s.name)} in the body" style="width:46%;max-width:210px;aspect-ratio:570/1254;flex:none"></div>`;
+ const rows=s.parts.map(pid=>{const p=PARTS[pid];const home=p.sys!==id?`<span class="also">Also part of ${esc(SYS[p.sys].name)}</span>`:'';
+  return `<a class="partrow" href="#/part/${pid}"><b>${esc(p.name)}</b><span>${esc(p.short)}${home}</span><i>→</i></a>`}).join('');
+ return `<div class="page" style="--c:${s.color}">${hero(s.color,inner,s.word,'right:-16px;top:90px;font-size:200px;writing-mode:vertical-rl')}
+  <div class="wrap"><div><div class="h2" style="margin-bottom:6px">The parts</div>${rows}<div class="rule"></div></div>
+  <div class="credit2">${CREDIT}</div></div></div>`;
+}
+function findSpot(pid){for(const side of ['front','back'])for(const l of ['organs','bones','muscles','skin'])if(SPOTS[side][l].some(s=>s[0]===pid))return{side,layer:l};return null}
+function partPage(pid){
+ const p=PARTS[pid];if(!p)return null;const s=SYS[p.sys];const T=p[st.level]||p.std;
+ const img=pid==='skin'?'img/sys-skin.webp':`img/part-${pid}.webp`;
+ const inner=`<a class="back" href="#/system/${p.sys}">← ${esc(s.name)}</a>
+  <div style="position:relative;display:flex;justify-content:center"><img class="soft" src="${img}" alt="${esc(p.name)}" style="width:min(86vw,340px);aspect-ratio:1;object-fit:contain"></div>
+  <h1 style="font-size:${p.name.length>13?54:66}px;text-align:center">${esc(p.name)}</h1>`;
+ const where=findSpot(pid);
+ const links=[where?`<a href="#/find/${pid}">Find it on the body <span>→</span></a>`:'',
+   `<a href="#/system/${p.sys}">Part of ${esc(s.name)} <span>→</span></a>`,
+   p.also?`<a href="#/system/${p.also}">Also part of ${esc(SYS[p.also].name)} <span>→</span></a>`:''].join('');
+ return `<div class="page" style="--c:${s.color}">${hero(s.color,inner,p.word,`left:-10px;right:-10px;top:110px;text-align:center;font-size:${p.word.length>8?120:180}px`)}
+ <div class="wrap">
+  <div class="lv" role="group" aria-label="Reading level">${LEVELS.map(l=>`<button data-lv="${l.id}" aria-pressed="${l.id===st.level}">${l.label}</button>`).join('')}</div>
+  <div class="what">${esc(T.what)}</div>
+  <div><div class="h2">How it works</div>${T.steps.map((t,i)=>`<div class="step"><b>${i+1}</b><span>${esc(t)}</span></div>`).join('')}</div>
+  <div class="grid">${p.stats.map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+  <div class="fact"><b>Fun fact</b><span>${esc(T.fact)}</span></div>
+  <div><div class="h2">What can go wrong</div>${p.problems.map(([a,b])=>`<div class="prob"><b>${esc(a)}.</b> ${esc(b)}</div>`).join('')}</div>
+  <div class="links">${links}<div class="rule"></div></div>
+  <div class="credit2">${CREDIT} Facts follow MedlinePlus and OpenStax Anatomy &amp; Physiology. For learning, not medical advice.</div>
+ </div></div>`;
+}
+
+// ---- router ----
+let lastHomeScroll=0;
+function route(){
+ const h=location.hash.replace(/^#\/?/,'');const [kind,id]=h.split('/');
+ if(kind==='find'&&PARTS[id]){const w=findSpot(id);if(w){st.side=w.side;st.layer=w.layer;st.sel[w.side+'-'+w.layer]=id;save()}
+  history.replaceState(null,'','#/');showHome();const sp=SPOTS[st.side][st.layer].find(s=>s[0]===id);
+  if(sp)requestAnimationFrame(()=>{const st2=$('stage');st2.scrollTop=Math.max(0,sp[2]/100*$('fig').offsetHeight-st2.clientHeight/2)});return}
+ let html=null;
+ if(kind==='systems')html=systemsPage();else if(kind==='system')html=systemPage(id);else if(kind==='part')html=partPage(id);
+ if(html){
+  if(!$('home').hidden)lastHomeScroll=$('stage').scrollTop;
+  $('home').hidden=true;const pg=$('page');pg.hidden=false;pg.innerHTML=html;window.scrollTo(0,0);
+  document.body.style.background='#F7F4EF';
+  const c=getComputedStyle(pg.firstElementChild).getPropertyValue('--c').trim();document.querySelector('meta[name=theme-color]').content=c||'#2B2A4A';
+  if(kind==='part')wire(id);
+  return;
+ }
+ showHome();
+}
+function wire(id){$('page').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{st.level=b.dataset.lv;save();const y=window.scrollY;$('page').innerHTML=partPage(id);wire(id);window.scrollTo(0,y)})}
+function showHome(){$('page').hidden=true;$('page').innerHTML='';$('home').hidden=false;document.body.style.background='';renderHome();$('stage').scrollTop=lastHomeScroll}
+addEventListener('hashchange',route);
+route();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
