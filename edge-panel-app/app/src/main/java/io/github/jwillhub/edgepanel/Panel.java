@@ -1,5 +1,8 @@
 package io.github.jwillhub.edgepanel;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
@@ -18,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -35,20 +39,24 @@ final class Panel {
     private Dialog d;
     private FrameLayout body;
     private int accent, inner;
-    private boolean closing;
+    private boolean closing, dragged, right;
+    private int width, restX;
+    private WindowManager.LayoutParams a;
+    private ValueAnimator anim;
 
     Panel(EdgeService s, Runnable onGone) { this.s = s; this.onGone = onGone; }
 
     private int dp(float v) { return Ui.dp(c, v); }
 
-    void show() {
+    void show(boolean dragged) {
+        this.dragged = dragged;
         c = new ContextThemeWrapper(s, R.style.Panel);
         accent = Prefs.color(s);
-        boolean right = Prefs.right(s);
+        right = Prefs.right(s);
         WindowManager wm = s.getSystemService(WindowManager.class);
         boolean blur = wm.isCrossWindowBlurEnabled();
         Rect b = wm.getCurrentWindowMetrics().getBounds();
-        int width = Math.min(dp(272), Math.round(b.width() * 0.74f));
+        width = Math.min(dp(272), Math.round(b.width() * 0.74f));
 
         LinearLayout root = new LinearLayout(c);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -77,12 +85,14 @@ final class Panel {
         d.setContentView(root, new ViewGroup.LayoutParams(width, height));
         w.setBackgroundDrawable(Ui.glass(c, dp(30), blur));
         w.setLayout(width, height);
-        WindowManager.LayoutParams a = w.getAttributes();
+        a = w.getAttributes();
         a.gravity = Gravity.TOP | (right ? Gravity.RIGHT : Gravity.LEFT);
-        a.x = dp(10); a.y = top;
+        restX = dp(10);
+        a.x = dragged ? -width : restX; a.y = top;
         a.flags |= WindowManager.LayoutParams.FLAG_DIM_BEHIND | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
         a.dimAmount = 0.35f;
-        a.windowAnimations = right ? R.style.FromRight : R.style.FromLeft;
+        a.windowAnimations = dragged ? 0 : slide();
+        if (dragged) a.flags |= WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
         a.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
         a.setTitle("Glass Edge panel");
         if (blur) {
@@ -94,6 +104,42 @@ final class Panel {
         d.setCanceledOnTouchOutside(true);
         d.setOnDismissListener(x -> onGone.run());
         d.show();
+    }
+
+    private int slide() { return right ? R.style.FromRight : R.style.FromLeft; }
+
+    /** follows the finger: px is how far it has come in from the edge */
+    void drag(float px) {
+        if (d == null || closing) return;
+        if (anim != null) anim.cancel();
+        place(Math.min(restX, Math.round(-width + px * 1.15f)));
+    }
+
+    /** on release: open fully if pulled far or fast enough, else slide back and close */
+    void settle(float px, float velocity) {
+        if (d == null || closing) return;
+        boolean open = velocity > 600 || -width + px * 1.15f > -width * 0.55f;
+        int from = a.x, to = open ? restX : -width;
+        anim = ValueAnimator.ofInt(from, to);
+        anim.setDuration(open ? 200 : 160);
+        anim.setInterpolator(new DecelerateInterpolator(1.6f));
+        anim.addUpdateListener(v -> place((Integer) v.getAnimatedValue()));
+        anim.addListener(new AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(Animator x) {
+                if (closing) return;
+                if (open) {
+                    // from here on it closes with the usual slide
+                    a.flags &= ~WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+                    a.windowAnimations = slide();
+                    place(restX);
+                } else close();
+            }
+        });
+        anim.start();
+    }
+
+    private void place(int x) {
+        try { a.x = x; d.getWindow().setAttributes(a); } catch (Exception ignored) { }
     }
 
     void close() {

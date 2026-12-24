@@ -9,18 +9,21 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
 
 import java.util.Collections;
 
 /** The thin glowing line on the edge. A swipe in from it, or a tap, opens the panel. */
 final class HandleView extends View {
-    interface Open { void open(); }
+    /** tap opens with the slide; a swipe drags the panel out with the finger */
+    interface Open { void tap(); void dragStart(); void drag(float px); void dragEnd(float px, float velocity); }
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG), bar = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF r = new RectF();
     private final Open onOpen;
     boolean right = true; int thick, color, pad, inset;
-    private float downX, downY; private long downAt; private boolean fired;
+    private float downX, downY; private long downAt; private boolean fired, dragging;
+    private VelocityTracker vt;
 
     HandleView(Context c, Open onOpen) {
         super(c);
@@ -39,7 +42,7 @@ final class HandleView extends View {
     }
 
     /** width of the window: the line plus room to put a thumb on it */
-    int touchWidth() { return thick + inset + Ui.dp(getContext(), 22); }
+    int touchWidth() { return thick + inset + Ui.dp(getContext(), 26); }
 
     @Override protected void onDraw(Canvas cv) {
         float w = getWidth(), h = getHeight();
@@ -57,18 +60,30 @@ final class HandleView extends View {
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
+        if (vt == null) vt = VelocityTracker.obtain();
+        vt.addMovement(e);
+        float dx = e.getRawX() - downX; if (right) dx = -dx;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
-                downX = e.getRawX(); downY = e.getRawY(); downAt = e.getEventTime(); fired = false; return true;
-            case MotionEvent.ACTION_MOVE: {
-                float dx = e.getRawX() - downX; if (right) dx = -dx;
-                if (!fired && dx > Ui.dp(getContext(), 16) && dx > Math.abs(e.getRawY() - downY)) { fired = true; onOpen.open(); }
+                downX = e.getRawX(); downY = e.getRawY(); downAt = e.getEventTime(); fired = false; dragging = false;
+                return true;
+            case MotionEvent.ACTION_MOVE:
+                if (!dragging && !fired && dx > Ui.dp(getContext(), 6) && dx > Math.abs(e.getRawY() - downY) * 0.8f) {
+                    dragging = true; fired = true; onOpen.dragStart();
+                }
+                if (dragging) onOpen.drag(Math.max(0, dx));
+                return true;
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL: {
+                vt.computeCurrentVelocity(1000);
+                float v = vt.getXVelocity(); if (right) v = -v;
+                vt.recycle(); vt = null;
+                if (dragging) { dragging = false; onOpen.dragEnd(Math.max(0, dx), e.getActionMasked() == MotionEvent.ACTION_CANCEL ? 9999 : v); }
+                else if (e.getActionMasked() == MotionEvent.ACTION_UP && !fired
+                        && Math.hypot(e.getRawX() - downX, e.getRawY() - downY) < Ui.dp(getContext(), 12)
+                        && e.getEventTime() - downAt < 400) { fired = true; performClick(); onOpen.tap(); }
                 return true;
             }
-            case MotionEvent.ACTION_UP:
-                if (!fired && Math.hypot(e.getRawX() - downX, e.getRawY() - downY) < Ui.dp(getContext(), 12)
-                        && e.getEventTime() - downAt < 400) { fired = true; performClick(); onOpen.open(); }
-                return true;
         }
         return super.onTouchEvent(e);
     }

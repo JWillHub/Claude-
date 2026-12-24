@@ -75,7 +75,12 @@ public class EdgeService extends Service {
     }
 
     private void addHandle() {
-        handle = new HandleView(this, this::openPanel);
+        handle = new HandleView(this, new HandleView.Open() {
+            @Override public void tap() { openPanel(); }
+            @Override public void dragStart() { openPanel(true); }
+            @Override public void drag(float px) { if (panel != null) panel.drag(px); }
+            @Override public void dragEnd(float px, float v) { if (panel != null) panel.settle(px, v); }
+        });
         lp = new WindowManager.LayoutParams(1, 1, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
@@ -100,11 +105,13 @@ public class EdgeService extends Service {
         if (handle.isAttachedToWindow()) wm.updateViewLayout(handle, lp);
     }
 
-    void openPanel() {
+    void openPanel() { openPanel(false); }
+
+    void openPanel(boolean dragged) {
         if (panel != null) return;
         handle.setVisibility(View.INVISIBLE);
         panel = new Panel(this, () -> { panel = null; if (handle != null) handle.setVisibility(View.VISIBLE); });
-        panel.show();
+        panel.show(dragged);
         Log.i("Edge", "panel opened");
     }
 

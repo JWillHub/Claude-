@@ -47,6 +47,12 @@ ok['all tools'] = has('Bluetooth', 1) and has('Volume', 1)
 ok['add person'] = 'content-desc="Add a person"' in x
 sh('input', 'tap', str(w // 5), str(h // 2)); time.sleep(2); shot('10-closed')
 ok['tap outside closes'] = not has('Quick tools', 2)
+# a short slow pull slides back; a long slow pull stays open
+sh('input', 'swipe', str(w - 6), str(y), str(w - 90), str(y), '900'); time.sleep(2); shot('10b-short-pull')
+ok['short pull slides back'] = not has('Quick tools', 2)
+sh('input', 'swipe', str(w - 6), str(y), str(w - 700), str(y), '1400'); time.sleep(2); shot('10c-long-pull')
+ok['long pull opens'] = has('Quick tools')
+sh('input', 'keyevent', 'BACK'); time.sleep(2)
 sh('input', 'tap', str(w - 8), str(y)); time.sleep(2)
 ok['tap opens panel'] = has('Quick tools')
 ok['app opens'] = tap('Settings') and (time.sleep(3) or 'settings' in sh('dumpsys activity activities | grep -i ResumedActivity').lower())
