@@ -289,7 +289,12 @@ final class Panel {
             if (i % 2 == 1) l.leftMargin = dp(8);
             row.addView(t, l);
         }
-        if (row != null && tools.size() % 2 == 1) row.addView(new View(c), new LinearLayout.LayoutParams(0, 1, 1));
+        if (row != null && tools.size() % 2 == 1) {
+            // an empty cell with the same gap, so a lone last tool is exactly as wide as the one above it
+            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(0, 1, 1);
+            l.leftMargin = dp(8);
+            row.addView(new View(c), l);
+        }
         return grid;
     }
 
