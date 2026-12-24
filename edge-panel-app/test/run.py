@@ -40,9 +40,11 @@ sh('input', 'keyevent', 'HOME'); time.sleep(3); shot('6-home-handle')
 y = int(h * 0.38)
 sh('input', 'swipe', str(w - 6), str(y), str(w - 260), str(y), '250'); time.sleep(2); shot('7-open')
 ok['swipe opens panel'] = has('Quick tools') and has('Flashlight', 1)
-tap('People'); time.sleep(1.5); shot('8-people'); ok['people tab'] = has('Add a person')
-tap('Tools'); time.sleep(1.5); shot('9-tools'); ok['tools tab'] = has('Bluetooth')
-tap('Apps'); time.sleep(1)
+x = screen()
+ok['no tabs'] = 'text="Tools"' not in x and 'text="Apps"' not in x
+ok['no app names'] = 'text="Camera"' not in x or x.count('text="Camera"') == 1  # the Camera tool pill only
+ok['all tools'] = has('Bluetooth', 1) and has('Volume', 1)
+ok['add person'] = 'content-desc="Add a person"' in x
 sh('input', 'tap', str(w // 5), str(h // 2)); time.sleep(2); shot('10-closed')
 ok['tap outside closes'] = not has('Quick tools', 2)
 sh('input', 'tap', str(w - 8), str(y)); time.sleep(2)

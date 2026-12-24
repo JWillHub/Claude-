@@ -168,7 +168,7 @@ public class MainActivity extends Activity {
         // ---- people ----
         LinearLayout pc = card("People");
         List<Prefs.Person> people = Prefs.people(this);
-        if (people.isEmpty()) pc.addView(hint("Add the people you call or text the most. In the panel, tap a person to call, hold to text."));
+        if (people.isEmpty()) pc.addView(hint("Add the people you call or text the most. In the panel, tap a person to call, hold to text. Up to five fit on a row."));
         for (int i = 0; i < people.size(); i++) {
             final int n = i;
             Prefs.Person p = people.get(i);
@@ -199,7 +199,7 @@ public class MainActivity extends Activity {
 
         // ---- tools ----
         LinearLayout tc = card("Quick tools");
-        tc.addView(hint("The first four that are on also show on the Apps page of the panel."));
+        tc.addView(hint("Every tool you switch on shows in the panel."));
         List<String> tools = Prefs.tools(this);
         for (int i = 0; i < Prefs.TOOLS.length; i++) {
             String t = Prefs.TOOLS[i];
