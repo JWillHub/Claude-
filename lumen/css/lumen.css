@@ -347,12 +347,22 @@ body.isl-on .wctop{opacity:0}
 .wctx .row{display:flex;align-items:center;gap:10px;width:100%;margin-top:4px}
 .wctx .row em{font-style:normal;font-size:11.5px;color:rgba(242,242,242,.82);white-space:nowrap}
 .wctx .wbar{height:3px;background:rgba(255,255,255,.22)}
-.wctx .btns{display:flex;gap:10px;width:100%;margin-top:12px}
-.wctx .go{flex:1;height:50px;border-radius:999px;background:#f2f2f2;color:#000;display:flex;align-items:center;justify-content:center;gap:10px;font-size:14px;font-weight:500}
-.wctx .go svg{width:14px;height:14px;fill:#000}
-.wctx .gl{height:50px;padding:0 20px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);font-size:13px;color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.wctx .btns{display:flex;align-items:center;gap:14px;width:100%;margin-top:12px}
+/* Resume: a round play button whose ring fills with how much has been watched, the time left beside it,
+   and Episodes and more in the same black pill as the Settings page */
+.wctx .go{position:relative;width:68px;height:68px;flex:none;display:grid;place-items:center;border-radius:50%}
+.wctx .go .ring{position:absolute;inset:0;width:68px;height:68px;transform:rotate(-90deg)}
+.wctx .go .ring circle{fill:none;stroke:rgba(var(--lc),.18);stroke-width:3}
+.wctx .go .ring circle.on{stroke:rgb(var(--lc));stroke-linecap:round;stroke-dasharray:194.78;filter:drop-shadow(0 0 4px rgba(var(--lc),.45))}
+.wctx .go .in{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--bgc);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.wctx .go svg:not(.ring){width:18px;height:18px;fill:var(--text);margin-left:3px}
+.wctx .gt{flex:1;min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.wctx .gt b{font-weight:400;font-size:15px;color:#fff;line-height:1.2}
+.wctx .gt small{font-size:11.5px;color:rgba(242,242,242,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wctx .gl{height:50px;padding:0 18px;border-radius:999px;font-size:13px;color:var(--text);flex:none}
+.wctx .gl.glass{background:linear-gradient(180deg,rgba(var(--lc),.04),rgba(var(--lc),.012)),var(--bgc)}
 .wctx .gl.rd{width:50px;padding:0;display:grid;place-items:center}
-.wctx .gl svg{width:18px;height:18px;fill:#fff}
+.wctx .gl svg{width:18px;height:18px;fill:var(--text)}
 .wrail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 6px;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
 .wrail::-webkit-scrollbar{display:none}
 .wrail .wc{position:relative;flex:none;width:min(62vw,250px);scroll-snap-align:start}

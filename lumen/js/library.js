@@ -87,13 +87,13 @@ function drawWatch(){
       ${d0 && d0.logo ? `<img class="lg" src="${IMG}w500${d0.logo}" alt="${esc(name(t0, p0))}">` : `<b>${esc(name(t0, p0))}</b>`}
       ${sub ? `<span class="s">${esc(sub)}</span>` : ''}
       ${p0.t ? `<span class="row"><span class="wbar"><i style="width:${pct(p0)}%"></i></span><em>${esc(lf(p0))}</em></span>` : '<span class="row"><em>New episode, not started</em></span>'}
-      <span class="btns"><button class="go press">${PLAY}${p0.t ? 'Resume' : 'Play'}</button>${t0 && t0.tv ? '<button class="gl press" data-a="eps">Episodes</button>' : ''}${t0 ? '<button class="gl rd press" data-a="more" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>' : ''}</span>
+      <span class="btns"><button class="go press" aria-label="${p0.t ? 'Resume' : 'Play'}"><svg class="ring" viewBox="0 0 68 68"><circle cx="34" cy="34" r="31"/><circle class="on" cx="34" cy="34" r="31" style="stroke-dashoffset:${(194.78 * (1 - pct(p0) / 100)).toFixed(1)}"/></svg><span class="in">${PLAY}</span></button><span class="gt"><b>${p0.t ? 'Resume' : 'Play'}</b><small>${esc(p0.t ? lf(p0) : (t0 && t0.tv ? 'New episode' : 'Start the film'))}</small></span>${t0 && t0.tv ? '<button class="gl glass press" data-a="eps">Episodes</button>' : ''}${t0 ? '<button class="gl glass rd press" data-a="more" aria-label="More options"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>' : ''}</span>
     </div></section>`
     + (rest.length ? `<div class="wsh">Also watching</div><div class="wrail">${rest.map(([k, p, g], i) => { const t = tFor(p.tid);
         return `<div class="wc" data-g="${esc(g)}" style="animation-delay:${Math.min(i, 10) * 30}ms"><button class="wo press" aria-label="Show ${esc(name(t, p))}"><div class="im"${bg(wArt(t, p, 'w780'))}>${p.t ? '' : '<span class="nw">NEW</span>'}<div class="wbar"><i style="width:${pct(p)}%"></i></div></div><b>${esc(name(t, p))}</b><span>${esc([(p.label || '').split(' · ')[0], lf(p)].filter(Boolean).join(' · '))}</span></button><button class="wp" aria-label="${p.t ? 'Resume' : 'Play'} ${esc(name(t, p))}">${PLAY}</button></div>`; }).join('')}</div>` : '');
   const wtop = $('.wctop', b), shade = () => wtop.classList.toggle('sc', b.scrollTop > 6);
   b.onscroll = shade; shade();
-  $('.go', b).onclick = () => resume(k0);
+  $('.go', b).onclick = () => resume(k0); $('.gt', b).onclick = () => resume(k0);
   const eps = $('[data-a="eps"]', b); if(eps) eps.onclick = () => openTitle(t0.id);
   const more = $('[data-a="more"]', b); if(more) more.onclick = () => titleActions(t0, $('.wcin', b));
   $$('.wc', b).forEach(c => {
