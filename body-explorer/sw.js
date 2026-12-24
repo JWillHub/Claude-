@@ -1,7 +1,7 @@
 // Body Explorer offline support. Online: always get the latest from the site (and refresh the cache).
 // Offline: use the cached copy.
 const PREFIX = 'bodyx-';
-const CACHE = PREFIX + 'v1:' + self.registration.scope;
+const CACHE = PREFIX + 'v2:' + self.registration.scope;
 const ASSETS = ['./', './index.html', './manifest.json', './data1.js', './data2.js', './data3.js', './spots.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

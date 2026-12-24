@@ -34,14 +34,15 @@ a{color:inherit}
 .top .title{font-family:var(--disp);font-size:26px;letter-spacing:.04em;margin-right:auto;white-space:nowrap}
 .btn{height:44px;padding:0 12px;border:2px solid #fff;border-radius:4px;background:transparent;font-family:var(--disp);font-size:19px;letter-spacing:.04em;white-space:nowrap}
 .btn.ghost{border-color:rgba(255,255,255,.55)}
-#stage{position:relative;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-#stage::-webkit-scrollbar{display:none}
-#fig{position:relative;width:100%;aspect-ratio:1080/2376}
-#fig img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .25s ease}
-.spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;z-index:2}
+#stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#fig{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;--inv:1}
+#fitBtn{position:absolute;right:12px;bottom:10px;z-index:5;height:40px;padding:0 12px;border:2px solid #fff;border-radius:4px;background:rgba(0,0,0,.35);font-family:var(--disp);font-size:18px;letter-spacing:.04em}
+#fig img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
+.spot{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;z-index:2;transform:scale(var(--inv))}
 .spot i{display:block;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #1A1416}
 .spot.on i{width:9px;height:9px;background:var(--yellow);box-shadow:0 0 0 1.5px #1A1416}
-.tag{position:absolute;transform:translateY(-50%);background:#fff;color:#1A1416;font-family:var(--disp);font-size:15px;letter-spacing:.03em;padding:2px 6px 0;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:1}
+.tag{position:absolute;transform:translateY(-50%) scale(var(--inv));transform-origin:left center;background:#fff;color:#1A1416;font-family:var(--disp);font-size:15px;letter-spacing:.03em;padding:2px 6px 0;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:1}
+.tag.L{transform-origin:right center}
 .tag.on{background:var(--yellow);font-size:17px;z-index:3}
 .info{position:relative;flex:none;padding:8px 16px 0;display:flex;flex-direction:column;gap:2px}
 .info .nm{font-family:var(--disp);font-size:42px;line-height:.95}
@@ -114,7 +115,7 @@ a{color:inherit}
   <a class="btn ghost" href="#/systems" style="display:flex;align-items:center;text-decoration:none">Systems</a>
   <button class="btn" id="turn">See back</button>
  </div>
- <div id="stage"><div id="fig"><img id="bodyImg" alt=""></div></div>
+ <div id="stage"><div id="fig"><img id="bodyImg" alt="" draggable="false"></div><button id="fitBtn" hidden>Fit body</button></div>
  <div class="info">
   <div class="nm" id="selName"></div>
   <div class="ds" id="selDesc"></div>
@@ -144,10 +145,9 @@ let st={side:'front',layer:'organs',sel:{},level:'std'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('bodyx')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('bodyx',JSON.stringify(st))}catch(e){}};
 const scrollKey=()=>st.side+'-'+st.layer;
-let scrollMem={};
 
 // preload body pictures so switching is instant
-const imgSrc=(side,layer)=>`img/body-${side}-${layer}.webp`;
+const imgSrc=(side,layer,hi)=>`img/body-${side}-${layer}${hi?'-hi':''}.webp`;
 ['front','back'].forEach(s=>LAYERS.forEach(l=>{const i=new Image();i.src=imgSrc(s,l.id)}));
 
 // ---- home ----
@@ -159,7 +159,7 @@ function renderHome(){
  document.querySelector('meta[name=theme-color]').content=L.bg;
  $('hWord').textContent=L.label.toUpperCase();
  $('turn').textContent=st.side==='front'?'See back':'See front';
- const img=$('bodyImg');img.src=imgSrc(st.side,st.layer);img.alt=`Human body, ${st.side} view, ${L.label.toLowerCase()} layer`;
+ const img=$('bodyImg'),key=st.side+'-'+st.layer;if(img.dataset.key!==key){img.dataset.key=key;img.dataset.hi='';img.src=imgSrc(st.side,st.layer)}img.alt=`Human body, ${st.side} view, ${L.label.toLowerCase()} layer`;
  const fig=$('fig');fig.querySelectorAll('.spot,.tag').forEach(n=>n.remove());
  const sel=selId();
  list().forEach(([id,x,y,side])=>{
@@ -167,18 +167,82 @@ function renderHome(){
   const b=document.createElement('button');b.className='spot'+(on?' on':'');b.style.left=x+'%';b.style.top=y+'%';
   b.setAttribute('aria-label',p.name);b.innerHTML='<i></i>';b.onclick=()=>{st.sel[scrollKey()]=id;save();renderHome()};
   const t=document.createElement('span');t.className='tag'+(on?' on':'');t.textContent=p.name;t.style.top=y+'%';
-  if(side==='R')t.style.left=`calc(${x}% + 8px)`;else t.style.right=`calc(${100-x}% + 8px)`;
+  if(side==='R')t.style.left=`calc(${x}% + 8px * var(--inv))`;else{t.classList.add('L');t.style.right=`calc(${100-x}% + 8px * var(--inv))`}
   fig.append(b,t);
  });
  const p=PARTS[sel];
  $('selName').textContent=p.name;$('selDesc').textContent=p.short;
  const g=$('selGo');g.textContent=`Explore the ${p.name.toLowerCase()} →`;g.href='#/part/'+sel;
  $('layers').innerHTML=LAYERS.map(l=>`<button data-l="${l.id}" aria-pressed="${l.id===st.layer}">${l.label}</button>`).join('');
- $('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>{rememberScroll();st.layer=b.dataset.l;save();renderHome();restoreScroll()});
+ $('layers').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.layer=b.dataset.l;save();renderHome();fit()});
+ applyView();
 }
-function rememberScroll(){scrollMem[scrollKey()]=$('stage').scrollTop}
-function restoreScroll(){const v=scrollMem[scrollKey()];$('stage').scrollTop=v==null?$('stage').scrollTop:v}
-$('turn').onclick=()=>{rememberScroll();st.side=st.side==='front'?'back':'front';save();renderHome();restoreScroll()};
+$('turn').onclick=()=>{st.side=st.side==='front'?'back':'front';save();renderHome();fit()};
+
+// ---- pinch zoom: the whole body fits by default; pinch, drag and double tap to zoom ----
+const stage=$('stage'),fig=$('fig');
+const ASPECT=1080/2376,MAXS=5;
+let base={w:0,h:0},view={s:1,tx:0,ty:0};
+function layoutFig(){
+ const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return false;
+ let h=H-8,w=h*ASPECT;if(w>W){w=W;h=w/ASPECT}
+ base={w,h};fig.style.width=w+'px';fig.style.height=h+'px';return true;
+}
+function clampView(){
+ const W=stage.clientWidth,H=stage.clientHeight;
+ view.s=Math.min(MAXS,Math.max(1,view.s));
+ const sw=base.w*view.s,sh=base.h*view.s;
+ view.tx=sw<=W?(W-sw)/2:Math.min(0,Math.max(W-sw,view.tx));
+ view.ty=sh<=H?(H-sh)/2:Math.min(0,Math.max(H-sh,view.ty));
+}
+function applyView(){
+ if(!base.w&&!layoutFig())return;
+ clampView();
+ fig.style.transform=`translate(${view.tx}px,${view.ty}px) scale(${view.s})`;
+ fig.style.setProperty('--inv',1/view.s);
+ $('fitBtn').hidden=view.s<1.03;
+ const img=$('bodyImg');
+ if(view.s>1.4&&!img.dataset.hi){img.dataset.hi='1';const hi=imgSrc(st.side,st.layer,true),pre=new Image();pre.onload=()=>{if(img.dataset.hi==='1'&&img.src.indexOf(hi)<0&&img.src.indexOf(imgSrc(st.side,st.layer))>=0)img.src=hi};pre.src=hi}
+}
+function fit(){layoutFig();view={s:1,tx:0,ty:0};applyView()}
+function zoomAt(px,py,ns){const wx=(px-view.tx)/view.s,wy=(py-view.ty)/view.s;view.s=Math.min(MAXS,Math.max(1,ns));view.tx=px-wx*view.s;view.ty=py-wy*view.s;applyView()}
+$('fitBtn').onclick=e=>{e.stopPropagation();fit()};
+const pts=new Map();let gest=null,moved=0,suppress=false,lastTap=null;
+const local=e=>{const r=stage.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+function startGesture(){
+ const p=[...pts.values()];
+ if(p.length>=2){const a=p[0],b=p[1];gest={kind:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,s:view.s,tx:view.tx,ty:view.ty}}
+ else if(p.length===1){gest={kind:'pan',x:p[0].x,y:p[0].y,tx:view.tx,ty:view.ty}}
+ else gest=null;
+}
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#fitBtn'))return;pts.set(e.pointerId,local(e));if(pts.size===1){moved=0;suppress=false}else suppress=true;startGesture()});
+addEventListener('pointermove',e=>{
+ if(!pts.has(e.pointerId))return;pts.set(e.pointerId,local(e));if(!gest)return;
+ const p=[...pts.values()];
+ if(gest.kind==='pinch'&&p.length>=2){
+  const a=p[0],b=p[1],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  const ns=Math.min(MAXS,Math.max(1,gest.s*d/gest.d));
+  const wx=(gest.mx-gest.tx)/gest.s,wy=(gest.my-gest.ty)/gest.s;
+  view.s=ns;view.tx=mx-wx*ns;view.ty=my-wy*ns;applyView();
+ }else if(gest.kind==='pan'){
+  const dx=p[0].x-gest.x,dy=p[0].y-gest.y;moved=Math.max(moved,Math.hypot(dx,dy));
+  if(moved>8){suppress=true;view.tx=gest.tx+dx;view.ty=gest.ty+dy;applyView()}
+ }
+});
+function endPointer(e){
+ if(!pts.has(e.pointerId))return;
+ const p=pts.get(e.pointerId);pts.delete(e.pointerId);
+ if(pts.size===0&&!suppress&&e.type==='pointerup'&&!e.target.closest('.spot')){
+  const now=Date.now();
+  if(lastTap&&now-lastTap.t<320&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<40){lastTap=null;if(view.s>1.05)fit();else zoomAt(p.x,p.y,2.5)}
+  else lastTap={t:now,x:p.x,y:p.y};
+ }
+ startGesture();
+}
+addEventListener('pointerup',endPointer);addEventListener('pointercancel',endPointer);
+stage.addEventListener('click',e=>{if(suppress){e.stopPropagation();e.preventDefault();suppress=false}},true);
+stage.addEventListener('wheel',e=>{e.preventDefault();const q=local(e);zoomAt(q.x,q.y,view.s*Math.exp(-e.deltaY*0.002))},{passive:false});
+addEventListener('resize',()=>{if(!$('home').hidden){const old=base.w;layoutFig();if(old&&base.w!==old)fit();else applyView()}});
 
 // ---- pages ----
 function hero(c,inner,word,wordStyle){
@@ -231,16 +295,13 @@ function partPage(pid){
 }
 
 // ---- router ----
-let lastHomeScroll=0;
 function route(){
  const h=location.hash.replace(/^#\/?/,'');const [kind,id]=h.split('/');
  if(kind==='find'&&PARTS[id]){const w=findSpot(id);if(w){st.side=w.side;st.layer=w.layer;st.sel[w.side+'-'+w.layer]=id;save()}
-  history.replaceState(null,'','#/');showHome();const sp=SPOTS[st.side][st.layer].find(s=>s[0]===id);
-  if(sp)requestAnimationFrame(()=>{const st2=$('stage');st2.scrollTop=Math.max(0,sp[2]/100*$('fig').offsetHeight-st2.clientHeight/2)});return}
+  history.replaceState(null,'','#/');showHome();fit();return}
  let html=null;
  if(kind==='systems')html=systemsPage();else if(kind==='system')html=systemPage(id);else if(kind==='part')html=partPage(id);
  if(html){
-  if(!$('home').hidden)lastHomeScroll=$('stage').scrollTop;
   $('home').hidden=true;const pg=$('page');pg.hidden=false;pg.innerHTML=html;window.scrollTo(0,0);
   document.body.style.background='#F7F4EF';
   const c=getComputedStyle(pg.firstElementChild).getPropertyValue('--c').trim();document.querySelector('meta[name=theme-color]').content=c||'#2B2A4A';
@@ -250,7 +311,7 @@ function route(){
  showHome();
 }
 function wire(id){$('page').querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{st.level=b.dataset.lv;save();const y=window.scrollY;$('page').innerHTML=partPage(id);wire(id);window.scrollTo(0,y)})}
-function showHome(){$('page').hidden=true;$('page').innerHTML='';$('home').hidden=false;document.body.style.background='';renderHome();$('stage').scrollTop=lastHomeScroll}
+function showHome(){$('page').hidden=true;$('page').innerHTML='';$('home').hidden=false;document.body.style.background='';renderHome();if(!base.w){fit()}else{layoutFig();applyView()}}
 addEventListener('hashchange',route);
 route();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
