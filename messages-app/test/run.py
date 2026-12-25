@@ -1,0 +1,100 @@
+"""Runs on the emulator: makes Comic the texting app, has the emulator's fake radio deliver a few texts,
+opens each screen, sends a reply back to the fake radio (it reaches no one) and takes screenshots."""
+import os, re, subprocess, sys, time
+os.makedirs('shots', exist_ok=True)
+P = 'io.github.jwillhub.messages'
+def run(*a): return subprocess.run(list(a), capture_output=True, text=True).stdout
+def sh(*a): return run('adb', 'shell', *a)
+def shot(n): open(f'shots/{n}.png', 'wb').write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout); print('shot', n)
+def screen():
+    for _ in range(6):
+        sh('rm', '-f', '/sdcard/u.xml'); sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
+        if '<node' in x: return x
+        time.sleep(1.5)
+    return ''
+def find(word, x):
+    for node in re.findall(r'<node [^>]*>', x):
+        if f'text="{word}"' in node or f'content-desc="{word}"' in node or (word.startswith('~') and word[1:] in node):
+            a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
+            return (a + c) // 2, (b + d) // 2
+    return None
+def has(word, tries=4):
+    for _ in range(tries):
+        if find(word, screen()): return True
+        time.sleep(1.5)
+    return False
+def tap(word, tries=6):
+    for _ in range(tries):
+        x = screen(); p = find(word, x)
+        if p: sh('input', 'tap', str(p[0]), str(p[1])); return True
+        time.sleep(1.5)
+    print('not on screen:', word, re.findall(r'(?:text|content-desc)="([^"]+)"', x)[:40]); return False
+def log(): return sh('logcat', '-d', '-s', 'Comic:*', 'AndroidRuntime:E')
+def provider(uri, cols): return sh('content', 'query', '--uri', uri, '--projection', cols)
+
+ok = {}
+sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); time.sleep(20)
+w, h = map(int, re.search(r'(\d+)x(\d+)', sh('wm', 'size')).groups()); print('screen', w, h)
+sh('logcat', '-c')
+sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(4); shot('01-setup')
+ok['setup card'] = has('MAKE IT MY TEXTING APP')
+print(sh('cmd', 'role', 'add-role-holder', 'android.app.role.SMS', P))
+for perm in ['READ_CONTACTS', 'POST_NOTIFICATIONS', 'READ_PHONE_STATE', 'READ_PHONE_NUMBERS', 'SEND_SMS', 'READ_SMS', 'RECEIVE_SMS', 'RECEIVE_MMS']:
+    sh('pm', 'grant', P, f'android.permission.{perm}')
+time.sleep(2)
+ok['is default'] = P in sh('cmd', 'role', 'get-role-holders', 'android.app.role.SMS')
+sh('am', 'force-stop', P)
+# a contact so a name shows
+sh('content', 'insert', '--uri', 'content://com.android.contacts/raw_contacts', '--bind', 'account_type:n:', '--bind', 'account_name:n:')
+rid = re.findall(r'_id=(\d+)', provider('content://com.android.contacts/raw_contacts', '_id'))
+if rid:
+    r = rid[-1]
+    sh('content', 'insert', '--uri', 'content://com.android.contacts/data', '--bind', f'raw_contact_id:i:{r}', '--bind', 'mimetype:s:vnd.android.cursor.item/name', '--bind', "data1:s:Nicole")
+    sh('content', 'insert', '--uri', 'content://com.android.contacts/data', '--bind', f'raw_contact_id:i:{r}', '--bind', 'mimetype:s:vnd.android.cursor.item/phone_v2', '--bind', 'data1:s:5551234', '--bind', 'data2:i:2')
+# texts arrive from the emulator's pretend cell network
+for num, msg in [('5559876', 'Dentist reminder: Tuesday at 9'), ('5551234', 'Can you grab her from school today?'), ('5551234', 'She has practice till 4:30')]:
+    print(run('adb', 'emu', 'sms', 'send', num, msg)); time.sleep(4)
+time.sleep(4)
+inbox = provider('content://sms/inbox', 'address:body')
+print(inbox)
+ok['texts saved'] = 'practice' in inbox
+notes = sh('dumpsys', 'notification', '--noredact')
+ok['notification posted'] = P in notes and 'practice' in notes
+sh('cmd', 'statusbar', 'expand-notifications'); time.sleep(2); shot('02-notification')
+sh('cmd', 'statusbar', 'collapse'); time.sleep(1)
+sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(4); shot('03-list')
+ok['list shows chat'] = has('NICOLE') or has('~123-4567')
+ok['unread badge'] = has('2', 2)
+ok['open chat'] = tap('NICOLE') or tap('~123-4567')
+time.sleep(3); shot('04-chat')
+ok['balloon'] = has('She has practice till 4:30')
+ok['type'] = tap('Say it...')
+sh('input', 'text', 'Yep%sleaving%swork%sat%s3'); time.sleep(1)
+tap('Send'); time.sleep(8); shot('05-sent')
+sent = provider('content://sms', 'address:body:type')
+print(sent)
+ok['reply saved as sent'] = re.search(r'body=Yep leaving work at 3, type=2', sent) is not None
+ok['read after open'] = 'read=0' not in provider('content://sms/inbox', 'read')
+sh('input', 'keyevent', 'BACK'); time.sleep(2)
+tap('Settings'); time.sleep(3); shot('06-settings')
+ok['settings'] = has('Their balloons')
+for _ in range(2): sh('input', 'swipe', str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), '400'); time.sleep(1)
+shot('07-settings-more')
+for _ in range(4): sh('input', 'swipe', str(w // 2), str(h // 4), str(w // 2), str(h * 3 // 4), '300'); time.sleep(.5)
+tap('Your balloons'); time.sleep(2); shot('08-picker')
+ok['picker'] = has('USE IT')
+tap('#FFC2D6'); time.sleep(1); tap('USE IT'); time.sleep(3); shot('09-pink-mine')
+tap('~PURPLE HAZE'); time.sleep(3); shot('10-purple-preset')
+sh('input', 'keyevent', 'BACK'); time.sleep(2); shot('11-list-purple')
+tap('New chat'); time.sleep(3); shot('12-new-chat')
+ok['new chat'] = has('NEW CHAT')
+sh('input', 'text', '5550000'); time.sleep(2); shot('13-new-number')
+sh('input', 'keyevent', 'BACK'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
+sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(2)
+tap('Settings'); time.sleep(2); tap('~TEAL CLASSIC'); time.sleep(2)
+sh('input', 'keyevent', 'BACK'); time.sleep(1)
+tap('NICOLE') or tap('~123-4567'); time.sleep(2); shot('14-chat-teal')
+l = log(); print(l[-5000:])
+ok['no crash'] = 'FATAL EXCEPTION' not in l
+print(ok)
+sys.exit(0 if all(ok.values()) else 1)

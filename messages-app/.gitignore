@@ -1,0 +1,6 @@
+build/
+.gradle/
+signing.keystore
+*.apk
+shots/
+__pycache__/

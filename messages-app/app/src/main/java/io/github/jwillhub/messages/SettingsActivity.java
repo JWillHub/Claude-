@@ -1,0 +1,393 @@
+package io.github.jwillhub.messages;
+
+import android.app.Dialog;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.telecom.TelecomManager;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.GridLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.util.Locale;
+
+/** Colors first (presets plus your own), then chat, notification and texting-app settings. */
+public final class SettingsActivity extends Base {
+    private LinearLayout preview;
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setBackgroundColor(t.bg);
+        Ui.fitInsets(col, 16);
+
+        LinearLayout bar = Ui.bar(this, t);
+        ImageView back = Ui.barIcon(this, "back", t.accentOnInk(), "Back");
+        bar.addView(back);
+        back.setOnClickListener(v -> finish());
+        TextView title = Ui.title(this, "SETTINGS", 30, t.accentOnInk());
+        title.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
+        bar.addView(title, Ui.weight());
+        col.addView(bar);
+
+        ScrollView sv = new ScrollView(this);
+        sv.setVerticalScrollBarEnabled(false);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 24));
+        sv.addView(body);
+        col.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
+
+        // live preview
+        preview = new LinearLayout(this);
+        preview.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams pvl = new LinearLayout.LayoutParams(-1, -2); pvl.topMargin = Ui.dp(this, 12);
+        body.addView(preview, pvl);
+        drawPreview(preview, t);
+
+        section(body, "COLORS");
+        TextView hint = Ui.text(this, "Pick a look, then change any color you like. It's saved on this phone.", 15, t.onBg());
+        body.addView(hint);
+
+        HorizontalScrollView hs = new HorizontalScrollView(this);
+        hs.setHorizontalScrollBarEnabled(false);
+        hs.setClipToPadding(false);
+        LinearLayout presets = new LinearLayout(this);
+        presets.setPadding(0, Ui.dp(this, 12), Ui.dp(this, 8), Ui.dp(this, 6));
+        hs.addView(presets);
+        body.addView(hs);
+        int current = t.presetIndex();
+        for (int i = 0; i < Theme.PRESETS.length; i++) {
+            final int k = i;
+            View card = presetCard(Theme.PRESETS[i], Theme.PRESET_NAMES[i], i == current);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 118), -2); lp.rightMargin = Ui.dp(this, 10);
+            presets.addView(card, lp);
+            card.setOnClickListener(v -> { Theme n = t.copy(); n.apply(Theme.PRESETS[k]); commit(n); });
+        }
+        if (current > 2) hs.post(() -> hs.scrollTo(Ui.dp(this, 128) * (current - 1), 0));
+
+        LinearLayout colors = card(body);
+        for (int i = 0; i < Theme.KEYS.length; i++) {
+            final int k = i;
+            LinearLayout row = row(colors, Theme.NAMES[i], Theme.HINTS[i]);
+            View sw = new View(this);
+            sw.setBackground(Ui.box(t.get(i), Ui.dp(this, 19), t.ink, Ui.dp(this, 3)));
+            row.addView(sw, 0, new LinearLayout.LayoutParams(Ui.dp(this, 38), Ui.dp(this, 38)));
+            ((LinearLayout.LayoutParams) row.getChildAt(1).getLayoutParams()).leftMargin = Ui.dp(this, 14);
+            TextView hex = Ui.text(this, Theme.hex(t.get(i)), 13, Ui.withAlpha(t.textOn(t.theirs), 0xB3));
+            row.addView(hex);
+            row.setOnClickListener(v -> pick(k));
+            divider(colors, i < Theme.KEYS.length - 1);
+        }
+        TextView reset = Ui.pill(this, "BACK TO TEAL CLASSIC", t.theirs, t.ink, t);
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2); rl.topMargin = Ui.dp(this, 12);
+        body.addView(reset, rl);
+        reset.setOnClickListener(v -> { Theme n = t.copy(); n.apply(Theme.PRESETS[0]); commit(n); });
+
+        section(body, "CHATS");
+        LinearLayout chats = card(body);
+        LinearLayout size = row(chats, "Text size", null);
+        String[] sizes = {"S", "M", "L"};
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            boolean on = Prefs.size(this) == i;
+            TextView s = Ui.title(this, sizes[i], 18, t.textOn(on ? t.accent : t.theirs));
+            s.setGravity(Gravity.CENTER);
+            s.setBackground(Ui.press(Ui.box(on ? t.accent : t.theirs, Ui.dp(this, 19), t.ink, Ui.dp(this, 2.5f)), t.ink));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 38), Ui.dp(this, 38)); lp.leftMargin = Ui.dp(this, 6);
+            size.addView(s, lp);
+            s.setContentDescription("Text size " + new String[]{"small", "medium", "large"}[i]);
+            s.setOnClickListener(v -> { Prefs.get(this).edit().putInt("size", k).apply(); themeVersion++; recreate(); });
+        }
+        divider(chats, true);
+        toggle(chats, "Tail on every balloon", "Off puts a tail only on the last balloon in a row", "tails", true, true);
+        toggle(chats, "Names in group chats", "Shows who said what above their balloons", "group_names", true, true);
+        toggle(chats, "Enter key sends", "Off lets Enter start a new line", "enter_sends", false, false);
+
+        section(body, "NOTIFICATIONS");
+        LinearLayout notes = card(body);
+        toggle(notes, "Notify me about new texts", null, "notify", true, true);
+        toggle(notes, "Show the words in notifications", "Off just says New text", "preview", true, true);
+        LinearLayout sound = row(notes, "Sound and vibration", "Opens Android's settings for these notifications");
+        sound.setOnClickListener(v -> {
+            Notify.channel(this);
+            startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, Notify.CHANNEL));
+        });
+
+        section(body, "TEXTING APP");
+        LinearLayout app = card(body);
+        boolean def = isDefault(this);
+        LinearLayout st = row(app, def ? "Comic is your texting app" : "Comic isn't your texting app yet",
+                def ? "Tap to switch to another app" : "Tap to make it your texting app");
+        st.setOnClickListener(v -> {
+            if (!def) { android.app.role.RoleManager rm = getSystemService(android.app.role.RoleManager.class); startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_SMS), 7); }
+            else startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+        });
+        divider(app, true);
+        LinearLayout blocked = row(app, "Blocked numbers", "The phone's own list, shared with calls");
+        blocked.setOnClickListener(v -> {
+            try { startActivity(getSystemService(TelecomManager.class).createManageBlockedNumbersIntent()); } catch (Exception ignored) { }
+        });
+        divider(app, true);
+        LinearLayout info = row(app, "App info", "Permissions, storage and restricted settings");
+        info.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))));
+
+        section(body, "ABOUT");
+        String ver = "";
+        try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+        TextView about = Ui.text(this, "Comic " + ver + ". Plain texts (SMS) and picture and group texts (MMS); chat features (RCS) stay with Google Messages.\n\nFonts: Bangers and Comic Neue (SIL Open Font License). Picture message code from the Android Open Source Project through android-smsmms (Apache 2.0).", 13, t.onBg());
+        body.addView(about);
+
+        setContentView(col);
+    }
+
+    @Override protected void onActivityResult(int r, int res, Intent d) { super.onActivityResult(r, res, d); recreate(); }
+
+    private void commit(Theme n) {
+        n.save(this);
+        themeVersion++;
+        recreate();
+    }
+
+    // ---------- pieces ----------
+
+    private void section(LinearLayout body, String name) {
+        TextView c = Ui.caption(this, name, t);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.topMargin = Ui.dp(this, 26); lp.bottomMargin = Ui.dp(this, 10); lp.leftMargin = Ui.dp(this, 2);
+        body.addView(c, lp);
+    }
+
+    private LinearLayout card(LinearLayout body) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setBackground(Ui.panel(this, t.theirs, t.ink));
+        c.setPadding(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = Ui.dp(this, 8);
+        body.addView(c, lp);
+        return c;
+    }
+
+    private LinearLayout row(LinearLayout card, String name, String sub) {
+        LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        r.setMinimumHeight(Ui.dp(this, 60));
+        r.setBackground(Ui.press(new android.graphics.drawable.ColorDrawable(0), t.ink));
+        LinearLayout words = new LinearLayout(this);
+        words.setOrientation(LinearLayout.VERTICAL);
+        int fg = t.textOn(t.theirs);
+        words.addView(Ui.text(this, name, 17, fg));
+        if (sub != null) {
+            TextView s = Ui.text(this, sub, 13, Ui.withAlpha(fg, 0xB3));
+            s.setTypeface(Ui.comicRegular(this));
+            s.setPadding(0, Ui.dp(this, 3), 0, 0);
+            words.addView(s);
+        }
+        r.addView(words, Ui.weight());
+        card.addView(r);
+        return r;
+    }
+
+    private void divider(LinearLayout card, boolean show) {
+        if (!show) return;
+        View d = new View(this);
+        d.setBackgroundColor(Ui.withAlpha(t.ink, 0x26));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, Ui.dp(this, 1.5f));
+        lp.leftMargin = Ui.dp(this, 12); lp.rightMargin = Ui.dp(this, 12);
+        card.addView(d, lp);
+    }
+
+    private void toggle(LinearLayout card, String name, String sub, String key, boolean def, boolean line) {
+        LinearLayout r = row(card, name, sub);
+        Widgets.Toggle tg = new Widgets.Toggle(this, t, Prefs.get(this).getBoolean(key, def));
+        tg.setContentDescription(name);
+        r.addView(tg);
+        tg.changed = () -> Prefs.get(this).edit().putBoolean(key, tg.on).apply();
+        r.setOnClickListener(v -> tg.performClick());
+        if (line) divider(card, true);
+    }
+
+    private View presetCard(int[] p, String name, boolean on) {
+        Theme pt = new Theme(); pt.apply(p);
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8), Ui.dp(this, 8));
+        c.setBackground(Ui.press(Ui.box(pt.bg, Ui.dp(this, 8), on ? t.accent : t.ink, Ui.dp(this, on ? 5 : 3)), t.ink));
+        LinearLayout mini = new LinearLayout(this);
+        mini.setOrientation(LinearLayout.VERTICAL);
+        mini.setPadding(Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6), Ui.dp(this, 6));
+        mini.setBackground(Ui.box(pt.panel, Ui.dp(this, 4), pt.ink, Ui.dp(this, 2)));
+        mini.addView(miniBalloon(pt.theirs, pt.ink, true), new LinearLayout.LayoutParams(Ui.dp(this, 62), Ui.dp(this, 24)));
+        LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 24)); ml.gravity = Gravity.END; ml.topMargin = Ui.dp(this, 4);
+        mini.addView(miniBalloon(pt.mine, pt.ink, false), ml);
+        c.addView(mini, new LinearLayout.LayoutParams(-1, -2));
+        TextView n = Ui.title(this, name.toUpperCase(Locale.getDefault()), 14, pt.onBg());
+        n.setPadding(0, Ui.dp(this, 8), 0, 0);
+        n.setSingleLine(true);
+        c.addView(n);
+        c.setContentDescription(name + (on ? ", in use" : ""));
+        return c;
+    }
+
+    private View miniBalloon(int fill, int ink, boolean left) {
+        View v = new View(this);
+        v.setBackground(new Balloon(fill, ink, Ui.dp(this, 2), Ui.dp(this, 10), left ? Balloon.LEFT : Balloon.RIGHT,
+                Ui.dp(this, 9), Ui.dp(this, 6), Ui.dp(this, 10), 0, 0));
+        return v;
+    }
+
+    /** a small chat so changes can be seen right away */
+    private void drawPreview(LinearLayout box, Theme pt) {
+        box.removeAllViews();
+        box.setBackgroundColor(pt.bg);
+        box.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        box.setBackground(Ui.box(pt.bg, Ui.dp(this, 8), pt.ink, Ui.dp(this, 3)));
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
+        bar.setBackground(Ui.box(pt.ink, Ui.dp(this, 5), 0, 0));
+        bar.addView(Ui.title(this, "NICOLE", 22, pt.accentOnInk()), Ui.weight());
+        bar.addView(Ui.text(this, "Episode: Today", 11, pt.textOn(pt.ink)));
+        box.addView(bar);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 4));
+        panel.setBackground(Ui.box(pt.panel, Ui.dp(this, 5), pt.ink, Ui.dp(this, 3)));
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2); pl.topMargin = Ui.dp(this, 8);
+        box.addView(panel, pl);
+        panel.addView(previewBalloon(pt, "Can you grab her from school today?", false));
+        panel.addView(previewBalloon(pt, "Yep, leaving work at 3", true));
+    }
+
+    private View previewBalloon(Theme pt, String s, boolean mine) {
+        int fill = mine ? pt.mine : pt.theirs;
+        TextView tv = Ui.text(this, s, 15, pt.textOn(fill));
+        tv.setBackground(new Balloon(fill, pt.ink, Ui.dp(this, 3), Ui.dp(this, 20), mine ? Balloon.RIGHT : Balloon.LEFT,
+                Ui.dp(this, 18), Ui.dp(this, 11), Ui.dp(this, 22), Ui.dp(this, 13), Ui.dp(this, 9)));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.gravity = mine ? Gravity.END : Gravity.START; lp.bottomMargin = Ui.dp(this, 6);
+        if (mine) lp.leftMargin = Ui.dp(this, 40); else lp.rightMargin = Ui.dp(this, 40);
+        tv.setLayoutParams(lp);
+        return tv;
+    }
+
+    // ---------- color picker ----------
+
+    private static final int[] SWATCHES = {
+            0xFF1D1D1B, 0xFF3A3A38, 0xFF6E6E6A, 0xFFF4F1E8, 0xFFFFFFFF, 0xFFF6E7A8,
+            0xFFFFE14D, 0xFFFFD166, 0xFFF2C46B, 0xFFFF9F43, 0xFFD8432F, 0xFFB5302A,
+            0xFFFFC2D6, 0xFFE86AA6, 0xFF9B5DE5, 0xFF4B3A6B, 0xFF9FD8FF, 0xFF4D96FF,
+            0xFF1F3354, 0xFF3E6E73, 0xFF4D8287, 0xFF2EC4B6, 0xFF7BC67B, 0xFF3F5A3C};
+
+    private void pick(int which) {
+        Theme work = t.copy();
+        int start = t.get(which);
+        float[] hsv = new float[3];
+        Color.colorToHSV(start, hsv);
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int fg = t.textOn(t.theirs);
+
+        LinearLayout pv = new LinearLayout(this);
+        pv.setOrientation(LinearLayout.VERTICAL);
+        body.addView(pv);
+        drawPreview(pv, work);
+
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 4));
+        View swatch = new View(this);
+        top.addView(swatch, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)));
+        EditText hex = new EditText(this);
+        hex.setTypeface(Ui.comic(this)); hex.setTextSize(18); hex.setTextColor(fg);
+        hex.setSingleLine(true);
+        hex.setBackground(Ui.box(t.theirs, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)));
+        hex.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
+        LinearLayout.LayoutParams hl = Ui.weight(); hl.leftMargin = Ui.dp(this, 12);
+        top.addView(hex, hl);
+        body.addView(top);
+
+        Widgets.Slider hue = new Widgets.Slider(this, t.ink, t.theirs), sat = new Widgets.Slider(this, t.ink, t.theirs), val = new Widgets.Slider(this, t.ink, t.theirs);
+        hue.setColors(new int[]{0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000});
+        String[] labels = {"COLOR", "STRENGTH", "LIGHTNESS"};
+        Widgets.Slider[] sliders = {hue, sat, val};
+        for (int i = 0; i < 3; i++) {
+            TextView l = Ui.title(this, labels[i], 14, fg);
+            l.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), 0, 0);
+            body.addView(l);
+            body.addView(sliders[i], new LinearLayout.LayoutParams(-1, -2));
+        }
+        boolean[] typing = {false};
+        Runnable redraw = () -> {
+            int col = Color.HSVToColor(hsv);
+            work.set(which, col);
+            swatch.setBackground(Ui.box(col, Ui.dp(this, 24), t.ink, Ui.dp(this, 3)));
+            hue.value = hsv[0] / 360f; sat.value = hsv[1]; val.value = hsv[2];
+            sat.setColors(new int[]{Color.HSVToColor(new float[]{hsv[0], 0, hsv[2]}), Color.HSVToColor(new float[]{hsv[0], 1, hsv[2]})});
+            val.setColors(new int[]{0xFF000000, Color.HSVToColor(new float[]{hsv[0], hsv[1], 1})});
+            hue.invalidate();
+            if (!typing[0]) { String h = Theme.hex(col); if (!h.equalsIgnoreCase(hex.getText().toString())) hex.setText(h); }
+            drawPreview(pv, work);
+        };
+        hue.listener = (v, d) -> { hsv[0] = v * 360f; redraw.run(); };
+        sat.listener = (v, d) -> { hsv[1] = v; redraw.run(); };
+        val.listener = (v, d) -> { hsv[2] = v; redraw.run(); };
+        hex.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            public void afterTextChanged(Editable e) {
+                String s = e.toString().trim();
+                if (!s.startsWith("#")) s = "#" + s;
+                if (s.length() == 7) {
+                    try { Color.colorToHSV(Color.parseColor(s), hsv); typing[0] = true; redraw.run(); typing[0] = false; } catch (Exception ignored) { }
+                }
+            }
+        });
+
+        GridLayout grid = new GridLayout(this);
+        grid.setColumnCount(6);
+        grid.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 4));
+        int cell = (Math.min(getResources().getDisplayMetrics().widthPixels, Ui.dp(this, 480)) - Ui.dp(this, 110)) / 6;
+        for (int sc : SWATCHES) {
+            View s = new View(this);
+            s.setBackground(Ui.press(Ui.box(sc, cell / 2f, t.ink, Ui.dp(this, 2.5f)), t.ink));
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = cell - Ui.dp(this, 8); lp.height = cell - Ui.dp(this, 8);
+            lp.setMargins(Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4));
+            grid.addView(s, lp);
+            s.setContentDescription(Theme.hex(sc));
+            s.setOnClickListener(v -> { Color.colorToHSV(sc, hsv); redraw.run(); });
+        }
+        body.addView(grid);
+
+        LinearLayout btns = new LinearLayout(this);
+        btns.setGravity(Gravity.END);
+        btns.setPadding(0, Ui.dp(this, 10), 0, 0);
+        TextView no = Ui.pill(this, "CANCEL", t.theirs, t.ink, t), ok = Ui.pill(this, "USE IT", t.accent, t.ink, t);
+        LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, -2); ol.leftMargin = Ui.dp(this, 10);
+        btns.addView(no); btns.addView(ok, ol);
+        body.addView(btns);
+
+        ScrollView sc = new ScrollView(this);
+        sc.addView(body);
+        Dialog d = Ui.sheet(this, t, Theme.NAMES[which].toUpperCase(Locale.getDefault()), sc);
+        redraw.run();
+        no.setOnClickListener(v -> d.dismiss());
+        ok.setOnClickListener(v -> { d.dismiss(); commit(work); });
+        d.show();
+    }
+}
