@@ -331,6 +331,11 @@ body.playing #player{display:block}
 .wcin{position:relative;margin:0 -20px;height:max(430px,min(58vh,560px));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
 .wcbg{position:absolute;inset:0;background:#0b0b0d center 25%/cover no-repeat;animation:wfade .5s ease both}
 @keyframes wfade{from{opacity:0}}
+/* after it fades in, the poster drifts and slowly pushes in, like the TV's casting screen. Always scaled past
+   the edges (the smallest step is 103%), so no empty edge ever shows; transform only, so the graphics chip does it */
+.wcbg{animation:wfade .5s ease both,wdrift 24s cubic-bezier(.25,.1,.25,1) infinite alternate;will-change:transform}
+@keyframes wdrift{from{transform:scale(1.03) translate3d(0,0,0)}to{transform:scale(1.12) translate3d(-2.5%,-1.5%,0)}}
+#watch:not(.open) .wcbg,body.playing .wcbg{animation-play-state:paused}
 .wcin::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5),rgba(0,0,0,0) 26%,rgba(0,0,0,.5) 58%,var(--bgc))}
 .wctx{position:relative;z-index:1}
 /* the Continue watching header stays put: it doesn't scroll or stretch with the page; a soft shade fades in behind it once the page scrolls under it */
@@ -690,7 +695,7 @@ body.typed .vmic{display:none}
 html.noanim *,html.noanim *::before,html.noanim *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.noanim *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.noanim .orb,html.noanim .halo,html.noanim .cglow,html.noanim .tglow{display:none!important}
-html.noanim .orb,html.noanim .lring i,html.noanim .glass{will-change:auto!important}
+html.noanim .orb,html.noanim .lring i,html.noanim .glass,html.noanim .wcbg{will-change:auto!important}
 html.noanim #veil i,html.noanim .mark{filter:none!important}
 html.noanim .dock{background:rgba(var(--bgr),.96)}
 html.noanim #epx{background:rgba(0,0,0,.86)}
