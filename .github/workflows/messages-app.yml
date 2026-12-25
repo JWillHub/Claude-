@@ -3,7 +3,7 @@ name: Comic messages app
 on:
   workflow_dispatch:
   push:
-    branches: [main, claude/messages-app]
+    branches: [main]
     paths: ['messages-app/**', '.github/workflows/messages-app.yml']
 permissions:
   contents: write

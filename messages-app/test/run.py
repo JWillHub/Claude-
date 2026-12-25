@@ -85,7 +85,7 @@ for _ in range(4): sh('input', 'swipe', str(w // 2), str(h // 4), str(w // 2), s
 tap('Your balloons'); time.sleep(2); shot('08-picker')
 ok['picker'] = has('USE IT')
 tap('#FFC2D6'); time.sleep(1); tap('USE IT'); time.sleep(3); shot('09-pink-mine')
-tap('~PURPLE HAZE'); time.sleep(3); shot('10-purple-preset')
+sh('input', 'swipe', str(w * 3 // 4), str(h // 2), str(w // 4), str(h // 2), '300'); time.sleep(1); shot('10-purple-preset')
 sh('input', 'keyevent', 'BACK'); time.sleep(2); shot('11-list-purple')
 tap('New chat'); time.sleep(3); shot('12-new-chat')
 ok['new chat'] = has('NEW CHAT')

@@ -112,7 +112,8 @@ final class Ui {
         b.setImageDrawable(new Icon(icon, color, dp(c, 2.4f)));
         int p = dp(c, 10);
         b.setPadding(p, p, p, p);
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(color, 0x40)), null, new ColorDrawable(0xFFFFFFFF)));
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(color, 0x40)), null, new android.graphics.drawable.ShapeDrawable(new android.graphics.drawable.shapes.OvalShape())));
+        b.setFocusable(false);
         b.setContentDescription(label);
         b.setLayoutParams(new LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)));
         return b;
@@ -162,6 +163,8 @@ final class Ui {
     static void edgeToEdge(Activity a, Theme t) {
         Window w = a.getWindow();
         w.setDecorFitsSystemWindows(false);
+        w.setNavigationBarContrastEnforced(false);
+        w.setStatusBarContrastEnforced(false);
         w.getDecorView().setBackgroundColor(t.bg);
         boolean light = !Theme.dark(t.bg);
         w.getInsetsController().setSystemBarsAppearance(light ? (android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS) : 0,

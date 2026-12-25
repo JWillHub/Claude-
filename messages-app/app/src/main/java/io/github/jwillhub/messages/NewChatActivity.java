@@ -112,6 +112,8 @@ public final class NewChatActivity extends Base {
         start.setOnClickListener(v -> go());
 
         setContentView(col);
+        to.requestFocus();
+        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         loadContacts();
     }
 
