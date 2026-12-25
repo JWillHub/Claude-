@@ -303,7 +303,33 @@ public class RingService extends Service {
             else registerReceiver(volWatch, f);
         } catch (Exception e) { volWatch = null; }
         watching = false;
+        // The side button: Android keeps that press to itself, but it turns the screen off, which Dawn can see.
+        // While the alarm rings the screen is held on, so the screen going dark means the button was pressed.
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            screenOn = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "dawn:ringscreen");
+            int rf = AlarmStore.settings(this).optInt("ringFor", 10);
+            screenOn.acquire(rf > 0 ? rf * 60_000L + 30_000 : 3 * 3_600_000L);
+        } catch (Exception e) { screenOn = null; }
+        try {
+            final long sideArmed = System.currentTimeMillis() + 2000;
+            sideWatch = new BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    if (ringingIds == null || System.currentTimeMillis() < sideArmed) return;
+                    vlog(RingService.this, "side button");
+                    volumePressed();
+                    // no snoozes left: wake the screen again so the alarm stays in view
+                    if (ringingIds != null && screenOn != null) try { if (screenOn.isHeld()) screenOn.release(); screenOn.acquire(10 * 60_000L); } catch (Exception ignored) {}
+                }
+            };
+            IntentFilter sf = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(sideWatch, sf, Context.RECEIVER_EXPORTED);
+            else registerReceiver(sideWatch, sf);
+        } catch (Exception e) { sideWatch = null; }
     }
+
+    private PowerManager.WakeLock screenOn;
+    private BroadcastReceiver sideWatch;
 
     private static final int[] WATCH = { AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC, AudioManager.STREAM_NOTIFICATION,
         AudioManager.STREAM_SYSTEM, AudioManager.STREAM_ALARM };
@@ -342,6 +368,8 @@ public class RingService extends Service {
         if (startWatch != null) { h.removeCallbacks(startWatch); startWatch = null; }
         if (volSession != null) { try { volSession.setActive(false); volSession.release(); } catch (Exception ignored) {} volSession = null; }
         if (volWatch != null) { try { unregisterReceiver(volWatch); } catch (Exception ignored) {} volWatch = null; }
+        if (sideWatch != null) { try { unregisterReceiver(sideWatch); } catch (Exception ignored) {} sideWatch = null; }
+        if (screenOn != null) { try { if (screenOn.isHeld()) screenOn.release(); } catch (Exception ignored) {} screenOn = null; }
     }
 
     private void snooze() {
