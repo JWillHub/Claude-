@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="250dp" android:minHeight="50dp"
+    android:minResizeWidth="250dp" android:minResizeHeight="50dp"
+    android:targetCellWidth="4" android:targetCellHeight="1"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:initialLayout="@layout/beam_w_apps_wide"
+    android:previewLayout="@layout/beam_w_apps_wide"
+    android:previewImage="@mipmap/ic_launcher"
+    android:description="@string/beam_w_desc_apps"
+    android:configure="io.github.jwillhub.beam.BeamWidgetSetup"
+    android:widgetFeatures="reconfigurable"
+    android:widgetCategory="home_screen" />

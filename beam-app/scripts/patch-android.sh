@@ -4,14 +4,13 @@ set -euo pipefail
 PKG=io/github/jwillhub/beam
 SRC=android/app/src/main/java/$PKG
 RES=android/app/src/main/res
-mkdir -p "$SRC" "$RES"/xml "$RES"/layout "$RES"/drawable "$RES"/values "$RES"/values-night
+mkdir -p "$SRC" "$RES"/xml "$RES"/layout "$RES"/drawable "$RES"/values
 cp native/*.java "$SRC/"
 cp native/res/xml/*.xml "$RES"/xml/
-# the home screen widget: its layout, buttons, and light and dark colors
+# the home screen widgets: their layouts, glass shapes and power button
 cp native/res/layout/*.xml "$RES"/layout/
 cp native/res/drawable/*.xml "$RES"/drawable/
 cp native/res/values/*.xml "$RES"/values/
-cp native/res/values-night/*.xml "$RES"/values-night/
 
 # Sign every build with the same private key (unlocked in the workflow from signing.keystore.enc), so a new version installs over the old one
 cat >> android/app/build.gradle <<'GRADLE'
@@ -53,11 +52,20 @@ parts = (
     '            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" />\n'
     '        </provider>\n'
 )
+# four home screen widgets, and the screen that asks which TV a widget is for
+for cls, label, info in [('BeamWidget', 'Beam rail', 'beam_widget_info'), ('BeamRailSmall', 'Beam rail, small', 'beam_w_rail_small_info'),
+                         ('BeamAppsSquare', 'Beam apps', 'beam_w_apps_square_info'), ('BeamAppsWide', 'Beam apps, wide', 'beam_w_apps_wide_info')]:
+    parts += (
+        f'        <receiver android:name="io.github.jwillhub.beam.{cls}" android:exported="true" android:label="{label}">\n'
+        '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
+        f'            <meta-data android:name="android.appwidget.provider" android:resource="@xml/{info}" />\n'
+        '        </receiver>\n'
+    )
 parts += (
-    '        <receiver android:name="io.github.jwillhub.beam.BeamWidget" android:exported="true" android:label="Beam remote">\n'
-    '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>\n'
-    '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/beam_widget_info" />\n'
-    '        </receiver>\n'
+    '        <activity android:name="io.github.jwillhub.beam.BeamWidgetSetup" android:exported="true" android:excludeFromRecents="true"\n'
+    '            android:taskAffinity="" android:theme="@android:style/Theme.DeviceDefault.Dialog.NoActionBar">\n'
+    '            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>\n'
+    '        </activity>\n'
 )
 s = s.replace('</application>', parts + '    </application>', 1)
 # the Roku answers on plain http on the home network

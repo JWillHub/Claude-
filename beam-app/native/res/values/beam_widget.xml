@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="beam_w_bg1">#FCFCFD</color>
-    <color name="beam_w_bg2">#ECECEF</color>
-    <color name="beam_w_rim">#1F000000</color>
-    <color name="beam_w_key">#0D000000</color>
-    <color name="beam_w_press">#24000000</color>
-    <color name="beam_w_ink">#FF141418</color>
-    <color name="beam_w_muted">#8A141418</color>
-    <color name="beam_w_chip">#F0141418</color>
-    <color name="beam_w_onchip">#FFFFFFFF</color>
-    <string name="beam_widget_desc">Power, volume and mute for your TVs</string>
+    <string name="beam_w_desc_rail">Your favorite apps and power for one TV</string>
+    <string name="beam_w_desc_apps">Your favorite apps for one TV</string>
 </resources>

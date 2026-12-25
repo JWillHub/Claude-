@@ -26,10 +26,12 @@ let DEVID = load('devid', null);
 if (!DEVID) { DEVID = 'beam-' + Math.random().toString(36).slice(2, 10); save('devid', DEVID); }
 const cur = () => TVS.find(t => t.id === CUR) || null;
 const saveTvs = () => { save('tvs', TVS); save('cur', CUR); syncWidget(); };
-// The home screen widget reads the saved TVs from the phone side
+// The home screen widgets read the saved TVs, and each TV's favorites with their logos, from the phone side
 function syncWidget(){
   if (!Net || !Net.syncWidget) return;
-  const tvs = TVS.map(t => ({ id: t.id, kind: t.kind, ip: t.ip, port: t.port || 0, name: t.name, token: t.token || '' }));
+  const favOf = t => quickOf(t).slice(0, 4).map(q => ({ type: q.type, id: q.id, ns: q.ns == null ? null : q.ns, name: q.name,
+    logo: q.type === 'app' ? bundledLogo(q.name) : '' }));
+  const tvs = TVS.map(t => ({ id: t.id, kind: t.kind, ip: t.ip, port: t.port || 0, name: t.name, token: t.token || '', fav: favOf(t) }));
   Net.syncWidget({ data: JSON.stringify({ tvs, cur: CUR, hap: !!OPT.hap }) }).catch(() => {});
 }
 
@@ -302,7 +304,7 @@ function toggleQuick(t, q){
   let L = quickOf(t).slice();
   if (isQuick(t, q)) L = L.filter(x => quickKey(x) !== quickKey(q));
   else { if (L.length >= QUICK_MAX){ toast('Quick buttons are full. Tap one to remove it first'); return false; } L.push(q); }
-  QUICK[t.id] = L; save('quick', QUICK); drawQuick(); if ($('set').classList.contains('open')) drawFavs(); return true;
+  QUICK[t.id] = L; save('quick', QUICK); drawQuick(); syncWidget(); if ($('set').classList.contains('open')) drawFavs(); return true;
 }
 function launchQuick(t, q){
   if (t.kind === 'roku'){ send(() => roku.launch(t, q.id)); }
@@ -563,7 +565,7 @@ function bundledLogo(name){
 }
 fetch('img/apps/logos.json').then(r => r.json()).then(j => {
   (j.apps || []).forEach(k => { LOGOS[k] = 'img/apps/' + k + '.png'; });
-  drawQuick(); if ($('apps').classList.contains('open') && appsData) drawApps();
+  drawQuick(); syncWidget(); if ($('apps').classList.contains('open') && appsData) drawApps();
 }).catch(() => {});
 function logoFor(t, q, el){
   if (!q || q.type !== 'app') return;

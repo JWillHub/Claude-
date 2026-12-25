@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:id="@+id/bw_body" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/beam_w_glass" android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="8dp">
+<FrameLayout android:id="@+id/bw_s0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="5dp">
+  <ImageView android:id="@+id/bw_a0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/beam_w_tile_sq" android:contentDescription="App" />
+  <TextView android:id="@+id/bw_t0" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:padding="4dp" android:visibility="gone" />
+</FrameLayout>
+<FrameLayout android:id="@+id/bw_s1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="5dp">
+  <ImageView android:id="@+id/bw_a1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/beam_w_tile_sq" android:contentDescription="App" />
+  <TextView android:id="@+id/bw_t1" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:padding="4dp" android:visibility="gone" />
+</FrameLayout>
+<FrameLayout android:id="@+id/bw_s2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="5dp">
+  <ImageView android:id="@+id/bw_a2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/beam_w_tile_sq" android:contentDescription="App" />
+  <TextView android:id="@+id/bw_t2" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:padding="4dp" android:visibility="gone" />
+</FrameLayout>
+<FrameLayout android:id="@+id/bw_s3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="5dp">
+  <ImageView android:id="@+id/bw_a3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/beam_w_tile_sq" android:contentDescription="App" />
+  <TextView android:id="@+id/bw_t3" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:padding="4dp" android:visibility="gone" />
+</FrameLayout>
+</LinearLayout>
+<TextView android:id="@+id/bw_empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:background="@drawable/beam_w_glass" android:textColor="#FFF2F2F2" android:textSize="13sp" android:padding="12dp" android:visibility="gone" android:text="Pick favorite apps in Beam" />
+</FrameLayout>
