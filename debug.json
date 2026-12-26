@@ -1,0 +1,3238 @@
+{
+ "search_sample": {
+  "errorcode": 0,
+  "msg": "Webservice Succeeds",
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.InM0K2NUOXJJYlF2a3Bld2VnUkdDaUtnY3pYNktwMlhHUGMwVk1zKytvN009Ig.auFUcbQhjxwSCkN_Pv06elyQAko-mt5KpTY8KdXPrHs",
+  "data": {
+   "searchParams": {
+    "resultType": "json",
+    "searchOnly": false,
+    "oppNum": "",
+    "cfda": "",
+    "sortBy": "",
+    "oppStatuses": "forecasted|posted",
+    "startRecordNum": 0,
+    "eligibilities": "",
+    "fundingInstruments": "",
+    "fundingCategories": "",
+    "agencies": "",
+    "rows": 100,
+    "keyword": "peer support",
+    "keywordEncoded": true
+   },
+   "hitCount": 1050,
+   "startRecord": 0,
+   "oppHits": [
+    {
+     "id": "359203",
+     "number": "FOR-MH-26-160",
+     "title": "Pilot Effectiveness Trials of Peer Support Services for Suicide Prevention",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "06/17/2025",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.242"
+     ]
+    },
+    {
+     "id": "364314",
+     "number": "CDC-RFA-PW-27-0040",
+     "title": "Strengthening U.S. Public Health Infrastructure Through Tailored Support",
+     "agencyCode": "HHS-CDC-PHIC",
+     "agency": "Centers for Disease Control-PHIC",
+     "openDate": "11/25/2026",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.967"
+     ]
+    },
+    {
+     "id": "352455",
+     "number": "24-544",
+     "title": "Developmental Sciences (DS)",
+     "agencyCode": "NSF",
+     "agency": "U.S. National Science Foundation",
+     "openDate": "02/15/2024",
+     "closeDate": "02/01/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "47.075"
+     ]
+    },
+    {
+     "id": "363972",
+     "number": "HHS-2027-ACL-NIDILRR-IFRE-0303",
+     "title": "Field Initiated Projects Program (Research)",
+     "agencyCode": "HHS-ACL",
+     "agency": "Administration for Community Living",
+     "openDate": "12/10/2026",
+     "closeDate": "02/08/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.433"
+     ]
+    },
+    {
+     "id": "363971",
+     "number": "HHS-2027-ACL-NIDILRR-IFDV-0304",
+     "title": "Field Initiated Projects Program (Development)",
+     "agencyCode": "HHS-ACL",
+     "agency": "Administration for Community Living",
+     "openDate": "12/10/2026",
+     "closeDate": "02/08/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.433"
+     ]
+    },
+    {
+     "id": "339728",
+     "number": "W911NF-22-S-0011",
+     "title": "Tactical Behaviors for Autonomous Maneuver",
+     "agencyCode": "DOD-AMC",
+     "agency": "Dept of the Army -- Materiel Command",
+     "openDate": "04/22/2022",
+     "closeDate": "",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "12.630"
+     ]
+    },
+    {
+     "id": "360638",
+     "number": "RFA-TW-25-002",
+     "title": "LAUNCHing Leaders for Future U.S. Investments in Global Health Research (D43 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "09/22/2025",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.989"
+     ]
+    },
+    {
+     "id": "364127",
+     "number": "RFA-HD-28-002",
+     "title": "Prevention and Treatment through a Comprehensive Care Continuum for HIV-affected Adolescents in Resource-Constrained Settings--Implementation Science Network (PATC3H-IN)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "10/20/2026",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.865"
+     ]
+    },
+    {
+     "id": "355385",
+     "number": "ESP24NOFODEFENSAYYO5",
+     "title": "Mission Spain Public Diplomacy NOFO Defensa y Yo 5.0, 2024-2025",
+     "agencyCode": "DOS-ESP",
+     "agency": "U.S. Mission to Spain",
+     "openDate": "07/23/2024",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "19.040"
+     ]
+    },
+    {
+     "id": "363789",
+     "number": "NNH25ZDA001N-HYDRO",
+     "title": "ROSES 2025: A.17 Hydrosphere",
+     "agencyCode": "NASA-HQ",
+     "agency": "NASA Headquarters",
+     "openDate": "09/02/2026",
+     "closeDate": "01/28/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "43.001"
+     ]
+    },
+    {
+     "id": "364151",
+     "number": "HHS-2027-ACL-AOD-IL-0003",
+     "title": "Centers for Independent Living Competition - Guam",
+     "agencyCode": "HHS-ACL",
+     "agency": "Administration for Community Living",
+     "openDate": "10/26/2026",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.432"
+     ]
+    },
+    {
+     "id": "364152",
+     "number": "HHS-2027-ACL-AOD-IM-0018",
+     "title": "Centers for Independent Living",
+     "agencyCode": "HHS-ACL",
+     "agency": "Administration for Community Living",
+     "openDate": "10/26/2026",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.432"
+     ]
+    },
+    {
+     "id": "363413",
+     "number": "HRSA-27-057",
+     "title": "Family-to-Family Health Information Centers (F2F HIC)",
+     "agencyCode": "HHS-HRSA",
+     "agency": "Health Resources and Services Administration",
+     "openDate": "07/31/2026",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.504"
+     ]
+    },
+    {
+     "id": "364278",
+     "number": "G27AS00170",
+     "title": "WATER RESOURCES RESEARCH ACT PROGRAM ANNUAL BASE GRANTS",
+     "agencyCode": "DOI-USGS1",
+     "agency": "Geological Survey",
+     "openDate": "11/17/2026",
+     "closeDate": "12/30/2026",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "15.805"
+     ]
+    },
+    {
+     "id": "359070",
+     "number": "NOT-HD-25-008",
+     "title": "Notice of Intent to Publish a Funding Opportunity Announcement for Impact of Technology and Digital Media Exposure Usage on Child and Adolescent Development",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "06/25/2025",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.865"
+     ]
+    },
+    {
+     "id": "327185",
+     "number": "DOS-USEU-PD-2020-002",
+     "title": "Public Diplomacy Small Grants Program",
+     "agencyCode": "DOS-USEU",
+     "agency": "U.S. Mission to the European Union",
+     "openDate": "05/20/2020",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "19.040"
+     ]
+    },
+    {
+     "id": "364032",
+     "number": "NNH25ZDA001N-LCAS",
+     "title": "ROSES 2025: B.7 The Heliophysics Low-Cost Access to Space",
+     "agencyCode": "NASA-HQ",
+     "agency": "NASA Headquarters",
+     "openDate": "10/07/2026",
+     "closeDate": "03/16/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "43.001"
+     ]
+    },
+    {
+     "id": "364221",
+     "number": "NNH25ZDA001N-ATP",
+     "title": "ROSES 2025:  D.10 Astrophysics Theory",
+     "agencyCode": "NASA-HQ",
+     "agency": "NASA Headquarters",
+     "openDate": "11/05/2026",
+     "closeDate": "02/03/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "43.001"
+     ]
+    },
+    {
+     "id": "364280",
+     "number": "NNH25ZDA001N-USCAPS",
+     "title": "ROSES 2025: D.11 U.S. Contributions to Ariel Preparatory Science",
+     "agencyCode": "NASA-HQ",
+     "agency": "NASA Headquarters",
+     "openDate": "11/18/2026",
+     "closeDate": "02/18/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "43.001"
+     ]
+    },
+    {
+     "id": "364302",
+     "number": "NNH25ZDA001N-HFORT",
+     "title": "ROSES 2025: B.9 Heliophysics Flight Opportunities in Research and Technology",
+     "agencyCode": "NASA-HQ",
+     "agency": "NASA Headquarters",
+     "openDate": "11/23/2026",
+     "closeDate": "06/25/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "43.001"
+     ]
+    },
+    {
+     "id": "364304",
+     "number": "NNH25ZDA001N-SBR",
+     "title": "ROSES 2025: E.3 Space Biology: Research Studies",
+     "agencyCode": "NASA-HQ",
+     "agency": "NASA Headquarters",
+     "openDate": "11/24/2026",
+     "closeDate": "03/19/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "43.001"
+     ]
+    },
+    {
+     "id": "361134",
+     "number": "RFA-CA-28-004",
+     "title": "Limited Competition: Biospecimen Banks to support NCI National Clinical Trials Network Biospecimen Banks (NCTN Biobanks) and the NCI Early-Phase and Experimental Clinical Trials Biospecimen Bank (EET Biobank) (U24 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "10/15/2026",
+     "closeDate": "02/11/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.394"
+     ]
+    },
+    {
+     "id": "364468",
+     "number": "27CS31",
+     "title": "Re-thinking Evidence-Based Practice Publications",
+     "agencyCode": "USDOJ-BOP-NIC",
+     "agency": "National Institute of Corrections",
+     "openDate": "12/21/2026",
+     "closeDate": "02/19/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "16.603"
+     ]
+    },
+    {
+     "id": "352238",
+     "number": "N0016424SNB35",
+     "title": "Long Range Broad Agency Announcement (BAA) for NSWC Crane",
+     "agencyCode": "DOD-ONR-SEA-CRANE",
+     "agency": "NSWC CRANE - N00164",
+     "openDate": "02/08/2024",
+     "closeDate": "",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "12.335"
+     ]
+    },
+    {
+     "id": "364160",
+     "number": "NOAA-OAR-CPO-2027-33392",
+     "title": "Climate Program Office FY 2027 - Super Intelligence/Machine Learning Innovation to Advance NOAA's Earth System Science and Support Hazard Resilience",
+     "agencyCode": "DOC-DOCNOAAERA",
+     "agency": "DOC NOAA - ERA Production",
+     "openDate": "10/27/2026",
+     "closeDate": "02/09/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "11.431"
+     ]
+    },
+    {
+     "id": "361606",
+     "number": "PAR-28-032",
+     "title": "Single Source: Coordinating Center (CC) for the Small Cell Lung Cancer (SCLC) Consortium (U24 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/02/2026",
+     "closeDate": "01/25/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.396",
+      "93.394",
+      "93.395"
+     ]
+    },
+    {
+     "id": "360918",
+     "number": "PAR-25-444",
+     "title": "Cancer Center Support Grants (CCSGs) for NCI-designated Cancer Centers (P30 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "11/26/2025",
+     "closeDate": "09/25/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.397"
+     ]
+    },
+    {
+     "id": "361439",
+     "number": "PAR-28-044",
+     "title": "Cancer Center Support Grants (CCSGs) for NCI-designated Cancer Centers (P30 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/14/2026",
+     "closeDate": "09/25/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.CA2"
+     ]
+    },
+    {
+     "id": "359692",
+     "number": "PAR-27-083",
+     "title": "NIAID Resource-Related Research Projects (R24 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/07/2026",
+     "closeDate": "05/25/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.855"
+     ]
+    },
+    {
+     "id": "360545",
+     "number": "PAR-28-072",
+     "title": "NEI Translational Research Program for Therapeutics (R61/R33 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "09/25/2026",
+     "closeDate": "11/16/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.867"
+     ]
+    },
+    {
+     "id": "360611",
+     "number": "PAR-27-054",
+     "title": "Limited Competition: Centers of Biomedical Research Excellence: Development Phase (COBRE-D) (P30 - Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "08/19/2026",
+     "closeDate": "05/26/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.859"
+     ]
+    },
+    {
+     "id": "359152",
+     "number": "RFA-AR-28-001",
+     "title": "NIAMS P30 Centers Program (P30 - Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "10/09/2026",
+     "closeDate": "03/01/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.313",
+      "93.846"
+     ]
+    },
+    {
+     "id": "355044",
+     "number": "PAR-24-251",
+     "title": "Animal and Veterinary Innovation Centers (U18)",
+     "agencyCode": "HHS-FDA",
+     "agency": "Food and Drug Administration",
+     "openDate": "06/20/2024",
+     "closeDate": "05/12/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.103"
+     ]
+    },
+    {
+     "id": "359675",
+     "number": "RFA-HL-27-004",
+     "title": "Limited Competition: Small Grant Program for NHLBI K01/K08/K23/K25 Recipients (R03 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/12/2026",
+     "closeDate": "11/07/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.840",
+      "93.838",
+      "93.233",
+      "93.837",
+      "93.839"
+     ]
+    },
+    {
+     "id": "358824",
+     "number": "PAR-27-074",
+     "title": "Limited Competition: Small Grant Program for Mentored Research Career Development Award Recipients (R03) (Clinical Trials Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/28/2026",
+     "closeDate": "07/16/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.846"
+     ]
+    },
+    {
+     "id": "361522",
+     "number": "PAR-28-087",
+     "title": "Clinical Trials Conducted within NIH-Funded Clinical Trial Research Networks (UG3/UH3 Clinical Trial Required)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/04/2026",
+     "closeDate": "11/07/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.8RP",
+      "93.NS1",
+      "93.1RP",
+      "93.DA1",
+      "93.WHR",
+      "93.HL2",
+      "93.AGR",
+      "93.CA1",
+      "93.HG1",
+      "93.HDR",
+      "93.543",
+      "93.NR1"
+     ]
+    },
+    {
+     "id": "360543",
+     "number": "PAR-27-072",
+     "title": "Bioengineering Research Grants (BRG) (R01 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/04/2026",
+     "closeDate": "07/05/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.395",
+      "93.393",
+      "93.853",
+      "93.396",
+      "93.399",
+      "93.867",
+      "93.865",
+      "93.394"
+     ]
+    },
+    {
+     "id": "362575",
+     "number": "PAR-28-025",
+     "title": "Single Source: Resource Center for the Support for Research Excellence (SuRE) Program (R24 - Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/03/2026",
+     "closeDate": "05/25/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.859"
+     ]
+    },
+    {
+     "id": "360655",
+     "number": "RFA-OD-27-005",
+     "title": "INCLUDE Project: Clinical Trials Phased Awards for Down syndrome Research (R61/R33 Clinical Trial Required)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/13/2026",
+     "closeDate": "06/15/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.395",
+      "93.866",
+      "93.839",
+      "93.838",
+      "93.846",
+      "93.840",
+      "93.173",
+      "93.310",
+      "93.847",
+      "93.837",
+      "93.233",
+      "93.350",
+      "93.865"
+     ]
+    },
+    {
+     "id": "361276",
+     "number": "PAR-28-057",
+     "title": "Pancreatic Cancer Detection Consortium: Management and Data Coordination Unit (U24 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "09/25/2026",
+     "closeDate": "05/25/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.393"
+     ]
+    },
+    {
+     "id": "359861",
+     "number": "PAR-26-033",
+     "title": "NIGMS Institutional Biomedical Undergraduate Research Training (BURT) Program (T34)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/29/2025",
+     "closeDate": "09/25/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.859"
+     ]
+    },
+    {
+     "id": "359733",
+     "number": "PAR-27-078",
+     "title": "Research Enhancement Award Program (REAP) for Health Professional Schools and Graduate Schools (R15 Clinical Trial Required)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/29/2026",
+     "closeDate": "10/25/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.866",
+      "93.307",
+      "93.395",
+      "93.279",
+      "93.399",
+      "93.173",
+      "93.361",
+      "93.393",
+      "93.838",
+      "93.233",
+      "93.273",
+      "93.840",
+      "93.172",
+      "93.242",
+      "93.394",
+      "93.867",
+      "93.837",
+      "93.839",
+      "93.865"
+     ]
+    },
+    {
+     "id": "360581",
+     "number": "PA-26-002",
+     "title": "NIH Collaborative International Research Project (Parent PF5 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "01/20/2026",
+     "closeDate": "05/07/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.213",
+      "93.313",
+      "93.398",
+      "93.396",
+      "93.273",
+      "93.397",
+      "93.853",
+      "93.865",
+      "93.846",
+      "93.286",
+      "93.372",
+      "93.279",
+      "93.113",
+      "93.172",
+      "93.840",
+      "93.307",
+      "93.394",
+      "93.859",
+      "93.233",
+      "93.395",
+      "93.837",
+      "93.121",
+      "93.173",
+      "93.393",
+      "93.351",
+      "93.399",
+      "93.350",
+      "93.839",
+      "93.242",
+      "93.361",
+      "93.879",
+      "93.855",
+      "93.866",
+      "93.867",
+      "93.847",
+      "93.989",
+      "93.310",
+      "93.838"
+     ]
+    },
+    {
+     "id": "363745",
+     "number": "FA955026S0002",
+     "title": "Air Force Basic Research Sciences Conference and Workshop Support",
+     "agencyCode": "DOD-AFOSR",
+     "agency": "Air Force Office of Scientific Research",
+     "openDate": "08/31/2026",
+     "closeDate": "08/31/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "12.800"
+     ]
+    },
+    {
+     "id": "364206",
+     "number": "EDA-B2S-2027",
+     "title": "FY 2027 Build to Scale Notice of Funding Opportunity",
+     "agencyCode": "DOC-EDA",
+     "agency": "Economic Development Administration",
+     "openDate": "11/20/2026",
+     "closeDate": "02/26/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "11.024"
+     ]
+    },
+    {
+     "id": "364434",
+     "number": "ED-GRANTS-121826-001",
+     "title": "Institute of Education Sciences (IES): National Center for Education Research (NCER): Education Evidence Hubs, Assistance Listing Number (ALN) 84.305E",
+     "agencyCode": "ED",
+     "agency": "Department of Education",
+     "openDate": "12/18/2026",
+     "closeDate": "03/04/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "84.305"
+     ]
+    },
+    {
+     "id": "364435",
+     "number": "ED-GRANTS-121826-002",
+     "title": "Institute of Education Sciences (IES): National Center for Special Education Research (NCSER): Special Education Evidence Hubs, Assistance Listing Number (ALN) 84.324E",
+     "agencyCode": "ED",
+     "agency": "Department of Education",
+     "openDate": "12/18/2026",
+     "closeDate": "03/04/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "84.324"
+     ]
+    },
+    {
+     "id": "363958",
+     "number": "NOAA-NOS-NCCOS-2026-32934",
+     "title": "Advancing coastal flood protection through public-private partnerships, innovative insurance products, and improved sediment management.",
+     "agencyCode": "DOC-DOCNOAAERA",
+     "agency": "DOC NOAA - ERA Production",
+     "openDate": "09/25/2026",
+     "closeDate": "02/12/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "11.478"
+     ]
+    },
+    {
+     "id": "360582",
+     "number": "RFA-HD-28-007",
+     "title": "Data Sharing for Demographic Research Infrastructure Program (R24 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/11/2026",
+     "closeDate": "06/01/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.HDT"
+     ]
+    },
+    {
+     "id": "363861",
+     "number": "RFA-ES-27-009",
+     "title": "Mechanistic Toxicology of METALS: Metal Exposure, Transport, Action, Localization, and Susceptibility (RP1 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/04/2026",
+     "closeDate": "02/03/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.NS1",
+      "93.ESR",
+      "93.8RP",
+      "93.AR1",
+      "93.HDR"
+     ]
+    },
+    {
+     "id": "361251",
+     "number": "PA-27-030",
+     "title": "Institutional Mentored Career Development Award (Parent K12) (Clinical Trials Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "06/22/2026",
+     "closeDate": "07/12/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.121",
+      "93.T21",
+      "93.847",
+      "93.113",
+      "93.313",
+      "93.853",
+      "93.279",
+      "93.310",
+      "93.859",
+      "93.865",
+      "93.867",
+      "93.THR"
+     ]
+    },
+    {
+     "id": "358940",
+     "number": "RFA-AA-28-008",
+     "title": "Limited Competition for the Continuation of the National Consortium on Alcohol and Neurodevelopment in Adolescence (NCANDA) Research Project Sites  (U01 Clinical Trials Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/14/2026",
+     "closeDate": "02/10/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.AA1"
+     ]
+    },
+    {
+     "id": "360645",
+     "number": "RFA-AT-28-001",
+     "title": "Interdisciplinary Research Networks to Advance Biomedical Research on Resilience and Health Optimization (U24 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/15/2026",
+     "closeDate": "06/01/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.474",
+      "93.AG3"
+     ]
+    },
+    {
+     "id": "359145",
+     "number": "RFA-DK-26-310",
+     "title": "Diabetes Research Centers (P30 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/05/2025",
+     "closeDate": "01/27/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.847"
+     ]
+    },
+    {
+     "id": "360947",
+     "number": "PAR-27-068",
+     "title": "Limited Competition: NIGMS Mature Synchrotron Resources (MSR) for Structural Biology (P30 - Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "08/31/2026",
+     "closeDate": "10/02/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.859"
+     ]
+    },
+    {
+     "id": "359004",
+     "number": "PAR-26-042",
+     "title": "Research Grants in Clinical Informatics (R01 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "02/11/2026",
+     "closeDate": "03/05/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.879"
+     ]
+    },
+    {
+     "id": "360364",
+     "number": "PAR-27-067",
+     "title": "Limited Competition: Instrumentation Grant Program for Resource-Limited Institutions (S10 - Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/27/2026",
+     "closeDate": "01/26/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.286",
+      "93.173",
+      "93.853",
+      "93.867",
+      "93.351",
+      "93.846",
+      "93.866",
+      "93.859",
+      "93.121",
+      "93.172",
+      "93.242"
+     ]
+    },
+    {
+     "id": "361833",
+     "number": "RFA-AI-27-014",
+     "title": "Development of Candidate Medical Countermeasures (MCMs) and Technologies Against Radiological/Nuclear or Chemical Threats (U01 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "09/01/2026",
+     "closeDate": "10/09/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.839",
+      "93.837",
+      "93.853",
+      "93.840",
+      "93.846",
+      "93.867",
+      "93.855",
+      "93.233",
+      "93.279",
+      "93.838"
+     ]
+    },
+    {
+     "id": "358954",
+     "number": "RFA-RM-27-008",
+     "title": "Genomic Data Generation Center for the Gabriella Miller Kids First Pediatric Research Program (U24 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "10/29/2026",
+     "closeDate": "01/08/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.310"
+     ]
+    },
+    {
+     "id": "334971",
+     "number": "RFA-OH-22-005",
+     "title": "Commercial Fishing Occupational Safety Research Cooperative Agreement (U01)",
+     "agencyCode": "HHS-CDC-HHSCDCERA",
+     "agency": "Centers for Disease Control and Prevention - ERA",
+     "openDate": "07/08/2022",
+     "closeDate": "01/31/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.262"
+     ]
+    },
+    {
+     "id": "362277",
+     "number": "PAR-28-063",
+     "title": "NCI Research Specialist (Clinician Scientist) Award (R50 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "11/03/2026",
+     "closeDate": "02/20/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.CA4"
+     ]
+    },
+    {
+     "id": "334972",
+     "number": "RFA-OH-22-006",
+     "title": "Commercial Fishing Occupational Safety Training Project Grants (T03)",
+     "agencyCode": "HHS-CDC-HHSCDCERA",
+     "agency": "Centers for Disease Control and Prevention - ERA",
+     "openDate": "07/11/2022",
+     "closeDate": "01/31/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.262"
+     ]
+    },
+    {
+     "id": "361159",
+     "number": "PA-27-036",
+     "title": "NIH Research Education Program - Research Experiences (Parent R25 - Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "06/08/2026",
+     "closeDate": "05/05/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.279",
+      "93.853",
+      "93.865",
+      "93.113",
+      "93.840",
+      "93.242",
+      "93.361",
+      "93.859",
+      "93.837",
+      "93.310",
+      "93.398",
+      "93.855",
+      "93.867",
+      "93.T21",
+      "93.313",
+      "93.838",
+      "93.879",
+      "93.121",
+      "93.847",
+      "93.233",
+      "93.172",
+      "93.839",
+      "93.273",
+      "93.866",
+      "93.173",
+      "93.THR"
+     ]
+    },
+    {
+     "id": "359091",
+     "number": "PAR-27-073",
+     "title": "Research Opportunities in Cancer Epidemiology Cohort Studies (U01 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/04/2026",
+     "closeDate": "07/05/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.393"
+     ]
+    },
+    {
+     "id": "361187",
+     "number": "PAR-27-076",
+     "title": "Lasker Clinical Research Scholar's Program (Si2/R00 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "08/31/2026",
+     "closeDate": "07/07/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.847",
+      "93.173",
+      "93.398",
+      "93.838",
+      "93.879",
+      "93.865",
+      "93.242",
+      "93.DE1",
+      "93.837",
+      "93.866",
+      "93.233",
+      "93.307",
+      "93.840",
+      "93.273",
+      "93.113",
+      "93.310",
+      "93.839",
+      "93.853",
+      "93.213",
+      "93.855",
+      "93.172",
+      "93.372"
+     ]
+    },
+    {
+     "id": "361394",
+     "number": "PAR-28-068",
+     "title": "NEI Collaborative Clinical Vision Research (UG1 - Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/03/2026",
+     "closeDate": "09/25/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.543"
+     ]
+    },
+    {
+     "id": "359157",
+     "number": "PAR-27-077",
+     "title": "NIH Science Education Partnership Award (SEPA) (R25 - Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/05/2026",
+     "closeDate": "05/25/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.213",
+      "93.855",
+      "93.866",
+      "93.286",
+      "93.859",
+      "93.279",
+      "93.310",
+      "93.307",
+      "93.121",
+      "93.313",
+      "93.867",
+      "93.242",
+      "93.172",
+      "93.361"
+     ]
+    },
+    {
+     "id": "359676",
+     "number": "RFA-HL-27-010",
+     "title": "Limited Competition: Stimulating Access to Research in Residency Transition Scholar (StARRTS) (K38 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "10/09/2026",
+     "closeDate": "10/13/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.840",
+      "93.398",
+      "93.839",
+      "93.855",
+      "93.837",
+      "93.233",
+      "93.838"
+     ]
+    },
+    {
+     "id": "358938",
+     "number": "PAR-27-013",
+     "title": "Data Coordinating Center for Multi-Site Investigator-Initiated Clinical Trials (Collaborative U24 Clinical Trial Required)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "03/18/2026",
+     "closeDate": "11/02/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.838",
+      "93.233",
+      "93.839",
+      "93.840",
+      "93.837"
+     ]
+    },
+    {
+     "id": "359940",
+     "number": "PAR-27-096",
+     "title": "Grants for Early Medical/Surgical Specialists' Transition to Aging Research (GEMSSTAR) (R03 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "09/01/2026",
+     "closeDate": "07/16/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.361",
+      "93.121",
+      "93.307",
+      "93.866"
+     ]
+    },
+    {
+     "id": "360909",
+     "number": "PAR-27-112",
+     "title": "Paul B. Beeson Emerging Leaders Career Development Award in Aging (K76 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "09/01/2026",
+     "closeDate": "06/12/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.866"
+     ]
+    },
+    {
+     "id": "359659",
+     "number": "PAR-26-116",
+     "title": "Opportunities for Collaborative Research at the NIH Clinical Center (U01 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/08/2025",
+     "closeDate": "03/06/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.313"
+     ]
+    },
+    {
+     "id": "359646",
+     "number": "RFA-OD-25-011",
+     "title": "Animal and Biological Material Resource Centers (P40 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/05/2025",
+     "closeDate": "09/26/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.351"
+     ]
+    },
+    {
+     "id": "359019",
+     "number": "RFA-MH-28-145",
+     "title": "Research on System Support and Tools for Provider Training and Quality Monitoring for Suicide Preventive Care (RP1- Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "11/03/2026",
+     "closeDate": "02/17/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.24R"
+     ]
+    },
+    {
+     "id": "359701",
+     "number": "PAR-26-106",
+     "title": "Development of Collaborative Research Facilities or Research-Resource Facilities (C06 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "03/06/2026",
+     "closeDate": "01/25/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.352",
+      "93.310"
+     ]
+    },
+    {
+     "id": "362034",
+     "number": "NOAA-NMFS-AK-2026-33268",
+     "title": "2026 Alaska Marine Education and Training Mini-Grant Program",
+     "agencyCode": "DOC-DOCNOAAERA",
+     "agency": "DOC NOAA - ERA Production",
+     "openDate": "04/23/2026",
+     "closeDate": "05/01/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "11.455"
+     ]
+    },
+    {
+     "id": "360613",
+     "number": "PAR-27-055",
+     "title": "Limited Competition: Centers of Biomedical Research Excellence: Expansion/Sustainability Phases (COBRE-E/S) (P30 - Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "06/18/2026",
+     "closeDate": "05/25/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.859"
+     ]
+    },
+    {
+     "id": "359669",
+     "number": "PAR-27-098",
+     "title": "SBIR/STTR Commercialization Readiness Pilot (CRP) Program (Parent SB1 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/28/2026",
+     "closeDate": "04/05/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.307",
+      "93.313",
+      "93.865",
+      "93.838",
+      "93.242",
+      "93.233",
+      "93.273",
+      "93.173",
+      "93.853",
+      "93.393",
+      "93.395",
+      "93.350",
+      "93.866",
+      "93.121",
+      "93.867",
+      "93.113",
+      "93.855",
+      "93.859",
+      "93.172",
+      "93.839",
+      "93.840",
+      "93.286",
+      "93.846",
+      "93.143",
+      "93.351",
+      "93.394",
+      "93.837",
+      "93.847"
+     ]
+    },
+    {
+     "id": "362278",
+     "number": "PAR-28-018",
+     "title": "Research Resource for a National Swine Resource and Research Center (U42 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/03/2026",
+     "closeDate": "01/25/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.HL6",
+      "93.3RC",
+      "93.8RC"
+     ]
+    },
+    {
+     "id": "361104",
+     "number": "PAR-27-069",
+     "title": "Accelerating Discovery through Partnered Research with All of Us to Analyze Participant Biospecimens (X01 Clinical Trial Not Allowed)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/19/2026",
+     "closeDate": "03/01/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.368"
+     ]
+    },
+    {
+     "id": "362576",
+     "number": "PAR-27-039",
+     "title": "Small Business Transition Grant for New Entrepreneurs (Parent R43/R44 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/02/2026",
+     "closeDate": "09/05/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.859",
+      "93.865",
+      "93.136",
+      "93.172",
+      "93.840",
+      "93.394",
+      "93.TR5",
+      "93.847",
+      "93.113",
+      "93.351",
+      "93.879",
+      "93.273",
+      "93.286",
+      "93.326",
+      "93.838",
+      "93.867",
+      "93.837",
+      "93.233",
+      "93.083",
+      "93.LM5",
+      "93.ESS",
+      "93.480",
+      "93.350",
+      "93.625",
+      "93.866",
+      "93.393",
+      "93.213",
+      "93.GM2",
+      "93.173",
+      "93.HL3",
+      "93.DE6",
+      "93.395",
+      "93.279",
+      "93.084",
+      "93.313",
+      "93.DC2",
+      "93.396",
+      "93.HG6",
+      "93.1SB",
+      "93.853",
+      "93.846",
+      "93.143",
+      "93.DA2",
+      "93.361",
+      "93.121",
+      "93.839",
+      "93.NR4",
+      "93.HDS",
+      "93.KSB",
+      "93.SRS",
+      "93.AG7"
+     ]
+    },
+    {
+     "id": "362577",
+     "number": "PAR-27-040",
+     "title": "Small Business Transition Grant for New Entrepreneurs (Parent R41/R42 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "12/02/2026",
+     "closeDate": "09/05/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.480",
+      "93.859",
+      "93.HDS",
+      "93.DE6",
+      "93.838",
+      "93.350",
+      "93.GM2",
+      "93.233",
+      "93.279",
+      "93.286",
+      "93.840",
+      "93.879",
+      "93.839",
+      "93.393",
+      "93.173",
+      "93.395",
+      "93.TR5",
+      "93.846",
+      "93.DA2",
+      "93.1SB",
+      "93.313",
+      "93.625",
+      "93.DC2",
+      "93.HL3",
+      "93.361",
+      "93.394",
+      "93.396",
+      "93.AG7",
+      "93.866",
+      "93.273",
+      "93.HG6",
+      "93.865",
+      "93.351",
+      "93.172",
+      "93.NR4",
+      "93.837",
+      "93.213",
+      "93.121",
+      "93.867",
+      "93.113",
+      "93.853",
+      "93.LM5"
+     ]
+    },
+    {
+     "id": "359650",
+     "number": "RFA-ES-27-004",
+     "title": "Limited Competition: Superfund Hazardous Substance Research and Training Program (P42 Clinical Trial Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "05/19/2026",
+     "closeDate": "09/25/2028",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.143"
+     ]
+    },
+    {
+     "id": "360883",
+     "number": "PAR-27-056",
+     "title": "Limited Competition: Institutional Development Award (IDeA) for Clinical &amp; Translational Research (CTR) (P30 - CT Optional)",
+     "agencyCode": "HHS-NIH11",
+     "agency": "National Institutes of Health",
+     "openDate": "08/19/2026",
+     "closeDate": "05/30/2029",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.859"
+     ]
+    },
+    {
+     "id": "103313",
+     "number": "NOAA-OAR-CPO-2012-2003041",
+     "title": "Climate Program Office for FY 2012",
+     "agencyCode": "DOC",
+     "agency": "Department of Commerce",
+     "openDate": "07/06/2011",
+     "closeDate": "",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "11.431"
+     ]
+    },
+    {
+     "id": "364471",
+     "number": "DE-FOA-0003666",
+     "title": "Early Career Research Program (ECRP)",
+     "agencyCode": "PAMS-SC",
+     "agency": "Office of Science",
+     "openDate": "12/22/2026",
+     "closeDate": "04/01/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "81.100",
+      "81.031",
+      "81.027",
+      "81.034",
+      "81.147",
+      "81.101",
+      "81.143"
+     ]
+    },
+    {
+     "id": "363692",
+     "number": "NOAA-NMFS-FHQ-2027-33398",
+     "title": "National Bycatch Reduction Engineering Program (BREP) - FY2026/27",
+     "agencyCode": "DOC-DOCNOAAERA",
+     "agency": "DOC NOAA - ERA Production",
+     "openDate": "08/24/2026",
+     "closeDate": "01/22/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "11.452"
+     ]
+    },
+    {
+     "id": "364265",
+     "number": "G27AS00148",
+     "title": "The State Component of the National Cooperative Geologic Mapping Program",
+     "agencyCode": "DOI-USGS1",
+     "agency": "Geological Survey",
+     "openDate": "11/13/2026",
+     "closeDate": "02/17/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "15.810"
+     ]
+    },
+    {
+     "id": "334326",
+     "number": "21-595",
+     "title": "Tribal Colleges and Universities Program (TCUP)",
+     "agencyCode": "NSF",
+     "agency": "U.S. National Science Foundation",
+     "openDate": "06/24/2021",
+     "closeDate": "01/11/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "47.076"
+     ]
+    },
+    {
+     "id": "343725",
+     "number": "HT942523SBAA1",
+     "title": "DOD Defense Health Agency (DHA) Research &amp; Development FY23-FY27 BROAD AGENCY ANNOUNCEMENT for Extramural Medical Research",
+     "agencyCode": "DOD-AMRAA",
+     "agency": "Defense Health Agency Contracting Activity - DHACA",
+     "openDate": "09/22/2022",
+     "closeDate": "09/30/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "12.420"
+     ]
+    },
+    {
+     "id": "364290",
+     "number": "EPA-OA-OASES-26-09",
+     "title": "Research for PFAS Destruction in Environmental Media",
+     "agencyCode": "EPA",
+     "agency": "Environmental Protection Agency",
+     "openDate": "11/19/2026",
+     "closeDate": "01/20/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "66.509"
+     ]
+    },
+    {
+     "id": "344715",
+     "number": "23-525",
+     "title": "Oceanographic Facilities and Equipment Support",
+     "agencyCode": "NSF",
+     "agency": "U.S. National Science Foundation",
+     "openDate": "12/01/2022",
+     "closeDate": "01/11/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "47.075"
+     ]
+    },
+    {
+     "id": "337086",
+     "number": "CDC-RFA-TP22-2201",
+     "title": "Public Health Crisis Response Cooperative Agreement",
+     "agencyCode": "HHS-CDC-OPHPR",
+     "agency": "Centers for Disease Control - OPHPR",
+     "openDate": "01/13/2022",
+     "closeDate": "02/11/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.354"
+     ]
+    },
+    {
+     "id": "363222",
+     "number": "HHS-2027-ACF-ECD-TH-0003",
+     "title": "Tribal Maternal, Infant, and Early Childhood Home Visiting Program: Development and Implementation Grants",
+     "agencyCode": "HHS-ACF",
+     "agency": "Administration for Children and Families",
+     "openDate": "12/03/2026",
+     "closeDate": "03/05/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "93.872"
+     ]
+    },
+    {
+     "id": "254073",
+     "number": "PD-14-5720",
+     "title": "Ocean Drilling Program",
+     "agencyCode": "NSF",
+     "agency": "U.S. National Science Foundation",
+     "openDate": "04/18/2014",
+     "closeDate": "",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "47.050"
+     ]
+    },
+    {
+     "id": "362681",
+     "number": "FA955026S0001",
+     "title": "Research Interests of the Air Force Office of Scientific Research",
+     "agencyCode": "DOD-AFOSR",
+     "agency": "Air Force Office of Scientific Research",
+     "openDate": "06/04/2026",
+     "closeDate": "",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "12.800"
+     ]
+    },
+    {
+     "id": "350831",
+     "number": "2024-01",
+     "title": "Alumni Engagement Innovation Fund 2024",
+     "agencyCode": "DOS-LVA",
+     "agency": "U.S. Mission to Latvia",
+     "openDate": "11/02/2023",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "19.022"
+     ]
+    },
+    {
+     "id": "364472",
+     "number": "HHS-2027-ACL-AOA-CGPS-0024",
+     "title": "Advancing Aging Network Capacity to Recognize and Support Family, Kinship and Tribal Caregivers",
+     "agencyCode": "HHS-ACL",
+     "agency": "Administration for Community Living",
+     "openDate": "12/22/2026",
+     "closeDate": "",
+     "oppStatus": "forecasted",
+     "docType": "forecast",
+     "cfdaList": [
+      "93.052"
+     ]
+    },
+    {
+     "id": "328573",
+     "number": "PD-20-1260",
+     "title": "Mathematical Sciences Infrastructure Program",
+     "agencyCode": "NSF",
+     "agency": "U.S. National Science Foundation",
+     "openDate": "08/07/2020",
+     "closeDate": "02/02/2027",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "47.049"
+     ]
+    },
+    {
+     "id": "358403",
+     "number": "14-579",
+     "title": "Facilitating Research at Primarily Undergraduate Institutions: (RUI and ROA-PUI)",
+     "agencyCode": "NSF",
+     "agency": "U.S. National Science Foundation",
+     "openDate": "01/31/2025",
+     "closeDate": "10/14/2076",
+     "oppStatus": "posted",
+     "docType": "synopsis",
+     "cfdaList": [
+      "47.076",
+      "47.074",
+      "47.041",
+      "47.084",
+      "47.070",
+      "47.075",
+      "47.083",
+      "47.049",
+      "47.078",
+      "47.079",
+      "47.050"
+     ]
+    }
+   ],
+   "oppStatusOptions": [
+    {
+     "label": "posted",
+     "value": "posted",
+     "count": 668
+    },
+    {
+     "label": "closed",
+     "value": "closed",
+     "count": 7447
+    },
+    {
+     "label": "archived",
+     "value": "archived",
+     "count": 56700
+    },
+    {
+     "label": "forecasted",
+     "value": "forecasted",
+     "count": 382
+    }
+   ],
+   "dateRangeOptions": [
+    {
+     "label": "Posted Date - Last 1 Week",
+     "value": "7",
+     "count": 15
+    },
+    {
+     "label": "Posted Date - Last 2 Weeks",
+     "value": "14",
+     "count": 48
+    },
+    {
+     "label": "Posted Date - Last 3 Weeks",
+     "value": "21",
+     "count": 93
+    },
+    {
+     "label": "Posted Date - Last 4 Weeks",
+     "value": "28",
+     "count": 129
+    },
+    {
+     "label": "Posted Date - Last 5 Weeks",
+     "value": "35",
+     "count": 138
+    },
+    {
+     "label": "Posted Date - Last 6 Weeks",
+     "value": "42",
+     "count": 155
+    },
+    {
+     "label": "Posted Date - Last 7 Weeks",
+     "value": "49",
+     "count": 164
+    },
+    {
+     "label": "Posted Date - Last 8 Weeks",
+     "value": "56",
+     "count": 194
+    }
+   ],
+   "suggestion": "",
+   "eligibilities": [
+    {
+     "label": "City or township governments",
+     "value": "02",
+     "count": 569
+    },
+    {
+     "label": "County governments",
+     "value": "01",
+     "count": 594
+    },
+    {
+     "label": "For profit organizations other than small businesses",
+     "value": "22",
+     "count": 523
+    },
+    {
+     "label": "Independent school districts",
+     "value": "05",
+     "count": 521
+    },
+    {
+     "label": "Individuals",
+     "value": "21",
+     "count": 12
+    },
+    {
+     "label": "Native American tribal governments (Federally recognized)",
+     "value": "07",
+     "count": 612
+    },
+    {
+     "label": "Native American tribal organizations (other than Federally recognized tribal governments)",
+     "value": "11",
+     "count": 567
+    },
+    {
+     "label": "Nonprofits having a 501(c)(3) status with the IRS, other than institutions of higher education",
+     "value": "12",
+     "count": 618
+    },
+    {
+     "label": "Nonprofits that do not have a 501(c)(3) status with the IRS, other than institutions of higher education",
+     "value": "13",
+     "count": 558
+    },
+    {
+     "label": "Others (see text field entitled \"Additional Information on Eligibility\" for clarification)",
+     "value": "25",
+     "count": 794
+    },
+    {
+     "label": "Private institutions of higher education",
+     "value": "20",
+     "count": 612
+    },
+    {
+     "label": "Public and State controlled institutions of higher education",
+     "value": "06",
+     "count": 630
+    },
+    {
+     "label": "Public housing authorities/Indian housing authorities",
+     "value": "08",
+     "count": 514
+    },
+    {
+     "label": "Small businesses",
+     "value": "23",
+     "count": 530
+    },
+    {
+     "label": "Special district governments",
+     "value": "04",
+     "count": 547
+    },
+    {
+     "label": "State governments",
+     "value": "00",
+     "count": 609
+    },
+    {
+     "label": "Unrestricted (i.e., open to any type of entity above), subject to any clarification in text field entitled \"Additional Information on Eligibility\"",
+     "value": "99",
+     "count": 132
+    }
+   ],
+   "fundingCategories": [
+    {
+     "label": "Agriculture",
+     "value": "AG",
+     "count": 47
+    },
+    {
+     "label": "Arts",
+     "value": "AR",
+     "count": 8
+    },
+    {
+     "label": "Business and Commerce",
+     "value": "BC",
+     "count": 6
+    },
+    {
+     "label": "Community Development",
+     "value": "CD",
+     "count": 15
+    },
+    {
+     "label": "Consumer Protection",
+     "value": "CP",
+     "count": 36
+    },
+    {
+     "label": "Disaster Prevention and Relief",
+     "value": "DPR",
+     "count": 6
+    },
+    {
+     "label": "Education",
+     "value": "ED",
+     "count": 91
+    },
+    {
+     "label": "Employment, Labor and Training",
+     "value": "ELT",
+     "count": 9
+    },
+    {
+     "label": "Energy",
+     "value": "EN",
+     "count": 9
+    },
+    {
+     "label": "Environment",
+     "value": "ENV",
+     "count": 59
+    },
+    {
+     "label": "Food and Nutrition",
+     "value": "FN",
+     "count": 63
+    },
+    {
+     "label": "Health",
+     "value": "HL",
+     "count": 616
+    },
+    {
+     "label": "Housing",
+     "value": "HO",
+     "count": 5
+    },
+    {
+     "label": "Humanities",
+     "value": "HU",
+     "count": 7
+    },
+    {
+     "label": "Income Security and Social Services",
+     "value": "ISS",
+     "count": 56
+    },
+    {
+     "label": "Information and Statistics",
+     "value": "IS",
+     "count": 2
+    },
+    {
+     "label": "Infrastructure Investment and Jobs Act (IIJA)",
+     "value": "IIJ",
+     "count": 1
+    },
+    {
+     "label": "Law, Justice and Legal Services",
+     "value": "LJL",
+     "count": 10
+    },
+    {
+     "label": "Natural Resources",
+     "value": "NR",
+     "count": 24
+    },
+    {
+     "label": "Opportunity Zone Benefits",
+     "value": "OZ",
+     "count": 4
+    },
+    {
+     "label": "Other (see text field entitled \"Explanation of Other Category of Funding Activity\" for clarification)",
+     "value": "O",
+     "count": 73
+    },
+    {
+     "label": "Regional Development",
+     "value": "RD",
+     "count": 3
+    },
+    {
+     "label": "Science and Technology and other Research and Development",
+     "value": "ST",
+     "count": 189
+    },
+    {
+     "label": "Transportation",
+     "value": "T",
+     "count": 6
+    }
+   ],
+   "fundingInstruments": [
+    {
+     "label": "Cooperative Agreement",
+     "value": "CA",
+     "count": 425
+    },
+    {
+     "label": "Grant",
+     "value": "G",
+     "count": 676
+    },
+    {
+     "label": "Other",
+     "value": "O",
+     "count": 40
+    },
+    {
+     "label": "Procurement Contract",
+     "value": "PC",
+     "count": 20
+    }
+   ],
+   "agencies": [
+    {
+     "subAgencyOptions": [],
+     "label": "AmeriCorps",
+     "value": "AC",
+     "count": 1
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Agricultural Marketing Service",
+       "value": "USDA-AMS",
+       "count": 1
+      },
+      {
+       "label": "Animal and Plant Health Inspection Service",
+       "value": "USDA-APHIS",
+       "count": 2
+      },
+      {
+       "label": "Farm Service Agency",
+       "value": "USDA-FSA",
+       "count": 2
+      },
+      {
+       "label": "Food and Nutrition Service",
+       "value": "USDA-FNS1",
+       "count": 1
+      },
+      {
+       "label": "Food Safety Inspection Service",
+       "value": "USDA-FSIS",
+       "count": 1
+      },
+      {
+       "label": "Foreign Agricultural Service",
+       "value": "USDA-FAS",
+       "count": 1
+      },
+      {
+       "label": "Forest Service",
+       "value": "USDA-FS",
+       "count": 4
+      },
+      {
+       "label": "National Institute of Food and Agriculture",
+       "value": "USDA-NIFA",
+       "count": 4
+      },
+      {
+       "label": "Rural Business-Cooperative Service ",
+       "value": "USDA-RBCS",
+       "count": 1
+      },
+      {
+       "label": "Rural Utilities Service",
+       "value": "USDA-RUS",
+       "count": 2
+      }
+     ],
+     "label": "Department of Agriculture",
+     "value": "USDA",
+     "count": 19
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Department of Commerce",
+       "value": "DOC",
+       "count": 8
+      },
+      {
+       "label": "DOC NOAA - ERA Production",
+       "value": "DOC-DOCNOAAERA",
+       "count": 11
+      },
+      {
+       "label": "Economic Development Administration",
+       "value": "DOC-EDA",
+       "count": 4
+      },
+      {
+       "label": "National Institute of Standards and Technology",
+       "value": "DOC-NIST",
+       "count": 1
+      }
+     ],
+     "label": "Department of Commerce",
+     "value": "DOC",
+     "count": 24
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "ACC APG - Natick",
+       "value": "DOD-AMC-ACCAPGN",
+       "count": 1
+      },
+      {
+       "label": "ACC-APG-Aberdeen Division A",
+       "value": "DOD-AMC-ACCAPGADA",
+       "count": 1
+      },
+      {
+       "label": "ACC-APG-Detrick",
+       "value": "DOD-AMC-ACCAPGD",
+       "count": 1
+      },
+      {
+       "label": "Air Force -- Research Lab",
+       "value": "DOD-AFRL",
+       "count": 5
+      },
+      {
+       "label": "Air Force Academy",
+       "value": "DOD-USAFA",
+       "count": 1
+      },
+      {
+       "label": "Air Force Office of Scientific Research",
+       "value": "DOD-AFOSR",
+       "count": 8
+      },
+      {
+       "label": "Army Contracting Command Rock Island",
+       "value": "DOD-AMC-ACCRI",
+       "count": 1
+      },
+      {
+       "label": "DARPA - Defense Sciences Office",
+       "value": "DOD-DARPA-DSO",
+       "count": 2
+      },
+      {
+       "label": "DARPA - Information Processing Technologies Office",
+       "value": "DOD-DARPA-IPTO",
+       "count": 1
+      },
+      {
+       "label": "Defense Health Agency Contracting Activity - DHACA",
+       "value": "DOD-AMRAA",
+       "count": 4
+      },
+      {
+       "label": "Defense Threat Reduction Agency",
+       "value": "DOD-DTRA",
+       "count": 1
+      },
+      {
+       "label": "Department of Defense",
+       "value": "DOD",
+       "count": 2
+      },
+      {
+       "label": "Dept of the Army -- Materiel Command",
+       "value": "DOD-AMC",
+       "count": 12
+      },
+      {
+       "label": "Munitions Directorate",
+       "value": "DOD-AFRL-RW",
+       "count": 1
+      },
+      {
+       "label": "NAVAIR",
+       "value": "DOD-ONR-AIR",
+       "count": 1
+      },
+      {
+       "label": "Naval Research Laboratory",
+       "value": "DOD-ONR-NRL",
+       "count": 1
+      },
+      {
+       "label": "Naval Supply Systems Command",
+       "value": "DOD-ONR-SUP",
+       "count": 1
+      },
+      {
+       "label": "NSWC CRANE - N00164",
+       "value": "DOD-ONR-SEA-CRANE",
+       "count": 1
+      },
+      {
+       "label": "NSWC Dahlgren",
+       "value": "DOD-ONR-SEA-N00178",
+       "count": 2
+      },
+      {
+       "label": "Office of Local Defense Community Cooperation",
+       "value": "DOD-OEA",
+       "count": 1
+      },
+      {
+       "label": "Office of Naval Research",
+       "value": "DOD-ONR",
+       "count": 2
+      },
+      {
+       "label": "Washington Headquarters Services",
+       "value": "DOD-WHS",
+       "count": 5
+      }
+     ],
+     "label": "Department of Defense",
+     "value": "DOD",
+     "count": 55
+    },
+    {
+     "subAgencyOptions": [],
+     "label": "Department of Education",
+     "value": "ED",
+     "count": 2
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Advanced Research Projects Agency Energy ",
+       "value": "DOE-ARPAE",
+       "count": 4
+      },
+      {
+       "label": "Golden Field Office",
+       "value": "DOE-GFO",
+       "count": 2
+      },
+      {
+       "label": "Idaho Field Office",
+       "value": "DOE-ID",
+       "count": 5
+      },
+      {
+       "label": "National Energy Technology Laboratory",
+       "value": "DOE-NETL",
+       "count": 1
+      }
+     ],
+     "label": "Department of Energy",
+     "value": "DOE",
+     "count": 12
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Office of Science",
+       "value": "PAMS-SC",
+       "count": 4
+      }
+     ],
+     "label": "Department of Energy - Office of Science",
+     "value": "PAMS",
+     "count": 4
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Administration for Children and Families",
+       "value": "HHS-ACF",
+       "count": 1
+      },
+      {
+       "label": "Administration for Children and Families - ORR",
+       "value": "HHS-ACF-ORR",
+       "count": 2
+      },
+      {
+       "label": "Administration for Children and Families-IOAS-OTIP",
+       "value": "HHS-ACF-OTIP",
+       "count": 1
+      },
+      {
+       "label": "Administration for Community Living",
+       "value": "HHS-ACL",
+       "count": 18
+      },
+      {
+       "label": "Center for Medicare and Medicaid Services",
+       "value": "HHS-CMS",
+       "count": 1
+      },
+      {
+       "label": "CENTERS FOR DISEASE CONTROL  CSTLTS",
+       "value": "HHS-CDC-CSTLTS",
+       "count": 1
+      },
+      {
+       "label": "Centers for Disease Control - NCBDDD",
+       "value": "HHS-CDC-NCBDDD",
+       "count": 2
+      },
+      {
+       "label": "Centers for Disease Control - NCCDPHP",
+       "value": "HHS-CDC-NCCDPHP",
+       "count": 5
+      },
+      {
+       "label": "Centers for Disease Control - NCEH",
+       "value": "HHS-CDC-NCEH",
+       "count": 1
+      },
+      {
+       "label": "Centers for Disease Control - NCEZID",
+       "value": "HHS-CDC-NCEZID",
+       "count": 1
+      },
+      {
+       "label": "Centers for Disease Control - NCHHSTP",
+       "value": "HHS-CDC-NCHHSTP",
+       "count": 7
+      },
+      {
+       "label": "Centers for Disease Control - NCIPC",
+       "value": "HHS-CDC-NCIPC",
+       "count": 7
+      },
+      {
+       "label": "Centers for Disease Control - OPHPR",
+       "value": "HHS-CDC-OPHPR",
+       "count": 1
+      },
+      {
+       "label": "Centers for Disease Control - ORR",
+       "value": "HHS-CDC-ORR",
+       "count": 1
+      },
+      {
+       "label": "Centers for Disease Control and Prevention - ERA",
+       "value": "HHS-CDC-HHSCDCERA",
+       "count": 25
+      },
+      {
+       "label": "Centers for Disease Control-GHC",
+       "value": "HHS-CDC-GHC",
+       "count": 1
+      },
+      {
+       "label": "Centers for Disease Control-PHIC",
+       "value": "HHS-CDC-PHIC",
+       "count": 3
+      },
+      {
+       "label": "Food and Drug Administration",
+       "value": "HHS-FDA",
+       "count": 37
+      },
+      {
+       "label": "Health Resources and Services Administration",
+       "value": "HHS-HRSA",
+       "count": 34
+      },
+      {
+       "label": "Indian Health Service",
+       "value": "HHS-IHS",
+       "count": 12
+      },
+      {
+       "label": "National Institutes of Health",
+       "value": "HHS-NIH11",
+       "count": 488
+      },
+      {
+       "label": "Office of the Assistant Secretary for Health",
+       "value": "HHS-OPHS",
+       "count": 8
+      },
+      {
+       "label": "Substance Abuse and Mental Health Services Adminis",
+       "value": "HHS-SAMHS-SAMHSA",
+       "count": 8
+      }
+     ],
+     "label": "Department of Health and Human Services",
+     "value": "HHS",
+     "count": 665
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Department of Homeland Security - FEMA",
+       "value": "DHS-DHS",
+       "count": 4
+      }
+     ],
+     "label": "Department of Homeland Security",
+     "value": "DHS",
+     "count": 4
+    },
+    {
+     "subAgencyOptions": [],
+     "label": "Department of Housing and Urban Development",
+     "value": "HUD",
+     "count": 6
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Bureau of Justice Assistance",
+       "value": "USDOJ-OJP-BJA",
+       "count": 7
+      },
+      {
+       "label": "National Institute of Corrections",
+       "value": "USDOJ-BOP-NIC",
+       "count": 4
+      },
+      {
+       "label": "Office for Victims of Crime",
+       "value": "USDOJ-OJP-OVC",
+       "count": 1
+      },
+      {
+       "label": "Office of Juvenile Justice Delinquency Prevention ",
+       "value": "USDOJ-OJP-OJJDP",
+       "count": 1
+      }
+     ],
+     "label": "Department of Justice",
+     "value": "USDOJ",
+     "count": 13
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Employment and Training Administration",
+       "value": "DOL-ETA",
+       "count": 5
+      },
+      {
+       "label": "Office of Postsecondary Education ",
+       "value": "DOL-OPE",
+       "count": 1
+      },
+      {
+       "label": "Veterans Employment and Training Service",
+       "value": "DOL-VETS",
+       "count": 1
+      }
+     ],
+     "label": "Department of Labor",
+     "value": "DOL",
+     "count": 7
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Bureau Of Educational and Cultural Affairs",
+       "value": "DOS-ECA",
+       "count": 5
+      },
+      {
+       "label": "Bureau of Global Health Security and Diplomacy",
+       "value": "DOS-GHSD",
+       "count": 1
+      },
+      {
+       "label": "Bureau of Near Eastern Affairs",
+       "value": "DOS-NEA",
+       "count": 2
+      },
+      {
+       "label": "Bureau of Population Refugees and Migration",
+       "value": "DOS-PRM",
+       "count": 1
+      },
+      {
+       "label": "Bureau of South and Central Asian Affairs",
+       "value": "DOS-SA",
+       "count": 1
+      },
+      {
+       "label": "Office to Monitor-Combat Trafficking in Persons",
+       "value": "DOS-GTIP",
+       "count": 6
+      },
+      {
+       "label": "U.S. Mission to Albania",
+       "value": "DOS-ALB",
+       "count": 6
+      },
+      {
+       "label": "U.S. Mission to Angola",
+       "value": "DOS-AGO",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Austria",
+       "value": "DOS-AUT",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Azerbaijan",
+       "value": "DOS-AZE",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Bahrain",
+       "value": "DOS-BAH",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Benin",
+       "value": "DOS-BEN",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Cambodia",
+       "value": "DOS-KHM",
+       "count": 3
+      },
+      {
+       "label": "U.S. Mission to Cape Verde",
+       "value": "DOS-CPV",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Cyprus",
+       "value": "DOS-CYP",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Djibouti",
+       "value": "DOS-DJI",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Egypt",
+       "value": "DOS-EGY",
+       "count": 2
+      },
+      {
+       "label": "U.S. Mission to Greece",
+       "value": "DOS-GRC",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Italy",
+       "value": "DOS-ITA",
+       "count": 5
+      },
+      {
+       "label": "U.S. Mission to Latvia",
+       "value": "DOS-LVA",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Morocco",
+       "value": "DOS-MAR",
+       "count": 2
+      },
+      {
+       "label": "U.S. Mission to Mozambique",
+       "value": "DOS-MOZ",
+       "count": 2
+      },
+      {
+       "label": "U.S. Mission to Niger",
+       "value": "DOS-NER",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to North Macedonia",
+       "value": "DOS-MKD",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Serbia",
+       "value": "DOS-SRB",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Sierra Leone",
+       "value": "DOS-SLE",
+       "count": 2
+      },
+      {
+       "label": "U.S. Mission to Spain",
+       "value": "DOS-ESP",
+       "count": 2
+      },
+      {
+       "label": "U.S. Mission to the Democratic Republic of Congo",
+       "value": "DOS-COD",
+       "count": 2
+      },
+      {
+       "label": "U.S. Mission to the Dominican Republic",
+       "value": "DOS-DOM",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to the European Union",
+       "value": "DOS-USEU",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to the Netherlands",
+       "value": "DOS-NLD",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to the Philippines",
+       "value": "DOS-PHL",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to the United Nations",
+       "value": "DOS-USUN",
+       "count": 1
+      },
+      {
+       "label": "U.S. Mission to Tunisia",
+       "value": "DOS-TUN",
+       "count": 4
+      },
+      {
+       "label": "U.S. Mission to Zimbabwe",
+       "value": "DOS-ZWE",
+       "count": 2
+      }
+     ],
+     "label": "Department of State",
+     "value": "DOS",
+     "count": 66
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Bureau of Land Management",
+       "value": "DOI-BLM",
+       "count": 1
+      },
+      {
+       "label": "Bureau of Reclamation",
+       "value": "DOI-BOR",
+       "count": 4
+      },
+      {
+       "label": "Fish and Wildlife Service",
+       "value": "DOI-FWS",
+       "count": 8
+      },
+      {
+       "label": "Geological Survey",
+       "value": "DOI-USGS1",
+       "count": 8
+      },
+      {
+       "label": "Interior Business Center",
+       "value": "DOI-IBC",
+       "count": 1
+      },
+      {
+       "label": "National Park Service",
+       "value": "DOI-NPS",
+       "count": 5
+      }
+     ],
+     "label": "Department of the Interior",
+     "value": "DOI",
+     "count": 27
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "SIPPRA",
+       "value": "USDOT-DO-SIPPRA",
+       "count": 1
+      }
+     ],
+     "label": "Department of the Treasury",
+     "value": "USDOT",
+     "count": 1
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "69A345 Office of the Under Secretary for Policy",
+       "value": "DOT-DOT X-50",
+       "count": 1
+      },
+      {
+       "label": "DOT - FAA Aviation Research Grants",
+       "value": "DOT-FAA-FAA ARG",
+       "count": 1
+      },
+      {
+       "label": "DOT Federal Highway Administration ",
+       "value": "DOT-FHWA",
+       "count": 2
+      },
+      {
+       "label": "DOT-Federal Motor Carrier Safety Administration",
+       "value": "DOT-FMCSA",
+       "count": 1
+      },
+      {
+       "label": "National Highway Traffic Safety Administration",
+       "value": "DOT-NHTSA",
+       "count": 4
+      },
+      {
+       "label": "Office of the Secretary - Policy",
+       "value": "DOT-OSTP",
+       "count": 1
+      }
+     ],
+     "label": "Department of Transportation",
+     "value": "DOT",
+     "count": 10
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "Construction of State Home Facilities",
+       "value": "VA-CSHF",
+       "count": 1
+      },
+      {
+       "label": "Homeless Providers Grant and Per Diem Program",
+       "value": "VA-HPGPDP",
+       "count": 1
+      }
+     ],
+     "label": "Department of Veterans Affairs",
+     "value": "VA",
+     "count": 2
+    },
+    {
+     "subAgencyOptions": [],
+     "label": "Environmental Protection Agency",
+     "value": "EPA",
+     "count": 13
+    },
+    {
+     "subAgencyOptions": [],
+     "label": "Millennium Challenge Corporation",
+     "value": "MCC",
+     "count": 2
+    },
+    {
+     "subAgencyOptions": [
+      {
+       "label": "NASA Headquarters",
+       "value": "NASA-HQ",
+       "count": 9
+      },
+      {
+       "label": "National Aeronautics and Space Administration",
+       "value": "NASA",
+       "count": 3
+      }
+     ],
+     "label": "National Aeronautics and Space Administration",
+     "value": "NASA",
+     "count": 12
+    },
+    {
+     "subAgencyOptions": [],
+     "label": "National Endowment for the Arts",
+     "value": "NEA",
+     "count": 3
+    },
+    {
+     "subAgencyOptions": [],
+     "label": "National Endowment for the Humanities",
+     "value": "NEH",
+     "count": 4
+    },
+    {
+     "subAgencyOptions": [],
+     "label": "U.S. National Science Foundation",
+     "value": "NSF",
+     "count": 98
+    }
+   ],
+   "accessKey": "",
+   "errorMsgs": []
+  }
+ },
+ "detail_sample": {
+  "errorcode": 0,
+  "msg": "Webservice Succeeds",
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.ImNaTVFlY2t6ZkJGN0hUMVZYUEJCT0thNmkrb21aK3hXNjREK2tpUXJveGM9Ig.-Q6r92qHiaE9aLdix4_RMUCF5xd5EyBE41qJP0NF7LQ",
+  "data": {
+   "id": 363810,
+   "revision": 3,
+   "opportunityNumber": "TI-27-004",
+   "opportunityTitle": "Building Communities of Recovery",
+   "owningAgencyCode": "HHS-SAMHS-SAMHSA",
+   "listed": "L",
+   "publisherUid": "rachel.bailey",
+   "flag2006": "N",
+   "opportunityCategory": {
+    "category": "D",
+    "description": "Discretionary"
+   },
+   "agencyDetails": {
+    "code": "SAMHSA",
+    "seed": "HHS-SAMHS-SAMHSA",
+    "agencyName": "Substance Abuse and Mental Health Services Adminis",
+    "agencyCode": "HHS-SAMHS-SAMHSA",
+    "topAgencyCode": "HHS"
+   },
+   "topAgencyDetails": {
+    "code": "HHS",
+    "seed": "HHS",
+    "agencyName": "Department of Health and Human Services",
+    "agencyCode": "HHS",
+    "topAgencyCode": "HHS"
+   },
+   "forecast": {
+    "opportunityId": 363810,
+    "version": 4,
+    "postingDate": "Sep 03, 2026 12:00:00 AM EDT",
+    "forecastDesc": "<p>The purpose of this program is to support organizations in mobilizing and connecting community resources to increase access to long-term recovery support for people with substance use disorders and co-occurring substance use and mental disorders.</p>",
+    "costSharing": true,
+    "numberOfAwards": "18",
+    "estimatedFunding": "6300000",
+    "agencyContactName": "Jihane Ambroise",
+    "agencyContactPhone": "240-276-1600",
+    "agencyContactEmail": "BCOR@samhsa.hhs.gov",
+    "agencyContactEmailDesc": "BCOR@samhsa.hhs.gov",
+    "agencyCode": "HHS-SAMHS-SAMHSA",
+    "sendEmail": "N",
+    "applicantEligibilityDesc": "Eligibility is statutorily limited to Recovery Community Organizations (RCOs). An RCO is an independent nonprofit organization that&mdash;(1)mobilizes resources within and outside of the recovery community, which may include through a peer support network, to increase the prevalence and quality of long-term recovery from substance use disorders; and(2) is wholly or principally governed by people in recovery for substance use disorders who reflect the community served.",
+    "estSynopsisPostingDate": "Feb 15, 2027 12:00:00 AM EST",
+    "estApplicationResponseDateDesc": "",
+    "estAwardDate": "Sep 01, 2027 12:00:00 AM EDT",
+    "fiscalYear": 2027,
+    "modComments": "Updated Estimated Synopsis Post Date and Estimated Award Date.",
+    "createTimeStamp": "Dec 18, 2026 09:44:35 AM EST",
+    "createdDate": "Sep 03, 2026 04:16:48 PM EDT",
+    "lastUpdatedDate": "Dec 18, 2026 09:44:35 AM EST",
+    "agencyDetails": {
+     "code": "SAMHSA",
+     "seed": "HHS-SAMHS-SAMHSA",
+     "agencyName": "Substance Abuse and Mental Health Services Adminis",
+     "agencyCode": "HHS-SAMHS-SAMHSA",
+     "topAgencyCode": "HHS"
+    },
+    "estimatedFundingFormatted": "6,300,000",
+    "applicantTypes": [
+     {
+      "id": "25",
+      "description": "Others (see text field entitled \"Additional Information on Eligibility\" for clarification)"
+     }
+    ],
+    "fundingInstruments": [
+     {
+      "id": "G",
+      "description": "Grant"
+     }
+    ],
+    "fundingActivityCategories": [
+     {
+      "id": "HL",
+      "description": "Health"
+     }
+    ],
+    "postingDateStr": "2026-09-03-00-00-00",
+    "estSynopsisPostingDateStr": "2027-02-15-00-00-00",
+    "estAwardDateStr": "2027-09-01-00-00-00",
+    "createTimeStampStr": "2026-12-18-09-44-35"
+   },
+   "synopsisAttachmentFolders": [],
+   "synopsisDocumentURLs": [],
+   "synAttChangeComments": [],
+   "cfdas": [
+    {
+     "id": 435343,
+     "opportunityId": 363810,
+     "cfdaNumber": "93.490",
+     "programTitle": "Center for Substance Abuse Treatment Projects of Regional and National Significance"
+    }
+   ],
+   "opportunityHistoryDetails": [
+    {
+     "oppHistId": {
+      "opportunityId": 363810,
+      "revision": 0
+     },
+     "opportunityId": 363810,
+     "revision": 0,
+     "opportunityNumber": "TI-27-004",
+     "opportunityTitle": "Building Communities of Recovery",
+     "owningAgencyCode": "HHS-SAMHS-SAMHSA",
+     "publisherUid": "rachel.bailey",
+     "listed": "L",
+     "opportunityCategory": {
+      "category": "D",
+      "description": "Discretionary"
+     },
+     "forecast": {
+      "oppHistId": {
+       "opportunityId": 363810,
+       "revision": 0
+      },
+      "opportunityId": 363810,
+      "revision": 0,
+      "version": 1,
+      "postingDate": "Sep 03, 2026 12:00:00 AM EDT",
+      "forecastDesc": "<p>The purpose of this program is to support organizations in mobilizing and connecting community resources to increase access to long-term recovery support for people with substance use disorders and co-occurring substance use and mental disorders.</p>",
+      "costSharing": true,
+      "numberOfAwards": "18",
+      "estimatedFunding": "6300000",
+      "agencyContactName": "Jihane Ambroise",
+      "agencyContactPhone": "240-276-1600",
+      "agencyContactEmail": "BCOR@samhsa.hhs.gov",
+      "agencyContactEmailDesc": "BCOR@samhsa.hhs.gov",
+      "agencyCode": "HHS-SAMHS-SAMHSA",
+      "sendEmail": "Y",
+      "applicantEligibilityDesc": "Eligibility is statutorily limited to Recovery Community Organizations (RCOs). An RCO is an independent nonprofit organization that&mdash;(1)mobilizes resources within and outside of the recovery community, which may include through a peer support network, to increase the prevalence and quality of long-term recovery from substance use disorders; and\r\n(2) is wholly or principally governed by people.",
+      "estSynopsisPostingDate": "Dec 15, 2026 12:00:00 AM EST",
+      "estApplicationResponseDateDesc": "",
+      "estAwardDate": "Sep 30, 2027 12:00:00 AM EDT",
+      "fiscalYear": 2027,
+      "createTimeStamp": "Sep 03, 2026 04:16:48 PM EDT",
+      "actionType": "U",
+      "actionDate": "Sep 03, 2026 05:23:19 PM EDT",
+      "createdDate": "Sep 03, 2026 04:16:48 PM EDT",
+      "lastUpdatedDate": "Sep 03, 2026 04:16:48 PM EDT",
+      "agencyDetails": {
+       "code": "SAMHSA",
+       "seed": "HHS-SAMHS-SAMHSA",
+       "agencyName": "Substance Abuse and Mental Health Services Adminis",
+       "agencyCode": "HHS-SAMHS-SAMHSA",
+       "topAgencyCode": "HHS"
+      },
+      "estimatedFundingFormatted": "6,300,000",
+      "applicantTypes": [
+       {
+        "id": "25",
+        "description": "Others (see text field entitled \"Additional Information on Eligibility\" for clarification)"
+       }
+      ],
+      "fundingInstruments": [
+       {
+        "id": "G",
+        "description": "Grant"
+       }
+      ],
+      "fundingActivityCategories": [
+       {
+        "id": "HL",
+        "description": "Health"
+       }
+      ],
+      "postingDateStr": "2026-09-03-00-00-00",
+      "estSynopsisPostingDateStr": "2026-12-15-00-00-00",
+      "estAwardDateStr": "2027-09-30-00-00-00",
+      "createTimeStampStr": "2026-09-03-16-16-48"
+     },
+     "cfdas": [
+      {
+       "id": 435343,
+       "opportunityId": 363810,
+       "revision": 2,
+       "cfdaNumber": "93.490",
+       "programTitle": "Center for Substance Abuse Treatment Projects of Regional and National Significance"
+      }
+     ],
+     "synopsisModifiedFields": [],
+     "forecastModifiedFields": []
+    },
+    {
+     "oppHistId": {
+      "opportunityId": 363810,
+      "revision": 1
+     },
+     "opportunityId": 363810,
+     "revision": 1,
+     "opportunityNumber": "TI-27-004",
+     "opportunityTitle": "Building Communities of Recovery",
+     "owningAgencyCode": "HHS-SAMHS-SAMHSA",
+     "publisherUid": "rachel.bailey",
+     "listed": "L",
+     "opportunityCategory": {
+      "category": "D",
+      "description": "Discretionary"
+     },
+     "forecast": {
+      "oppHistId": {
+       "opportunityId": 363810,
+       "revision": 1
+      },
+      "opportunityId": 363810,
+      "revision": 1,
+      "version": 2,
+      "postingDate": "Sep 03, 2026 12:00:00 AM EDT",
+      "forecastDesc": "<p>The purpose of this program is to support organizations in mobilizing and connecting community resources to increase access to long-term recovery support for people with substance use disorders and co-occurring substance use and mental disorders.</p>",
+      "costSharing": true,
+      "numberOfAwards": "18",
+      "estimatedFunding": "6300000",
+      "agencyContactName": "Jihane Ambroise",
+      "agencyContactPhone": "240-276-1600",
+      "agencyContactEmail": "BCOR@samhsa.hhs.gov",
+      "agencyContactEmailDesc": "BCOR@samhsa.hhs.gov",
+      "agencyCode": "HHS-SAMHS-SAMHSA",
+      "sendEmail": "N",
+      "applicantEligibilityDesc": "Eligibility is statutorily limited to Recovery Community Organizations (RCOs). An RCO is an independent nonprofit organization that&mdash;(1)mobilizes resources within and outside of the recovery community, which may include through a peer support network, to increase the prevalence and quality of long-term recovery from substance use disorders; and(2) is wholly or principally governed by people in recovery for substance use disorders who reflect the community served.",
+      "estSynopsisPostingDate": "Dec 15, 2026 12:00:00 AM EST",
+      "estApplicationResponseDateDesc": "",
+      "estAwardDate": "Sep 30, 2027 12:00:00 AM EDT",
+      "fiscalYear": 2027,
+      "modComments": "Fixed missing information in additional eligibility information.",
+      "createTimeStamp": "Sep 03, 2026 05:23:19 PM EDT",
+      "actionType": "U",
+      "actionDate": "Dec 04, 2026 04:07:25 PM EST",
+      "createdDate": "Sep 03, 2026 04:16:48 PM EDT",
+      "lastUpdatedDate": "Sep 03, 2026 05:23:19 PM EDT",
+      "agencyDetails": {
+       "code": "SAMHSA",
+       "seed": "HHS-SAMHS-SAMHSA",
+       "agencyName": "Substance Abuse and Mental Health Services Adminis",
+       "agencyCode": "HHS-SAMHS-SAMHSA",
+       "topAgencyCode": "HHS"
+      },
+      "estimatedFundingFormatted": "6,300,000",
+      "applicantTypes": [
+       {
+        "id": "25",
+        "description": "Others (see text field entitled \"Additional Information on Eligibility\" for clarification)"
+       }
+      ],
+      "fundingInstruments": [
+       {
+        "id": "G",
+        "description": "Grant"
+       }
+      ],
+      "fundingActivityCategories": [
+       {
+        "id": "HL",
+        "description": "Health"
+       }
+      ],
+      "postingDateStr": "2026-09-03-00-00-00",
+      "estSynopsisPostingDateStr": "2026-12-15-00-00-00",
+      "estAwardDateStr": "2027-09-30-00-00-00",
+      "createTimeStampStr": "2026-09-03-17-23-19"
+     },
+     "cfdas": [
+      {
+       "id": 435343,
+       "opportunityId": 363810,
+       "revision": 2,
+       "cfdaNumber": "93.490",
+       "programTitle": "Center for Substance Abuse Treatment Projects of Regional and National Significance"
+      }
+     ],
+     "synopsisModifiedFields": [],
+     "forecastModifiedFields": [
+      "revision",
+      "version",
+      "sendEmail",
+      "applicantEligibilityDesc",
+      "applicantEligibilityDesc",
+      "modComments"
+     ]
+    },
+    {
+     "oppHistId": {
+      "opportunityId": 363810,
+      "revision": 2
+     },
+     "opportunityId": 363810,
+     "revision": 2,
+     "opportunityNumber": "TI-27-004",
+     "opportunityTitle": "Building Communities of Recovery",
+     "owningAgencyCode": "HHS-SAMHS-SAMHSA",
+     "publisherUid": "rachel.bailey",
+     "listed": "L",
+     "opportunityCategory": {
+      "category": "D",
+      "description": "Discretionary"
+     },
+     "forecast": {
+      "oppHistId": {
+       "opportunityId": 363810,
+       "revision": 2
+      },
+      "opportunityId": 363810,
+      "revision": 2,
+      "version": 3,
+      "postingDate": "Sep 03, 2026 12:00:00 AM EDT",
+      "forecastDesc": "<p>The purpose of this program is to support organizations in mobilizing and connecting community resources to increase access to long-term recovery support for people with substance use disorders and co-occurring substance use and mental disorders.</p>",
+      "costSharing": true,
+      "numberOfAwards": "18",
+      "estimatedFunding": "6300000",
+      "agencyContactName": "Jihane Ambroise",
+      "agencyContactPhone": "240-276-1600",
+      "agencyContactEmail": "BCOR@samhsa.hhs.gov",
+      "agencyContactEmailDesc": "BCOR@samhsa.hhs.gov",
+      "agencyCode": "HHS-SAMHS-SAMHSA",
+      "sendEmail": "N",
+      "applicantEligibilityDesc": "Eligibility is statutorily limited to Recovery Community Organizations (RCOs). An RCO is an independent nonprofit organization that&mdash;(1)mobilizes resources within and outside of the recovery community, which may include through a peer support network, to increase the prevalence and quality of long-term recovery from substance use disorders; and(2) is wholly or principally governed by people in recovery for substance use disorders who reflect the community served.",
+      "estSynopsisPostingDate": "Jan 15, 2027 12:00:00 AM EST",
+      "estApplicationResponseDateDesc": "",
+      "estAwardDate": "Sep 30, 2027 12:00:00 AM EDT",
+      "fiscalYear": 2027,
+      "modComments": "Updated Estimated Synopsis Post Date",
+      "createTimeStamp": "Dec 04, 2026 04:07:25 PM EST",
+      "actionType": "U",
+      "actionDate": "Dec 18, 2026 09:44:35 AM EST",
+      "createdDate": "Sep 03, 2026 04:16:48 PM EDT",
+      "lastUpdatedDate": "Dec 04, 2026 04:07:25 PM EST",
+      "agencyDetails": {
+       "code": "SAMHSA",
+       "seed": "HHS-SAMHS-SAMHSA",
+       "agencyName": "Substance Abuse and Mental Health Services Adminis",
+       "agencyCode": "HHS-SAMHS-SAMHSA",
+       "topAgencyCode": "HHS"
+      },
+      "estimatedFundingFormatted": "6,300,000",
+      "applicantTypes": [
+       {
+        "id": "25",
+        "description": "Others (see text field entitled \"Additional Information on Eligibility\" for clarification)"
+       }
+      ],
+      "fundingInstruments": [
+       {
+        "id": "G",
+        "description": "Grant"
+       }
+      ],
+      "fundingActivityCategories": [
+       {
+        "id": "HL",
+        "description": "Health"
+       }
+      ],
+      "postingDateStr": "2026-09-03-00-00-00",
+      "estSynopsisPostingDateStr": "2027-01-15-00-00-00",
+      "estAwardDateStr": "2027-09-30-00-00-00",
+      "createTimeStampStr": "2026-12-04-16-07-25"
+     },
+     "cfdas": [
+      {
+       "id": 435343,
+       "opportunityId": 363810,
+       "revision": 2,
+       "cfdaNumber": "93.490",
+       "programTitle": "Center for Substance Abuse Treatment Projects of Regional and National Significance"
+      }
+     ],
+     "synopsisModifiedFields": [],
+     "forecastModifiedFields": [
+      "revision",
+      "version",
+      "estSynopsisPostingDate",
+      "modComments",
+      "createTimeStamp"
+     ]
+    }
+   ],
+   "opportunityPkgs": [],
+   "closedOpportunityPkgs": [],
+   "synopsisModifiedFields": [],
+   "forecastModifiedFields": [
+    "revision",
+    "version",
+    "estSynopsisPostingDate",
+    "estAwardDate",
+    "modComments",
+    "createTimeStamp"
+   ],
+   "errorMessages": [],
+   "synPostDateInPast": true,
+   "docType": "forecast",
+   "forecastHistCount": 3,
+   "synopsisHistCount": 0,
+   "assistCompatible": false,
+   "assistURL": "",
+   "relatedOpps": [],
+   "draftMode": "N",
+   "ost": "FORECASTED"
+  }
+ }
+}

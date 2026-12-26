@@ -1,0 +1,34 @@
+HTTP/2 403 
+date: Sat, 26 Dec 2026 16:34:12 GMT
+content-type: application/json
+content-length: 42
+x-amzn-requestid: c32da774-8a18-4eb8-b2ec-a5db345a79e3
+x-amzn-errortype: MissingAuthenticationTokenException
+x-amz-apigw-id: JAHktGIwoAMEoIw=
+x-amzn-trace-id: Root=1-6b2fec84-554e3ea049269c8219423bb0
+
+----- POST -----
+HTTP/2 200 
+date: Sat, 26 Dec 2026 16:34:12 GMT
+content-type: application/json
+content-length: 16139
+x-amzn-requestid: 6e3e17cd-3b55-4d60-9fad-1ccf129d1417
+access-control-allow-origin: *
+access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,x-requested-with
+x-amz-apigw-id: JAHkwEuJIAMEKVw=
+access-control-allow-methods: OPTIONS,POST,GET,PUT,DELETE,PATCH
+x-amzn-trace-id: Root=1-6b2fec84-0b4b63c703ac854963cdc2c8
+
+----- POST text/plain (no preflight) -----
+HTTP/2 200 
+date: Sat, 26 Dec 2026 16:34:12 GMT
+content-type: application/json
+content-length: 16447
+x-amzn-requestid: 29019743-de43-4058-9ff5-74f832867eab
+access-control-allow-origin: *
+access-control-allow-headers: Content-Type,X-Amz-Date,Authorization,X-Api-Key,x-requested-with
+x-amz-apigw-id: JAHkzH5FoAMEVQw=
+access-control-allow-methods: OPTIONS,POST,GET,PUT,DELETE,PATCH
+x-amzn-trace-id: Root=1-6b2fec84-3896ba62525d46773f62a780
+
+{"errorcode":0,"msg":"Webservice Succeeds","token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.Iit5UUtwVmx4dW4zVFhzV0FiVUF1d0krTUUzY3EzZCtYMW9SWEhNS1dMRzA9Ig.1g7iXijYosYRh_XAUYnBDvXYXWlKiwhDsxm7K89MiTw","data":{"searchParams":{"resultType":"json","searchOnly":false,"oppNum":"","cfda":"","sortBy":"","oppStatuses":"forecasted|posted","startRecordNum":0,"eligibilities":"","fundingInstruments":"","fundingCa
