@@ -71,6 +71,8 @@ final class Icon extends Drawable {
                 p.cubicTo(13, 20.5f, 13.5f, 19.5f, 13, 18.3f); p.cubicTo(12.4f, 17, 13.3f, 15.6f, 14.8f, 15.6f); p.lineTo(17, 15.6f);
                 p.cubicTo(19, 15.6f, 20.5f, 14, 20.5f, 11.8f); p.cubicTo(20.5f, 7, 16.6f, 3.5f, 12, 3.5f); p.close();
                 c.drawPath(p, line); p.reset(); dot(c, 8, 11); dot(c, 11, 7.5f); dot(c, 15.5f, 8.5f); break;
+            case "selectall": p.addRoundRect(new RectF(3.5f, 3.5f, 20.5f, 20.5f), 3, 3, Path.Direction.CW); p.moveTo(7.5f, 12); p.lineTo(10.8f, 15.3f); p.lineTo(16.5f, 8.8f); break;
+            case "read": p.addRoundRect(new RectF(3, 5.5f, 21, 18.5f), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(3.5f, 7); p.lineTo(12, 13); p.lineTo(20.5f, 7); break;
             default: p.addCircle(12, 12, 8, Path.Direction.CW);
         }
         c.drawPath(p, line);

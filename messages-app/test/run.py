@@ -29,6 +29,16 @@ def tap(word, tries=6):
         if p: sh('input', 'tap', str(p[0]), str(p[1])); return True
         time.sleep(1.5)
     print('not on screen:', word, re.findall(r'(?:text|content-desc)="([^"]+)"', x)[:40]); return False
+def where(word):
+    return find(word, screen())
+def hold(word):
+    p = where(word)
+    if not p: print('cannot hold', word); return False
+    sh('input', 'swipe', str(p[0]), str(p[1]), str(p[0]), str(p[1]), '900'); return True
+def swipe_left(word):
+    p = where(word)
+    if not p: print('cannot swipe', word); return False
+    sh('input', 'swipe', str(w - 80), str(p[1]), str(60), str(p[1]), '250'); return True
 def log(): return sh('logcat', '-d', '-s', 'Comic:*', 'AndroidRuntime:E')
 def provider(uri, cols): return sh('content', 'query', '--uri', uri, '--projection', cols)
 
@@ -77,6 +87,20 @@ ok['reply saved as sent'] = re.search(r'body=Yep leaving work at 3, type=2', sen
 ok['read after open'] = 'address=5551234, read=0' not in provider('content://sms/inbox', 'address:read')
 sh('input', 'keyevent', 'BACK'); time.sleep(1)
 if has('Send', 1): sh('input', 'keyevent', 'BACK'); time.sleep(2)
+# pick several chats, select all, then stop picking
+ok['hold picks chat'] = hold('~555-9876') and has('1 PICKED')
+shot('05b-picked-chat')
+tap('Select all'); time.sleep(1)
+ok['select all chats'] = has('2 PICKED'); shot('05c-all-chats')
+tap('Stop picking'); time.sleep(1)
+# swipe the dentist chat away, undo it, then swipe it again for real
+ok['swipe shows undo'] = swipe_left('~555-9876') and has('CHAT DELETED  ·  UNDO')
+shot('05d-swiped')
+tap('CHAT DELETED  ·  UNDO'); time.sleep(2)
+ok['undo brings it back'] = has('~555-9876')
+swipe_left('~555-9876'); time.sleep(7)
+ok['swipe deletes chat'] = '5559876' not in provider('content://sms', 'address')
+shot('05e-after-delete')
 tap('Settings'); time.sleep(3); shot('06-settings')
 ok['settings'] = has('Their balloons')
 for _ in range(2): sh('input', 'swipe', str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), '400'); time.sleep(1)
@@ -95,6 +119,14 @@ sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(2)
 tap('Settings'); time.sleep(2); tap('~TEAL CLASSIC'); time.sleep(2)
 sh('input', 'keyevent', 'BACK'); time.sleep(1)
 tap('NICOLE') or tap('~123-4567'); time.sleep(2); shot('14-chat-teal')
+# pick texts in a chat: hold one, select all, delete
+ok['hold picks text'] = hold('She has practice till 4:30') and has('1 PICKED')
+shot('15-picked-text')
+tap('Select all'); time.sleep(1)
+ok['select all texts'] = has('3 PICKED'); shot('16-all-texts')
+tap('Delete'); time.sleep(1); shot('17-confirm')
+tap('DELETE'); time.sleep(4); shot('18-after-multi-delete')
+ok['multi delete'] = '5551234' not in provider('content://sms', 'address')
 l = log(); print(l[-5000:])
 ok['no crash'] = 'FATAL EXCEPTION' not in l
 print(ok)

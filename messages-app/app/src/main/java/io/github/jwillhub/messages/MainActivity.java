@@ -41,6 +41,13 @@ public final class MainActivity extends Base {
     private Set<Long> bodyHits;
     private final Adapter adapter = new Adapter();
     private boolean askedPerms;
+    private final java.util.LinkedHashSet<Long> picked = new java.util.LinkedHashSet<>();
+    private final java.util.Set<Long> hidden = new java.util.HashSet<>();
+    private LinearLayout normalBar, pickBar;
+    private TextView pickCount, undoBar;
+    private ImageView pickRead, pickMore;
+    private View fabView;
+    private Runnable pendingDelete;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -61,6 +68,26 @@ public final class MainActivity extends Base {
         ImageView gear = Ui.barIcon(this, "sliders", t.accentOnInk(), "Settings");
         bar.addView(find); bar.addView(gear);
         col.addView(bar);
+        normalBar = bar;
+        int acc = t.accentOnInk();
+        pickBar = Ui.bar(this, t);
+        ImageView done = Ui.barIcon(this, "close", acc, "Stop picking");
+        pickBar.addView(done);
+        done.setOnClickListener(v -> endPick());
+        pickCount = Ui.title(this, "", 28, acc);
+        pickCount.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
+        pickBar.addView(pickCount, Ui.weight());
+        ImageView all = Ui.barIcon(this, "selectall", acc, "Select all");
+        pickRead = Ui.barIcon(this, "read", acc, "Mark as read");
+        pickMore = Ui.barIcon(this, "more", acc, "More");
+        ImageView trash = Ui.barIcon(this, "trash", acc, "Delete");
+        pickBar.addView(all); pickBar.addView(pickRead); pickBar.addView(pickMore); pickBar.addView(trash);
+        all.setOnClickListener(v -> selectAll());
+        pickRead.setOnClickListener(v -> { List<Data.Convo> sel = pickedConvos(); endPick(); bg(() -> { for (Data.Convo c : sel) { Data.markRead(this, c.thread); Notify.cancel(this, c.thread); } }); });
+        pickMore.setOnClickListener(v -> { List<Data.Convo> sel = pickedConvos(); if (sel.size() == 1) { endPick(); options(sel.get(0)); } });
+        trash.setOnClickListener(v -> deletePicked());
+        pickBar.setVisibility(View.GONE);
+        col.addView(pickBar);
         find.setOnClickListener(v -> toggleSearch());
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
 
@@ -125,6 +152,16 @@ public final class MainActivity extends Base {
         FrameLayout.LayoutParams flp = Ui.frame(-2, Ui.dp(this, 64), Gravity.END | Gravity.BOTTOM);
         flp.rightMargin = Ui.dp(this, 18); flp.bottomMargin = Ui.dp(this, 18);
         panel.addView(fab, flp);
+        fabView = fab;
+        undoBar = Ui.title(this, "", 18, t.textOn(t.accent));
+        undoBar.setGravity(Gravity.CENTER);
+        undoBar.setPadding(Ui.dp(this, 20), Ui.dp(this, 10), Ui.dp(this, 20), Ui.dp(this, 8));
+        undoBar.setBackground(Ui.press(Ui.box(t.accent, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)), t.ink));
+        undoBar.setElevation(Ui.dp(this, 6));
+        FrameLayout.LayoutParams ul = Ui.frame(-2, -2, Gravity.BOTTOM | Gravity.START); ul.bottomMargin = Ui.dp(this, 24); ul.leftMargin = Ui.dp(this, 16);
+        panel.addView(undoBar, ul);
+        undoBar.setVisibility(View.GONE);
+        undoBar.setOnClickListener(v -> undo());
         fab.setOnClickListener(v -> startActivity(new Intent(this, NewChatActivity.class)));
 
         setContentView(root);
@@ -182,6 +219,7 @@ public final class MainActivity extends Base {
         String q = search == null ? "" : search.getText().toString().trim().toLowerCase(Locale.ROOT);
         String digits = q.replaceAll("[^0-9]", "");
         for (Data.Convo v : all) {
+            if (hidden.contains(v.thread)) continue;
             if (q.isEmpty()) { shown.add(v); continue; }
             boolean hit = v.title(this).toLowerCase(Locale.ROOT).contains(q)
                     || (v.snippet != null && v.snippet.toLowerCase(Locale.ROOT).contains(q))
@@ -315,11 +353,107 @@ public final class MainActivity extends Base {
                 right.addView(badge, bl);
             }
             row.addView(right);
-            row.setOnClickListener(x -> startActivity(new Intent(MainActivity.this, ChatActivity.class).putExtra("thread", v.thread)));
-            row.setOnLongClickListener(x -> { options(v); return true; });
-            return row;
+            boolean on = picked.contains(v.thread);
+            if (on) {
+                row.setBackground(Ui.press(Ui.box(Ui.mix(t.theirs, t.accent, 0.45f), Ui.dp(MainActivity.this, 16), t.ink, Ui.dp(MainActivity.this, 3)), t.ink));
+                ImageView ck = new ImageView(MainActivity.this);
+                ck.setImageDrawable(new Icon("check", t.textOn(t.accent), Ui.dp(MainActivity.this, 3)));
+                ck.setPadding(Ui.dp(MainActivity.this, 5), Ui.dp(MainActivity.this, 5), Ui.dp(MainActivity.this, 5), Ui.dp(MainActivity.this, 5));
+                ck.setBackground(Ui.box(t.accent, Ui.dp(MainActivity.this, 15), t.ink, Ui.dp(MainActivity.this, 2.5f)));
+                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.dp(MainActivity.this, 30), Ui.dp(MainActivity.this, 30));
+                cl.leftMargin = Ui.dp(MainActivity.this, 8);
+                row.addView(ck, cl);
+            }
+            row.setOnClickListener(x -> { if (!picked.isEmpty()) togglePick(v); else startActivity(new Intent(MainActivity.this, ChatActivity.class).putExtra("thread", v.thread)); });
+            row.setOnLongClickListener(x -> { togglePick(v); return true; });
+            SwipeRow sr = new SwipeRow(MainActivity.this, t, row, 0);
+            sr.enabled = picked.isEmpty();
+            sr.onSwiped = () -> swipeDelete(v);
+            return sr;
         }
     }
+
+    // ---------- picking several, swiping one ----------
+
+    private void togglePick(Data.Convo v) {
+        if (!picked.remove(v.thread)) picked.add(v.thread);
+        refreshPick();
+    }
+
+    private void refreshPick() {
+        boolean on = !picked.isEmpty();
+        normalBar.setVisibility(on ? View.GONE : View.VISIBLE);
+        pickBar.setVisibility(on ? View.VISIBLE : View.GONE);
+        fabView.setVisibility(on ? View.GONE : View.VISIBLE);
+        pickCount.setText(picked.size() + " PICKED");
+        boolean anyUnread = false;
+        for (Data.Convo c : pickedConvos()) if (c.unread > 0) anyUnread = true;
+        pickRead.setVisibility(anyUnread ? View.VISIBLE : View.GONE);
+        pickMore.setVisibility(picked.size() == 1 ? View.VISIBLE : View.GONE);
+        adapter.notifyDataSetChanged();
+    }
+
+    private void endPick() { picked.clear(); refreshPick(); }
+
+    private void selectAll() {
+        boolean everything = picked.size() >= shown.size();
+        picked.clear();
+        if (!everything) for (Data.Convo v : shown) picked.add(v.thread);
+        refreshPick();
+    }
+
+    private List<Data.Convo> pickedConvos() {
+        List<Data.Convo> out = new ArrayList<>();
+        for (Data.Convo v : shown) if (picked.contains(v.thread)) out.add(v);
+        return out;
+    }
+
+    private void deletePicked() {
+        List<Data.Convo> del = pickedConvos();
+        if (del.isEmpty()) return;
+        String head = del.size() == 1 ? "DELETE THIS CHAT?" : (del.size() == shown.size() ? "DELETE ALL " + del.size() + " CHATS?" : "DELETE " + del.size() + " CHATS?");
+        Ui.confirm(this, t, head, "Every text in " + (del.size() == 1 ? "it" : "them") + " is removed from this phone. This can't be undone.", "DELETE", () -> {
+            for (Data.Convo v : del) hidden.add(v.thread);
+            endPick();
+            filter();
+            bg(() -> { for (Data.Convo v : del) { Data.deleteThread(this, v.thread); Notify.cancel(this, v.thread); } });
+        });
+    }
+
+    private void swipeDelete(Data.Convo v) {
+        commitDelete();
+        hidden.add(v.thread);
+        filter();
+        undoBar.setText("CHAT DELETED  ·  UNDO");
+        undoBar.setTag(v.thread);
+        undoBar.setVisibility(View.VISIBLE);
+        android.content.Context app = getApplicationContext();
+        pendingDelete = () -> {
+            pendingDelete = null;
+            undoBar.setVisibility(View.GONE);
+            Sender.WORK.execute(() -> { Data.deleteThread(app, v.thread); Notify.cancel(app, v.thread); });
+        };
+        main.postDelayed(pendingDelete, 4500);
+    }
+
+    private void undo() {
+        if (pendingDelete == null) return;
+        main.removeCallbacks(pendingDelete);
+        pendingDelete = null;
+        hidden.remove((Long) undoBar.getTag());
+        undoBar.setVisibility(View.GONE);
+        filter();
+    }
+
+    private void commitDelete() {
+        if (pendingDelete == null) return;
+        main.removeCallbacks(pendingDelete);
+        pendingDelete.run();
+    }
+
+    @Override protected void onPause() { super.onPause(); commitDelete(); }
+
+    @Override public void onBackPressed() { if (!picked.isEmpty()) endPick(); else super.onBackPressed(); }
 
     private void options(Data.Convo v) {
         List<String> items = new ArrayList<>(), icons = new ArrayList<>();

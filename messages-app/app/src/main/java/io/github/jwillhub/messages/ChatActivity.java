@@ -51,6 +51,13 @@ public final class ChatActivity extends Base {
     private ImageView attachThumb;
     private Uri picture;
     private boolean firstLoad = true;
+    private final java.util.LinkedHashSet<String> picked = new java.util.LinkedHashSet<>();
+    private final Set<String> hidden = new HashSet<>();
+    private List<Data.Msg> lastMsgs = new ArrayList<>();
+    private LinearLayout normalBar, pickBar;
+    private TextView pickCount, undoBar;
+    private ImageView pickCopy, pickMore;
+    private Runnable pendingDelete;
     private int bubbleMax;
     private final Adapter adapter = new Adapter();
     private static final LruCache<String, Bitmap> PICS = new LruCache<String, Bitmap>(24 * 1024 * 1024) {
@@ -83,6 +90,27 @@ public final class ChatActivity extends Base {
         bar.addView(more);
         more.setOnClickListener(v -> menu());
         col.addView(bar);
+        normalBar = bar;
+
+        // the strip that replaces it while texts are picked
+        pickBar = Ui.bar(this, t);
+        ImageView done = Ui.barIcon(this, "close", acc, "Stop picking");
+        pickBar.addView(done);
+        done.setOnClickListener(v -> endPick());
+        pickCount = Ui.title(this, "", 28, acc);
+        pickCount.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
+        pickBar.addView(pickCount, Ui.weight());
+        ImageView all = Ui.barIcon(this, "selectall", acc, "Select all");
+        pickCopy = Ui.barIcon(this, "copy", acc, "Copy text");
+        pickMore = Ui.barIcon(this, "more", acc, "More");
+        ImageView trash = Ui.barIcon(this, "trash", acc, "Delete");
+        pickBar.addView(all); pickBar.addView(pickCopy); pickBar.addView(pickMore); pickBar.addView(trash);
+        all.setOnClickListener(v -> selectAll());
+        pickCopy.setOnClickListener(v -> { Data.Msg m = onlyPicked(); if (m != null && m.body != null) { getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("text", m.body)); Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show(); endPick(); } });
+        pickMore.setOnClickListener(v -> { Data.Msg m = onlyPicked(); if (m != null) { endPick(); options(m); } });
+        trash.setOnClickListener(v -> deletePicked());
+        pickBar.setVisibility(View.GONE);
+        col.addView(pickBar);
 
         // the panel the strip sits in
         FrameLayout panel = new FrameLayout(this);
@@ -104,6 +132,15 @@ public final class ChatActivity extends Base {
         empty = Ui.caption(this, "START THE STORY...", t);
         panel.addView(empty, Ui.frame(-2, -2, Gravity.CENTER));
         empty.setVisibility(View.GONE);
+        undoBar = Ui.title(this, "", 18, t.textOn(t.accent));
+        undoBar.setGravity(Gravity.CENTER);
+        undoBar.setPadding(Ui.dp(this, 20), Ui.dp(this, 10), Ui.dp(this, 20), Ui.dp(this, 8));
+        undoBar.setBackground(Ui.press(Ui.box(t.accent, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)), t.ink));
+        undoBar.setElevation(Ui.dp(this, 4));
+        FrameLayout.LayoutParams ul = Ui.frame(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); ul.bottomMargin = Ui.dp(this, 14);
+        panel.addView(undoBar, ul);
+        undoBar.setVisibility(View.GONE);
+        undoBar.setOnClickListener(v -> undo());
 
         // picture waiting to be sent
         attachRow = new LinearLayout(this);
@@ -190,7 +227,95 @@ public final class ChatActivity extends Base {
         bg(() -> { Data.markRead(this, th); Notify.cancel(this, th); });
     }
 
-    @Override protected void onPause() { super.onPause(); Notify.showing = -1; }
+    @Override protected void onPause() { super.onPause(); Notify.showing = -1; commitDelete(); }
+
+    @Override public void onBackPressed() { if (!picked.isEmpty()) endPick(); else super.onBackPressed(); }
+
+    // ---------- picking several, swiping one ----------
+
+    private void togglePick(Data.Msg m) {
+        if (!picked.remove(m.key())) picked.add(m.key());
+        refreshPick();
+    }
+
+    private void refreshPick() {
+        boolean on = !picked.isEmpty();
+        normalBar.setVisibility(on ? View.GONE : View.VISIBLE);
+        pickBar.setVisibility(on ? View.VISIBLE : View.GONE);
+        pickCount.setText(picked.size() + " PICKED");
+        Data.Msg one = onlyPicked();
+        pickCopy.setVisibility(one != null && !TextUtils.isEmpty(one.body) ? View.VISIBLE : View.GONE);
+        pickMore.setVisibility(one != null ? View.VISIBLE : View.GONE);
+        adapter.notifyDataSetChanged();
+    }
+
+    private void endPick() { picked.clear(); refreshPick(); }
+
+    private void selectAll() {
+        boolean everything = true;
+        for (Object o : items) if (o instanceof Data.Msg && !picked.contains(((Data.Msg) o).key())) everything = false;
+        if (everything) picked.clear();
+        else for (Object o : items) if (o instanceof Data.Msg) picked.add(((Data.Msg) o).key());
+        refreshPick();
+    }
+
+    private Data.Msg onlyPicked() {
+        if (picked.size() != 1) return null;
+        String k = picked.iterator().next();
+        for (Object o : items) if (o instanceof Data.Msg && ((Data.Msg) o).key().equals(k)) return (Data.Msg) o;
+        return null;
+    }
+
+    private List<Data.Msg> pickedMsgs() {
+        List<Data.Msg> out = new ArrayList<>();
+        for (Object o : items) if (o instanceof Data.Msg && picked.contains(((Data.Msg) o).key())) out.add((Data.Msg) o);
+        return out;
+    }
+
+    private void deletePicked() {
+        List<Data.Msg> del = pickedMsgs();
+        if (del.isEmpty()) return;
+        int total = 0; for (Object o : items) if (o instanceof Data.Msg) total++;
+        String head = del.size() == 1 ? "DELETE THIS TEXT?" : (del.size() == total ? "DELETE ALL " + del.size() + " TEXTS?" : "DELETE " + del.size() + " TEXTS?");
+        Ui.confirm(this, t, head, "They're removed from this phone only. This can't be undone.", "DELETE", () -> {
+            for (Data.Msg m : del) hidden.add(m.key());
+            endPick();
+            show(lastMsgs);
+            bg(() -> { for (Data.Msg m : del) Data.deleteMessage(this, m); });
+        });
+    }
+
+    /** a swiped text disappears right away; it's really deleted a few seconds later unless UNDO is tapped */
+    private void swipeDelete(Data.Msg m) {
+        commitDelete();
+        hidden.add(m.key());
+        show(lastMsgs);
+        undoBar.setText("TEXT DELETED  ·  UNDO");
+        undoBar.setVisibility(View.VISIBLE);
+        pendingDelete = () -> {
+            pendingDelete = null;
+            undoBar.setVisibility(View.GONE);
+            Context app = getApplicationContext();
+            Sender.WORK.execute(() -> Data.deleteMessage(app, m));
+        };
+        undoBar.setTag(m.key());
+        main.postDelayed(pendingDelete, 4500);
+    }
+
+    private void undo() {
+        if (pendingDelete == null) return;
+        main.removeCallbacks(pendingDelete);
+        pendingDelete = null;
+        hidden.remove((String) undoBar.getTag());
+        undoBar.setVisibility(View.GONE);
+        show(lastMsgs);
+    }
+
+    private void commitDelete() {
+        if (pendingDelete == null) return;
+        main.removeCallbacks(pendingDelete);
+        pendingDelete.run();
+    }
 
     @Override void onDataChanged() {
         if (thread >= 0) { long th = thread; bg(() -> Data.markRead(this, th)); }
@@ -207,7 +332,10 @@ public final class ChatActivity extends Base {
         });
     }
 
-    private void show(List<Data.Msg> msgs) {
+    private void show(List<Data.Msg> all) {
+        lastMsgs = all;
+        List<Data.Msg> msgs = new ArrayList<>();
+        for (Data.Msg m : all) if (!hidden.contains(m.key())) msgs.add(m);
         items.clear();
         long lastDay = -1, lastTime = 0;
         for (Data.Msg m : msgs) {
@@ -379,6 +507,7 @@ public final class ChatActivity extends Base {
             }
             Data.Msg m = (Data.Msg) o;
             boolean mine = m.dir == Data.OUT;
+            boolean on = picked.contains(m.key()), picking = !picked.isEmpty();
             LinearLayout wrap = new LinearLayout(c);
             wrap.setOrientation(LinearLayout.VERTICAL);
             wrap.setGravity(mine ? Gravity.END : Gravity.START);
@@ -415,8 +544,8 @@ public final class ChatActivity extends Base {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2); lp.bottomMargin = Ui.dp(c, 6); lp.topMargin = Ui.dp(c, 2);
                 bubble.addView(iv, lp);
                 loadInto(iv, p, Ui.dp(c, 260));
-                iv.setOnClickListener(v -> startActivity(new Intent(c, PictureActivity.class).setData(p)));
-                iv.setOnLongClickListener(v -> { options(m); return true; });
+                iv.setOnClickListener(v -> { if (!picked.isEmpty()) togglePick(m); else startActivity(new Intent(c, PictureActivity.class).setData(p)); });
+                iv.setOnLongClickListener(v -> { togglePick(m); return true; });
             }
             for (String[] f : m.files) {
                 TextView fv = Ui.text(c, "▶  " + f[2] + " (tap to open)", Prefs.textSp(c) - 1, fg);
@@ -439,11 +568,21 @@ public final class ChatActivity extends Base {
                     tv.setText(body);
                 }
                 bubble.addView(tv);
-                tv.setOnLongClickListener(v -> { options(m); return true; });
-                tv.setOnClickListener(v -> tapped(m));
+                tv.setOnLongClickListener(v -> { togglePick(m); return true; });
+                tv.setOnClickListener(v -> { if (!picked.isEmpty()) togglePick(m); else tapped(m); });
+                if (picking) { tv.setAutoLinkMask(0); tv.setText(body); tv.setMovementMethod(null); }
             }
-            bubble.setOnClickListener(v -> tapped(m));
-            bubble.setOnLongClickListener(v -> { options(m); return true; });
+            bubble.setOnClickListener(v -> { if (!picked.isEmpty()) togglePick(m); else tapped(m); });
+            bubble.setOnLongClickListener(v -> { togglePick(m); return true; });
+            if (on) {
+                ImageView ck = new ImageView(c);
+                ck.setImageDrawable(new Icon("check", t.textOn(t.accent), Ui.dp(c, 3)));
+                ck.setPadding(Ui.dp(c, 5), Ui.dp(c, 5), Ui.dp(c, 5), Ui.dp(c, 5));
+                ck.setBackground(Ui.box(t.accent, Ui.dp(c, 15), t.ink, Ui.dp(c, 2.5f)));
+                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.dp(c, 30), Ui.dp(c, 30));
+                cl.bottomMargin = Ui.dp(c, 4);
+                wrap.addView(ck, cl);
+            }
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
             wrap.addView(bubble, blp);
 
@@ -462,7 +601,15 @@ public final class ChatActivity extends Base {
                 LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = Ui.dp(c, 2);
                 wrap.addView(st, sl);
             }
-            return wrap;
+            if (on) {
+                wrap.setBackground(Ui.box(Ui.withAlpha(t.accent, 0x59), Ui.dp(c, 14), 0, 0));
+                wrap.setPadding(Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 10));
+            }
+            wrap.setOnClickListener(v -> { if (!picked.isEmpty()) togglePick(m); });
+            SwipeRow row = new SwipeRow(c, t, wrap, Ui.dp(c, 2));
+            row.enabled = !picking;
+            row.onSwiped = () -> swipeDelete(m);
+            return row;
         }
 
         private boolean isLastMine(int i) {
