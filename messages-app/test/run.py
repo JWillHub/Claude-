@@ -113,8 +113,11 @@ sh('input', 'swipe', str(w * 3 // 4), str(h // 2), str(w // 4), str(h // 2), '30
 sh('input', 'keyevent', 'BACK'); time.sleep(2); shot('11-list-purple')
 ok['circles shown'] = has('N', 2)
 tap('Settings'); time.sleep(2)
-for _ in range(2): sh('input', 'swipe', str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), '400'); time.sleep(1)
-ok['circles switch'] = tap('Picture circles in the chat list'); time.sleep(1); shot('11b-circles-off')
+found = False
+for _ in range(8):
+    if where('Picture circles in the chat list'): found = True; break
+    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+ok['circles switch'] = found and tap('Picture circles in the chat list'); time.sleep(1); shot('11b-circles-off')
 sh('input', 'keyevent', 'BACK'); time.sleep(3); shot('11c-list-no-circles')
 ok['circles hidden'] = not has('N', 1)
 tap('New chat'); time.sleep(3); shot('12-new-chat')
