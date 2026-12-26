@@ -312,7 +312,8 @@ public final class MainActivity extends Base {
             row.setBackground(Ui.press(Ui.box(t.theirs, Ui.dp(MainActivity.this, 16), t.ink, Ui.dp(MainActivity.this, 3)), t.ink));
             int fg = t.textOn(t.theirs);
             String title = v.title(MainActivity.this);
-            if (v.group()) {
+            if (!Prefs.circles(MainActivity.this)) { }
+            else if (v.group()) {
                 FrameLayout ava = new FrameLayout(MainActivity.this);
                 TextView a2 = Ui.avatar(MainActivity.this, Data.name(MainActivity.this, v.addresses.get(1)), 34, t, Ui.personColor(t, v.addresses.get(1)));
                 TextView a1 = Ui.avatar(MainActivity.this, Data.name(MainActivity.this, v.addresses.get(0)), 34, t, Ui.personColor(t, v.addresses.get(0)));
@@ -325,7 +326,7 @@ public final class MainActivity extends Base {
             }
             LinearLayout mid = new LinearLayout(MainActivity.this);
             mid.setOrientation(LinearLayout.VERTICAL);
-            mid.setPadding(Ui.dp(MainActivity.this, 12), 0, Ui.dp(MainActivity.this, 8), 0);
+            mid.setPadding(Prefs.circles(MainActivity.this) ? Ui.dp(MainActivity.this, 12) : Ui.dp(MainActivity.this, 4), 0, Ui.dp(MainActivity.this, 8), 0);
             TextView nm = Ui.title(MainActivity.this, title.toUpperCase(Locale.getDefault()), 22, fg);
             nm.setSingleLine(true); nm.setEllipsize(TextUtils.TruncateAt.END);
             mid.addView(nm);

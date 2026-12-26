@@ -9,6 +9,7 @@ final class Prefs {
     static boolean preview(Context c) { return get(c).getBoolean("preview", true); }
     static boolean names(Context c) { return get(c).getBoolean("group_names", true); }
     static boolean enterSends(Context c) { return get(c).getBoolean("enter_sends", false); }
+    static boolean circles(Context c) { return get(c).getBoolean("circles", true); }
     static boolean tails(Context c) { return get(c).getBoolean("tails", true); }
     /** 0 small, 1 normal, 2 large */
     static int size(Context c) { return get(c).getInt("size", 1); }

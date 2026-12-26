@@ -112,6 +112,7 @@ public final class SettingsActivity extends Base {
             s.setOnClickListener(v -> { Prefs.get(this).edit().putInt("size", k).apply(); themeVersion++; recreate(); });
         }
         divider(chats, true);
+        toggle(chats, "Picture circles in the chat list", "The round letter circles beside each chat", "circles", true, true);
         toggle(chats, "Tail on every balloon", "Off puts a tail only on the last balloon in a row", "tails", true, true);
         toggle(chats, "Names in group chats", "Shows who said what above their balloons", "group_names", true, true);
         toggle(chats, "Enter key sends", "Off lets Enter start a new line", "enter_sends", false, false);
@@ -216,7 +217,7 @@ public final class SettingsActivity extends Base {
         Widgets.Toggle tg = new Widgets.Toggle(this, t, Prefs.get(this).getBoolean(key, def));
         tg.setContentDescription(name);
         r.addView(tg);
-        tg.changed = () -> Prefs.get(this).edit().putBoolean(key, tg.on).apply();
+        tg.changed = () -> { Prefs.get(this).edit().putBoolean(key, tg.on).apply(); themeVersion++; myVersion = themeVersion; };
         r.setOnClickListener(v -> tg.performClick());
         if (line) divider(card, true);
     }
