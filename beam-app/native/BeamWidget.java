@@ -38,7 +38,8 @@ import org.json.JSONObject;
 //   Just apps, square: four app logos on glass
 //   Just apps, wide:   four app logos in a row on glass
 // Each widget is set to one TV when it's placed (BeamWidgetSetup); its logos are that TV's first four favorites in Beam.
-// A logo opens that app straight on the TV; power turns the TV on, or off with a second tap.
+// A logo opens that app straight on the TV; one tap on power turns the TV on or off, and the ring shows which
+// (red: on, grey: off, as last seen).
 // The app hands over the saved TVs and favorites (TvNetPlugin.syncWidget).
 public class BeamWidget extends AppWidgetProvider {
     static final String PREFS = "beam_widget";
@@ -173,7 +174,9 @@ public class BeamWidget extends AppWidgetProvider {
             v.setOnClickPendingIntent(SLOT[i], press(c, k, widgetId, "app", i));
         }
         if (k.power) {
-            v.setContentDescription(R.id.bw_power, "Power for " + t.optString("name", "the TV"));
+            boolean off = "off".equals(prefs(c).getString("pw_" + t.optString("id"), ""));
+            v.setInt(R.id.bw_power, "setBackgroundResource", off ? R.drawable.beam_w_power_off : R.drawable.beam_w_power);
+            v.setContentDescription(R.id.bw_power, "Power for " + t.optString("name", "the TV") + (off ? ", off" : ""));
             v.setOnClickPendingIntent(R.id.bw_power, press(c, k, widgetId, "power", 0));
         }
         return v;
@@ -189,7 +192,7 @@ public class BeamWidget extends AppWidgetProvider {
     @Override
     public void onDeleted(Context c, int[] ids) {
         SharedPreferences.Editor e = prefs(c).edit();
-        for (int id : ids) { e.remove("tv_" + id); e.remove("arm_" + id); }
+        for (int id : ids) e.remove("tv_" + id);
         e.apply();
     }
 
@@ -252,11 +255,6 @@ public class BeamWidget extends AppWidgetProvider {
         return true;
     }
 
-    private static void vizioKey(JSONObject t, int set, int code) throws Exception {
-        String body = "{\"KEYLIST\":[{\"CODESET\":" + set + ",\"CODE\":" + code + ",\"ACTION\":\"KEYPRESS\"}]}";
-        TvNetPlugin.http(vizioBase(t) + "/key_command/", "PUT", vizioHeaders(t), body, 3500);
-    }
-
     // On: "on", standby: "off", can't tell: ""
     private static String powerState(JSONObject t) {
         try {
@@ -273,31 +271,32 @@ public class BeamWidget extends AppWidgetProvider {
         return "";
     }
 
-    // Turning on is one tap. Turning off takes a second tap within 4 seconds, like holding the button in the app.
+    // One tap: on if it's off, off if it's on. If the TV doesn't say which, send the toggle key.
     private static void power(Context c, int widgetId, JSONObject t) {
         String name = t.optString("name", "the TV");
         boolean roku = "roku".equals(t.optString("kind"));
         if (!roku && t.optString("token", "").isEmpty()) { say(c, "Pair " + name + " in Beam first"); return; }
         try {
             String st = powerState(t);
-            if ("off".equals(st)) {
-                if (roku) TvNetPlugin.http(rokuBase(t) + "/keypress/PowerOn", "POST", null, null, 3000);
-                else vizioKey(t, 11, 1);
-                say(c, "Turning on " + name);
-                return;
-            }
-            long armed = prefs(c).getLong("arm_" + widgetId, 0);
-            if (System.currentTimeMillis() - armed > 4000) {
-                prefs(c).edit().putLong("arm_" + widgetId, System.currentTimeMillis()).apply();
-                say(c, "Tap power again to turn off " + name);
-                return;
-            }
-            prefs(c).edit().remove("arm_" + widgetId).apply();
+            String now;
             if (roku) {
-                TvNetPlugin.Resp r = TvNetPlugin.http(rokuBase(t) + "/keypress/" + ("on".equals(st) ? "PowerOff" : "Power"), "POST", null, null, 3000);
+                String key = "on".equals(st) ? "PowerOff" : "off".equals(st) ? "PowerOn" : "Power";
+                TvNetPlugin.Resp r = TvNetPlugin.http(rokuBase(t) + "/keypress/" + key, "POST", null, null, 3000);
                 if (r.status == 403) { say(c, "The Roku is blocking phone control. Beam's settings say how to fix it"); return; }
-            } else if ("on".equals(st)) vizioKey(t, 11, 0);
-            else vizioKey(t, 11, 2);
+                if (r.status >= 400 && !"Power".equals(key)) r = TvNetPlugin.http(rokuBase(t) + "/keypress/Power", "POST", null, null, 3000);
+                if (r.status >= 400) { say(c, name + " didn't take the power press"); return; }
+            } else {
+                int code = "on".equals(st) ? 0 : "off".equals(st) ? 1 : 2;
+                String body = "{\"KEYLIST\":[{\"CODESET\":11,\"CODE\":" + code + ",\"ACTION\":\"KEYPRESS\"}]}";
+                TvNetPlugin.Resp r = TvNetPlugin.http(vizioBase(t) + "/key_command/", "PUT", vizioHeaders(t), body, 3500);
+                if (!vizioOk(r, c, name)) return;
+                String x = new String(r.body, StandardCharsets.UTF_8).toUpperCase();
+                if (r.status >= 400 || (x.contains("\"RESULT\"") && !x.contains("SUCCESS"))) { say(c, name + " didn't take the power press"); return; }
+            }
+            now = "on".equals(st) ? "off" : "off".equals(st) ? "on" : "";
+            say(c, "on".equals(now) ? "Turning on " + name : "off".equals(now) ? "Turning off " + name : "Power sent to " + name);
+            prefs(c).edit().putString("pw_" + t.optString("id"), now).apply();
+            updateAll(c);
         } catch (Exception e) {
             say(c, "Can't reach " + name + ". Is the phone on the home Wi-Fi?");
         }
