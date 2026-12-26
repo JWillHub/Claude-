@@ -2,26 +2,26 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
 <LinearLayout android:id="@+id/bw_body" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:background="@drawable/beam_w_rail" android:padding="6dp">
-<FrameLayout android:id="@+id/bw_s0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="3dp">
+<FrameLayout android:id="@+id/bw_s0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="5dp">
   <ImageView android:id="@+id/bw_a0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/beam_w_tile_round" android:contentDescription="App" />
   <TextView android:id="@+id/bw_t0" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:padding="4dp" android:visibility="gone" />
 </FrameLayout>
-<FrameLayout android:id="@+id/bw_s1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="3dp">
+<FrameLayout android:id="@+id/bw_s1" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="5dp">
   <ImageView android:id="@+id/bw_a1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/beam_w_tile_round" android:contentDescription="App" />
   <TextView android:id="@+id/bw_t1" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:padding="4dp" android:visibility="gone" />
 </FrameLayout>
 </LinearLayout>
-<LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:orientation="horizontal" android:gravity="center_vertical">
+<LinearLayout android:layout_width="match_parent" android:layout_height="72dp" android:orientation="horizontal" android:gravity="center_vertical">
 <ImageView android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:src="@drawable/beam_w_line_l" android:scaleType="fitXY" android:contentDescription="" />
-<FrameLayout android:layout_width="58dp" android:layout_height="match_parent"><ImageButton android:id="@+id/bw_power" android:layout_width="46dp" android:layout_height="46dp" android:layout_gravity="center" android:background="@drawable/beam_w_power" android:src="@drawable/beam_wi_power_w" android:scaleType="center" android:contentDescription="Power" /></FrameLayout>
+<FrameLayout android:layout_width="76dp" android:layout_height="match_parent"><ImageButton android:id="@+id/bw_power" android:layout_width="64dp" android:layout_height="64dp" android:layout_gravity="center" android:background="@drawable/beam_w_power" android:src="@drawable/beam_wi_power_w" android:scaleType="center" android:contentDescription="Power" /></FrameLayout>
 <ImageView android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:src="@drawable/beam_w_line_r" android:scaleType="fitXY" android:contentDescription="" />
 </LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:background="@drawable/beam_w_rail" android:padding="6dp">
-<FrameLayout android:id="@+id/bw_s2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="3dp">
+<FrameLayout android:id="@+id/bw_s2" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="5dp">
   <ImageView android:id="@+id/bw_a2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/beam_w_tile_round" android:contentDescription="App" />
   <TextView android:id="@+id/bw_t2" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:padding="4dp" android:visibility="gone" />
 </FrameLayout>
-<FrameLayout android:id="@+id/bw_s3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="3dp">
+<FrameLayout android:id="@+id/bw_s3" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:padding="5dp">
   <ImageView android:id="@+id/bw_a3" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/beam_w_tile_round" android:contentDescription="App" />
   <TextView android:id="@+id/bw_t3" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="#FFFFFFFF" android:textSize="11sp" android:maxLines="2" android:ellipsize="end" android:padding="4dp" android:visibility="gone" />
 </FrameLayout>
