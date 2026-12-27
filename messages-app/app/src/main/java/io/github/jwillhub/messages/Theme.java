@@ -78,6 +78,9 @@ final class Theme {
     /** text sitting straight on the background or panel (dates, captions) */
     int onBg() { return contrast(theirs, bg) >= 3 ? theirs : textOn(bg); }
 
+    /** text sitting straight on the panel color */
+    int onPanel() { return contrast(theirs, panel) >= 3 ? theirs : textOn(panel); }
+
     /** the accent on the ink header bar: falls back to cream when the accent is too dark there */
     int accentOnInk() { return contrast(accent, ink) >= 3 ? accent : (contrast(0xFFFBF8EF, ink) >= 3 ? 0xFFFBF8EF : 0xFF141414); }
 

@@ -130,6 +130,16 @@ final class Ui {
         return b;
     }
 
+    /** the outlined box every screen sits in: dark header strip on top, panel color under it, one shared outline */
+    static LinearLayout joinedBox(Context c, Theme t) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundColor(t.panel);
+        box.setForeground(box(0, dp(c, 6), t.ink, dp(c, 3)));
+        clipRound(box, dp(c, 6));
+        return box;
+    }
+
     /** the black header strip at the top of each screen */
     static LinearLayout bar(Context c, Theme t) {
         LinearLayout bar = new LinearLayout(c);

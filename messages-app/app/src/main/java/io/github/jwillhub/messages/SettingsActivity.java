@@ -40,15 +40,18 @@ public final class SettingsActivity extends Base {
         TextView title = Ui.title(this, "Settings", 30, t.accentOnInk());
         title.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
         bar.addView(title, Ui.weight());
-        col.addView(bar);
+        LinearLayout box = Ui.joinedBox(this, t);
+        col.addView(box, new LinearLayout.LayoutParams(-1, 0, 1f));
+        bar.setBackgroundColor(t.ink);
+        box.addView(bar);
 
         ScrollView sv = new ScrollView(this);
         sv.setVerticalScrollBarEnabled(false);
         LinearLayout body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 24));
+        body.setPadding(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 24));
         sv.addView(body);
-        col.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
+        box.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         // live preview
         preview = new LinearLayout(this);
@@ -58,7 +61,7 @@ public final class SettingsActivity extends Base {
         drawPreview(preview, t);
 
         section(body, "Colors");
-        TextView hint = Ui.text(this, "Pick a look, then change any color you like. It's saved on this phone.", 15, t.onBg());
+        TextView hint = Ui.text(this, "Pick a look, then change any color you like. It's saved on this phone.", 15, t.onPanel());
         body.addView(hint);
 
         HorizontalScrollView hs = new HorizontalScrollView(this);
@@ -149,7 +152,7 @@ public final class SettingsActivity extends Base {
         section(body, "About");
         String ver = "";
         try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
-        TextView about = Ui.text(this, "Comic " + ver + ". Plain texts (SMS) and picture and group texts (MMS); chat features (RCS) stay with Google Messages.\n\nFont: Comic Neue (SIL Open Font License). Picture message code from the Android Open Source Project through android-smsmms (Apache 2.0).", 13, t.onBg());
+        TextView about = Ui.text(this, "Comic " + ver + ". Plain texts (SMS) and picture and group texts (MMS); chat features (RCS) stay with Google Messages.\n\nFont: Comic Neue (SIL Open Font License). Picture message code from the Android Open Source Project through android-smsmms (Apache 2.0).", 13, t.onPanel());
         body.addView(about);
 
         setContentView(col);

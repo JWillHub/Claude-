@@ -60,11 +60,7 @@ public final class MainActivity extends Base {
         Ui.fitInsets(col, 16);
 
         // one box: the dark header strip on top, the chat panel right under it, one shared outline
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackgroundColor(t.panel);
-        box.setForeground(Ui.box(0, Ui.dp(this, 6), t.ink, Ui.dp(this, 3)));
-        Ui.clipRound(box, Ui.dp(this, 6));
+        LinearLayout box = Ui.joinedBox(this, t);
         col.addView(box, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         // header

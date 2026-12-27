@@ -89,7 +89,10 @@ public final class ChatActivity extends Base {
         ImageView more = Ui.barIcon(this, "more", acc, "More");
         bar.addView(more);
         more.setOnClickListener(v -> menu());
-        col.addView(bar);
+        LinearLayout box = Ui.joinedBox(this, t);
+        col.addView(box, new LinearLayout.LayoutParams(-1, 0, 1f));
+        bar.setBackgroundColor(t.ink);
+        box.addView(bar);
         normalBar = bar;
 
         // the strip that replaces it while texts are picked
@@ -110,15 +113,13 @@ public final class ChatActivity extends Base {
         pickMore.setOnClickListener(v -> { Data.Msg m = onlyPicked(); if (m != null) { endPick(); options(m); } });
         trash.setOnClickListener(v -> deletePicked());
         pickBar.setVisibility(View.GONE);
-        col.addView(pickBar);
+        pickBar.setBackgroundColor(t.ink);
+        box.addView(pickBar);
 
         // the panel the strip sits in
         FrameLayout panel = new FrameLayout(this);
-        panel.setBackground(Ui.panel(this, t.panel, t.ink));
-        panel.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
-        Ui.clipRound(panel, Ui.dp(this, 6));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, 0, 1f); plp.topMargin = Ui.dp(this, 12);
-        col.addView(panel, plp);
+        panel.setPadding(Ui.dp(this, 3), 0, Ui.dp(this, 3), Ui.dp(this, 3));
+        box.addView(panel, new LinearLayout.LayoutParams(-1, 0, 1f));
         list = new ListView(this);
         list.setStackFromBottom(true);
         list.setTranscriptMode(AbsListView.TRANSCRIPT_MODE_NORMAL);

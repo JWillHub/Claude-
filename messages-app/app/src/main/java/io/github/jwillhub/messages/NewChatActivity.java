@@ -53,15 +53,18 @@ public final class NewChatActivity extends Base {
         TextView title = Ui.title(this, "New chat", 30, t.accentOnInk());
         title.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
         bar.addView(title, Ui.weight());
-        col.addView(bar);
+        LinearLayout box = Ui.joinedBox(this, t);
+        col.addView(box, new LinearLayout.LayoutParams(-1, 0, 1f));
+        bar.setBackgroundColor(t.ink);
+        box.addView(bar);
 
         // TO: box with chips for each person picked
         LinearLayout toBox = new LinearLayout(this);
         toBox.setOrientation(LinearLayout.VERTICAL);
         toBox.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
         toBox.setBackground(Ui.box(t.theirs, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)));
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2); tlp.topMargin = Ui.dp(this, 12);
-        col.addView(toBox, tlp);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2); tlp.topMargin = Ui.dp(this, 12); tlp.leftMargin = Ui.dp(this, 12); tlp.rightMargin = Ui.dp(this, 12);
+        box.addView(toBox, tlp);
         chipScroll = new HorizontalScrollView(this);
         chipScroll.setHorizontalScrollBarEnabled(false);
         chips = new LinearLayout(this);
@@ -90,11 +93,8 @@ public final class NewChatActivity extends Base {
         to.setOnEditorActionListener((v, a, e) -> { String n = to.getText().toString().trim(); if (looksLikeNumber(n)) add(n); return true; });
 
         FrameLayout panel = new FrameLayout(this);
-        panel.setBackground(Ui.panel(this, t.panel, t.ink));
-        panel.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
-        Ui.clipRound(panel, Ui.dp(this, 6));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, 0, 1f); plp.topMargin = Ui.dp(this, 12);
-        col.addView(panel, plp);
+        panel.setPadding(Ui.dp(this, 3), Ui.dp(this, 2), Ui.dp(this, 3), Ui.dp(this, 3));
+        box.addView(panel, new LinearLayout.LayoutParams(-1, 0, 1f));
         ListView list = new ListView(this);
         list.setDivider(new ColorDrawable(0)); list.setDividerHeight(Ui.dp(this, 8));
         list.setSelector(new ColorDrawable(0)); list.setClipToPadding(false);
