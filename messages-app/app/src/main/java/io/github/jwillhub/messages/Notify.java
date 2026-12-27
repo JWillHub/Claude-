@@ -102,7 +102,7 @@ final class Notify {
         p.setColor(fill); cv.drawCircle(s / 2f, s / 2f, s / 2f, p);
         p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Ui.dp(c, 2.5f)); p.setColor(t.ink);
         cv.drawCircle(s / 2f, s / 2f, s / 2f - Ui.dp(c, 1.3f), p);
-        p.setStyle(Paint.Style.FILL); p.setColor(t.textOn(fill)); p.setTypeface(Ui.bangers(c)); p.setTextSize(s * 0.5f);
+        p.setStyle(Paint.Style.FILL); p.setColor(t.textOn(fill)); p.setTypeface(Ui.headline(c)); p.setTextSize(s * 0.5f);
         p.setTextAlign(Paint.Align.CENTER);
         String l = Ui.initial(name);
         Rect r = new Rect(); p.getTextBounds(l, 0, l.length(), r);

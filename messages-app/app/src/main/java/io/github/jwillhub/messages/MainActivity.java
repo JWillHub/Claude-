@@ -69,7 +69,7 @@ public final class MainActivity extends Base {
 
         // header
         LinearLayout bar = Ui.bar(this, t);
-        TextView name = Ui.title(this, "MESSAGES", 32, t.accentOnInk());
+        TextView name = Ui.title(this, "Messages", 32, t.accentOnInk());
         name.setPadding(Ui.dp(this, 10), Ui.dp(this, 2), 0, 0);
         bar.addView(name, Ui.weight());
         ImageView find = Ui.barIcon(this, "search", t.accentOnInk(), "Search");
@@ -151,7 +151,7 @@ public final class MainActivity extends Base {
         ImageView pen = new ImageView(this);
         pen.setImageDrawable(new Icon("pencil", t.textOn(t.accent), Ui.dp(this, 2.6f)));
         fab.addView(pen, new LinearLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 26)));
-        TextView nw = Ui.title(this, "NEW", 26, t.textOn(t.accent));
+        TextView nw = Ui.title(this, "New", 26, t.textOn(t.accent));
         nw.setPadding(Ui.dp(this, 8), Ui.dp(this, 3), 0, 0);
         fab.addView(nw);
         fab.setContentDescription("New chat");
@@ -251,19 +251,19 @@ public final class MainActivity extends Base {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
         card.setBackground(Ui.panel(this, t.theirs, t.ink));
-        TextView cap = Ui.caption(this, "FIRST THINGS FIRST", t);
+        TextView cap = Ui.caption(this, "First things first", t);
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.bottomMargin = Ui.dp(this, 10);
         card.addView(cap, cl);
         int fg = t.textOn(t.theirs);
         card.addView(Ui.text(this, "Make Comic your texting app so it can send and receive your texts. Your Samsung or Google Messages app stays installed, and you can switch back any time.", 16, fg));
-        TextView go = Ui.pill(this, "MAKE IT MY TEXTING APP", t.accent, t.ink, t);
+        TextView go = Ui.pill(this, "Make it my texting app", t.accent, t.ink, t);
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2); gl.topMargin = Ui.dp(this, 14);
         card.addView(go, gl);
         go.setOnClickListener(v -> askRole());
-        TextView note = Ui.text(this, "If Android says the setting is restricted: tap OPEN APP INFO, tap the three dots at the top right, tap Allow restricted settings, then come back and try again.", 13, Ui.withAlpha(fg, 0xCC));
+        TextView note = Ui.text(this, "If Android says the setting is restricted: tap Open app info, tap the three dots at the top right, tap Allow restricted settings, then come back and try again.", 13, Ui.withAlpha(fg, 0xCC));
         note.setPadding(0, Ui.dp(this, 14), 0, 0);
         card.addView(note);
-        TextView info = Ui.pill(this, "OPEN APP INFO", t.theirs, t.ink, t);
+        TextView info = Ui.pill(this, "Open app info", t.theirs, t.ink, t);
         LinearLayout.LayoutParams il = new LinearLayout.LayoutParams(-2, -2); il.topMargin = Ui.dp(this, 10);
         card.addView(info, il);
         info.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))));
@@ -334,7 +334,7 @@ public final class MainActivity extends Base {
             LinearLayout mid = new LinearLayout(MainActivity.this);
             mid.setOrientation(LinearLayout.VERTICAL);
             mid.setPadding(Prefs.circles(MainActivity.this) ? Ui.dp(MainActivity.this, 12) : Ui.dp(MainActivity.this, 4), 0, Ui.dp(MainActivity.this, 8), 0);
-            TextView nm = Ui.title(MainActivity.this, title.toUpperCase(Locale.getDefault()), 22, fg);
+            TextView nm = Ui.title(MainActivity.this, title, 22, fg);
             nm.setSingleLine(true); nm.setEllipsize(TextUtils.TruncateAt.END);
             mid.addView(nm);
             String snip = v.snippet;
@@ -393,7 +393,7 @@ public final class MainActivity extends Base {
         normalBar.setVisibility(on ? View.GONE : View.VISIBLE);
         pickBar.setVisibility(on ? View.VISIBLE : View.GONE);
         fabView.setVisibility(on ? View.GONE : View.VISIBLE);
-        pickCount.setText(picked.size() + " PICKED");
+        pickCount.setText(picked.size() + " picked");
         boolean anyUnread = false;
         for (Data.Convo c : pickedConvos()) if (c.unread > 0) anyUnread = true;
         pickRead.setVisibility(anyUnread ? View.VISIBLE : View.GONE);
@@ -419,8 +419,8 @@ public final class MainActivity extends Base {
     private void deletePicked() {
         List<Data.Convo> del = pickedConvos();
         if (del.isEmpty()) return;
-        String head = del.size() == 1 ? "DELETE THIS CHAT?" : (del.size() == shown.size() ? "DELETE ALL " + del.size() + " CHATS?" : "DELETE " + del.size() + " CHATS?");
-        Ui.confirm(this, t, head, "Every text in " + (del.size() == 1 ? "it" : "them") + " is removed from this phone. This can't be undone.", "DELETE", () -> {
+        String head = del.size() == 1 ? "Delete this chat?" : (del.size() == shown.size() ? "Delete all " + del.size() + " chats?" : "Delete " + del.size() + " chats?");
+        Ui.confirm(this, t, head, "Every text in " + (del.size() == 1 ? "it" : "them") + " is removed from this phone. This can't be undone.", "Delete", () -> {
             for (Data.Convo v : del) hidden.add(v.thread);
             endPick();
             filter();
@@ -432,7 +432,7 @@ public final class MainActivity extends Base {
         commitDelete();
         hidden.add(v.thread);
         filter();
-        undoBar.setText("CHAT DELETED  ·  UNDO");
+        undoBar.setText("Chat deleted  ·  Undo");
         undoBar.setTag(v.thread);
         undoBar.setVisibility(View.VISIBLE);
         android.content.Context app = getApplicationContext();
@@ -468,14 +468,14 @@ public final class MainActivity extends Base {
         if (v.unread > 0) { items.add("Mark as read"); icons.add("check"); }
         if (!v.group()) { items.add("Call"); icons.add("phone"); items.add("Block this number"); icons.add("block"); }
         items.add("Delete chat"); icons.add("trash");
-        Ui.choose(this, t, v.title(this).toUpperCase(Locale.getDefault()), items.toArray(new String[0]), icons.toArray(new String[0]), which -> {
+        Ui.choose(this, t, v.title(this), items.toArray(new String[0]), icons.toArray(new String[0]), which -> {
             String pick = items.get(which);
             switch (pick) {
                 case "Mark as read": bg(() -> { Data.markRead(this, v.thread); Notify.cancel(this, v.thread); }); break;
                 case "Call": startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", v.addresses.get(0), null))); break;
                 case "Block this number": ChatActivity.block(this, t, v.addresses.get(0)); break;
                 default:
-                    Ui.confirm(this, t, "DELETE THIS CHAT?", "Every text with " + v.title(this) + " is removed from this phone. This can't be undone.", "DELETE",
+                    Ui.confirm(this, t, "Delete this chat?", "Every text with " + v.title(this) + " is removed from this phone. This can't be undone.", "Delete",
                             () -> bg(() -> { Data.deleteThread(this, v.thread); Notify.cancel(this, v.thread); }));
             }
         });

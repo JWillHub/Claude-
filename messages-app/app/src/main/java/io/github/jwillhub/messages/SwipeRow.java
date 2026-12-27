@@ -10,7 +10,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Wraps a row so it can be slid sideways off the screen to delete it. A red-ink "DELETE" shows underneath. */
+/** Wraps a row so it can be slid sideways off the screen to delete it. A red-ink "Delete" shows underneath. */
 final class SwipeRow extends FrameLayout {
     interface OnSwiped { void swiped(); }
     private final View content;
@@ -45,7 +45,7 @@ final class SwipeRow extends FrameLayout {
         s.setGravity(Gravity.CENTER_VERTICAL);
         ImageView ic = new ImageView(c);
         ic.setImageDrawable(new Icon("trash", fg, Ui.dp(c, 2.6f)));
-        TextView w = Ui.title(c, "DELETE", 20, fg);
+        TextView w = Ui.title(c, "Delete", 20, fg);
         w.setPadding(Ui.dp(c, 8), Ui.dp(c, 2), Ui.dp(c, 8), 0);
         if (left) { s.addView(ic, new LinearLayout.LayoutParams(Ui.dp(c, 24), Ui.dp(c, 24))); s.addView(w); }
         else { s.addView(w); s.addView(ic, new LinearLayout.LayoutParams(Ui.dp(c, 24), Ui.dp(c, 24))); }

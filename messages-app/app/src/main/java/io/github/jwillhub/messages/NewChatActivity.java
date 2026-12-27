@@ -50,7 +50,7 @@ public final class NewChatActivity extends Base {
         ImageView back = Ui.barIcon(this, "back", t.accentOnInk(), "Back");
         bar.addView(back);
         back.setOnClickListener(v -> finish());
-        TextView title = Ui.title(this, "NEW CHAT", 30, t.accentOnInk());
+        TextView title = Ui.title(this, "New chat", 30, t.accentOnInk());
         title.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
         bar.addView(title, Ui.weight());
         col.addView(bar);
@@ -71,7 +71,7 @@ public final class NewChatActivity extends Base {
         LinearLayout line = new LinearLayout(this);
         line.setGravity(Gravity.CENTER_VERTICAL);
         int fg = t.textOn(t.theirs);
-        TextView lab = Ui.title(this, "TO:", 20, fg);
+        TextView lab = Ui.title(this, "To:", 20, fg);
         line.addView(lab);
         to = new EditText(this);
         to.setHint("Name or number");
@@ -105,7 +105,7 @@ public final class NewChatActivity extends Base {
         empty.setGravity(Gravity.CENTER); empty.setPadding(Ui.dp(this, 30), 0, Ui.dp(this, 30), 0);
         panel.addView(empty, Ui.frame(-1, -2, Gravity.CENTER));
 
-        start = Ui.pill(this, "START CHAT", t.accent, t.ink, t);
+        start = Ui.pill(this, "Start chat", t.accent, t.ink, t);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2); slp.topMargin = Ui.dp(this, 12);
         col.addView(start, slp);
         start.setVisibility(View.GONE);
@@ -179,7 +179,7 @@ public final class NewChatActivity extends Base {
     private void drawChips() {
         chips.removeAllViews();
         for (String n : picked) {
-            TextView chip = Ui.title(this, Data.name(this, n).toUpperCase(Locale.getDefault()) + "  ×", 17, t.textOn(t.mine));
+            TextView chip = Ui.title(this, Data.name(this, n) + "  ×", 17, t.textOn(t.mine));
             chip.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 5));
             chip.setBackground(Ui.box(t.mine, Ui.dp(this, 16), t.ink, Ui.dp(this, 2.5f)));
             chip.setContentDescription("Remove " + Data.name(this, n));
@@ -189,7 +189,7 @@ public final class NewChatActivity extends Base {
         }
         chipScroll.setVisibility(picked.isEmpty() ? View.GONE : View.VISIBLE);
         start.setVisibility(picked.isEmpty() ? View.GONE : View.VISIBLE);
-        start.setText(picked.size() > 1 ? "START GROUP CHAT (" + picked.size() + ")" : "START CHAT");
+        start.setText(picked.size() > 1 ? "Start group chat (" + picked.size() + ")" : "Start chat");
         chipScroll.post(() -> chipScroll.fullScroll(View.FOCUS_RIGHT));
     }
 
@@ -221,7 +221,7 @@ public final class NewChatActivity extends Base {
             LinearLayout mid = new LinearLayout(NewChatActivity.this);
             mid.setOrientation(LinearLayout.VERTICAL);
             mid.setPadding(Ui.dp(NewChatActivity.this, 12), 0, 0, 0);
-            TextView a = Ui.title(NewChatActivity.this, nm.toUpperCase(Locale.getDefault()), 20, fg);
+            TextView a = Ui.title(NewChatActivity.this, nm, 20, fg);
             a.setSingleLine(true); a.setEllipsize(TextUtils.TruncateAt.END);
             mid.addView(a);
             if (p.name != null) {

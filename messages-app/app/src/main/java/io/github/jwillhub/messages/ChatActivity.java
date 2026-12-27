@@ -129,7 +129,7 @@ public final class ChatActivity extends Base {
         list.setPadding(Ui.dp(this, 11), Ui.dp(this, 11), Ui.dp(this, 11), Ui.dp(this, 8));
         list.setAdapter(adapter);
         panel.addView(list, new FrameLayout.LayoutParams(-1, -1));
-        empty = Ui.caption(this, "START THE STORY...", t);
+        empty = Ui.caption(this, "Start the story...", t);
         panel.addView(empty, Ui.frame(-2, -2, Gravity.CENTER));
         empty.setVisibility(View.GONE);
         undoBar = Ui.title(this, "", 18, t.textOn(t.accent));
@@ -214,7 +214,7 @@ public final class ChatActivity extends Base {
             if (th >= 0 && who.isEmpty()) who = Data.threadAddresses(this, th);
             long fth = th; List<String> fwho = who;
             String title = Data.title(this, who);
-            ui(() -> { thread = fth; people = fwho; nameView.setText(title.toUpperCase(Locale.getDefault())); onResumeThread(); load(); });
+            ui(() -> { thread = fth; people = fwho; nameView.setText(title); onResumeThread(); load(); });
         });
     }
 
@@ -248,7 +248,7 @@ public final class ChatActivity extends Base {
         boolean on = !picked.isEmpty();
         normalBar.setVisibility(on ? View.GONE : View.VISIBLE);
         pickBar.setVisibility(on ? View.VISIBLE : View.GONE);
-        pickCount.setText(picked.size() + " PICKED");
+        pickCount.setText(picked.size() + " picked");
         Data.Msg one = onlyPicked();
         pickCopy.setVisibility(one != null && !TextUtils.isEmpty(one.body) ? View.VISIBLE : View.GONE);
         pickMore.setVisibility(one != null ? View.VISIBLE : View.GONE);
@@ -282,8 +282,8 @@ public final class ChatActivity extends Base {
         List<Data.Msg> del = pickedMsgs();
         if (del.isEmpty()) return;
         int total = 0; for (Object o : items) if (o instanceof Data.Msg) total++;
-        String head = del.size() == 1 ? "DELETE THIS TEXT?" : (del.size() == total ? "DELETE ALL " + del.size() + " TEXTS?" : "DELETE " + del.size() + " TEXTS?");
-        Ui.confirm(this, t, head, "They're removed from this phone only. This can't be undone.", "DELETE", () -> {
+        String head = del.size() == 1 ? "Delete this text?" : (del.size() == total ? "Delete all " + del.size() + " texts?" : "Delete " + del.size() + " texts?");
+        Ui.confirm(this, t, head, "They're removed from this phone only. This can't be undone.", "Delete", () -> {
             for (Data.Msg m : del) hidden.add(m.key());
             endPick();
             show(lastMsgs);
@@ -296,7 +296,7 @@ public final class ChatActivity extends Base {
         commitDelete();
         hidden.add(m.key());
         show(lastMsgs);
-        undoBar.setText("TEXT DELETED  ·  UNDO");
+        undoBar.setText("Text deleted  ·  Undo");
         undoBar.setVisibility(View.VISIBLE);
         pendingDelete = () -> {
             pendingDelete = null;
@@ -362,12 +362,12 @@ public final class ChatActivity extends Base {
     private String time(long ms) { return android.text.format.DateFormat.getTimeFormat(this).format(ms); }
 
     private String dayLabel(long ms) {
-        if (DateUtils.isToday(ms)) return "TODAY";
-        if (DateUtils.isToday(ms + DateUtils.DAY_IN_MILLIS)) return "YESTERDAY";
+        if (DateUtils.isToday(ms)) return "Today";
+        if (DateUtils.isToday(ms + DateUtils.DAY_IN_MILLIS)) return "Yesterday";
         Calendar c = Calendar.getInstance(); c.setTimeInMillis(ms);
         int flags = DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH | DateUtils.FORMAT_ABBREV_WEEKDAY;
         if (c.get(Calendar.YEAR) == Calendar.getInstance().get(Calendar.YEAR)) flags |= DateUtils.FORMAT_NO_YEAR;
-        return DateUtils.formatDateTime(this, ms, flags).toUpperCase(Locale.getDefault());
+        return DateUtils.formatDateTime(this, ms, flags);
     }
 
     private String shortDay(long ms) {
@@ -423,7 +423,7 @@ public final class ChatActivity extends Base {
                 case "Contact details": contact(people.get(0)); break;
                 case "Block this number": block(this, t, people.get(0)); break;
                 case "Delete chat":
-                    Ui.confirm(this, t, "DELETE THIS CHAT?", "Every text in this chat is removed from this phone. This can't be undone.", "DELETE", () -> {
+                    Ui.confirm(this, t, "Delete this chat?", "Every text in this chat is removed from this phone. This can't be undone.", "Delete", () -> {
                         long th = thread;
                         bg(() -> { Data.deleteThread(this, th); Notify.cancel(this, th); ui(this::leave); });
                     });
@@ -447,9 +447,9 @@ public final class ChatActivity extends Base {
             rows[i] = n.equals(Data.pretty(a)) ? n : n + "  ·  " + Data.pretty(a);
             icons[i] = "person";
         }
-        Ui.choose(this, t, "IN THIS CHAT", rows, icons, which -> {
+        Ui.choose(this, t, "In this chat", rows, icons, which -> {
             String a = people.get(which);
-            Ui.choose(this, t, Data.name(this, a).toUpperCase(Locale.getDefault()), new String[]{"Call", "Text just them", "Contact details"},
+            Ui.choose(this, t, Data.name(this, a), new String[]{"Call", "Text just them", "Contact details"},
                     new String[]{"phone", "pencil", "person"}, w -> {
                         if (w == 0) dial(a);
                         else if (w == 1) { ArrayList<String> one = new ArrayList<>(); one.add(a); startActivity(new Intent(this, ChatActivity.class).putStringArrayListExtra("to", one)); }
@@ -459,8 +459,8 @@ public final class ChatActivity extends Base {
     }
 
     static void block(Context c, Theme t, String number) {
-        Ui.confirm(c, t, "BLOCK " + Data.name(c, number).toUpperCase(Locale.getDefault()) + "?",
-                "Texts and calls from " + Data.pretty(number) + " stop reaching you. You can unblock them in Settings, under Blocked numbers.", "BLOCK", () -> {
+        Ui.confirm(c, t, "Block " + Data.name(c, number) + "?",
+                "Texts and calls from " + Data.pretty(number) + " stop reaching you. You can unblock them in Settings, under Blocked numbers.", "Block", () -> {
                     try {
                         ContentValues v = new ContentValues();
                         v.put(BlockedNumberContract.BlockedNumbers.COLUMN_ORIGINAL_NUMBER, number);
@@ -524,7 +524,7 @@ public final class ChatActivity extends Base {
             boolean newSpeaker = !(prev instanceof Data.Msg) || ((Data.Msg) prev).dir != m.dir
                     || !TextUtils.equals(((Data.Msg) prev).from, m.from);
             if (group && !mine && newSpeaker && Prefs.names(c)) {
-                TextView who = Ui.title(c, Data.name(c, m.from).toUpperCase(Locale.getDefault()), 14, t.textOn(t.panel));
+                TextView who = Ui.title(c, Data.name(c, m.from), 14, t.textOn(t.panel));
                 who.setPadding(Ui.dp(c, 12), 0, 0, Ui.dp(c, 4));
                 wrap.addView(who);
             }
@@ -593,10 +593,10 @@ public final class ChatActivity extends Base {
             wrap.addView(bubble, blp);
 
             String status = null;
-            if (m.status == Data.ST_FAILED) status = "DIDN'T SEND · TAP TO TRY AGAIN";
-            else if (m.status == Data.ST_SENDING) status = "SENDING...";
-            else if (mine && isLastMine(i)) status = m.status == Data.ST_DELIVERED ? "DELIVERED" : "SENT";
-            if (expanded.contains(m.key())) status = (status == null ? "" : status + " · ") + time(m.date).toUpperCase(Locale.getDefault());
+            if (m.status == Data.ST_FAILED) status = "Didn't send · Tap to try again";
+            else if (m.status == Data.ST_SENDING) status = "Sending...";
+            else if (mine && isLastMine(i)) status = m.status == Data.ST_DELIVERED ? "Delivered" : "Sent";
+            if (expanded.contains(m.key())) status = (status == null ? "" : status + " · ") + time(m.date);
             if (status != null) {
                 TextView st = Ui.title(c, status, 13, m.status == Data.ST_FAILED ? t.textOn(t.accent) : t.textOn(t.panel));
                 if (m.status == Data.ST_FAILED) {
@@ -660,11 +660,11 @@ public final class ChatActivity extends Base {
                     String when = DateUtils.formatDateTime(this, m.date, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_TIME | DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_SHOW_YEAR);
                     String st = m.status == Data.ST_FAILED ? "\nDidn't send" : m.status == Data.ST_DELIVERED ? "\nDelivered" : m.status == Data.ST_SENDING ? "\nSending" : "";
                     TextView body = Ui.text(this, who + "\n" + when + "\n" + kind + st, 16, t.textOn(t.theirs));
-                    Ui.sheet(this, t, "DETAILS", body).show();
+                    Ui.sheet(this, t, "Details", body).show();
                     break;
                 }
                 default:
-                    Ui.confirm(this, t, "DELETE THIS TEXT?", "It's removed from this phone only.", "DELETE", () -> bg(() -> Data.deleteMessage(this, m)));
+                    Ui.confirm(this, t, "Delete this text?", "It's removed from this phone only.", "Delete", () -> bg(() -> Data.deleteMessage(this, m)));
             }
         });
     }

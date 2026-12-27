@@ -37,7 +37,7 @@ public final class SettingsActivity extends Base {
         ImageView back = Ui.barIcon(this, "back", t.accentOnInk(), "Back");
         bar.addView(back);
         back.setOnClickListener(v -> finish());
-        TextView title = Ui.title(this, "SETTINGS", 30, t.accentOnInk());
+        TextView title = Ui.title(this, "Settings", 30, t.accentOnInk());
         title.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
         bar.addView(title, Ui.weight());
         col.addView(bar);
@@ -57,7 +57,7 @@ public final class SettingsActivity extends Base {
         body.addView(preview, pvl);
         drawPreview(preview, t);
 
-        section(body, "COLORS");
+        section(body, "Colors");
         TextView hint = Ui.text(this, "Pick a look, then change any color you like. It's saved on this phone.", 15, t.onBg());
         body.addView(hint);
 
@@ -91,12 +91,12 @@ public final class SettingsActivity extends Base {
             row.setOnClickListener(v -> pick(k));
             divider(colors, i < Theme.KEYS.length - 1);
         }
-        TextView reset = Ui.pill(this, "BACK TO TEAL CLASSIC", t.theirs, t.ink, t);
+        TextView reset = Ui.pill(this, "Back to Teal Classic", t.theirs, t.ink, t);
         LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-2, -2); rl.topMargin = Ui.dp(this, 12);
         body.addView(reset, rl);
         reset.setOnClickListener(v -> { Theme n = t.copy(); n.apply(Theme.PRESETS[0]); commit(n); });
 
-        section(body, "CHATS");
+        section(body, "Chats");
         LinearLayout chats = card(body);
         LinearLayout size = row(chats, "Text size", null);
         String[] sizes = {"S", "M", "L"};
@@ -117,7 +117,7 @@ public final class SettingsActivity extends Base {
         toggle(chats, "Names in group chats", "Shows who said what above their balloons", "group_names", true, true);
         toggle(chats, "Enter key sends", "Off lets Enter start a new line", "enter_sends", false, false);
 
-        section(body, "NOTIFICATIONS");
+        section(body, "Notifications");
         LinearLayout notes = card(body);
         toggle(notes, "Notify me about new texts", null, "notify", true, true);
         toggle(notes, "Show the words in notifications", "Off just says New text", "preview", true, true);
@@ -128,7 +128,7 @@ public final class SettingsActivity extends Base {
                     .putExtra(Settings.EXTRA_CHANNEL_ID, Notify.CHANNEL));
         });
 
-        section(body, "TEXTING APP");
+        section(body, "Texting app");
         LinearLayout app = card(body);
         boolean def = isDefault(this);
         LinearLayout st = row(app, def ? "Comic is your texting app" : "Comic isn't your texting app yet",
@@ -146,10 +146,10 @@ public final class SettingsActivity extends Base {
         LinearLayout info = row(app, "App info", "Permissions, storage and restricted settings");
         info.setOnClickListener(v -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))));
 
-        section(body, "ABOUT");
+        section(body, "About");
         String ver = "";
         try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
-        TextView about = Ui.text(this, "Comic " + ver + ". Plain texts (SMS) and picture and group texts (MMS); chat features (RCS) stay with Google Messages.\n\nFonts: Bangers and Comic Neue (SIL Open Font License). Picture message code from the Android Open Source Project through android-smsmms (Apache 2.0).", 13, t.onBg());
+        TextView about = Ui.text(this, "Comic " + ver + ". Plain texts (SMS) and picture and group texts (MMS); chat features (RCS) stay with Google Messages.\n\nFont: Comic Neue (SIL Open Font License). Picture message code from the Android Open Source Project through android-smsmms (Apache 2.0).", 13, t.onBg());
         body.addView(about);
 
         setContentView(col);
@@ -236,7 +236,7 @@ public final class SettingsActivity extends Base {
         LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(Ui.dp(this, 52), Ui.dp(this, 24)); ml.gravity = Gravity.END; ml.topMargin = Ui.dp(this, 4);
         mini.addView(miniBalloon(pt.mine, pt.ink, false), ml);
         c.addView(mini, new LinearLayout.LayoutParams(-1, -2));
-        TextView n = Ui.title(this, name.toUpperCase(Locale.getDefault()), 14, pt.onBg());
+        TextView n = Ui.title(this, name, 14, pt.onBg());
         n.setPadding(0, Ui.dp(this, 8), 0, 0);
         n.setSingleLine(true);
         c.addView(n);
@@ -261,7 +261,7 @@ public final class SettingsActivity extends Base {
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
         bar.setBackground(Ui.box(pt.ink, Ui.dp(this, 5), 0, 0));
-        bar.addView(Ui.title(this, "NICOLE", 22, pt.accentOnInk()), Ui.weight());
+        bar.addView(Ui.title(this, "Nicole", 22, pt.accentOnInk()), Ui.weight());
         bar.addView(Ui.text(this, "Episode: Today", 11, pt.textOn(pt.ink)));
         box.addView(bar);
         LinearLayout panel = new LinearLayout(this);
@@ -324,7 +324,7 @@ public final class SettingsActivity extends Base {
 
         Widgets.Slider hue = new Widgets.Slider(this, t.ink, t.theirs), sat = new Widgets.Slider(this, t.ink, t.theirs), val = new Widgets.Slider(this, t.ink, t.theirs);
         hue.setColors(new int[]{0xFFFF0000, 0xFFFFFF00, 0xFF00FF00, 0xFF00FFFF, 0xFF0000FF, 0xFFFF00FF, 0xFFFF0000});
-        String[] labels = {"COLOR", "STRENGTH", "LIGHTNESS"};
+        String[] labels = {"Color", "Strength", "Lightness"};
         Widgets.Slider[] sliders = {hue, sat, val};
         for (int i = 0; i < 3; i++) {
             TextView l = Ui.title(this, labels[i], 14, fg);
@@ -378,14 +378,14 @@ public final class SettingsActivity extends Base {
         LinearLayout btns = new LinearLayout(this);
         btns.setGravity(Gravity.END);
         btns.setPadding(0, Ui.dp(this, 10), 0, 0);
-        TextView no = Ui.pill(this, "CANCEL", t.theirs, t.ink, t), ok = Ui.pill(this, "USE IT", t.accent, t.ink, t);
+        TextView no = Ui.pill(this, "Cancel", t.theirs, t.ink, t), ok = Ui.pill(this, "Use it", t.accent, t.ink, t);
         LinearLayout.LayoutParams ol = new LinearLayout.LayoutParams(-2, -2); ol.leftMargin = Ui.dp(this, 10);
         btns.addView(no); btns.addView(ok, ol);
         body.addView(btns);
 
         ScrollView sc = new ScrollView(this);
         sc.addView(body);
-        Dialog d = Ui.sheet(this, t, Theme.NAMES[which].toUpperCase(Locale.getDefault()), sc);
+        Dialog d = Ui.sheet(this, t, Theme.NAMES[which], sc);
         redraw.run();
         no.setOnClickListener(v -> d.dismiss());
         ok.setOnClickListener(v -> { d.dismiss(); commit(work); });

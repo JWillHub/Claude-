@@ -27,11 +27,12 @@ import android.widget.TextView;
 
 /** Shared comic-book pieces: fonts, ink outlines, header bar, buttons and dialogs. */
 final class Ui {
-    private static Typeface bangers, comic, comicReg;
+    private static Typeface headline, comic, comicReg;
 
-    static Typeface bangers(Context c) {
-        if (bangers == null) try { bangers = Typeface.createFromAsset(c.getAssets(), "bangers.ttf"); } catch (Exception e) { bangers = Typeface.DEFAULT_BOLD; }
-        return bangers;
+    /** titles and names: Comic Neue Bold Italic, so they keep a comic lettering feel in normal case */
+    static Typeface headline(Context c) {
+        if (headline == null) try { headline = Typeface.createFromAsset(c.getAssets(), "comicneue-bolditalic.ttf"); } catch (Exception e) { headline = Typeface.create(Typeface.DEFAULT, Typeface.BOLD_ITALIC); }
+        return headline;
     }
     static Typeface comic(Context c) {
         if (comic == null) try { comic = Typeface.createFromAsset(c.getAssets(), "comicneue-bold.ttf"); } catch (Exception e) { comic = Typeface.DEFAULT_BOLD; }
@@ -46,8 +47,8 @@ final class Ui {
 
     static TextView title(Context c, CharSequence s, float sp, int color) {
         TextView t = new TextView(c);
-        t.setText(s); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTypeface(bangers(c)); t.setTextColor(color);
-        t.setLetterSpacing(0.05f); t.setIncludeFontPadding(false);
+        t.setText(s); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTypeface(headline(c)); t.setTextColor(color);
+        t.setLetterSpacing(0f); t.setIncludeFontPadding(false);
         return t;
     }
 
@@ -119,7 +120,7 @@ final class Ui {
         return b;
     }
 
-    /** a word button in Bangers, filled and outlined like a balloon */
+    /** a word button, filled and outlined like a balloon */
     static TextView pill(Context c, String s, int fill, int ink, Theme t) {
         TextView b = title(c, s, 20, t.textOn(fill));
         b.setGravity(Gravity.CENTER);
@@ -243,7 +244,7 @@ final class Ui {
         d[0].show();
     }
 
-    /** a round avatar with the person's initial, in Bangers */
+    /** a round avatar with the person's initial */
     static TextView avatar(Context c, String name, int sizeDp, Theme t, int fill) {
         TextView a = title(c, initial(name), sizeDp * 0.48f, t.textOn(fill));
         a.setGravity(Gravity.CENTER);
