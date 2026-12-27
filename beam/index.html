@@ -21,25 +21,28 @@
     <button class="pill solid" id="welcomeFind">Find my TVs</button>
   </section>
 
+  <!-- shown while arranging the main screen -->
+  <div class="ebar" id="ebar" hidden><button class="ebtn" id="eAdd">+ Add</button><button class="ebtn quiet" id="eReset">Reset</button><button class="ebtn done" id="eDone">Done</button></div>
   <section id="remote">
     <!-- power in the middle: tap turns the TV on, hold turns it off -->
     <div class="row top3">
-      <button class="key round glass" data-k="replay" aria-label="Back 10 seconds"><svg class="ico replay" viewBox="0 0 24 24"><path d="M12 3.5A8.5 8.5 0 1 1 3.5 12"/><path d="M14.4 1.3L12 3.5l2.4 2.2"/><text x="12.4" y="15.3" text-anchor="middle">10</text></svg></button>
-      <button class="pwr" id="pwrBtn" aria-label="Power"><i class="ring"></i><span class="core"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span></button>
-      <button class="round glass" id="micBtn" aria-label="Voice search"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
+      <button class="key round glass" data-item="replay" data-k="replay" aria-label="Back 10 seconds"><svg class="ico replay" viewBox="0 0 24 24"><path d="M12 3.5A8.5 8.5 0 1 1 3.5 12"/><path d="M14.4 1.3L12 3.5l2.4 2.2"/><text x="12.4" y="15.3" text-anchor="middle">10</text></svg></button>
+      <button class="pwr" data-item="power" id="pwrBtn" aria-label="Power"><i class="ring"></i><span class="core"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></span></button>
+      <button class="round glass" data-item="mic" id="micBtn" aria-label="Voice search"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>
       <div class="pwrhint" id="pwrHint">Hold to turn off</div>
     </div>
 
     <div class="row five">
-      <button class="round glass" id="setBtn" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-      <button class="key round glass" data-k="back" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-      <button class="key round glass" data-k="home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/></svg></button>
-      <button class="key round glass" data-k="options" aria-label="Options"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7"/></svg></button>
-      <button class="round glass" id="appsBtn" aria-label="All apps and inputs"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></button>
+      <button class="round glass" data-item="set" id="setBtn" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+      <button class="key round glass" data-item="back" data-k="back" aria-label="Back"><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="key round glass" data-item="home" data-k="home" aria-label="Home"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/></svg></button>
+      <button class="key round glass" data-item="options" data-k="options" aria-label="Options"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5.9 8.5l12.2 7M5.9 15.5l12.2-7"/></svg></button>
+      <button class="round glass" data-item="apps" id="appsBtn" aria-label="All apps and inputs"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></button>
     </div>
 
-    <button class="lumen" id="lumenBtn" aria-label="Open Lumen on the TV"><span class="lmark"></span><span>Lumen</span></button>
+    <button class="lumen" data-item="lumen" id="lumenBtn" aria-label="Open Lumen on the TV"><span class="lmark"></span><span>Lumen</span></button>
 
+    <div class="padwrap" data-item="pad" id="padWrap">
     <div class="dpad glass" id="dpad">
       <button class="key wedge up" data-k="up" data-rep="1" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg></button>
       <button class="key wedge right" data-k="right" data-rep="1" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M10 7l5 5-5 5"/></svg></button>
@@ -54,9 +57,10 @@
       <div class="padhint" id="padHint"><b>Swipe to move</b><span>Tap for OK</span></div>
       <i class="paddot" id="padDot"></i>
     </div>
+    </div>
 
     <!-- favorite apps for this TV, two rows of three (added and removed in Settings); the phone's side buttons do the volume -->
-    <div class="quick" id="quick"></div>
+    <div class="quick" data-item="quick" id="quick"></div>
   </section>
 </main>
 
@@ -94,6 +98,13 @@
 </div></div>
 
 <!-- apps and inputs -->
+<div class="scrim" id="addBack"><div class="sheet glass small">
+  <div class="grab"></div>
+  <div class="shead"><span></span><b>Add back</b><button class="txt strong" data-close>Done</button></div>
+  <p class="note">Tap a button to put it back on the main screen.</p>
+  <div class="chips addback" id="addChips"></div>
+</div></div>
+
 <div class="scrim" id="apps"><div class="sheet glass">
   <div class="grab"></div>
   <div class="shead"><button class="txt" id="appsEdit">Edit</button><b id="appsTitle">Apps and inputs</b><button class="txt strong" data-close>Done</button></div>
@@ -120,6 +131,7 @@
   <div class="card list">
     <div class="li"><div><b>Phone volume buttons control TV</b></div><label class="sw"><input type="checkbox" id="optVol"><i></i></label></div>
     <div class="li"><div><b>Tap feel</b></div><label class="sw"><input type="checkbox" id="optHap"><i></i></label></div>
+    <button class="li go" id="arrBtn"><b>Arrange the main screen</b><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="li go" id="widgetBtn"><b>Add the home screen widget</b><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     <button class="li go" id="tvsBtn"><b>Pair a TV</b><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>

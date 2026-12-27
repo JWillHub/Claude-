@@ -316,7 +316,7 @@ function launchQuick(t, q){
   toast((q.type === 'input' ? 'Switching to ' : 'Opening ') + q.name);
 }
 function drawQuick(){
-  const box = $('quick'); box.innerHTML = '';
+  const box = $('quick'); [...box.children].forEach(c => { if (!c.classList.contains('minus')) c.remove(); });
   const t = cur(); if (!t) return;
   const L = quickOf(t);
   if (!L.length){
@@ -784,6 +784,235 @@ async function demoReq(url, opt){
   if (/query\/apps/.test(url)) return { status: 200, body: '<apps><app id="tvinput.hdmi1" type="tvin">HDMI 1</app><app id="tvinput.hdmi2" type="tvin">HDMI 2</app><app id="12" type="appl">Netflix</app><app id="837" type="appl">YouTube</app><app id="13" type="appl">Prime Video</app><app id="291097" type="appl">Disney Plus</app></apps>' };
   return { status: 200, body: '{"STATUS":{"RESULT":"SUCCESS"}}' };
 }
+
+// ---------- arrange the main screen: hold to edit, everything wiggles, drag to move, minus to hide ----------
+// The layout is a list: a row of small buttons (up to 5) is an array, a big block (Lumen, arrows, favorites) is its name.
+const ROW_MAX = 5;
+const SMALL = ['replay', 'power', 'mic', 'set', 'back', 'home', 'options', 'apps'];
+const BIG = ['lumen', 'pad', 'quick'];
+const ITEM_NAME = { replay: 'Back 10 sec', power: 'Power', mic: 'Voice', set: 'Settings', back: 'Back', home: 'Home',
+  options: 'Options', apps: 'All apps', lumen: 'Lumen', pad: 'Arrows', quick: 'Favorites' };
+const DEF_LAYOUT = [['replay', 'power', 'mic'], ['set', 'back', 'home', 'options', 'apps'], 'lumen', 'pad', 'quick'];
+function cleanLayout(L){
+  if (!Array.isArray(L)) return JSON.parse(JSON.stringify(DEF_LAYOUT));
+  const seen = new Set(), out = [];
+  L.forEach(e => {
+    if (Array.isArray(e)){
+      const r = e.filter(id => SMALL.includes(id) && !seen.has(id) && seen.add(id)).slice(0, ROW_MAX);
+      if (r.length) out.push(r);
+    } else if (BIG.includes(e) && !seen.has(e)){ seen.add(e); out.push(e); }
+  });
+  return out;
+}
+let LAYOUT = cleanLayout(load('layout', null));
+const itemEl = id => document.querySelector('[data-item="' + id + '"]');
+const shown = () => { const s = new Set(); LAYOUT.forEach(e => Array.isArray(e) ? e.forEach(i => s.add(i)) : s.add(e)); return s; };
+const hiddenItems = () => { const s = shown(); return SMALL.concat(BIG).filter(i => !s.has(i)); };
+const remote = $('remote');
+const stash = document.createElement('div'); stash.hidden = true; document.body.appendChild(stash);
+let EDIT = false;
+
+function renderLayout(){
+  const nodes = [];
+  LAYOUT.forEach(e => {
+    if (Array.isArray(e)){
+      const r = document.createElement('div');
+      r.className = 'row erow ' + (e.length >= 4 ? 'five' : 'top3');
+      e.forEach(id => r.appendChild(itemEl(id)));
+      if (e.includes('power')) r.appendChild($('pwrHint'));
+      nodes.push(r);
+    } else nodes.push(itemEl(e));
+  });
+  hiddenItems().forEach(id => stash.appendChild(itemEl(id)));
+  if (!shown().has('power')) stash.appendChild($('pwrHint'));
+  remote.replaceChildren(...nodes);
+  if (!nodes.length){ const n = document.createElement('div'); n.className = 'eempty'; n.textContent = EDIT ? 'Tap + Add to bring buttons back' : 'Hold here to add buttons'; remote.appendChild(n); }
+  $('eAdd').disabled = !hiddenItems().length;
+}
+// moves with a short slide so the other buttons glide into their new places
+function relayout(skip){
+  const ids = SMALL.concat(BIG).filter(i => i !== skip), before = {};
+  ids.forEach(i => { const el = itemEl(i); if (el.isConnected && remote.contains(el)) before[i] = el.getBoundingClientRect(); });
+  renderLayout();
+  ids.forEach(i => {
+    const a = before[i]; if (!a) return; const el = itemEl(i); if (!remote.contains(el)) return;
+    const b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    el.style.transition = 'none'; el.style.translate = dx + 'px ' + dy + 'px';
+    el.getBoundingClientRect();
+    el.style.transition = 'translate .28s cubic-bezier(.2,.8,.2,1)'; el.style.translate = '0px 0px';
+  });
+}
+const saveLayout = () => save('layout', LAYOUT);
+
+function enterEdit(){
+  if (EDIT) return; EDIT = true; tick(true);
+  remote.classList.add('editing'); $('ebar').hidden = false;
+  SMALL.concat(BIG).forEach(id => {
+    const el = itemEl(id);
+    el.style.animationDelay = (-Math.random() * .3).toFixed(2) + 's';
+    if (!el.querySelector(':scope > .minus')){ const m = document.createElement('i'); m.className = 'minus'; m.setAttribute('aria-label', 'Remove ' + ITEM_NAME[id]); el.appendChild(m); }
+  });
+  renderLayout();
+}
+function exitEdit(){
+  if (!EDIT) return; EDIT = false; tick();
+  remote.classList.remove('editing'); $('ebar').hidden = true;
+  document.querySelectorAll('[data-item] > .minus').forEach(m => m.remove());
+  if ($('addBack').classList.contains('open')) close('addBack');
+  saveLayout(); renderLayout();
+}
+function removeItem(id){
+  LAYOUT = cleanLayout(LAYOUT.map(e => Array.isArray(e) ? e.filter(i => i !== id) : e).filter(e => e !== id));
+  tick(); relayout(); saveLayout();
+}
+function addBack(id){
+  if (SMALL.includes(id)){
+    let r = null;
+    for (let i = LAYOUT.length - 1; i >= 0; i--) if (Array.isArray(LAYOUT[i]) && LAYOUT[i].length < ROW_MAX){ r = LAYOUT[i]; break; }
+    if (r) r.push(id); else LAYOUT.push([id]);
+  } else LAYOUT.push(id);
+  LAYOUT = cleanLayout(LAYOUT); tick(); relayout(); saveLayout(); drawAddBack();
+  if (!hiddenItems().length) close('addBack');
+}
+function drawAddBack(){
+  const box = $('addChips'); box.innerHTML = '';
+  hiddenItems().forEach(id => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = ITEM_NAME[id];
+    b.onclick = () => addBack(id); box.appendChild(b);
+  });
+}
+$('eAdd').onclick = () => { if (!hiddenItems().length) return; drawAddBack(); open('addBack'); };
+$('eDone').onclick = exitEdit;
+$('eReset').onclick = () => { LAYOUT = cleanLayout(null); tick(); relayout(); saveLayout(); };
+$('arrBtn').onclick = () => { close('set'); setTimeout(enterEdit, 250); };
+const prevBack = window.rcBack;
+window.rcBack = () => { if (prevBack()) return true; if (EDIT){ exitEdit(); return true; } return false; };
+
+// where a dragged button would go, worked out from where the finger is
+function dropPlan(id, x, y){
+  const small = SMALL.includes(id);
+  const nodes = [...remote.children].filter(n => n.classList.contains('erow') || n.hasAttribute('data-item'));
+  for (let k = 0; k < LAYOUT.length; k++){
+    const e = LAYOUT[k], n = nodes[k]; if (!n) continue;
+    if (n === itemEl(id)) continue;
+    if (Array.isArray(e) && e.length === 1 && e[0] === id) continue;
+    const r = n.getBoundingClientRect();
+    if (y < r.top || y > r.bottom) continue;
+    if (!small){ return { key: 'b' + k + (y < r.top + r.height / 2 ? 'a' : 'z'), k, before: y < r.top + r.height / 2 }; }
+    if (Array.isArray(e)){
+      const others = e.filter(i => i !== id);
+      if (others.length < ROW_MAX){
+        const idx = others.filter(i => { const b = itemEl(i).getBoundingClientRect(); return b.left + b.width / 2 < x; }).length;
+        return { key: 'r' + k + ':' + idx, k, idx };
+      }
+      const T = others.find(i => { const b = itemEl(i).getBoundingClientRect(); return x >= b.left && x <= b.right; });
+      return T ? { key: 's' + T, swap: T } : null;
+    }
+    const rel = (y - r.top) / r.height;
+    if (rel < .3) return { key: 'n' + k + 'a', k, before: true, newRow: true };
+    if (rel > .7) return { key: 'n' + k + 'z', k, before: false, newRow: true };
+    return null;
+  }
+  // in a gap or past the ends: go before or after the nearest block
+  let best = null;
+  for (let k = 0; k < LAYOUT.length; k++){
+    const e = LAYOUT[k], n = nodes[k]; if (!n || n === itemEl(id)) continue;
+    if (Array.isArray(e) && e.length === 1 && e[0] === id) continue;
+    const r = n.getBoundingClientRect(), dist = y < r.top ? r.top - y : y - r.bottom;
+    if (!best || dist < best.dist) best = { k, dist, before: y < r.top };
+  }
+  if (!best || best.dist > 120) return null;
+  return { key: 'g' + best.k + (best.before ? 'a' : 'z'), k: best.k, before: best.before, newRow: small };
+}
+function applyPlan(id, p){
+  const L = LAYOUT.map(e => Array.isArray(e) ? e.slice() : e);
+  if (p.swap){
+    const a = L.findIndex(e => Array.isArray(e) && e.includes(id)), b = L.findIndex(e => Array.isArray(e) && e.includes(p.swap));
+    const ia = L[a].indexOf(id), ib = L[b].indexOf(p.swap);
+    L[a][ia] = p.swap; L[b][ib] = id; return cleanLayout(L);
+  }
+  const out = []; let k = -1;
+  L.forEach((e, i) => {
+    let n = Array.isArray(e) ? e.filter(x => x !== id) : (e === id ? null : e);
+    if (Array.isArray(n) && !n.length && i !== p.k) n = null;
+    if (n === null) return;
+    if (i === p.k) k = out.length;
+    out.push(n);
+  });
+  if (k < 0) return LAYOUT;
+  if (SMALL.includes(id) && !p.newRow) out[k].splice(p.idx, 0, id);
+  else out.splice(p.before ? k : k + 1, 0, p.newRow ? [id] : id);
+  return cleanLayout(out);
+}
+
+// hold anywhere (except the power button and the arrows, which use holding already) to start arranging
+let holdT = 0, hx = 0, hy = 0, holdEl = null, drag = null;
+const startDrag = (el, x, y) => { const r = el.getBoundingClientRect();
+  drag = { id: el.dataset.item, el, x0: x, y0: y, gx: x - r.left, gy: y - r.top, tx: 0, ty: 0, on: false, pend: '', pendT: 0, last: '' }; };
+const isHoldy = t => t.closest && t.closest('#pwrBtn, #padWrap');
+remote.addEventListener('contextmenu', e => e.preventDefault());
+remote.addEventListener('pointerdown', e => {
+  if (!EDIT){
+    if (isHoldy(e.target)) return;
+    hx = e.clientX; hy = e.clientY; clearTimeout(holdT);
+    holdEl = e.target.closest && e.target.closest('[data-item]');
+    // keep holding after the wiggle starts and the button you're on can be dragged straight away
+    holdT = setTimeout(() => { holdT = 0; enterEdit(); if (holdEl && remote.contains(holdEl)) startDrag(holdEl, hx, hy); }, 550);
+    return;
+  }
+  e.preventDefault(); e.stopPropagation();
+  if (e.target.classList.contains('minus')){ removeItem(e.target.parentElement.dataset.item); drag = { done: true }; return; }
+  const el = e.target.closest('[data-item]');
+  if (!el || !remote.contains(el)){ drag = { empty: true, x: e.clientX, y: e.clientY }; return; }
+  startDrag(el, e.clientX, e.clientY);
+  try { remote.setPointerCapture(e.pointerId); } catch(_){}
+}, true);
+function follow(x, y){
+  const d = drag, el = d.el;
+  const r = el.getBoundingClientRect(), bl = r.left - d.tx, bt = r.top - d.ty;
+  d.tx = x - d.gx - bl; d.ty = y - d.gy - bt;
+  el.style.translate = d.tx + 'px ' + d.ty + 'px';
+}
+remote.addEventListener('pointermove', e => {
+  if (!EDIT){ if (holdT && Math.hypot(e.clientX - hx, e.clientY - hy) > 10){ clearTimeout(holdT); holdT = 0; } return; }
+  if (!drag || !drag.el) { if (drag) e.stopPropagation(); return; }
+  e.stopPropagation();
+  const d = drag, x = e.clientX, y = e.clientY;
+  if (!d.on){
+    if (Math.hypot(x - d.x0, y - d.y0) < 6) return;
+    d.on = true; d.el.classList.add('dragging'); d.el.style.transition = 'none'; tick();
+  }
+  follow(x, y);
+  const p = dropPlan(d.id, x, y), key = p ? p.key : '';
+  if (key !== d.pend){ d.pend = key; clearTimeout(d.pendT); d.pendT = 0;
+    if (p && key !== d.last) d.pendT = setTimeout(() => {
+      if (!drag || drag !== d) return;
+      const L = applyPlan(d.id, p);
+      if (JSON.stringify(L) !== JSON.stringify(LAYOUT)){ LAYOUT = L; relayout(d.id); follow(x, y); tick(); }
+      d.last = key;
+    }, 170);
+  }
+}, true);
+function endDrag(e){
+  if (!EDIT){ clearTimeout(holdT); holdT = 0; return; }
+  if (!drag) return;
+  if (e) e.stopPropagation();
+  const d = drag; drag = null;
+  if (d.empty){ if (e && e.type === 'pointerup' && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) exitEdit(); return; }
+  if (!d.el) return;
+  clearTimeout(d.pendT);
+  if (d.on){
+    d.el.classList.remove('dragging');
+    d.el.style.transition = 'translate .26s cubic-bezier(.2,.8,.2,1)'; d.el.style.translate = '0px 0px';
+    saveLayout();
+  }
+}
+remote.addEventListener('pointerup', endDrag, true);
+remote.addEventListener('pointercancel', endDrag, true);
+// while arranging, taps do nothing on the TV
+remote.addEventListener('click', e => { if (EDIT){ e.preventDefault(); e.stopPropagation(); } }, true);
+renderLayout();
 
 // ---------- start ----------
 render();

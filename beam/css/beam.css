@@ -321,3 +321,29 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 .li+.li{border-top:1px solid rgba(var(--lc),.07)}
 .li b{font-weight:500;font-size:14.5px}
 .li .chev{width:18px;height:18px;color:var(--muted)}
+
+/* arranging the main screen: hold to start, everything wiggles, drag to move, minus to hide */
+#remote{touch-action:none}
+.erow{position:relative}
+.padwrap{position:relative;flex:none;display:grid;place-items:center}
+.quick{position:relative}
+.ebar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px;flex:none;margin:0 2px 2px}
+.ebar[hidden]{display:none}
+.ebtn{height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text);background:rgba(var(--lc),.1);box-shadow:inset 0 0 0 1px rgba(var(--lc),.14)}
+.ebtn:disabled{opacity:.35}
+.ebtn.quiet{background:none;box-shadow:none;color:var(--muted);font-weight:400}
+.ebtn.done{background:rgba(var(--ac),.94);color:var(--on-ac);box-shadow:none;padding:0 20px}
+@keyframes wig{0%,100%{rotate:-1.8deg}50%{rotate:1.8deg}}
+@keyframes wigbig{0%,100%{rotate:-.45deg}50%{rotate:.45deg}}
+#remote.editing [data-item]{position:relative;overflow:visible;animation:wig .3s ease-in-out infinite}
+#remote.editing [data-item=lumen],#remote.editing [data-item=pad],#remote.editing [data-item=quick]{animation:wigbig .36s ease-in-out infinite}
+#remote.editing [data-item] *:not(.minus){pointer-events:none}
+#remote.editing [data-item].dragging{animation:none;rotate:0deg;scale:1.08;z-index:20;opacity:.92;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+.minus{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;z-index:6;display:grid;place-items:center;
+  background:#3a3a3c;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.5)}
+.minus::before{content:"";width:11px;height:2.2px;border-radius:2px;background:#fff}
+.minus::after{content:"";position:absolute;inset:-10px;border-radius:50%}
+[data-item=pad] > .minus,[data-item=quick] > .minus{top:-9px;left:-9px}
+.pwr > .minus{top:-4px;left:-4px}
+.eempty{color:var(--muted);font-size:14px;text-align:center;padding:40px 0}
+.chips.addback{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
