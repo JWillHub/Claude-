@@ -105,6 +105,9 @@ public class BeamWidget extends AppWidgetProvider {
     private static PendingIntent press(Context c, Kind k, int widgetId, String what, int index) {
         Intent i = new Intent(c, k.cls);
         i.setAction(ACTION);
+        // Android delivers a widget's taps in its slow background line unless they're marked foreground,
+        // which held each press back by several seconds
+        i.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
         i.putExtra("w", widgetId);
         i.putExtra("a", what);
         i.putExtra("i", index);
@@ -259,11 +262,11 @@ public class BeamWidget extends AppWidgetProvider {
     private static String powerState(JSONObject t) {
         try {
             if ("roku".equals(t.optString("kind"))) {
-                TvNetPlugin.Resp r = TvNetPlugin.http(rokuBase(t) + "/query/device-info", "GET", null, null, 2500);
+                TvNetPlugin.Resp r = TvNetPlugin.http(rokuBase(t) + "/query/device-info", "GET", null, null, 1500);
                 Matcher m = Pattern.compile("<power-mode>([^<]*)</power-mode>").matcher(new String(r.body, StandardCharsets.UTF_8));
                 if (m.find()) return "PowerOn".equals(m.group(1)) ? "on" : "off";
             } else {
-                TvNetPlugin.Resp r = TvNetPlugin.http(vizioBase(t) + "/state/device/power_mode", "GET", vizioHeaders(t), null, 2500);
+                TvNetPlugin.Resp r = TvNetPlugin.http(vizioBase(t) + "/state/device/power_mode", "GET", vizioHeaders(t), null, 1500);
                 Matcher m = Pattern.compile("\"VALUE\"\\s*:\\s*(\\d)").matcher(new String(r.body, StandardCharsets.UTF_8));
                 if (m.find()) return "1".equals(m.group(1)) ? "on" : "off";
             }
