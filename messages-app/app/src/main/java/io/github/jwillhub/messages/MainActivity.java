@@ -59,6 +59,14 @@ public final class MainActivity extends Base {
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
         Ui.fitInsets(col, 16);
 
+        // one box: the dark header strip on top, the chat panel right under it, one shared outline
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundColor(t.panel);
+        box.setForeground(Ui.box(0, Ui.dp(this, 6), t.ink, Ui.dp(this, 3)));
+        Ui.clipRound(box, Ui.dp(this, 6));
+        col.addView(box, new LinearLayout.LayoutParams(-1, 0, 1f));
+
         // header
         LinearLayout bar = Ui.bar(this, t);
         TextView name = Ui.title(this, "MESSAGES", 32, t.accentOnInk());
@@ -67,7 +75,8 @@ public final class MainActivity extends Base {
         ImageView find = Ui.barIcon(this, "search", t.accentOnInk(), "Search");
         ImageView gear = Ui.barIcon(this, "sliders", t.accentOnInk(), "Settings");
         bar.addView(find); bar.addView(gear);
-        col.addView(bar);
+        bar.setBackgroundColor(t.ink);
+        box.addView(bar);
         normalBar = bar;
         int acc = t.accentOnInk();
         pickBar = Ui.bar(this, t);
@@ -87,14 +96,15 @@ public final class MainActivity extends Base {
         pickMore.setOnClickListener(v -> { List<Data.Convo> sel = pickedConvos(); if (sel.size() == 1) { endPick(); options(sel.get(0)); } });
         trash.setOnClickListener(v -> deletePicked());
         pickBar.setVisibility(View.GONE);
-        col.addView(pickBar);
+        pickBar.setBackgroundColor(t.ink);
+        box.addView(pickBar);
         find.setOnClickListener(v -> toggleSearch());
         gear.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
 
         // search box
         searchRow = new LinearLayout(this);
         searchRow.setGravity(Gravity.CENTER_VERTICAL);
-        searchRow.setPadding(0, Ui.dp(this, 12), 0, 0);
+        searchRow.setPadding(Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10), 0);
         searchRow.setVisibility(View.GONE);
         search = field("Find a chat or a word...");
         searchRow.addView(search, Ui.weight());
@@ -107,19 +117,17 @@ public final class MainActivity extends Base {
             public void onTextChanged(CharSequence s, int a, int b2, int c) { }
             public void afterTextChanged(Editable e) { runSearch(); }
         });
-        col.addView(searchRow);
+        box.addView(searchRow);
 
         // setup card, only until Comic is the texting app
         setup = new LinearLayout(this);
         setup.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2); slp.topMargin = Ui.dp(this, 12);
-        col.addView(setup, slp);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-1, -2); slp.topMargin = Ui.dp(this, 12); slp.leftMargin = Ui.dp(this, 10); slp.rightMargin = Ui.dp(this, 10);
+        box.addView(setup, slp);
 
         // the big panel that holds the list
         FrameLayout panel = new FrameLayout(this);
-        panel.setBackground(Ui.panel(this, t.panel, t.ink));
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(-1, 0, 1f); plp.topMargin = Ui.dp(this, 12);
-        col.addView(panel, plp);
+        box.addView(panel, new LinearLayout.LayoutParams(-1, 0, 1f));
         list = new ListView(this);
         list.setDivider(new ColorDrawable(0)); list.setDividerHeight(Ui.dp(this, 10));
         list.setSelector(new ColorDrawable(0));
@@ -128,8 +136,7 @@ public final class MainActivity extends Base {
         list.setAdapter(adapter);
         list.setVerticalScrollBarEnabled(false);
         panel.addView(list, new FrameLayout.LayoutParams(-1, -1));
-        panel.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
-        Ui.clipRound(panel, Ui.dp(this, 6));
+        panel.setPadding(Ui.dp(this, 3), 0, Ui.dp(this, 3), Ui.dp(this, 3));
         empty = Ui.text(this, "", 17, t.textOn(t.panel));
         empty.setGravity(Gravity.CENTER);
         empty.setPadding(Ui.dp(this, 30), 0, Ui.dp(this, 30), 0);
