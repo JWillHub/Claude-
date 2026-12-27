@@ -79,7 +79,7 @@ public final class ChatActivity extends Base {
         int acc = t.accentOnInk();
         ImageView back = Ui.barIcon(this, "back", acc, "Back");
         bar.addView(back);
-        back.setOnClickListener(v -> finish());
+        back.setOnClickListener(v -> leave());
         nameView = Ui.title(this, "", 30, acc);
         nameView.setSingleLine(true); nameView.setEllipsize(TextUtils.TruncateAt.END);
         nameView.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), Ui.dp(this, 8), 0);
@@ -229,7 +229,13 @@ public final class ChatActivity extends Base {
 
     @Override protected void onPause() { super.onPause(); Notify.showing = -1; commitDelete(); }
 
-    @Override public void onBackPressed() { if (!picked.isEmpty()) endPick(); else super.onBackPressed(); }
+    @Override public void onBackPressed() { if (!picked.isEmpty()) endPick(); else leave(); }
+
+    /** a chat opened from a notification has no chat list under it, so Back would close the app: open the list instead */
+    private void leave() {
+        if (isTaskRoot()) startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP));
+        finish();
+    }
 
     // ---------- picking several, swiping one ----------
 
@@ -419,7 +425,7 @@ public final class ChatActivity extends Base {
                 case "Delete chat":
                     Ui.confirm(this, t, "DELETE THIS CHAT?", "Every text in this chat is removed from this phone. This can't be undone.", "DELETE", () -> {
                         long th = thread;
-                        bg(() -> { Data.deleteThread(this, th); Notify.cancel(this, th); ui(this::finish); });
+                        bg(() -> { Data.deleteThread(this, th); Notify.cancel(this, th); ui(this::leave); });
                     });
                     break;
                 default: startActivity(new Intent(this, SettingsActivity.class));
