@@ -45,7 +45,8 @@ public final class ChatActivity extends Base {
     private final List<Object> items = new ArrayList<>();
     private final Set<String> expanded = new HashSet<>();
     private ListView list;
-    private TextView nameView, episode, empty;
+    private TextView nameView, empty;
+    private ImageView call;
     private EditText input;
     private LinearLayout attachRow;
     private ImageView attachThumb;
@@ -84,8 +85,10 @@ public final class ChatActivity extends Base {
         nameView.setSingleLine(true); nameView.setEllipsize(TextUtils.TruncateAt.END);
         nameView.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), Ui.dp(this, 8), 0);
         bar.addView(nameView, Ui.weight());
-        episode = Ui.text(this, "", 12, t.textOn(t.ink));
-        bar.addView(episode);
+        call = Ui.barIcon(this, "phone", acc, "Call");
+        call.setVisibility(View.GONE);
+        bar.addView(call);
+        call.setOnClickListener(v -> { if (people.size() == 1) dial(people.get(0)); });
         ImageView more = Ui.barIcon(this, "more", acc, "More");
         bar.addView(more);
         more.setOnClickListener(v -> menu());
@@ -215,7 +218,7 @@ public final class ChatActivity extends Base {
             if (th >= 0 && who.isEmpty()) who = Data.threadAddresses(this, th);
             long fth = th; List<String> fwho = who;
             String title = Data.title(this, who);
-            ui(() -> { thread = fth; people = fwho; nameView.setText(title); onResumeThread(); load(); });
+            ui(() -> { thread = fth; people = fwho; nameView.setText(title); call.setVisibility(fwho.size() == 1 ? View.VISIBLE : View.GONE); onResumeThread(); load(); });
         });
     }
 
@@ -354,7 +357,6 @@ public final class ChatActivity extends Base {
         }
         adapter.notifyDataSetChanged();
         empty.setVisibility(msgs.isEmpty() ? View.VISIBLE : View.GONE);
-        episode.setText(msgs.isEmpty() ? "Episode: New" : "Episode: " + shortDay(msgs.get(msgs.size() - 1).date));
         if (firstLoad) { firstLoad = false; list.setSelection(items.size() - 1); }
     }
 

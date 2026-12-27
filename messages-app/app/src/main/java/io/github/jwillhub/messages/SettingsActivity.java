@@ -265,7 +265,9 @@ public final class SettingsActivity extends Base {
         bar.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
         bar.setBackground(Ui.box(pt.ink, Ui.dp(this, 5), 0, 0));
         bar.addView(Ui.title(this, "Nicole", 22, pt.accentOnInk()), Ui.weight());
-        bar.addView(Ui.text(this, "Episode: Today", 11, pt.textOn(pt.ink)));
+        ImageView ph = new ImageView(this);
+        ph.setImageDrawable(new Icon("phone", pt.accentOnInk(), Ui.dp(this, 2.2f)));
+        bar.addView(ph, new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)));
         box.addView(bar);
         LinearLayout panel = new LinearLayout(this);
         panel.setOrientation(LinearLayout.VERTICAL);
