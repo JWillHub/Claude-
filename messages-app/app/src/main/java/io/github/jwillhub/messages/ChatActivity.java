@@ -80,6 +80,7 @@ public final class ChatActivity extends Base {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        lastState = b;
         bubbleMax = Math.round((getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 70)) * 0.8f);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -247,6 +248,10 @@ public final class ChatActivity extends Base {
         ImageView photo = Ui.iconButton(this, "photo", t.theirs, t.ink, t.textOn(t.theirs), 50, "Add a picture");
         row.addView(photo);
         photo.setOnClickListener(v -> pickPicture());
+        ImageView cam = Ui.iconButton(this, "camera", t.theirs, t.ink, t.textOn(t.theirs), 50, "Take a photo");
+        LinearLayout.LayoutParams caml = new LinearLayout.LayoutParams(-2, -2); caml.leftMargin = Ui.dp(this, 6);
+        row.addView(cam, caml);
+        cam.setOnClickListener(v -> takePhoto());
         input = new EditText(this);
         input.setHint("Say it...");
         input.setTypeface(Ui.comic(this)); input.setTextSize(Prefs.textSp(this) - 1);
@@ -566,9 +571,33 @@ public final class ChatActivity extends Base {
         catch (Exception e) { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), 3); }
     }
 
+    private java.io.File photoFile;
+    private Bundle lastState;
+
+    /** opens the phone's camera; the photo it takes is attached to the text like a picked one */
+    private void takePhoto() {
+        photoFile = PduFiles.file(this, "cam_" + System.currentTimeMillis() + ".jpg");
+        Uri out = PduFiles.uri(photoFile);
+        Intent cam = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, out)
+                .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        cam.setClipData(android.content.ClipData.newRawUri("photo", out));
+        try { startActivityForResult(cam, 4); }
+        catch (Exception e) { Toast.makeText(this, "No camera app found on this phone", Toast.LENGTH_LONG).show(); }
+    }
+
+    @Override protected void onSaveInstanceState(Bundle b) {
+        super.onSaveInstanceState(b);
+        if (photoFile != null) b.putString("photo_file", photoFile.getPath());
+    }
+
     @Override protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req == 3 && res == RESULT_OK && data != null && data.getData() != null) setPicture(data.getData());
+        if (req == 4) {
+            if (photoFile == null && lastState != null && lastState.getString("photo_file") != null) photoFile = new java.io.File(lastState.getString("photo_file"));
+            if (res == RESULT_OK && photoFile != null && photoFile.length() > 0) setPicture(Uri.fromFile(photoFile));
+            else if (photoFile != null) photoFile.delete();
+        }
     }
 
     private void setPicture(Uri u) {

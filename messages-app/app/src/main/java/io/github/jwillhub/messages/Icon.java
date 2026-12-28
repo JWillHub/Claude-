@@ -48,6 +48,11 @@ final class Icon extends Drawable {
                 p.addRoundRect(new RectF(3, 5, 21, 19), 2.5f, 2.5f, Path.Direction.CW);
                 p.addCircle(8.5f, 10, 1.7f, Path.Direction.CW);
                 p.moveTo(20.5f, 16); p.lineTo(15.5f, 11.5f); p.lineTo(6.5f, 19); break;
+            case "camera":
+                p.moveTo(3, 8.5f); p.quadTo(3, 7, 4.5f, 7); p.lineTo(7.5f, 7); p.lineTo(9.2f, 4.5f); p.lineTo(14.8f, 4.5f); p.lineTo(16.5f, 7);
+                p.lineTo(19.5f, 7); p.quadTo(21, 7, 21, 8.5f); p.lineTo(21, 18); p.quadTo(21, 19.5f, 19.5f, 19.5f); p.lineTo(4.5f, 19.5f);
+                p.quadTo(3, 19.5f, 3, 18); p.close();
+                p.addCircle(12, 13, 3.6f, Path.Direction.CW); break;
             case "phone":
                 p.moveTo(6.5f, 3.5f); p.lineTo(9.2f, 3.5f); p.lineTo(11, 8); p.lineTo(8.8f, 9.6f);
                 p.quadTo(10.6f, 13.4f, 14.4f, 15.2f); p.lineTo(16, 13); p.lineTo(20.5f, 14.8f); p.lineTo(20.5f, 17.8f);
