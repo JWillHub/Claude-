@@ -42,7 +42,7 @@ def swipe_left(word):
 def swipe_right(word):
     p = where(word)
     if not p: print('cannot swipe', word); return False
-    sh('input', 'swipe', str(60), str(p[1]), str(w - 120), str(p[1]), '300'); return True
+    sx = max(200, p[0] - 250); sh('input', 'swipe', str(sx), str(p[1]), str(min(w - 60, sx + w // 2)), str(p[1]), '350'); return True
 info = {}
 def log(): return sh('logcat', '-d', '-s', 'Comic:*', 'AndroidRuntime:E')
 def provider(uri, cols): return sh('content', 'query', '--uri', uri, '--projection', cols)
