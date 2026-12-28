@@ -126,7 +126,7 @@ ok['back goes to list'] = any('MainActivity' in l for l in resumed) and has('Mes
 sh('input', 'keyevent', 'BACK'); time.sleep(2)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3)
 # ----- reactions, codes, replies, quick replies, mute, archive, share -----
-print(run('adb', 'emu', 'sms', 'send', '5551234', 'Loved “Yep leaving work at 3”')); time.sleep(4)
+print(run('adb', 'emu', 'sms', 'send', '5551234', 'Loved "Yep leaving work at 3"')); time.sleep(4)
 print(run('adb', 'emu', 'sms', 'send', '5552468', 'Your Acme login code is 482913. Do not share it.')); time.sleep(5)
 notes = sh('dumpsys', 'notification', '--noredact')
 ok['code button on notification'] = 'Copy code 482913' in notes
