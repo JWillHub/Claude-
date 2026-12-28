@@ -249,7 +249,7 @@ public final class ChatActivity extends Base {
         row.addView(photo);
         photo.setOnClickListener(v -> pickPicture());
         ImageView cam = Ui.iconButton(this, "camera", t.theirs, t.ink, t.textOn(t.theirs), 50, "Take a photo");
-        LinearLayout.LayoutParams caml = new LinearLayout.LayoutParams(-2, -2); caml.leftMargin = Ui.dp(this, 6);
+        LinearLayout.LayoutParams caml = new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 50)); caml.leftMargin = Ui.dp(this, 6);
         row.addView(cam, caml);
         cam.setOnClickListener(v -> takePhoto());
         input = new EditText(this);

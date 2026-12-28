@@ -144,6 +144,11 @@ tap('Say it...'); sh('input', 'text', 'Yes%sI%scan'); time.sleep(1); tap('Send')
 ok['reply sent with quote'] = '↪' in provider('content://sms', 'body')
 shot('23-reply-bubble')
 ok['camera button'] = has('Take a photo', 2)
+_x = screen(); _n = [n for n in re.findall(r'<node [^>]*>', _x) if 'content-desc="Take a photo"' in n]
+if _n:
+    _a, _b, _c, _d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _n[0]).groups())
+    print('camera button size', _c - _a, _d - _b)
+    ok['camera button full size'] = _c - _a > 100 and _d - _b > 100
 tap('Take a photo'); time.sleep(6); shot('23b-camera')
 res = [l for l in sh('dumpsys', 'activity', 'activities').splitlines() if 'ResumedActivity' in l]
 print(res)
