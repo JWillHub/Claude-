@@ -59,6 +59,9 @@ public final class ChatActivity extends Base {
     private TextView pickCount, undoBar;
     private ImageView pickCopy, pickMore;
     private Runnable pendingDelete;
+    /** texts just sent, shown right away until the phone's message store has them */
+    private final List<Data.Msg> sending = new ArrayList<>();
+    private static long localId = -1;
     private int bubbleMax;
     private final Adapter adapter = new Adapter();
     private static final LruCache<String, Bitmap> PICS = new LruCache<String, Bitmap>(24 * 1024 * 1024) {
@@ -181,6 +184,7 @@ public final class ChatActivity extends Base {
         input.setBackground(Ui.box(t.theirs, Ui.dp(this, 25), t.ink, Ui.dp(this, 3)));
         input.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 12));
         input.setMinHeight(Ui.dp(this, 50)); input.setMaxLines(6);
+        Ui.selection(input, t, t.theirs);
         input.setInputType(EditorInfo.TYPE_CLASS_TEXT | EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES | EditorInfo.TYPE_TEXT_FLAG_AUTO_CORRECT
                 | (Prefs.enterSends(this) ? 0 : EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE));
         if (Prefs.enterSends(this)) {
@@ -346,6 +350,18 @@ public final class ChatActivity extends Base {
         lastMsgs = all;
         List<Data.Msg> msgs = new ArrayList<>();
         for (Data.Msg m : all) if (!hidden.contains(m.key())) msgs.add(m);
+        // keep showing a just-sent text until the real one turns up (or two minutes pass)
+        long now = System.currentTimeMillis();
+        for (java.util.Iterator<Data.Msg> it = sending.iterator(); it.hasNext(); ) {
+            Data.Msg p = it.next();
+            boolean landed = false;
+            for (Data.Msg m : all) {
+                if (m.dir == Data.OUT && m.date >= p.date - 10000 && m.mms == p.mms
+                        && TextUtils.equals(m.body == null ? null : m.body.trim(), p.body)) { landed = true; break; }
+            }
+            if (landed || now - p.date > 120000) it.remove();
+            else msgs.add(p);
+        }
         items.clear();
         long lastDay = -1, lastTime = 0;
         for (Data.Msg m : msgs) {
@@ -385,8 +401,15 @@ public final class ChatActivity extends Base {
         String text = input.getText().toString().trim();
         if (text.isEmpty() && picture == null) return;
         if (people.isEmpty()) { Toast.makeText(this, "No one to send to yet", Toast.LENGTH_SHORT).show(); return; }
+        Data.Msg m = new Data.Msg();
+        m.id = localId--; m.dir = Data.OUT; m.status = Data.ST_SENDING; m.date = System.currentTimeMillis();
+        m.body = text.isEmpty() ? null : text;
+        m.mms = people.size() > 1 || picture != null;
+        if (picture != null) m.pictures.add(picture);
+        sending.add(m);
         Sender.send(this, new ArrayList<>(people), text, picture);
         input.setText("");
+        show(lastMsgs);
         setPicture(null);
         list.post(() -> list.setSelection(items.size() - 1));
     }

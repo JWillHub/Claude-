@@ -321,6 +321,7 @@ public final class SettingsActivity extends Base {
         EditText hex = new EditText(this);
         hex.setTypeface(Ui.comic(this)); hex.setTextSize(18); hex.setTextColor(fg);
         hex.setSingleLine(true);
+        Ui.selection(hex, t, t.theirs);
         hex.setBackground(Ui.box(t.theirs, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)));
         hex.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 8));
         LinearLayout.LayoutParams hl = Ui.weight(); hl.leftMargin = Ui.dp(this, 12);

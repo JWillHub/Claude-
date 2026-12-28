@@ -140,6 +140,24 @@ final class Ui {
         return box;
     }
 
+    /** makes the typing cursor, selected-text highlight and drag handles stand out on any field color */
+    static void selection(android.widget.EditText e, Theme t, int fill) {
+        int[] picks = {0xFF2F6BFF, 0xFFE0218A, 0xFFFF7A00, 0xFF00A86B, 0xFFFFD54A, 0xFF7FD3FF};
+        int best = picks[0]; double bestC = 0;
+        for (int p : picks) { double c = Theme.contrast(p, fill); if (c > bestC) { bestC = c; best = p; } }
+        e.setHighlightColor(withAlpha(best, 0x80));
+        try {
+            Drawable l = e.getTextSelectHandleLeft(), r = e.getTextSelectHandleRight(), m = e.getTextSelectHandle();
+            if (l != null) { l = l.mutate(); l.setTint(best); e.setTextSelectHandleLeft(l); }
+            if (r != null) { r = r.mutate(); r.setTint(best); e.setTextSelectHandleRight(r); }
+            if (m != null) { m = m.mutate(); m.setTint(best); e.setTextSelectHandle(m); }
+            GradientDrawable cur = new GradientDrawable();
+            cur.setColor(t.textOn(fill));
+            cur.setSize(dp(e.getContext(), 2), -1);
+            e.setTextCursorDrawable(cur);
+        } catch (Exception ignored) { }
+    }
+
     /** the black header strip at the top of each screen */
     static LinearLayout bar(Context c, Theme t) {
         LinearLayout bar = new LinearLayout(c);

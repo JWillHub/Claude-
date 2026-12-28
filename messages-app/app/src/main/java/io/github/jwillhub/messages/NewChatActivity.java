@@ -81,6 +81,7 @@ public final class NewChatActivity extends Base {
         to.setTypeface(Ui.comic(this)); to.setTextSize(17);
         to.setTextColor(fg); to.setHintTextColor(Ui.withAlpha(fg, 0x8C));
         to.setBackground(null); to.setSingleLine(true);
+        Ui.selection(to, t, t.theirs);
         to.setImeOptions(EditorInfo.IME_ACTION_DONE);
         to.setPadding(Ui.dp(this, 10), Ui.dp(this, 8), 0, Ui.dp(this, 8));
         line.addView(to, Ui.weight());

@@ -178,6 +178,7 @@ public final class MainActivity extends Base {
         e.setSingleLine(true); e.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
         e.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), 0);
         e.setMinHeight(Ui.dp(this, 50));
+        Ui.selection(e, t, t.theirs);
         e.setBackground(Ui.box(t.theirs, Ui.dp(this, 25), t.ink, Ui.dp(this, 3)));
         return e;
     }
