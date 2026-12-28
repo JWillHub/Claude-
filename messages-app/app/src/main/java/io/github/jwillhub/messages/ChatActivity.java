@@ -341,7 +341,7 @@ public final class ChatActivity extends Base {
 
     private List<Data.Msg> withReactions(List<Data.Msg> msgs) {
         List<Data.Msg> out = new ArrayList<>(msgs);
-        for (Data.Msg m : msgs) { List<Data.Msg> r = reactionMsgs.get(m.key()); if (r != null) out.addAll(r); Extras.setMyReaction(this, m.key(), null); }
+        for (Data.Msg m : msgs) { List<Data.Msg> r = reactionMsgs.get(m.key()); if (r != null) out.addAll(r); }
         return out;
     }
 
@@ -412,10 +412,11 @@ public final class ChatActivity extends Base {
         int total = 0; for (Object o : items) if (o instanceof Data.Msg) total++;
         String head = del.size() == 1 ? "Delete this text?" : (del.size() == total ? "Delete all " + del.size() + " texts?" : "Delete " + del.size() + " texts?");
         Ui.confirm(this, t, head, "They're removed from this phone only. This can't be undone.", "Delete", () -> {
-            for (Data.Msg m : del) hidden.add(m.key());
+            List<Data.Msg> all = withReactions(del);
+            for (Data.Msg m : all) hidden.add(m.key());
+            for (Data.Msg m : del) Extras.setMyReaction(this, m.key(), null);
             endPick();
             show(lastMsgs);
-            List<Data.Msg> all = withReactions(del);
             bg(() -> { for (Data.Msg m : all) Data.deleteMessage(this, m); });
         });
     }
@@ -423,7 +424,8 @@ public final class ChatActivity extends Base {
     /** a swiped text disappears right away; it's really deleted a few seconds later unless UNDO is tapped */
     private void swipeDelete(Data.Msg m) {
         commitDelete();
-        hidden.add(m.key());
+        List<Data.Msg> all = withReactions(java.util.Collections.singletonList(m));
+        for (Data.Msg x : all) hidden.add(x.key());
         show(lastMsgs);
         undoBar.setText("Text deleted  ·  Undo");
         undoBar.setVisibility(View.VISIBLE);
@@ -431,10 +433,10 @@ public final class ChatActivity extends Base {
             pendingDelete = null;
             undoBar.setVisibility(View.GONE);
             Context app = getApplicationContext();
-            List<Data.Msg> all = withReactions(java.util.Collections.singletonList(m));
+            Extras.setMyReaction(app, m.key(), null);
             Sender.WORK.execute(() -> { for (Data.Msg x : all) Data.deleteMessage(app, x); });
         };
-        undoBar.setTag(m.key());
+        undoBar.setTag(all);
         main.postDelayed(pendingDelete, 4500);
     }
 
@@ -442,7 +444,7 @@ public final class ChatActivity extends Base {
         if (pendingDelete == null) return;
         main.removeCallbacks(pendingDelete);
         pendingDelete = null;
-        hidden.remove((String) undoBar.getTag());
+        for (Object x : (List<?>) undoBar.getTag()) hidden.remove(((Data.Msg) x).key());
         undoBar.setVisibility(View.GONE);
         show(lastMsgs);
     }
