@@ -10,29 +10,35 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** Wraps a row so it can be slid sideways off the screen to delete it. A red-ink "Delete" shows underneath. */
+/**
+ * Wraps a row so it can be slid sideways. Sliding left deletes (slides off). Sliding right replies when a
+ * reply action is set (springs back), otherwise it deletes too.
+ */
 final class SwipeRow extends FrameLayout {
     interface OnSwiped { void swiped(); }
     private final View content;
-    private final LinearLayout under;
+    private final FrameLayout under;
+    private final View leftSide, rightSide;
     private final int slop;
     private float downX, downY;
     private boolean dragging;
     boolean enabled = true;
-    OnSwiped onSwiped;
+    OnSwiped onSwiped, onReply;
+    private final Theme t;
 
-    SwipeRow(Context c, Theme t, View content, int inset) {
+    SwipeRow(Context c, Theme t, View content, int inset) { this(c, t, content, inset, false); }
+
+    SwipeRow(Context c, Theme t, View content, int inset, boolean canReply) {
         super(c);
-        this.content = content;
+        this.t = t; this.content = content;
         slop = ViewConfiguration.get(c).getScaledTouchSlop();
-        under = new LinearLayout(c);
-        under.setGravity(Gravity.CENTER_VERTICAL);
-        under.setPadding(Ui.dp(c, 22), 0, Ui.dp(c, 22), 0);
+        under = new FrameLayout(c);
         under.setBackground(Ui.box(t.accent, Ui.dp(c, 16), t.ink, Ui.dp(c, 3)));
         int fg = t.textOn(t.accent);
-        under.addView(side(c, fg, true));
-        under.addView(new View(c), Ui.weight());
-        under.addView(side(c, fg, false));
+        leftSide = canReply ? side(c, fg, "reply", "Reply", true) : side(c, fg, "trash", "Delete", true);
+        rightSide = side(c, fg, "trash", "Delete", false);
+        under.addView(leftSide, Ui.frame(-2, -1, Gravity.START | Gravity.CENTER_VERTICAL));
+        under.addView(rightSide, Ui.frame(-2, -1, Gravity.END | Gravity.CENTER_VERTICAL));
         under.setAlpha(0f);
         LayoutParams ul = new LayoutParams(-1, -1);
         ul.topMargin = inset; ul.bottomMargin = inset;
@@ -40,13 +46,14 @@ final class SwipeRow extends FrameLayout {
         addView(content, new LayoutParams(-1, -2));
     }
 
-    private View side(Context c, int fg, boolean left) {
+    private View side(Context c, int fg, String icon, String word, boolean left) {
         LinearLayout s = new LinearLayout(c);
         s.setGravity(Gravity.CENTER_VERTICAL);
+        s.setPadding(Ui.dp(c, 20), 0, Ui.dp(c, 20), 0);
         ImageView ic = new ImageView(c);
-        ic.setImageDrawable(new Icon("trash", fg, Ui.dp(c, 2.6f)));
-        TextView w = Ui.title(c, "Delete", 20, fg);
-        w.setPadding(Ui.dp(c, 8), Ui.dp(c, 2), Ui.dp(c, 8), 0);
+        ic.setImageDrawable(new Icon(icon, fg, Ui.dp(c, 2.6f)));
+        TextView w = Ui.title(c, word, 19, fg);
+        w.setPadding(Ui.dp(c, 8), 0, Ui.dp(c, 8), 0);
         if (left) { s.addView(ic, new LinearLayout.LayoutParams(Ui.dp(c, 24), Ui.dp(c, 24))); s.addView(w); }
         else { s.addView(w); s.addView(ic, new LinearLayout.LayoutParams(Ui.dp(c, 24), Ui.dp(c, 24))); }
         return s;
@@ -62,19 +69,14 @@ final class SwipeRow extends FrameLayout {
                     dragging = true;
                     getParent().requestDisallowInterceptTouchEvent(true);
                     content.setPressed(false);
-                    cancelChildren(e);
+                    MotionEvent cn = MotionEvent.obtain(e); cn.setAction(MotionEvent.ACTION_CANCEL); content.dispatchTouchEvent(cn); cn.recycle();
                     return true;
                 }
         }
         return false;
     }
 
-    private void cancelChildren(MotionEvent e) {
-        MotionEvent c = MotionEvent.obtain(e);
-        c.setAction(MotionEvent.ACTION_CANCEL);
-        content.dispatchTouchEvent(c);
-        c.recycle();
-    }
+    private boolean replying(float dx) { return dx > 0 && onReply != null; }
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (!enabled) return false;
@@ -84,16 +86,23 @@ final class SwipeRow extends FrameLayout {
                 float dx = e.getX() - downX;
                 if (!dragging && Math.abs(dx) > slop * 1.5f) { dragging = true; getParent().requestDisallowInterceptTouchEvent(true); }
                 if (dragging) {
+                    if (replying(dx)) dx = Math.min(dx, getWidth() * 0.32f); // a reply only peeks out
                     content.setTranslationX(dx);
-                    under.setAlpha(Math.min(1f, Math.abs(dx) / (getWidth() * 0.25f)));
+                    leftSide.setVisibility(dx > 0 ? VISIBLE : INVISIBLE);
+                    rightSide.setVisibility(dx < 0 ? VISIBLE : INVISIBLE);
+                    under.setAlpha(Math.min(1f, Math.abs(dx) / (getWidth() * 0.2f)));
                 }
                 return true;
             }
             case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL: {
                 float dx = content.getTranslationX();
-                boolean go = dragging && e.getActionMasked() == MotionEvent.ACTION_UP && Math.abs(dx) > getWidth() * 0.33f;
+                boolean up = e.getActionMasked() == MotionEvent.ACTION_UP;
+                boolean wasDragging = dragging;
                 dragging = false;
-                if (go) {
+                if (wasDragging && up && replying(dx) && dx > getWidth() * 0.18f) {
+                    content.animate().translationX(0).setDuration(180).withEndAction(() -> under.setAlpha(0f)).start();
+                    onReply.swiped();
+                } else if (wasDragging && up && !replying(dx) && Math.abs(dx) > getWidth() * 0.33f) {
                     content.animate().translationX(Math.signum(dx) * getWidth()).setDuration(160).withEndAction(() -> { if (onSwiped != null) onSwiped.swiped(); }).start();
                 } else {
                     content.animate().translationX(0).setDuration(180).withEndAction(() -> under.setAlpha(0f)).start();

@@ -10,11 +10,16 @@ import java.util.List;
 
 /** Reply and Mark as read, straight from the notification. */
 public final class NotifyActionReceiver extends BroadcastReceiver {
-    static final String REPLY = "io.github.jwillhub.messages.REPLY", READ = "io.github.jwillhub.messages.READ";
+    static final String REPLY = "io.github.jwillhub.messages.REPLY", READ = "io.github.jwillhub.messages.READ", COPY = "io.github.jwillhub.messages.COPY";
 
     @Override public void onReceive(Context c, Intent in) {
         long thread = in.getLongExtra("thread", -1);
         if (thread < 0) return;
+        if (COPY.equals(in.getAction())) {
+            String code = in.getStringExtra("code");
+            if (code != null) { Extras.copyCode(c, code); android.widget.Toast.makeText(c, "Code copied", android.widget.Toast.LENGTH_SHORT).show(); }
+            return;
+        }
         PendingResult pr = goAsync();
         Sender.WORK.execute(() -> {
             try {

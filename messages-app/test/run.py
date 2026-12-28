@@ -39,6 +39,11 @@ def swipe_left(word):
     p = where(word)
     if not p: print('cannot swipe', word); return False
     sh('input', 'swipe', str(w - 80), str(p[1]), str(60), str(p[1]), '250'); return True
+def swipe_right(word):
+    p = where(word)
+    if not p: print('cannot swipe', word); return False
+    sh('input', 'swipe', str(60), str(p[1]), str(w - 120), str(p[1]), '300'); return True
+info = {}
 def log(): return sh('logcat', '-d', '-s', 'Comic:*', 'AndroidRuntime:E')
 def provider(uri, cols): return sh('content', 'query', '--uri', uri, '--projection', cols)
 
@@ -120,6 +125,49 @@ print(resumed)
 ok['back goes to list'] = any('MainActivity' in l for l in resumed) and has('Messages')
 sh('input', 'keyevent', 'BACK'); time.sleep(2)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(3)
+# ----- reactions, codes, replies, quick replies, mute, archive, share -----
+print(run('adb', 'emu', 'sms', 'send', '5551234', 'Loved “Yep leaving work at 3”')); time.sleep(4)
+print(run('adb', 'emu', 'sms', 'send', '5552468', 'Your Acme login code is 482913. Do not share it.')); time.sleep(5)
+notes = sh('dumpsys', 'notification', '--noredact')
+ok['code button on notification'] = 'Copy code 482913' in notes
+tap('Nicole') or tap('~123-4567'); time.sleep(3)
+ok['their reaction shows on my balloon'] = has('~Reactions', 2) and not has('~Loved', 1)
+ok['quick replies'] = has('On my way', 1)
+shot('20-reaction-badge')
+hold('She has practice till 4:30'); time.sleep(1)
+ok['reaction strip'] = has('~React ', 2); shot('21-reaction-strip')
+tap('~React 👍'); time.sleep(5)
+ok['reaction sent as text'] = 'Liked' in provider('content://sms', 'body')
+ok['swipe right replies'] = swipe_right('Can you grab her from school today?') and has('~Replying to', 3)
+shot('22-replying')
+tap('Say it...'); sh('input', 'text', 'Yes%sI%scan'); time.sleep(1); tap('Send'); time.sleep(5)
+ok['reply sent with quote'] = '↪' in provider('content://sms', 'body')
+shot('23-reply-bubble')
+tap('More'); time.sleep(1); tap('Mute notifications'); time.sleep(1); tap('For 1 hour'); time.sleep(1)
+sh('input', 'keyevent', 'BACK'); time.sleep(1)
+if has('Send', 1): sh('input', 'keyevent', 'BACK'); time.sleep(2)
+ok['muted shows'] = has('Muted', 2); shot('24-list-muted')
+tap('~555-2468'); time.sleep(3)
+ok['copy code button'] = has('~Copy code 482913', 2); shot('25-code')
+tap('~Copy code 482913'); time.sleep(1)
+sh('input', 'keyevent', 'BACK'); time.sleep(2)
+hold('~555-2468'); time.sleep(1); tap('Archive'); time.sleep(2)
+ok['archive hides chat'] = not has('~555-2468', 1) and has('Archived chats (1)', 2)
+shot('26-archived-link')
+tap('Archived chats (1)'); time.sleep(3)
+ok['archived list'] = has('~555-2468', 2); shot('27-archived')
+sh('input', 'keyevent', 'BACK'); time.sleep(2)
+sh('am', 'start', '-a', 'android.intent.action.SEND', '-t', 'text/plain', '--es', 'android.intent.extra.TEXT', '"Look at this"', '-n', f'{P}/.ShareActivity'); time.sleep(3)
+ok['share picker'] = has('Send to...', 2); shot('28-share')
+tap('Nicole'); time.sleep(3)
+ok['shared words in box'] = has('Look at this', 2); shot('29-shared')
+p = where('Look at this')
+if p:
+    sh('input', 'tap', str(p[0]), str(p[1])); sh('input', 'keyevent', 'MOVE_END')
+    for _ in range(14): sh('input', 'keyevent', 'DEL')
+sh('input', 'keyevent', 'BACK'); time.sleep(1)
+if has('Send', 1): sh('input', 'keyevent', 'BACK'); time.sleep(2)
+tap('More'); time.sleep(1); tap('Mark all as read'); time.sleep(2)
 tap('Settings'); time.sleep(3); shot('06-settings')
 ok['settings'] = has('Their balloons')
 for _ in range(2): sh('input', 'swipe', str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), '400'); time.sleep(1)
@@ -139,6 +187,21 @@ for _ in range(8):
 ok['circles switch'] = found and tap('Picture circles in the chat list'); time.sleep(1); shot('11b-circles-off')
 sh('input', 'keyevent', 'BACK'); time.sleep(3); shot('11c-list-no-circles')
 ok['circles hidden'] = not has('N', 1)
+# comic dots behind chats, and a backup saved through Android's file picker
+tap('Settings'); time.sleep(2)
+for _ in range(10):
+    if where('Chat background'): break
+    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+tap('Chat background'); time.sleep(1); tap('Comic dots'); time.sleep(2)
+for _ in range(6):
+    if where('Save a backup'): break
+    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+if tap('Save a backup', 2):
+    time.sleep(4); shot('30-save-picker')
+    tap('SAVE', 3) or tap('Save', 2); time.sleep(5); shot('31-saved')
+    info['backup saved'] = has('~Saved ', 3)
+    tap('Done', 1); sh('input', 'keyevent', 'BACK'); time.sleep(1)
+sh('input', 'keyevent', 'BACK'); time.sleep(2)
 tap('New chat'); time.sleep(3); shot('12-new-chat')
 ok['new chat'] = has('New chat')
 sh('input', 'text', '5550000'); time.sleep(2); shot('13-new-number')
@@ -151,11 +214,12 @@ tap('Nicole') or tap('~123-4567'); time.sleep(2); shot('14-chat-teal')
 ok['hold picks text'] = hold('She has practice till 4:30') and has('1 picked')
 shot('15-picked-text')
 tap('Select all'); time.sleep(1)
-ok['select all texts'] = has('3 picked'); shot('16-all-texts')
+ok['select all texts'] = has('4 picked'); shot('16-all-texts')
 tap('Delete'); time.sleep(1); shot('17-confirm')
 tap('Delete'); time.sleep(4); shot('18-after-multi-delete')
 ok['multi delete'] = '5551234' not in provider('content://sms', 'address')
 l = log(); print(l[-5000:])
 ok['no crash'] = 'FATAL EXCEPTION' not in l
+print(info)
 print(ok)
 sys.exit(0 if all(ok.values()) else 1)

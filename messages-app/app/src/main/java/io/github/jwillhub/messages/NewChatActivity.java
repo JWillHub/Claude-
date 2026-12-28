@@ -198,7 +198,10 @@ public final class NewChatActivity extends Base {
         String typed = to.getText().toString().trim();
         if (looksLikeNumber(typed)) add(typed);
         if (picked.isEmpty()) return;
-        startActivity(new Intent(this, ChatActivity.class).putStringArrayListExtra("to", picked));
+        Intent next = new Intent(this, ChatActivity.class).putStringArrayListExtra("to", picked);
+        if (getIntent().getStringExtra(Intent.EXTRA_TEXT) != null) next.putExtra(Intent.EXTRA_TEXT, getIntent().getStringExtra(Intent.EXTRA_TEXT));
+        if (getIntent().getStringExtra("share_pic") != null) next.putExtra("share_pic", getIntent().getStringExtra("share_pic"));
+        startActivity(next);
         finish();
     }
 

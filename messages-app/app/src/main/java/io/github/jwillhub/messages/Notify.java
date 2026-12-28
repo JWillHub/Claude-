@@ -34,7 +34,8 @@ final class Notify {
     }
 
     static void show(Context c, long thread) {
-        if (!Prefs.notify(c)) return;
+        if (!Extras.muted(c, thread)) Extras.archive(c, thread, false); // a new text brings an archived chat back
+        if (!Prefs.notify(c) || Extras.muted(c, thread)) return;
         if (showing == thread) { c.getContentResolver().notifyChange(android.net.Uri.parse("content://mms-sms/"), null); return; }
         channel(c);
         List<Data.Msg> unread = Data.unreadIn(c, thread);
@@ -75,7 +76,15 @@ final class Notify {
         Notification.Action readAction = new Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_note), "Mark as read", readPi)
                 .setSemanticAction(Notification.Action.SEMANTIC_ACTION_MARK_AS_READ).setContextual(false).build();
 
-        Notification n = new Notification.Builder(c, CHANNEL)
+        Notification.Action copyAction = null;
+        String code = Extras.code(unread.get(unread.size() - 1).body);
+        if (code != null) {
+            Intent cp = new Intent(NotifyActionReceiver.COPY, null, c, NotifyActionReceiver.class).putExtra("thread", thread).putExtra("code", code);
+            PendingIntent cpi = PendingIntent.getBroadcast(c, (int) thread * 2 + 7919, cp, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            copyAction = new Notification.Action.Builder(Icon.createWithResource(c, R.drawable.ic_note), "Copy code " + code, cpi).build();
+        }
+
+        Notification.Builder nb = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_note)
                 .setColor(t.bg)
                 .setStyle(style)
@@ -86,8 +95,9 @@ final class Notify {
                 .setWhen(unread.get(unread.size() - 1).date)
                 .setNumber(unread.size())
                 .addAction(replyAction)
-                .addAction(readAction)
-                .build();
+                .addAction(readAction);
+        if (copyAction != null) nb.addAction(copyAction);
+        Notification n = nb.build();
         try { nm.notify((int) thread, n); } catch (SecurityException ignored) { }
     }
 

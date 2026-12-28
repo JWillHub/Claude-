@@ -24,6 +24,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -32,7 +33,9 @@ import java.util.Locale;
 import java.util.Set;
 
 /** The chat list: every conversation as a comic panel, newest first. */
-public final class MainActivity extends Base {
+public class MainActivity extends Base {
+    boolean archiveMode() { return this instanceof ArchivedActivity; }
+    private TextView archivedLink;
     private final List<Data.Convo> all = new ArrayList<>(), shown = new ArrayList<>();
     private ListView list;
     private LinearLayout setup, searchRow;
@@ -65,12 +68,19 @@ public final class MainActivity extends Base {
 
         // header
         LinearLayout bar = Ui.bar(this, t);
-        TextView name = Ui.title(this, "Messages", 32, t.accentOnInk());
-        name.setPadding(Ui.dp(this, 10), Ui.dp(this, 2), 0, 0);
+        if (archiveMode()) {
+            ImageView back = Ui.barIcon(this, "back", t.accentOnInk(), "Back");
+            bar.addView(back);
+            back.setOnClickListener(v -> finish());
+        }
+        TextView name = Ui.title(this, archiveMode() ? "Archived" : "Messages", 32, t.accentOnInk());
+        name.setPadding(Ui.dp(this, archiveMode() ? 4 : 10), Ui.dp(this, 2), 0, 0);
         bar.addView(name, Ui.weight());
         ImageView find = Ui.barIcon(this, "search", t.accentOnInk(), "Search");
         ImageView gear = Ui.barIcon(this, "sliders", t.accentOnInk(), "Settings");
-        bar.addView(find); bar.addView(gear);
+        ImageView menu = Ui.barIcon(this, "more", t.accentOnInk(), "More");
+        bar.addView(find); bar.addView(gear); bar.addView(menu);
+        menu.setOnClickListener(v -> mainMenu());
         bar.setBackgroundColor(t.ink);
         box.addView(bar);
         normalBar = bar;
@@ -86,7 +96,14 @@ public final class MainActivity extends Base {
         pickRead = Ui.barIcon(this, "read", acc, "Mark as read");
         pickMore = Ui.barIcon(this, "more", acc, "More");
         ImageView trash = Ui.barIcon(this, "trash", acc, "Delete");
-        pickBar.addView(all); pickBar.addView(pickRead); pickBar.addView(pickMore); pickBar.addView(trash);
+        ImageView arch = Ui.barIcon(this, archiveMode() ? "unarchive" : "archive", acc, archiveMode() ? "Move out of archive" : "Archive");
+        pickBar.addView(all); pickBar.addView(pickRead); pickBar.addView(arch); pickBar.addView(pickMore); pickBar.addView(trash);
+        arch.setOnClickListener(v -> {
+            List<Data.Convo> sel = pickedConvos();
+            for (Data.Convo c : sel) Extras.archive(this, c.thread, !archiveMode());
+            endPick(); filter();
+            Toast.makeText(this, archiveMode() ? "Moved back to your chats" : (sel.size() == 1 ? "Archived" : sel.size() + " chats archived"), Toast.LENGTH_SHORT).show();
+        });
         all.setOnClickListener(v -> selectAll());
         pickRead.setOnClickListener(v -> { List<Data.Convo> sel = pickedConvos(); endPick(); bg(() -> { for (Data.Convo c : sel) { Data.markRead(this, c.thread); Notify.cancel(this, c.thread); } }); });
         pickMore.setOnClickListener(v -> { List<Data.Convo> sel = pickedConvos(); if (sel.size() == 1) { endPick(); options(sel.get(0)); } });
@@ -166,6 +183,14 @@ public final class MainActivity extends Base {
         undoBar.setVisibility(View.GONE);
         undoBar.setOnClickListener(v -> undo());
         fab.setOnClickListener(v -> startActivity(new Intent(this, NewChatActivity.class)));
+        if (archiveMode()) fab.setVisibility(View.GONE);
+
+        // "Archived chats" link at the end of the list
+        archivedLink = Ui.title(this, "", 17, t.onPanel());
+        archivedLink.setGravity(Gravity.CENTER);
+        archivedLink.setPadding(0, Ui.dp(this, 16), 0, Ui.dp(this, 16));
+        archivedLink.setOnClickListener(v -> startActivity(new Intent(this, ArchivedActivity.class)));
+        list.addFooterView(archivedLink, null, true);
 
         setContentView(root);
     }
@@ -222,8 +247,12 @@ public final class MainActivity extends Base {
         shown.clear();
         String q = search == null ? "" : search.getText().toString().trim().toLowerCase(Locale.ROOT);
         String digits = q.replaceAll("[^0-9]", "");
+        java.util.Set<Long> arch = Extras.archived(this);
+        int archivedCount = 0;
         for (Data.Convo v : all) {
             if (hidden.contains(v.thread)) continue;
+            if (arch.contains(v.thread)) archivedCount++;
+            if (arch.contains(v.thread) != archiveMode()) continue;
             if (q.isEmpty()) { shown.add(v); continue; }
             boolean hit = v.title(this).toLowerCase(Locale.ROOT).contains(q)
                     || (v.snippet != null && v.snippet.toLowerCase(Locale.ROOT).contains(q))
@@ -232,6 +261,11 @@ public final class MainActivity extends Base {
             if (hit) shown.add(v);
         }
         adapter.notifyDataSetChanged();
+        if (archivedLink != null) {
+            archivedLink.setText(archivedCount == 0 || archiveMode() ? "" : "Archived chats (" + archivedCount + ")");
+            archivedLink.setVisibility(archivedCount == 0 || archiveMode() ? View.GONE : View.VISIBLE);
+        }
+        if (archiveMode() && shown.isEmpty()) { empty.setText("No archived chats."); empty.setVisibility(View.VISIBLE); return; }
         if (!isDefault(this)) empty.setText("Your chats show up here once Comic is your texting app.");
         else if (all.isEmpty()) empty.setText("No chats yet.\nTap NEW to start one.");
         else if (shown.isEmpty()) empty.setText("Nothing matches that.");
@@ -242,7 +276,7 @@ public final class MainActivity extends Base {
 
     private void buildSetup() {
         setup.removeAllViews();
-        if (isDefault(this)) { setup.setVisibility(View.GONE); return; }
+        if (isDefault(this) || archiveMode()) { setup.setVisibility(View.GONE); return; }
         setup.setVisibility(View.VISIBLE);
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -347,7 +381,17 @@ public final class MainActivity extends Base {
             right.setOrientation(LinearLayout.VERTICAL);
             right.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             TextView tm = Ui.text(MainActivity.this, when(MainActivity.this, v.date), 12, Ui.withAlpha(fg, 0xB3));
-            right.addView(tm);
+            if (Extras.muted(MainActivity.this, v.thread)) {
+                LinearLayout tl = new LinearLayout(MainActivity.this);
+                tl.setGravity(Gravity.CENTER_VERTICAL);
+                ImageView mi = new ImageView(MainActivity.this);
+                mi.setImageDrawable(new Icon("belloff", Ui.withAlpha(fg, 0xB3), Ui.dp(MainActivity.this, 2)));
+                mi.setContentDescription("Muted");
+                tl.addView(mi, new LinearLayout.LayoutParams(Ui.dp(MainActivity.this, 15), Ui.dp(MainActivity.this, 15)));
+                LinearLayout.LayoutParams tml = new LinearLayout.LayoutParams(-2, -2); tml.leftMargin = Ui.dp(MainActivity.this, 4);
+                tl.addView(tm, tml);
+                right.addView(tl);
+            } else right.addView(tm);
             if (v.unread > 0) {
                 TextView badge = Ui.title(MainActivity.this, v.unread > 99 ? "99+" : String.valueOf(v.unread), 15, t.textOn(t.accent));
                 badge.setGravity(Gravity.CENTER);
@@ -460,15 +504,46 @@ public final class MainActivity extends Base {
 
     @Override public void onBackPressed() { if (!picked.isEmpty()) endPick(); else super.onBackPressed(); }
 
+    private void mainMenu() {
+        List<String> items = new ArrayList<>(), icons = new ArrayList<>();
+        items.add("Mark all as read"); icons.add("read");
+        if (!archiveMode()) { items.add("Archived chats"); icons.add("archive"); }
+        Ui.choose(this, t, null, items.toArray(new String[0]), icons.toArray(new String[0]), which -> {
+            if (items.get(which).equals("Mark all as read")) {
+                List<Data.Convo> snap = new ArrayList<>(shown);
+                bg(() -> { for (Data.Convo c : snap) if (c.unread > 0) { Data.markRead(this, c.thread); Notify.cancel(this, c.thread); } });
+                Toast.makeText(this, "All marked as read", Toast.LENGTH_SHORT).show();
+            } else startActivity(new Intent(this, ArchivedActivity.class));
+        });
+    }
+
+    /** asks how long to keep a chat quiet */
+    static void askMute(android.content.Context c, Theme t, long thread) {
+        String[] when = {"For 1 hour", "For 8 hours", "For 1 day", "For 1 week", "Until I turn it back on"};
+        long[] ms = {3600000L, 8 * 3600000L, 24 * 3600000L, 7 * 24 * 3600000L, Long.MAX_VALUE};
+        Ui.choose(c, t, "Mute notifications", when, null, which -> {
+            Extras.mute(c, thread, ms[which] == Long.MAX_VALUE ? Long.MAX_VALUE : System.currentTimeMillis() + ms[which]);
+            Notify.cancel(c, thread);
+            Toast.makeText(c, "Muted " + when[which].toLowerCase(Locale.getDefault()), Toast.LENGTH_SHORT).show();
+        });
+    }
+
     private void options(Data.Convo v) {
         List<String> items = new ArrayList<>(), icons = new ArrayList<>();
         if (v.unread > 0) { items.add("Mark as read"); icons.add("check"); }
         if (!v.group()) { items.add("Call"); icons.add("phone"); items.add("Block this number"); icons.add("block"); }
+        boolean isMuted = Extras.muted(this, v.thread);
+        items.add(isMuted ? "Turn notifications back on" : "Mute notifications"); icons.add(isMuted ? "bell" : "belloff");
+        items.add(archiveMode() ? "Move out of archive" : "Archive chat"); icons.add(archiveMode() ? "unarchive" : "archive");
         items.add("Delete chat"); icons.add("trash");
         Ui.choose(this, t, v.title(this), items.toArray(new String[0]), icons.toArray(new String[0]), which -> {
             String pick = items.get(which);
             switch (pick) {
                 case "Mark as read": bg(() -> { Data.markRead(this, v.thread); Notify.cancel(this, v.thread); }); break;
+                case "Mute notifications": askMute(this, t, v.thread); main.postDelayed(this::filter, 400); break;
+                case "Turn notifications back on": Extras.mute(this, v.thread, 0); filter(); break;
+                case "Archive chat": Extras.archive(this, v.thread, true); filter(); Toast.makeText(this, "Archived", Toast.LENGTH_SHORT).show(); break;
+                case "Move out of archive": Extras.archive(this, v.thread, false); filter(); break;
                 case "Call": startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", v.addresses.get(0), null))); break;
                 case "Block this number": ChatActivity.block(this, t, v.addresses.get(0)); break;
                 default:

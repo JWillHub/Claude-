@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.BlockedNumberContract;
@@ -61,6 +62,13 @@ public final class ChatActivity extends Base {
     private Runnable pendingDelete;
     /** texts just sent, shown right away until the phone's message store has them */
     private final List<Data.Msg> sending = new ArrayList<>();
+    /** reactions shown on each balloon: message key -> (who -> emoji) */
+    private final java.util.Map<String, java.util.LinkedHashMap<String, String>> reactions = new java.util.HashMap<>();
+    private Data.Msg replyTo;
+    /** reaction texts folded into a balloon, so they go when it goes */
+    private final java.util.Map<String, List<Data.Msg>> reactionMsgs = new java.util.HashMap<>();
+    private LinearLayout replyRow, reactRow;
+    private TextView replyText;
     private static long localId = -1;
     private int bubbleMax;
     private final Adapter adapter = new Adapter();
@@ -125,6 +133,7 @@ public final class ChatActivity extends Base {
         // the panel the strip sits in
         FrameLayout panel = new FrameLayout(this);
         panel.setPadding(Ui.dp(this, 3), 0, Ui.dp(this, 3), Ui.dp(this, 3));
+        panel.setBackground(new Wallpaper(this, t));
         box.addView(panel, new LinearLayout.LayoutParams(-1, 0, 1f));
         list = new ListView(this);
         list.setStackFromBottom(true);
@@ -149,6 +158,24 @@ public final class ChatActivity extends Base {
         undoBar.setVisibility(View.GONE);
         undoBar.setOnClickListener(v -> undo());
 
+        // the emoji strip that shows when one text is picked
+        reactRow = new LinearLayout(this);
+        reactRow.setGravity(Gravity.CENTER);
+        reactRow.setPadding(Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4));
+        reactRow.setBackground(Ui.box(t.theirs, Ui.dp(this, 26), t.ink, Ui.dp(this, 3)));
+        reactRow.setElevation(Ui.dp(this, 6));
+        for (String e : Extras.EMOJI) {
+            TextView em = new TextView(this);
+            em.setText(e); em.setTextSize(24); em.setGravity(Gravity.CENTER);
+            em.setBackground(Ui.press(new ColorDrawable(0), t.ink));
+            em.setContentDescription("React " + e);
+            reactRow.addView(em, new LinearLayout.LayoutParams(Ui.dp(this, 42), Ui.dp(this, 46)));
+            em.setOnClickListener(v -> react(e));
+        }
+        FrameLayout.LayoutParams rxl = Ui.frame(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL); rxl.topMargin = Ui.dp(this, 10);
+        panel.addView(reactRow, rxl);
+        reactRow.setVisibility(View.GONE);
+
         // picture waiting to be sent
         attachRow = new LinearLayout(this);
         attachRow.setGravity(Gravity.CENTER_VERTICAL);
@@ -167,6 +194,50 @@ public final class ChatActivity extends Base {
         attachRow.setVisibility(View.GONE);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(-1, -2); alp.topMargin = Ui.dp(this, 10);
         col.addView(attachRow, alp);
+
+        // "Replying to" strip after a swipe right
+        replyRow = new LinearLayout(this);
+        replyRow.setGravity(Gravity.CENTER_VERTICAL);
+        replyRow.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 6), Ui.dp(this, 8));
+        replyRow.setBackground(Ui.panel(this, t.theirs, t.ink));
+        ImageView ri = new ImageView(this);
+        ri.setImageDrawable(new Icon("reply", t.textOn(t.theirs), Ui.dp(this, 2.4f)));
+        replyRow.addView(ri, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
+        replyText = Ui.text(this, "", 14, t.textOn(t.theirs));
+        replyText.setMaxLines(2); replyText.setEllipsize(TextUtils.TruncateAt.END);
+        replyText.setPadding(Ui.dp(this, 10), 0, Ui.dp(this, 6), 0);
+        replyRow.addView(replyText, Ui.weight());
+        ImageView rx = Ui.iconButton(this, "close", t.theirs, t.ink, t.textOn(t.theirs), 38, "Stop replying");
+        replyRow.addView(rx);
+        rx.setOnClickListener(v -> setReply(null));
+        replyRow.setVisibility(View.GONE);
+        LinearLayout.LayoutParams rrl = new LinearLayout.LayoutParams(-1, -2); rrl.topMargin = Ui.dp(this, 10);
+        col.addView(replyRow, rrl);
+
+        // your saved quick replies
+        java.util.List<String> quick = Extras.quick(this);
+        if (Extras.showQuick(this) && !quick.isEmpty()) {
+            android.widget.HorizontalScrollView qs = new android.widget.HorizontalScrollView(this);
+            qs.setHorizontalScrollBarEnabled(false);
+            LinearLayout qr = new LinearLayout(this);
+            qs.addView(qr);
+            for (String q : quick) {
+                TextView chip = Ui.text(this, q, 14, t.textOn(t.mine));
+                chip.setSingleLine(true);
+                chip.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+                chip.setBackground(Ui.press(Ui.box(t.mine, Ui.dp(this, 18), t.ink, Ui.dp(this, 2.5f)), t.ink));
+                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.rightMargin = Ui.dp(this, 8);
+                qr.addView(chip, cl);
+                chip.setOnClickListener(v -> {
+                    String cur = input.getText().toString();
+                    input.setText(cur.trim().isEmpty() ? q : cur.replaceAll("\\s+$", "") + " " + q);
+                    input.setSelection(input.length());
+                    input.requestFocus();
+                });
+            }
+            LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-1, -2); ql.topMargin = Ui.dp(this, 10);
+            col.addView(qs, ql);
+        }
 
         // typing row: photo, "Say it...", send
         LinearLayout row = new LinearLayout(this);
@@ -214,6 +285,8 @@ public final class ChatActivity extends Base {
             if (q != null && q.startsWith("body=")) prefill = Uri.decode(q.substring(5));
         }
         if (prefill != null) { input.setText(prefill); input.setSelection(input.length()); }
+        String sharedPic = in.getStringExtra("share_pic");
+        if (sharedPic != null) setPicture(Uri.parse(sharedPic));
         final List<String> want = to;
         bg(() -> {
             long th = thread;
@@ -260,10 +333,57 @@ public final class ChatActivity extends Base {
         Data.Msg one = onlyPicked();
         pickCopy.setVisibility(one != null && !TextUtils.isEmpty(one.body) ? View.VISIBLE : View.GONE);
         pickMore.setVisibility(one != null ? View.VISIBLE : View.GONE);
+        reactRow.setVisibility(one != null && one.id > 0 ? View.VISIBLE : View.GONE);
         adapter.notifyDataSetChanged();
     }
 
     private void endPick() { picked.clear(); refreshPick(); }
+
+    private List<Data.Msg> withReactions(List<Data.Msg> msgs) {
+        List<Data.Msg> out = new ArrayList<>(msgs);
+        for (Data.Msg m : msgs) { List<Data.Msg> r = reactionMsgs.get(m.key()); if (r != null) out.addAll(r); Extras.setMyReaction(this, m.key(), null); }
+        return out;
+    }
+
+    // ---------- reactions, replies ----------
+
+    private void react(String emoji) {
+        Data.Msg m = onlyPicked();
+        endPick();
+        if (m == null) return;
+        LinkedHashMapHolder.of(reactions, m.key());
+        boolean same = emoji.equals(reactions.get(m.key()).get("me"));
+        Extras.setMyReaction(this, m.key(), same ? null : emoji);
+        if (!same && Extras.sendReactions(this) && !people.isEmpty())
+            Sender.send(this, new ArrayList<>(people), Extras.reactionText(emoji, quoteOf(m)), null);
+        show(lastMsgs);
+    }
+
+    /** the words a reply or reaction quotes: a reply's own words, or "Picture" */
+    private static String quoteOf(Data.Msg m) {
+        String b = m.body;
+        String[] r = Extras.parseReply(b);
+        if (r != null) b = r[1];
+        if (TextUtils.isEmpty(b)) b = m.pictures.isEmpty() ? "" : "Picture";
+        return b;
+    }
+
+    private void setReply(Data.Msg m) {
+        replyTo = m;
+        replyRow.setVisibility(m == null ? View.GONE : View.VISIBLE);
+        if (m != null) {
+            String who = m.dir == Data.OUT ? "yourself" : Data.name(this, m.from);
+            replyText.setText("Replying to " + who + ": " + quoteOf(m));
+            input.requestFocus();
+            getSystemService(android.view.inputmethod.InputMethodManager.class).showSoftInput(input, 0);
+        }
+    }
+
+    private static final class LinkedHashMapHolder {
+        static void of(java.util.Map<String, java.util.LinkedHashMap<String, String>> map, String key) {
+            if (!map.containsKey(key)) map.put(key, new java.util.LinkedHashMap<>());
+        }
+    }
 
     private void selectAll() {
         boolean everything = true;
@@ -295,7 +415,8 @@ public final class ChatActivity extends Base {
             for (Data.Msg m : del) hidden.add(m.key());
             endPick();
             show(lastMsgs);
-            bg(() -> { for (Data.Msg m : del) Data.deleteMessage(this, m); });
+            List<Data.Msg> all = withReactions(del);
+            bg(() -> { for (Data.Msg m : all) Data.deleteMessage(this, m); });
         });
     }
 
@@ -310,7 +431,8 @@ public final class ChatActivity extends Base {
             pendingDelete = null;
             undoBar.setVisibility(View.GONE);
             Context app = getApplicationContext();
-            Sender.WORK.execute(() -> Data.deleteMessage(app, m));
+            List<Data.Msg> all = withReactions(java.util.Collections.singletonList(m));
+            Sender.WORK.execute(() -> { for (Data.Msg x : all) Data.deleteMessage(app, x); });
         };
         undoBar.setTag(m.key());
         main.postDelayed(pendingDelete, 4500);
@@ -349,7 +471,27 @@ public final class ChatActivity extends Base {
     private void show(List<Data.Msg> all) {
         lastMsgs = all;
         List<Data.Msg> msgs = new ArrayList<>();
-        for (Data.Msg m : all) if (!hidden.contains(m.key())) msgs.add(m);
+        reactions.clear(); reactionMsgs.clear();
+        for (Data.Msg m : all) {
+            if (hidden.contains(m.key())) continue;
+            String[] rx = m.mms && !m.pictures.isEmpty() ? null : Extras.parseReaction(m.body);
+            Data.Msg target = null;
+            if (rx != null) for (int k = msgs.size() - 1; k >= 0 && k >= msgs.size() - 200; k--) {
+                if (Extras.quotes(rx[1], quoteOf(msgs.get(k)))) { target = msgs.get(k); break; }
+            }
+            if (target != null) {
+                String who = m.dir == Data.OUT ? "me" : (m.from == null ? "them" : m.from);
+                LinkedHashMapHolder.of(reactions, target.key());
+                if (rx[0] == null) reactions.get(target.key()).remove(who); else reactions.get(target.key()).put(who, rx[0]);
+                reactionMsgs.computeIfAbsent(target.key(), k -> new ArrayList<>()).add(m);
+                continue; // the reaction shows on the balloon, not as its own text
+            }
+            msgs.add(m);
+        }
+        for (Data.Msg m : msgs) {
+            String mine = Extras.myReaction(this, m.key());
+            if (mine != null) { LinkedHashMapHolder.of(reactions, m.key()); reactions.get(m.key()).put("me", mine); }
+        }
         // keep showing a just-sent text until the real one turns up (or two minutes pass)
         long now = System.currentTimeMillis();
         for (java.util.Iterator<Data.Msg> it = sending.iterator(); it.hasNext(); ) {
@@ -401,6 +543,8 @@ public final class ChatActivity extends Base {
         String text = input.getText().toString().trim();
         if (text.isEmpty() && picture == null) return;
         if (people.isEmpty()) { Toast.makeText(this, "No one to send to yet", Toast.LENGTH_SHORT).show(); return; }
+        if (replyTo != null && !text.isEmpty()) text = Extras.replyText(quoteOf(replyTo), text);
+        setReply(null);
         Data.Msg m = new Data.Msg();
         m.id = localId--; m.dir = Data.OUT; m.status = Data.ST_SENDING; m.date = System.currentTimeMillis();
         m.body = text.isEmpty() ? null : text;
@@ -440,6 +584,10 @@ public final class ChatActivity extends Base {
         if (group) { items.add("People in this chat"); icons.add("group"); }
         else if (!people.isEmpty()) { items.add("Contact details"); icons.add("person"); }
         if (!group && !people.isEmpty()) { items.add("Block this number"); icons.add("block"); }
+        boolean isMuted = Extras.muted(this, thread);
+        items.add(isMuted ? "Turn notifications back on" : "Mute notifications"); icons.add(isMuted ? "bell" : "belloff");
+        boolean arch = Extras.isArchived(this, thread);
+        items.add(arch ? "Move out of archive" : "Archive chat"); icons.add(arch ? "unarchive" : "archive");
         items.add("Delete chat"); icons.add("trash");
         items.add("Colors and settings"); icons.add("palette");
         Ui.choose(this, t, nameView.getText().toString(), items.toArray(new String[0]), icons.toArray(new String[0]), which -> {
@@ -448,6 +596,10 @@ public final class ChatActivity extends Base {
                 case "People in this chat": showPeople(); break;
                 case "Contact details": contact(people.get(0)); break;
                 case "Block this number": block(this, t, people.get(0)); break;
+                case "Mute notifications": MainActivity.askMute(this, t, thread); break;
+                case "Turn notifications back on": Extras.mute(this, thread, 0); Toast.makeText(this, "Notifications are back on", Toast.LENGTH_SHORT).show(); break;
+                case "Archive chat": Extras.archive(this, thread, true); Toast.makeText(this, "Archived", Toast.LENGTH_SHORT).show(); leave(); break;
+                case "Move out of archive": Extras.archive(this, thread, false); Toast.makeText(this, "Moved back to your chats", Toast.LENGTH_SHORT).show(); break;
                 case "Delete chat":
                     Ui.confirm(this, t, "Delete this chat?", "Every text in this chat is removed from this phone. This can't be undone.", "Delete", () -> {
                         long th = thread;
@@ -590,6 +742,21 @@ public final class ChatActivity extends Base {
             }
             String body = m.body;
             if (m.notDownloaded) body = m.status == Data.ST_WAITING ? "Getting the picture message..." : "Picture message. Tap to download it.";
+            String[] reply = m.notDownloaded ? null : Extras.parseReply(body);
+            if (reply != null) {
+                TextView qv = Ui.text(c, reply[0], Prefs.textSp(c) - 3, Ui.withAlpha(fg, 0xC0));
+                qv.setTypeface(Ui.comicRegular(c), android.graphics.Typeface.ITALIC);
+                qv.setMaxLines(2); qv.setEllipsize(TextUtils.TruncateAt.END);
+                qv.setMaxWidth(bubbleMax - Ui.dp(c, 40));
+                qv.setPadding(Ui.dp(c, 10), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 4));
+                android.graphics.drawable.LayerDrawable bar = new android.graphics.drawable.LayerDrawable(new Drawable[]{
+                        Ui.box(Ui.withAlpha(t.ink, 0x14), Ui.dp(c, 6), 0, 0), Ui.box(t.ink, Ui.dp(c, 2), 0, 0)});
+                bar.setLayerWidth(1, Ui.dp(c, 3));
+                qv.setBackground(bar);
+                LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(-2, -2); ql.bottomMargin = Ui.dp(c, 6);
+                bubble.addView(qv, ql);
+                body = reply[1];
+            }
             if (!TextUtils.isEmpty(body)) {
                 TextView tv = Ui.text(c, body, Prefs.textSp(c), fg);
                 tv.setLineSpacing(0, 1.22f);
@@ -618,6 +785,40 @@ public final class ChatActivity extends Base {
             LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(-2, -2);
             wrap.addView(bubble, blp);
 
+            java.util.LinkedHashMap<String, String> rx = reactions.get(m.key());
+            if (rx != null && !rx.isEmpty()) {
+                StringBuilder sb = new StringBuilder();
+                java.util.Map<String, Integer> count = new java.util.LinkedHashMap<>();
+                for (String e : rx.values()) count.merge(e, 1, Integer::sum);
+                for (java.util.Map.Entry<String, Integer> en : count.entrySet()) { sb.append(en.getKey()); if (en.getValue() > 1) sb.append(en.getValue()); sb.append(' '); }
+                TextView badge = Ui.text(c, sb.toString().trim(), 15, t.textOn(t.theirs));
+                badge.setPadding(Ui.dp(c, 8), Ui.dp(c, 3), Ui.dp(c, 8), Ui.dp(c, 3));
+                badge.setBackground(Ui.box(t.theirs, Ui.dp(c, 14), t.ink, Ui.dp(c, 2.5f)));
+                LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2);
+                bl.topMargin = -Ui.dp(c, 12);
+                if (mine) bl.rightMargin = Ui.dp(c, 54); else bl.leftMargin = Ui.dp(c, 54);
+                wrap.addView(badge, bl);
+                badge.setContentDescription("Reactions " + sb);
+            }
+
+            String code = mine ? null : Extras.code(m.body);
+            if (code != null) {
+                LinearLayout cp = new LinearLayout(c);
+                cp.setGravity(Gravity.CENTER_VERTICAL);
+                cp.setPadding(Ui.dp(c, 12), Ui.dp(c, 6), Ui.dp(c, 14), Ui.dp(c, 6));
+                cp.setBackground(Ui.press(Ui.box(t.accent, Ui.dp(c, 18), t.ink, Ui.dp(c, 2.5f)), t.ink));
+                ImageView ki = new ImageView(c);
+                ki.setImageDrawable(new Icon("copy", t.textOn(t.accent), Ui.dp(c, 2.4f)));
+                cp.addView(ki, new LinearLayout.LayoutParams(Ui.dp(c, 20), Ui.dp(c, 20)));
+                TextView ct = Ui.title(c, "Copy code " + code, 16, t.textOn(t.accent));
+                ct.setPadding(Ui.dp(c, 8), 0, 0, 0);
+                cp.addView(ct);
+                cp.setContentDescription("Copy code " + code);
+                cp.setOnClickListener(v -> { Extras.copyCode(c, code); Toast.makeText(c, "Code copied", Toast.LENGTH_SHORT).show(); });
+                LinearLayout.LayoutParams cpl = new LinearLayout.LayoutParams(-2, -2); cpl.topMargin = Ui.dp(c, 4); cpl.leftMargin = Ui.dp(c, 4);
+                wrap.addView(cp, cpl);
+            }
+
             String status = null;
             if (m.status == Data.ST_FAILED) status = "Didn't send · Tap to try again";
             else if (m.status == Data.ST_SENDING) status = "Sending...";
@@ -638,9 +839,10 @@ public final class ChatActivity extends Base {
                 wrap.setPadding(Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 10));
             }
             wrap.setOnClickListener(v -> { if (!picked.isEmpty()) togglePick(m); });
-            SwipeRow row = new SwipeRow(c, t, wrap, Ui.dp(c, 2));
-            row.enabled = !picking;
+            SwipeRow row = new SwipeRow(c, t, wrap, Ui.dp(c, 2), true);
+            row.enabled = !picking && m.id > 0;
             row.onSwiped = () -> swipeDelete(m);
+            row.onReply = () -> setReply(m);
             return row;
         }
 

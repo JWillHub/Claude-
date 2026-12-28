@@ -118,7 +118,27 @@ public final class SettingsActivity extends Base {
         toggle(chats, "Picture circles in the chat list", "The round letter circles beside each chat", "circles", true, true);
         toggle(chats, "Tail on every balloon", "Off puts a tail only on the last balloon in a row", "tails", true, true);
         toggle(chats, "Names in group chats", "Shows who said what above their balloons", "group_names", true, true);
-        toggle(chats, "Enter key sends", "Off lets Enter start a new line", "enter_sends", false, false);
+        toggle(chats, "Enter key sends", "Off lets Enter start a new line", "enter_sends", false, true);
+        toggle(chats, "Send reactions as texts", "Other phones see them as reactions. Off keeps them on this phone only", "send_reactions", true, true);
+        toggle(chats, "Quick replies above the typing bar", null, "show_quick", true, true);
+        LinearLayout qr = row(chats, "Edit quick replies", Extras.quick(this).size() + " saved");
+        qr.setOnClickListener(v -> editQuick());
+        divider(chats, true);
+        String[] walls = {"Plain", "Comic dots", "My photo"};
+        LinearLayout wall = row(chats, "Chat background", walls[Extras.wallKind(this)] + (Extras.wallKind(this) == 2 ? ", dimmed " + Extras.wallDim(this) + "%" : ""));
+        wall.setOnClickListener(v -> pickWall());
+
+        section(body, "Backup");
+        LinearLayout bk = card(body);
+        LinearLayout save = row(bk, "Save a backup", "All your texts in one file, wherever you pick (Drive, Downloads). Pictures aren't included");
+        save.setOnClickListener(v -> startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "Comic texts " + new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date()) + ".json"), 21));
+        divider(bk, true);
+        LinearLayout load = row(bk, "Restore from a backup", "Puts texts back from a Comic backup file. Texts already here are skipped");
+        load.setOnClickListener(v -> {
+            if (!isDefault(this)) { android.widget.Toast.makeText(this, "Make Comic your texting app first", android.widget.Toast.LENGTH_LONG).show(); return; }
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 22);
+        });
 
         section(body, "Notifications");
         LinearLayout notes = card(body);
@@ -158,7 +178,142 @@ public final class SettingsActivity extends Base {
         setContentView(col);
     }
 
-    @Override protected void onActivityResult(int r, int res, Intent d) { super.onActivityResult(r, res, d); recreate(); }
+    @Override protected void onActivityResult(int r, int res, Intent d) {
+        super.onActivityResult(r, res, d);
+        if ((r == 21 || r == 22) && res == RESULT_OK && d != null && d.getData() != null) {
+            Uri u = d.getData();
+            android.widget.Toast.makeText(this, r == 21 ? "Saving your texts..." : "Putting your texts back...", android.widget.Toast.LENGTH_SHORT).show();
+            bg(() -> {
+                Backup.Result out = r == 21 ? Backup.save(this, u) : Backup.restore(this, u);
+                ui(() -> {
+                    String msg = out.error != null ? "That didn't work: " + out.error
+                            : r == 21 ? "Saved " + out.sms + " texts and " + out.mms + " picture or group texts."
+                            : "Put back " + out.sms + " texts and " + out.mms + " picture or group texts." + (out.skipped > 0 ? " " + out.skipped + " were already here." : "");
+                    Ui.sheet(this, t, r == 21 ? "Backup" : "Restore", Ui.text(this, msg, 16, t.textOn(t.theirs))).show();
+                });
+            });
+            return;
+        }
+        if (r == 23 && res == RESULT_OK && d != null && d.getData() != null) {
+            Uri u = d.getData();
+            bg(() -> {
+                try (java.io.InputStream is = getContentResolver().openInputStream(u); java.io.FileOutputStream os = new java.io.FileOutputStream(Wallpaper.file(this))) {
+                    byte[] buf = new byte[65536]; int n; while ((n = is.read(buf)) > 0) os.write(buf, 0, n);
+                    Prefs.get(this).edit().putInt("wall", 2).apply();
+                } catch (Exception ignored) { }
+                ui(() -> { themeVersion++; recreate(); });
+            });
+            return;
+        }
+        recreate();
+    }
+
+    private void editQuick() {
+        java.util.List<String> q = new java.util.ArrayList<>(Extras.quick(this));
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int fg = t.textOn(t.theirs);
+        LinearLayout rows = new LinearLayout(this);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        Runnable[] draw = new Runnable[1];
+        draw[0] = () -> {
+            rows.removeAllViews();
+            for (String s : q) {
+                LinearLayout r = new LinearLayout(this);
+                r.setGravity(Gravity.CENTER_VERTICAL);
+                TextView tv = Ui.text(this, s, 16, fg);
+                tv.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
+                r.addView(tv, Ui.weight());
+                ImageView x = Ui.iconButton(this, "close", t.theirs, t.ink, fg, 36, "Remove " + s);
+                r.addView(x);
+                x.setOnClickListener(v -> { q.remove(s); Extras.setQuick(this, q); draw[0].run(); });
+                rows.addView(r);
+            }
+        };
+        draw[0].run();
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(rows);
+        body.addView(sv, new LinearLayout.LayoutParams(-1, Ui.dp(this, 260)));
+        LinearLayout add = new LinearLayout(this);
+        add.setGravity(Gravity.CENTER_VERTICAL);
+        add.setPadding(0, Ui.dp(this, 10), 0, 0);
+        EditText e = new EditText(this);
+        e.setHint("Add a quick reply"); e.setTypeface(Ui.comic(this)); e.setTextSize(16);
+        e.setTextColor(fg); e.setHintTextColor(Ui.withAlpha(fg, 0x8C)); e.setSingleLine(true);
+        e.setBackground(Ui.box(t.theirs, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)));
+        e.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
+        Ui.selection(e, t, t.theirs);
+        add.addView(e, Ui.weight());
+        ImageView plus = Ui.iconButton(this, "plus", t.accent, t.ink, t.textOn(t.accent), 44, "Add");
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)); pl.leftMargin = Ui.dp(this, 8);
+        add.addView(plus, pl);
+        plus.setOnClickListener(v -> {
+            String s = e.getText().toString().trim();
+            if (s.isEmpty() || q.contains(s)) return;
+            q.add(s); Extras.setQuick(this, q); e.setText(""); draw[0].run();
+        });
+        body.addView(add);
+        TextView done = Ui.pill(this, "Done", t.accent, t.ink, t);
+        LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-2, -2); dl.gravity = Gravity.END; dl.topMargin = Ui.dp(this, 12);
+        body.addView(done, dl);
+        Dialog d = Ui.sheet(this, t, "Quick replies", body);
+        done.setOnClickListener(v -> d.dismiss());
+        d.setOnDismissListener(x -> { themeVersion++; recreate(); });
+        d.show();
+    }
+
+    private void pickWall() {
+        LinearLayout body = new LinearLayout(this);
+        body.setOrientation(LinearLayout.VERTICAL);
+        int fg = t.textOn(t.theirs);
+        String[] names = {"Plain", "Comic dots", "My photo"};
+        Dialog[] d = new Dialog[1];
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            LinearLayout r = new LinearLayout(this);
+            r.setGravity(Gravity.CENTER_VERTICAL);
+            r.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8));
+            r.setBackground(Ui.press(new android.graphics.drawable.ColorDrawable(0), t.ink));
+            View sw = new View(this);
+            android.graphics.drawable.Drawable prev = i == 0 ? Ui.box(t.panel, 0, 0, 0) : i == 1 ? dotsPreview() : Ui.box(Ui.mix(t.panel, t.ink, 0.3f), 0, 0, 0);
+            sw.setBackground(prev);
+            Ui.clipRound(sw, Ui.dp(this, 8));
+            sw.setForeground(Ui.box(0, Ui.dp(this, 8), t.ink, Ui.dp(this, 2.5f)));
+            r.addView(sw, new LinearLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 56)));
+            TextView n = Ui.text(this, names[i] + (Extras.wallKind(this) == i ? "  (in use)" : ""), 17, fg);
+            n.setPadding(Ui.dp(this, 14), 0, 0, 0);
+            r.addView(n, Ui.weight());
+            r.setOnClickListener(v -> {
+                d[0].dismiss();
+                if (k == 2) {
+                    try { startActivityForResult(new Intent(android.provider.MediaStore.ACTION_PICK_IMAGES), 23); }
+                    catch (Exception e) { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), 23); }
+                } else { Prefs.get(this).edit().putInt("wall", k).apply(); themeVersion++; recreate(); }
+            });
+            body.addView(r);
+        }
+        if (Extras.wallKind(this) == 2) {
+            TextView l = Ui.title(this, "How much to dim your photo", 15, fg);
+            l.setPadding(Ui.dp(this, 4), Ui.dp(this, 14), 0, Ui.dp(this, 2));
+            body.addView(l);
+            Widgets.Slider dim = new Widgets.Slider(this, t.ink, t.theirs);
+            dim.setColors(new int[]{Ui.mix(t.panel, 0xFFFFFFFF, 0.6f), t.panel});
+            dim.value = Extras.wallDim(this) / 85f;
+            dim.listener = (v, done) -> { if (done) Prefs.get(this).edit().putInt("wall_dim", Math.round(v * 85)).apply(); };
+            body.addView(dim, new LinearLayout.LayoutParams(-1, -2));
+        }
+        d[0] = Ui.sheet(this, t, "Chat background", body);
+        d[0].setOnDismissListener(x -> { themeVersion++; myVersion = themeVersion; });
+        d[0].show();
+    }
+
+    private android.graphics.drawable.Drawable dotsPreview() {
+        int old = Prefs.get(this).getInt("wall", 0);
+        Prefs.get(this).edit().putInt("wall", 1).commit();
+        Wallpaper w = new Wallpaper(this, t);
+        Prefs.get(this).edit().putInt("wall", old).commit();
+        return w;
+    }
 
     private void commit(Theme n) {
         n.save(this);

@@ -73,6 +73,17 @@ final class Icon extends Drawable {
                 c.drawPath(p, line); p.reset(); dot(c, 8, 11); dot(c, 11, 7.5f); dot(c, 15.5f, 8.5f); break;
             case "selectall": p.addRoundRect(new RectF(3.5f, 3.5f, 20.5f, 20.5f), 3, 3, Path.Direction.CW); p.moveTo(7.5f, 12); p.lineTo(10.8f, 15.3f); p.lineTo(16.5f, 8.8f); break;
             case "read": p.addRoundRect(new RectF(3, 5.5f, 21, 18.5f), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(3.5f, 7); p.lineTo(12, 13); p.lineTo(20.5f, 7); break;
+            case "reply": p.moveTo(9, 7); p.lineTo(4, 12); p.lineTo(9, 17); p.moveTo(4, 12); p.lineTo(13, 12); p.quadTo(20, 12, 20, 19); break;
+            case "archive": p.addRoundRect(new RectF(3, 4, 21, 9), 1.5f, 1.5f, Path.Direction.CW); p.moveTo(5, 9); p.lineTo(5, 19); p.lineTo(19, 19); p.lineTo(19, 9);
+                p.moveTo(10, 13); p.lineTo(14, 13); break;
+            case "unarchive": p.addRoundRect(new RectF(3, 4, 21, 9), 1.5f, 1.5f, Path.Direction.CW); p.moveTo(5, 9); p.lineTo(5, 19); p.lineTo(19, 19); p.lineTo(19, 9);
+                p.moveTo(12, 17); p.lineTo(12, 11.5f); p.moveTo(9.5f, 14); p.lineTo(12, 11.5f); p.lineTo(14.5f, 14); break;
+            case "belloff": p.moveTo(6, 16.5f); p.lineTo(6, 11); p.cubicTo(6, 7.5f, 8.5f, 5, 12, 5); p.cubicTo(15.5f, 5, 18, 7.5f, 18, 11); p.lineTo(18, 16.5f);
+                p.lineTo(19.5f, 18); p.lineTo(4.5f, 18); p.close(); p.moveTo(10, 20.5f); p.lineTo(14, 20.5f); p.moveTo(3.5f, 3.5f); p.lineTo(20.5f, 20.5f); break;
+            case "smile": p.addCircle(12, 12, 8.5f, Path.Direction.CW); p.moveTo(8.5f, 14); p.quadTo(12, 17.5f, 15.5f, 14); c.drawPath(p, line); p.reset(); dot(c, 9, 10); dot(c, 15, 10); break;
+            case "save": p.moveTo(12, 4); p.lineTo(12, 15); p.moveTo(7.5f, 10.5f); p.lineTo(12, 15); p.lineTo(16.5f, 10.5f); p.moveTo(4, 19.5f); p.lineTo(20, 19.5f); break;
+            case "open": p.moveTo(12, 15); p.lineTo(12, 4); p.moveTo(7.5f, 8.5f); p.lineTo(12, 4); p.lineTo(16.5f, 8.5f); p.moveTo(4, 19.5f); p.lineTo(20, 19.5f); break;
+            case "key": p.addCircle(8, 12, 4, Path.Direction.CW); p.moveTo(12, 12); p.lineTo(21, 12); p.moveTo(18, 12); p.lineTo(18, 15.5f); p.moveTo(15, 12); p.lineTo(15, 14.5f); break;
             default: p.addCircle(12, 12, 8, Path.Direction.CW);
         }
         c.drawPath(p, line);

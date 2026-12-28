@@ -47,6 +47,20 @@
             </intent-filter>
         </activity>
         <activity android:name=".NewChatActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ArchivedActivity" android:exported="false" />
+        <!-- Share pictures, links and words into a text from any app -->
+        <activity android:name=".ShareActivity" android:exported="true" android:label="Comic" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity>
         <activity android:name=".SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PictureActivity" android:exported="false" android:theme="@style/Dark" />
 
