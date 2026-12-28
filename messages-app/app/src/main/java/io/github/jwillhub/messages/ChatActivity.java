@@ -85,7 +85,7 @@ public final class ChatActivity extends Base {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setBackgroundColor(t.bg);
-        Ui.fitInsets(col, 16);
+        Ui.fullScreen(col, t);
 
         // header strip, like the mockup: back, NAME, "Episode: Today"
         LinearLayout bar = Ui.bar(this, t);

@@ -56,11 +56,11 @@ public class MainActivity extends Base {
         super.onCreate(b);
         Notify.channel(this);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(t.bg);
+        root.setBackgroundColor(t.panel);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        Ui.fitInsets(col, 16);
+        Ui.fullScreen(col, t);
 
         // one box: the dark header strip on top, the chat panel right under it, one shared outline
         LinearLayout box = Ui.joinedBox(this, t);

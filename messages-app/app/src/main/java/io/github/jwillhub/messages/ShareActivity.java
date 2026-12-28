@@ -41,7 +41,7 @@ public final class ShareActivity extends Base {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setBackgroundColor(t.bg);
-        Ui.fitInsets(col, 16);
+        Ui.fullScreen(col, t);
         LinearLayout box = Ui.joinedBox(this, t);
         col.addView(box, new LinearLayout.LayoutParams(-1, 0, 1f));
         LinearLayout bar = Ui.bar(this, t);

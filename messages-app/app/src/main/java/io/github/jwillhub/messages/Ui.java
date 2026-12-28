@@ -166,6 +166,7 @@ final class Ui {
         bar.setPadding(dp(c, 4), dp(c, 6), dp(c, 8), dp(c, 6));
         bar.setBackground(box(t.ink, dp(c, 6), 0, 0));
         bar.setMinimumHeight(dp(c, 60));
+        bar.setTag("bar");
         return bar;
     }
 
@@ -187,6 +188,52 @@ final class Ui {
             v.setPadding(s.left + extra, s.top + extra / 2, s.right + extra, s.bottom + extra);
             return WindowInsets.CONSUMED;
         });
+    }
+
+    /**
+     * Full screen, edge to edge: the first child (the joined box) loses its outline and margin, its dark header
+     * strips run up under the status bar, and anything below the box (typing bar and such) keeps a small side gap.
+     */
+    static void fullScreen(LinearLayout col, Theme t) {
+        Context c = col.getContext();
+        col.setBackgroundColor(t.panel);
+        col.setOnApplyWindowInsetsListener((v, ins) -> {
+            android.graphics.Insets s = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            boolean below = col.getChildCount() > 1;
+            v.setPadding(s.left, 0, s.right, s.bottom + (below ? dp(c, 10) : 0));
+            if (col.getChildCount() > 0 && col.getChildAt(0) instanceof ViewGroup) {
+                ViewGroup box = (ViewGroup) col.getChildAt(0);
+                box.setForeground(null);
+                box.setClipToOutline(false);
+                for (int i = 0; i < box.getChildCount(); i++) {
+                    View h = box.getChildAt(i);
+                    if (!"bar".equals(h.getTag())) continue;
+                    h.setBackgroundColor(t.ink);
+                    h.setPadding(h.getPaddingLeft(), dp(c, 6) + s.top, h.getPaddingRight(), h.getPaddingBottom());
+                    h.setMinimumHeight(dp(c, 60) + s.top);
+                }
+            }
+            if (!"fs".equals(col.getTag())) {
+                col.setTag("fs");
+                for (int i = 1; i < col.getChildCount(); i++) {
+                    View ch = col.getChildAt(i);
+                    if (ch.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                        ViewGroup.MarginLayoutParams m = (ViewGroup.MarginLayoutParams) ch.getLayoutParams();
+                        m.leftMargin += dp(c, 12); m.rightMargin += dp(c, 12);
+                        ch.setLayoutParams(m);
+                    }
+                }
+            }
+            return WindowInsets.CONSUMED;
+        });
+        if (c instanceof Activity) {
+            Window w = ((Activity) c).getWindow();
+            w.getDecorView().setBackgroundColor(t.panel);
+            int light = (Theme.dark(t.ink) ? 0 : android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS)
+                    | (Theme.dark(t.panel) ? 0 : android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            w.getInsetsController().setSystemBarsAppearance(light,
+                    android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+        }
     }
 
     static void edgeToEdge(Activity a, Theme t) {

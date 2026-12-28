@@ -50,6 +50,15 @@ def provider(uri, cols): return sh('content', 'query', '--uri', uri, '--projecti
 ok = {}
 sh('settings', 'put', 'global', 'hide_error_dialogs', '1'); time.sleep(20)
 w, h = map(int, re.search(r'(\d+)x(\d+)', sh('wm', 'size')).groups()); print('screen', w, h)
+def pixel(x, y):
+    raw = subprocess.run(['adb', 'exec-out', 'screencap'], capture_output=True).stdout
+    ww, hh = int.from_bytes(raw[0:4], 'little'), int.from_bytes(raw[4:8], 'little')
+    off = len(raw) - ww * hh * 4 + (y * ww + x) * 4
+    return tuple(raw[off:off + 3])
+def full_screen(name):
+    top, side = pixel(w // 2, 8), pixel(2, h // 2)
+    print(name, 'top pixel', top, 'side pixel', side)
+    return sum(top) < 200
 sh('logcat', '-c')
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(4); shot('01-setup')
 ok['setup card'] = has('Make it my texting app')
@@ -78,10 +87,12 @@ ok['notification posted'] = P in notes and 'practice' in notes
 sh('cmd', 'statusbar', 'expand-notifications'); time.sleep(2); shot('02-notification')
 sh('cmd', 'statusbar', 'collapse'); time.sleep(1)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(4); shot('03-list')
+ok['list full screen'] = full_screen('list')
 ok['list shows chat'] = has('Nicole') or has('~123-4567')
 ok['unread badge'] = has('2', 2)
 ok['open chat'] = tap('Nicole') or tap('~123-4567')
 time.sleep(3); shot('04-chat')
+ok['chat full screen'] = full_screen('chat')
 ok['balloon'] = has('She has practice till 4:30')
 ok['call button'] = has('Call', 2) and not has('~Episode', 1)
 ok['type'] = tap('Say it...')

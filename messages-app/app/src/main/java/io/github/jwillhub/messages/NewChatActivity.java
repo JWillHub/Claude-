@@ -44,7 +44,7 @@ public final class NewChatActivity extends Base {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setBackgroundColor(t.bg);
-        Ui.fitInsets(col, 16);
+        Ui.fullScreen(col, t);
 
         LinearLayout bar = Ui.bar(this, t);
         ImageView back = Ui.barIcon(this, "back", t.accentOnInk(), "Back");

@@ -19,6 +19,8 @@ final class SwipeRow extends FrameLayout {
     private final View content;
     private final FrameLayout under;
     private final View leftSide, rightSide;
+    private ImageView replyBadge;
+    private boolean pastTrigger;
     private final int slop;
     private float downX, downY;
     private boolean dragging;
@@ -43,7 +45,29 @@ final class SwipeRow extends FrameLayout {
         LayoutParams ul = new LayoutParams(-1, -1);
         ul.topMargin = inset; ul.bottomMargin = inset;
         addView(under, ul);
+        if (canReply) {
+            // a small round reply mark that grows in beside the balloon, in place of a big colored panel
+            replyBadge = new ImageView(c);
+            int pad = Ui.dp(c, 7);
+            replyBadge.setPadding(pad, pad, pad, pad);
+            replyBadge.setImageDrawable(new Icon("reply", t.textOn(t.accent), Ui.dp(c, 2.4f)));
+            replyBadge.setBackground(Ui.box(t.accent, Ui.dp(c, 20), t.ink, Ui.dp(c, 2.5f)));
+            replyBadge.setAlpha(0f); replyBadge.setScaleX(.5f); replyBadge.setScaleY(.5f);
+            replyBadge.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LayoutParams bl = new LayoutParams(Ui.dp(c, 40), Ui.dp(c, 40), Gravity.START | Gravity.CENTER_VERTICAL);
+            bl.leftMargin = Ui.dp(c, 10);
+            addView(replyBadge, bl);
+        }
         addView(content, new LayoutParams(-1, -2));
+    }
+
+    private float trigger() { return Ui.dp(getContext(), 64); }
+
+    /** right drags for a reply feel springy: the balloon follows at a slower pace and stops after a short way */
+    private float replyPull(float dx) {
+        float max = Ui.dp(getContext(), 96);
+        float d = dx * 0.62f;
+        return d < max ? d : max + (d - max) * 0.15f;
     }
 
     private View side(Context c, int fg, String icon, String word, boolean left) {
@@ -86,11 +110,24 @@ final class SwipeRow extends FrameLayout {
                 float dx = e.getX() - downX;
                 if (!dragging && Math.abs(dx) > slop * 1.5f) { dragging = true; getParent().requestDisallowInterceptTouchEvent(true); }
                 if (dragging) {
-                    if (replying(dx)) dx = Math.min(dx, getWidth() * 0.32f); // a reply only peeks out
-                    content.setTranslationX(dx);
-                    leftSide.setVisibility(dx > 0 ? VISIBLE : INVISIBLE);
-                    rightSide.setVisibility(dx < 0 ? VISIBLE : INVISIBLE);
-                    under.setAlpha(Math.min(1f, Math.abs(dx) / (getWidth() * 0.2f)));
+                    if (replying(dx)) {
+                        float pull = replyPull(dx);
+                        content.setTranslationX(pull);
+                        under.setAlpha(0f);
+                        float k = Math.min(1f, pull / trigger());
+                        replyBadge.setAlpha(k);
+                        boolean past = pull >= trigger();
+                        float sc = past ? 1.1f : .5f + .5f * k;
+                        replyBadge.setScaleX(sc); replyBadge.setScaleY(sc);
+                        if (past && !pastTrigger) performHapticFeedback(android.view.HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE);
+                        pastTrigger = past;
+                    } else {
+                        if (replyBadge != null) replyBadge.setAlpha(0f);
+                        content.setTranslationX(dx);
+                        leftSide.setVisibility(dx > 0 ? VISIBLE : INVISIBLE);
+                        rightSide.setVisibility(dx < 0 ? VISIBLE : INVISIBLE);
+                        under.setAlpha(Math.min(1f, Math.abs(dx) / (getWidth() * 0.2f)));
+                    }
                 }
                 return true;
             }
@@ -99,9 +136,16 @@ final class SwipeRow extends FrameLayout {
                 boolean up = e.getActionMasked() == MotionEvent.ACTION_UP;
                 boolean wasDragging = dragging;
                 dragging = false;
-                if (wasDragging && up && replying(dx) && dx > getWidth() * 0.18f) {
-                    content.animate().translationX(0).setDuration(180).withEndAction(() -> under.setAlpha(0f)).start();
+                if (replyBadge != null && (dx > 0 || !wasDragging)) {
+                    replyBadge.animate().alpha(0f).scaleX(.5f).scaleY(.5f).setDuration(160).start();
+                }
+                if (wasDragging && up && replying(dx) && dx >= trigger()) {
+                    pastTrigger = false;
+                    content.animate().translationX(0).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
                     onReply.swiped();
+                } else if (replying(dx)) {
+                    pastTrigger = false;
+                    content.animate().translationX(0).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
                 } else if (wasDragging && up && !replying(dx) && Math.abs(dx) > getWidth() * 0.33f) {
                     content.animate().translationX(Math.signum(dx) * getWidth()).setDuration(160).withEndAction(() -> { if (onSwiped != null) onSwiped.swiped(); }).start();
                 } else {
