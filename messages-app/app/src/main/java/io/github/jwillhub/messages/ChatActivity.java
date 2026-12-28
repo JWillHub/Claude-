@@ -645,7 +645,7 @@ public final class ChatActivity extends Base {
                         c.getContentResolver().insert(BlockedNumberContract.BlockedNumbers.CONTENT_URI, v);
                         Toast.makeText(c, "Blocked", Toast.LENGTH_SHORT).show();
                     } catch (Exception e) {
-                        Toast.makeText(c, "Couldn't block. Make Comic your texting app first.", Toast.LENGTH_LONG).show();
+                        Toast.makeText(c, "Couldn't block. Make Messages your texting app first.", Toast.LENGTH_LONG).show();
                     }
                 });
     }

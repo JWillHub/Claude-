@@ -132,11 +132,11 @@ public final class SettingsActivity extends Base {
         LinearLayout bk = card(body);
         LinearLayout save = row(bk, "Save a backup", "All your texts in one file, wherever you pick (Drive, Downloads). Pictures aren't included");
         save.setOnClickListener(v -> startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "Comic texts " + new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date()) + ".json"), 21));
+                .setType("application/json").putExtra(Intent.EXTRA_TITLE, "Messages texts " + new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date()) + ".json"), 21));
         divider(bk, true);
-        LinearLayout load = row(bk, "Restore from a backup", "Puts texts back from a Comic backup file. Texts already here are skipped");
+        LinearLayout load = row(bk, "Restore from a backup", "Puts texts back from a backup file this app saved. Texts already here are skipped");
         load.setOnClickListener(v -> {
-            if (!isDefault(this)) { android.widget.Toast.makeText(this, "Make Comic your texting app first", android.widget.Toast.LENGTH_LONG).show(); return; }
+            if (!isDefault(this)) { android.widget.Toast.makeText(this, "Make Messages your texting app first", android.widget.Toast.LENGTH_LONG).show(); return; }
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 22);
         });
 
@@ -154,7 +154,7 @@ public final class SettingsActivity extends Base {
         section(body, "Texting app");
         LinearLayout app = card(body);
         boolean def = isDefault(this);
-        LinearLayout st = row(app, def ? "Comic is your texting app" : "Comic isn't your texting app yet",
+        LinearLayout st = row(app, def ? "Messages is your texting app" : "Messages isn't your texting app yet",
                 def ? "Tap to switch to another app" : "Tap to make it your texting app");
         st.setOnClickListener(v -> {
             if (!def) { android.app.role.RoleManager rm = getSystemService(android.app.role.RoleManager.class); startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_SMS), 7); }

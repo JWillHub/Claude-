@@ -266,7 +266,7 @@ public class MainActivity extends Base {
             archivedLink.setVisibility(archivedCount == 0 || archiveMode() ? View.GONE : View.VISIBLE);
         }
         if (archiveMode() && shown.isEmpty()) { empty.setText("No archived chats."); empty.setVisibility(View.VISIBLE); return; }
-        if (!isDefault(this)) empty.setText("Your chats show up here once Comic is your texting app.");
+        if (!isDefault(this)) empty.setText("Your chats show up here once Messages is your texting app.");
         else if (all.isEmpty()) empty.setText("No chats yet.\nTap NEW to start one.");
         else if (shown.isEmpty()) empty.setText("Nothing matches that.");
         empty.setVisibility(shown.isEmpty() ? View.VISIBLE : View.GONE);
@@ -286,7 +286,7 @@ public class MainActivity extends Base {
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.bottomMargin = Ui.dp(this, 10);
         card.addView(cap, cl);
         int fg = t.textOn(t.theirs);
-        card.addView(Ui.text(this, "Make Comic your texting app so it can send and receive your texts. Your Samsung or Google Messages app stays installed, and you can switch back any time.", 16, fg));
+        card.addView(Ui.text(this, "Make Messages your texting app so it can send and receive your texts. Your Samsung or Google Messages app stays installed, and you can switch back any time.", 16, fg));
         TextView go = Ui.pill(this, "Make it my texting app", t.accent, t.ink, t);
         LinearLayout.LayoutParams gl = new LinearLayout.LayoutParams(-1, -2); gl.topMargin = Ui.dp(this, 14);
         card.addView(go, gl);

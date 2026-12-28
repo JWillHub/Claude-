@@ -95,7 +95,7 @@ final class Backup {
                 while ((n = br.read(buf)) > 0) sb.append(buf, 0, n);
             }
             JSONObject root = new JSONObject(sb.toString());
-            if (!"Comic".equals(root.optString("app"))) { r.error = "That file isn't a Comic backup."; return r; }
+            if (!"Comic".equals(root.optString("app"))) { r.error = "That file isn't a backup from this app."; return r; }
 
             Set<String> have = new HashSet<>();
             try (Cursor q = cr.query(Data.SMS, new String[]{"date", "body"}, null, null, null)) {
