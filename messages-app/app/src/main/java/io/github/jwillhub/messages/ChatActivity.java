@@ -747,7 +747,7 @@ public final class ChatActivity extends Base {
             int fill = mine ? t.mine : t.theirs, fg = t.textOn(fill);
             LinearLayout bubble = new LinearLayout(c);
             bubble.setOrientation(LinearLayout.VERTICAL);
-            bubble.setBackground(new Balloon(fill, t.ink, Ui.dp(c, 3), Ui.dp(c, 22),
+            bubble.setBackground(new Balloon(fill, t.ink, Ui.dp(c, on ? 4.5f : 3), Ui.dp(c, 22),
                     tail ? (mine ? Balloon.RIGHT : Balloon.LEFT) : Balloon.NONE,
                     Ui.dp(c, 20), Ui.dp(c, 12), Ui.dp(c, 26), Ui.dp(c, 14), Ui.dp(c, 10)));
             if (!tail) wrap.setPadding(0, 0, 0, Ui.dp(c, 4));
@@ -870,8 +870,12 @@ public final class ChatActivity extends Base {
                 wrap.addView(st, sl);
             }
             if (on) {
-                wrap.setBackground(Ui.box(Ui.withAlpha(t.accent, 0x59), Ui.dp(c, 14), 0, 0));
-                wrap.setPadding(Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 10));
+                // a picked text pops: a bolder outline and a touch bigger, nothing shaded behind it
+                wrap.setClipChildren(false); wrap.setClipToPadding(false);
+                wrap.setPadding(0, Ui.dp(c, 4), 0, Ui.dp(c, 12));
+                final View bb = bubble;
+                bb.post(() -> { bb.setPivotX(mine ? bb.getWidth() : 0); bb.setPivotY(bb.getHeight() / 2f); });
+                bb.setScaleX(1.05f); bb.setScaleY(1.05f);
             }
             wrap.setOnClickListener(v -> { if (!picked.isEmpty()) togglePick(m); });
             SwipeRow row = new SwipeRow(c, t, wrap, Ui.dp(c, 2), true);
