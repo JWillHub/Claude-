@@ -107,9 +107,10 @@ tap('Select all'); time.sleep(1)
 ok['select all chats'] = has('2 picked'); shot('05c-all-chats')
 tap('Stop picking'); time.sleep(1)
 # swipe the dentist chat away, undo it, then swipe it again for real
-ok['swipe shows undo'] = swipe_left('~555-9876') and has('Chat deleted  ·  Undo')
-shot('05d-swiped')
-tap('Chat deleted  ·  Undo'); time.sleep(2)
+_sw = swipe_left('~555-9876'); time.sleep(.6); _u = find('Chat deleted  ·  Undo', screen())
+ok['swipe shows undo'] = _sw and _u is not None
+if _u: sh('input', 'tap', str(_u[0]), str(_u[1]))
+time.sleep(2); shot('05d-undone')
 ok['undo brings it back'] = has('~555-9876')
 swipe_left('~555-9876'); time.sleep(7)
 ok['swipe deletes chat'] = '5559876' not in provider('content://sms', 'address')
@@ -143,13 +144,18 @@ shot('22-replying')
 tap('Say it...'); sh('input', 'text', 'Yes%sI%scan'); time.sleep(1); tap('Send'); time.sleep(5)
 ok['reply sent with quote'] = '↪' in provider('content://sms', 'body')
 shot('23-reply-bubble')
-ok['camera button'] = has('Take a photo', 2)
-_x = screen(); _n = [n for n in re.findall(r'<node [^>]*>', _x) if 'content-desc="Take a photo"' in n]
-if _n:
-    _a, _b, _c, _d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', _n[0]).groups())
-    print('camera button size', _c - _a, _d - _b)
-    ok['camera button full size'] = _c - _a > 100 and _d - _b > 100
-tap('Take a photo'); time.sleep(6); shot('23b-camera')
+ok['plus button'] = has('Add a photo or picture', 2)
+_x = screen(); _ns = re.findall(r'<node [^>]*>', _x)
+def _box(desc=None, cls=None):
+    for n in _ns:
+        if (desc and f'content-desc="{desc}"' in n) or (cls and cls in n):
+            return list(map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n).groups()))
+_e = _box(cls='android.widget.EditText')
+if _e: print('text bar width', _e[2] - _e[0], 'of', w); ok['long text bar'] = _e[2] - _e[0] > w * 0.55
+ok['no separate picture buttons'] = not has('Add a picture', 1) and not has('Take a photo', 1)
+tap('Add a photo or picture'); time.sleep(1)
+ok['plus offers camera and photos'] = has('Camera', 2) and has('Photos', 1); shot('23a-plus-menu')
+tap('Camera'); time.sleep(6); shot('23b-camera')
 res = [l for l in sh('dumpsys', 'activity', 'activities').splitlines() if 'ResumedActivity' in l]
 print(res)
 ok['camera opens'] = bool(res) and not any(P in l for l in res)

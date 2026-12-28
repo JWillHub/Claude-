@@ -240,26 +240,29 @@ public final class ChatActivity extends Base {
             col.addView(qs, ql);
         }
 
-        // typing row: photo, "Say it...", send
+        // typing row: one long bar with a + for Camera and Photos inside it, then send
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.BOTTOM);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2); rlp.topMargin = Ui.dp(this, 12);
         col.addView(row, rlp);
-        ImageView photo = Ui.iconButton(this, "photo", t.theirs, t.ink, t.textOn(t.theirs), 50, "Add a picture");
-        row.addView(photo);
-        photo.setOnClickListener(v -> pickPicture());
-        ImageView cam = Ui.iconButton(this, "camera", t.theirs, t.ink, t.textOn(t.theirs), 50, "Take a photo");
-        LinearLayout.LayoutParams caml = new LinearLayout.LayoutParams(Ui.dp(this, 50), Ui.dp(this, 50)); caml.leftMargin = Ui.dp(this, 6);
-        row.addView(cam, caml);
-        cam.setOnClickListener(v -> takePhoto());
+        int fg = t.textOn(t.theirs);
+        LinearLayout typeBar = new LinearLayout(this);
+        typeBar.setGravity(Gravity.BOTTOM);
+        typeBar.setBackground(Ui.box(t.theirs, Ui.dp(this, 25), t.ink, Ui.dp(this, 3)));
+        typeBar.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
+        typeBar.setMinimumHeight(Ui.dp(this, 50));
+        ImageView plus = Ui.barIcon(this, "plus", fg, "Add a photo or picture");
+        plus.setFocusable(true);
+        typeBar.addView(plus);
+        plus.setOnClickListener(v -> Ui.choose(this, t, "Add to this text", new String[]{"Camera", "Photos"},
+                new String[]{"camera", "photo"}, which -> { if (which == 0) takePhoto(); else pickPicture(); }));
         input = new EditText(this);
         input.setHint("Say it...");
         input.setTypeface(Ui.comic(this)); input.setTextSize(Prefs.textSp(this) - 1);
-        int fg = t.textOn(t.theirs);
         input.setTextColor(fg); input.setHintTextColor(Ui.withAlpha(fg, 0x8C));
-        input.setBackground(Ui.box(t.theirs, Ui.dp(this, 25), t.ink, Ui.dp(this, 3)));
-        input.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 12));
-        input.setMinHeight(Ui.dp(this, 50)); input.setMaxLines(6);
+        input.setBackground(null);
+        input.setPadding(Ui.dp(this, 4), Ui.dp(this, 9), Ui.dp(this, 14), Ui.dp(this, 9));
+        input.setMinHeight(Ui.dp(this, 44)); input.setMaxLines(6);
         Ui.selection(input, t, t.theirs);
         input.setInputType(EditorInfo.TYPE_CLASS_TEXT | EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES | EditorInfo.TYPE_TEXT_FLAG_AUTO_CORRECT
                 | (Prefs.enterSends(this) ? 0 : EditorInfo.TYPE_TEXT_FLAG_MULTI_LINE));
@@ -267,8 +270,9 @@ public final class ChatActivity extends Base {
             input.setImeOptions(EditorInfo.IME_ACTION_SEND);
             input.setOnEditorActionListener((v, a, e) -> { if (a == EditorInfo.IME_ACTION_SEND || (e != null && e.getKeyCode() == KeyEvent.KEYCODE_ENTER)) { send(); return true; } return false; });
         }
-        LinearLayout.LayoutParams ilp = Ui.weight(); ilp.leftMargin = Ui.dp(this, 10); ilp.rightMargin = Ui.dp(this, 10);
-        row.addView(input, ilp);
+        typeBar.addView(input, Ui.weight());
+        LinearLayout.LayoutParams blp = Ui.weight(); blp.rightMargin = Ui.dp(this, 8);
+        row.addView(typeBar, blp);
         ImageView sendBtn = Ui.iconButton(this, "send", t.mine, t.ink, t.textOn(t.mine), 50, "Send");
         row.addView(sendBtn);
         sendBtn.setOnClickListener(v -> send());
