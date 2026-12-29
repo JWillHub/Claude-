@@ -272,8 +272,8 @@ abstract class PlayerCasting extends PlayerPlayback {
     // main track is Dolby or DTS, which most Chromecasts can't play: the picture shows with no sound).
     void waitForFormats(int n) {
         if (!casting) return;
-        castVideo = ""; castAudio = "";
-        String firstAudio = "", mainAudio = "";
+        castVideo = ""; castAudio = ""; castCh = 0;
+        String firstAudio = "", mainAudio = ""; int firstCh = 0, mainCh = 0;
         try {
             for (androidx.media3.common.Tracks.Group g : exo.getCurrentTracks().getGroups()) {
                 for (int i = 0; i < g.length; i++) {
@@ -281,13 +281,14 @@ abstract class PlayerCasting extends PlayerPlayback {
                     String m = f.sampleMimeType; if (m == null) continue;
                     if (g.getType() == C.TRACK_TYPE_VIDEO && castVideo.isEmpty() && g.isTrackSelected(i)) castVideo = m;
                     if (g.getType() == C.TRACK_TYPE_AUDIO) {
-                        if (firstAudio.isEmpty()) firstAudio = m;
-                        if (mainAudio.isEmpty() && (f.selectionFlags & C.SELECTION_FLAG_DEFAULT) != 0) mainAudio = m;
+                        if (firstAudio.isEmpty()) { firstAudio = m; firstCh = f.channelCount; }
+                        if (mainAudio.isEmpty() && (f.selectionFlags & C.SELECTION_FLAG_DEFAULT) != 0) { mainAudio = m; mainCh = f.channelCount; }
                     }
                 }
             }
         } catch (Exception ignored) {}
         castAudio = mainAudio.isEmpty() ? firstAudio : mainAudio;
+        castCh = mainAudio.isEmpty() ? firstCh : mainCh;
         castLangInfo();
         // wait up to ~6 s for the phone to learn both the picture and the sound formats
         if ((castVideo.isEmpty() || castAudio.isEmpty()) && n < 12) { ui.postDelayed(() -> waitForFormats(n + 1), 500); return; }
@@ -365,11 +366,14 @@ abstract class PlayerCasting extends PlayerPlayback {
             if (conv[1] != null) out.add(new String[]{ conv[1], MimeTypes.VIDEO_MP4, "Playing on your TV (converted by Real-Debrid)", "live" });
         }
         if (!mp4) out.add(new String[]{ curUrl, mimeFor(curUrl), "Playing on your TV", "file" });
-        // what Chromecasts play reliably: H.264 video with AAC (or MP3) sound. Sound that isn't known yet counts as
-        // not playable, so the TV never gets a file whose sound it may not be able to play
+        // what Chromecasts play reliably: H.264 video with stereo AAC (or MP3) sound. Sound that isn't known yet counts as
+        // not playable, so the TV never gets a file whose sound it may not be able to play.
+        // Surround AAC (5.1 or 7.1) counts as not playable too: Google doesn't support it on Cast, and a TV can take it,
+        // "play" it, and give no sound at all, so the TV's own sound check never notices.
         boolean known = !castVideo.isEmpty();
         boolean vOk = MimeTypes.VIDEO_H264.equals(castVideo);
-        boolean aOk = MimeTypes.AUDIO_AAC.equals(castAudio) || MimeTypes.AUDIO_MPEG.equals(castAudio);
+        boolean stereo = castCh <= 2;   // 0 / NO_VALUE = not given; most files that leave it out are stereo
+        boolean aOk = (MimeTypes.AUDIO_AAC.equals(castAudio) || MimeTypes.AUDIO_MPEG.equals(castAudio)) && stereo;
         String[] order;
         if (!known) order = null;
         else if (vOk && aOk) order = mp4 ? new String[]{ "file", "hls-ts", "hls", "live" } : new String[]{ "hls-ts", "hls", "live", "file" };

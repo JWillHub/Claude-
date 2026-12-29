@@ -426,6 +426,7 @@ abstract class PlayerBase extends AppCompatActivity {
     // the file's video and audio formats decide which way goes first; the phone usually knows them already
     // (it's been playing the file), otherwise wait up to ~3 s for them
     String castVideo = "", castAudio = "";
+    int castCh = 0;   // channel count of the sound the TV will play (0 = not known)
     // the TV plays a file's first sound track unless it gets the converted version, where the language can be picked;
     // so when you've chosen another language than the first, the converted version goes first
     String castLang = "";

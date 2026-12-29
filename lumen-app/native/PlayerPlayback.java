@@ -168,7 +168,7 @@ abstract class PlayerPlayback extends PlayerGestures {
         // (AAC on one, Dolby or DTS on the next), and sending it the way the last one went left the TV silent.
         if (casting) {
             castFrom = castGood = st; tvPill = ""; noAudioTries = 0;
-            castVideo = ""; castAudio = "";
+            castVideo = ""; castAudio = ""; castCh = 0;
             waitForFormats(0);
         }
     }
