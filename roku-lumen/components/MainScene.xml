@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+  <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+  <children>
+    <Rectangle id="bgfill" width="1920" height="1080" color="0x000000FF" />
+    <Label id="logo" text="lumen" translation="[96,52]" color="0xF2F2F2FF" font="font:LargeBoldSystemFont" />
+    <Label id="hint" translation="[1024,66]" width="800" horizAlign="right" color="0x777777FF" font="font:SmallestSystemFont" text="Press * to search or for settings" />
+
+    <Group id="setup" visible="false">
+      <Label id="s1" translation="[96,220]" width="1728" wrap="true" color="0xF2F2F2FF" font="font:LargeBoldSystemFont" text="Sign in to Real-Debrid" />
+      <Label id="s2" translation="[96,320]" width="1500" wrap="true" color="0xBBBBBBFF" font="font:MediumSystemFont" text="On your phone, go to the address below, sign in to Real-Debrid if it asks, and enter this code." />
+      <Label id="url" translation="[96,450]" width="1728" color="0xBBBBBBFF" font="font:MediumBoldSystemFont" />
+      <Label id="code" translation="[96,520]" width="1728" color="0xF2F2F2FF" font="font:LargeBoldSystemFont" />
+      <Label id="s3" translation="[96,700]" width="1500" wrap="true" color="0x777777FF" font="font:SmallSystemFont" text="This screen moves on by itself once you approve it." />
+    </Group>
+
+    <RowList id="rows" translation="[96,150]" visible="false"
+      itemComponentName="PosterItem" numRows="2" itemSize="[1824,470]" itemSpacing="[0,30]"
+      rowItemSize="[[240,412]]" rowItemSpacing="[[30,0]]"
+      showRowLabel="[true]" rowLabelOffset="[[0,14]]" rowLabelColor="0xF2F2F2FF" rowLabelFont="font:MediumBoldSystemFont"
+      rowFocusAnimationStyle="floatingFocus" vertFocusAnimationStyle="floatingFocus" />
+
+    <Group id="detail" visible="false">
+      <Rectangle width="400" height="600" translation="[96,160]" color="0x1A1A1AFF" />
+      <Poster id="dPoster" width="400" height="600" loadWidth="400" loadHeight="600" translation="[96,160]" loadDisplayMode="scaleToZoom" />
+      <Label id="dTitle" translation="[560,150]" width="1260" wrap="true" maxLines="2" color="0xF2F2F2FF" font="font:LargeBoldSystemFont" />
+      <Label id="dSub" translation="[560,280]" width="1260" color="0x9A9A9AFF" font="font:SmallSystemFont" />
+      <LabelList id="dList" translation="[560,340]" itemSize="[1260,72]" numRows="8" itemSpacing="[0,6]"
+        color="0xBBBBBBFF" focusedColor="0x000000FF" font="font:MediumSystemFont" focusedFont="font:MediumBoldSystemFont"
+        vertFocusAnimationStyle="floatingFocus" />
+    </Group>
+
+    <Video id="video" width="1920" height="1080" visible="false" />
+
+    <!-- a simple list panel: the * menu on the home screen, and audio / subtitles while a video plays -->
+    <Group id="panel" visible="false">
+      <Rectangle width="760" height="1080" translation="[1160,0]" color="0x101010F0" />
+      <Label id="pTitle" translation="[1220,80]" width="640" color="0xF2F2F2FF" font="font:MediumBoldSystemFont" />
+      <LabelList id="pList" translation="[1220,160]" itemSize="[640,64]" numRows="12" itemSpacing="[0,4]"
+        color="0xBBBBBBFF" focusedColor="0x000000FF" font="font:SmallSystemFont" focusedFont="font:SmallBoldSystemFont"
+        vertFocusAnimationStyle="floatingFocus" />
+    </Group>
+
+    <Label id="status" translation="[96,970]" width="1728" height="90" wrap="true" maxLines="2" color="0xBBBBBBFF" font="font:SmallSystemFont" />
+    <Timer id="poll" repeat="true" duration="5" />
+    <ApiTask id="api" />
+  </children>
+</component>
