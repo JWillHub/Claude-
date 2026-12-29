@@ -223,6 +223,7 @@ public class MainActivity extends Base {
             all.clear(); filter(); return;
         }
         bg(() -> {
+            if (isDefault(this)) Trash.purge(this);
             List<Data.Convo> got = Data.convos(this);
             for (Data.Convo v : got) v.title(this); // warms the name cache off the main thread
             ui(() -> { all.clear(); all.addAll(got); filter(); });
@@ -461,11 +462,11 @@ public class MainActivity extends Base {
         List<Data.Convo> del = pickedConvos();
         if (del.isEmpty()) return;
         String head = del.size() == 1 ? "Delete this chat?" : (del.size() == shown.size() ? "Delete all " + del.size() + " chats?" : "Delete " + del.size() + " chats?");
-        Ui.confirm(this, t, head, "Every text in " + (del.size() == 1 ? "it" : "them") + " is removed from this phone. This can't be undone.", "Delete", () -> {
+        Ui.confirm(this, t, head, (del.size() == 1 ? "It goes" : "They go") + " to your Deleted folder, where you can put " + (del.size() == 1 ? "it" : "them") + " back for " + Trash.DAYS + " days.", "Delete", () -> {
             for (Data.Convo v : del) hidden.add(v.thread);
             endPick();
             filter();
-            bg(() -> { for (Data.Convo v : del) { Data.deleteThread(this, v.thread); Notify.cancel(this, v.thread); } });
+            bg(() -> { for (Data.Convo v : del) { Trash.addChat(this, v.thread); Notify.cancel(this, v.thread); } ui(() -> { for (Data.Convo v : del) hidden.remove(v.thread); }); });
         });
     }
 
@@ -480,7 +481,7 @@ public class MainActivity extends Base {
         pendingDelete = () -> {
             pendingDelete = null;
             undoBar.setVisibility(View.GONE);
-            Sender.WORK.execute(() -> { Data.deleteThread(app, v.thread); Notify.cancel(app, v.thread); });
+            Sender.WORK.execute(() -> { Trash.addChat(app, v.thread); Notify.cancel(app, v.thread); main.post(() -> hidden.remove(v.thread)); });
         };
         main.postDelayed(pendingDelete, 4500);
     }
@@ -508,12 +509,14 @@ public class MainActivity extends Base {
         List<String> items = new ArrayList<>(), icons = new ArrayList<>();
         items.add("Mark all as read"); icons.add("read");
         if (!archiveMode()) { items.add("Archived chats"); icons.add("archive"); }
+        if (!archiveMode()) { items.add("Deleted"); icons.add("trash"); }
         Ui.choose(this, t, null, items.toArray(new String[0]), icons.toArray(new String[0]), which -> {
             if (items.get(which).equals("Mark all as read")) {
                 List<Data.Convo> snap = new ArrayList<>(shown);
                 bg(() -> { for (Data.Convo c : snap) if (c.unread > 0) { Data.markRead(this, c.thread); Notify.cancel(this, c.thread); } });
                 Toast.makeText(this, "All marked as read", Toast.LENGTH_SHORT).show();
-            } else startActivity(new Intent(this, ArchivedActivity.class));
+            } else if (items.get(which).equals("Deleted")) startActivity(new Intent(this, DeletedActivity.class));
+            else startActivity(new Intent(this, ArchivedActivity.class));
         });
     }
 
@@ -547,8 +550,8 @@ public class MainActivity extends Base {
                 case "Call": startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", v.addresses.get(0), null))); break;
                 case "Block this number": ChatActivity.block(this, t, v.addresses.get(0)); break;
                 default:
-                    Ui.confirm(this, t, "Delete this chat?", "Every text with " + v.title(this) + " is removed from this phone. This can't be undone.", "Delete",
-                            () -> bg(() -> { Data.deleteThread(this, v.thread); Notify.cancel(this, v.thread); }));
+                    Ui.confirm(this, t, "Delete this chat?", "It goes to your Deleted folder, where you can put it back for " + Trash.DAYS + " days.", "Delete",
+                            () -> bg(() -> { Trash.addChat(this, v.thread); Notify.cancel(this, v.thread); }));
             }
         });
     }

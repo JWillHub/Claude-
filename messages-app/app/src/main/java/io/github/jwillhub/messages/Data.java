@@ -106,9 +106,17 @@ final class Data {
                 v.attachment = q.getInt(4) != 0; v.error = q.getInt(5) != 0;
                 v.addresses = addressesFor(q.getString(3), addr);
                 Integer u = unread.get(v.thread); v.unread = u == null ? 0 : u;
+                if (Trash.touches(c, v.thread)) {
+                    // some of this chat is in the Deleted folder: show what's left, or leave the chat out
+                    List<Msg> left = messages(c, v.thread, 40);
+                    if (left.isEmpty()) continue;
+                    Msg last = left.get(left.size() - 1);
+                    v.snippet = preview(last); v.date = last.date;
+                }
                 out.add(v);
             }
         } catch (Exception ignored) { }
+        out.sort((a, b) -> Long.compare(b.date, a.date));
         return out;
     }
 
@@ -162,7 +170,16 @@ final class Data {
 
     // ---------- messages ----------
 
+    /** a chat's texts, leaving out what's in the Deleted folder */
     static List<Msg> messages(Context c, long thread, int limit) {
+        List<Msg> all = messagesAll(c, thread, limit);
+        if (!Trash.touches(c, thread)) return all;
+        List<Msg> out = new ArrayList<>();
+        for (Msg m : all) if (!Trash.hides(c, thread, m)) out.add(m);
+        return out;
+    }
+
+    static List<Msg> messagesAll(Context c, long thread, int limit) {
         ContentResolver r = c.getContentResolver();
         List<Msg> out = new ArrayList<>();
         Cursor q = null;

@@ -61,13 +61,20 @@ final class SwipeRow extends FrameLayout {
         addView(content, new LayoutParams(-1, -2));
     }
 
-    private float trigger() { return Ui.dp(getContext(), 64); }
+    private float trigger() { return Ui.dp(getContext(), 44); }
 
-    /** right drags for a reply feel springy: the balloon follows at a slower pace and stops after a short way */
+    /** right drags for a reply: the balloon follows the finger, then resists past a short way */
     private float replyPull(float dx) {
-        float max = Ui.dp(getContext(), 96);
-        float d = dx * 0.62f;
-        return d < max ? d : max + (d - max) * 0.15f;
+        float max = Ui.dp(getContext(), 80);
+        return dx < max ? dx : max + (dx - max) * 0.25f;
+    }
+
+    private android.view.VelocityTracker vt;
+    private void track(MotionEvent e) {
+        if (vt == null) vt = android.view.VelocityTracker.obtain();
+        MotionEvent copy = MotionEvent.obtain(e);
+        copy.offsetLocation(e.getRawX() - e.getX(), 0); // steady numbers while the row itself moves
+        vt.addMovement(copy); copy.recycle();
     }
 
     private View side(Context c, int fg, String icon, String word, boolean left) {
@@ -86,10 +93,11 @@ final class SwipeRow extends FrameLayout {
     @Override public boolean onInterceptTouchEvent(MotionEvent e) {
         if (!enabled) return false;
         switch (e.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: downX = e.getX(); downY = e.getY(); dragging = false; break;
+            case MotionEvent.ACTION_DOWN: downX = e.getX(); downY = e.getY(); dragging = false; if (vt != null) vt.clear(); track(e); break;
             case MotionEvent.ACTION_MOVE:
+                track(e);
                 float dx = e.getX() - downX, dy = e.getY() - downY;
-                if (Math.abs(dx) > slop * 1.5f && Math.abs(dx) > Math.abs(dy) * 1.8f) {
+                if (Math.abs(dx) > slop * 1.5f && Math.abs(dx) > Math.abs(dy) * 1.4f) {
                     dragging = true;
                     getParent().requestDisallowInterceptTouchEvent(true);
                     content.setPressed(false);
@@ -105,8 +113,9 @@ final class SwipeRow extends FrameLayout {
     @Override public boolean onTouchEvent(MotionEvent e) {
         if (!enabled) return false;
         switch (e.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: downX = e.getX(); downY = e.getY(); return true;
+            case MotionEvent.ACTION_DOWN: downX = e.getX(); downY = e.getY(); if (vt != null) vt.clear(); track(e); return true;
             case MotionEvent.ACTION_MOVE: {
+                track(e);
                 float dx = e.getX() - downX;
                 if (!dragging && Math.abs(dx) > slop * 1.5f) { dragging = true; getParent().requestDisallowInterceptTouchEvent(true); }
                 if (dragging) {
@@ -139,7 +148,10 @@ final class SwipeRow extends FrameLayout {
                 if (replyBadge != null && (dx > 0 || !wasDragging)) {
                     replyBadge.animate().alpha(0f).scaleX(.5f).scaleY(.5f).setDuration(160).start();
                 }
-                if (wasDragging && up && replying(dx) && dx >= trigger()) {
+                float vx = 0;
+                if (vt != null) { track(e); vt.computeCurrentVelocity(1000); vx = vt.getXVelocity(); }
+                boolean flick = vx > Ui.dp(getContext(), 500) && dx > Ui.dp(getContext(), 20);
+                if (wasDragging && up && replying(dx) && (dx >= trigger() || flick)) {
                     pastTrigger = false;
                     content.animate().translationX(0).setDuration(220).setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
                     onReply.swiped();

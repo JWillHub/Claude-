@@ -143,7 +143,7 @@ public final class ChatActivity extends Base {
         list.setSelector(new ColorDrawable(0));
         list.setVerticalScrollBarEnabled(false);
         list.setClipToPadding(false);
-        list.setPadding(Ui.dp(this, 11), Ui.dp(this, 11), Ui.dp(this, 11), Ui.dp(this, 8));
+        list.setPadding(Ui.dp(this, 16), Ui.dp(this, 11), Ui.dp(this, 16), Ui.dp(this, 8));
         list.setAdapter(adapter);
         panel.addView(list, new FrameLayout.LayoutParams(-1, -1));
         empty = Ui.caption(this, "Start the story...", t);
@@ -420,13 +420,14 @@ public final class ChatActivity extends Base {
         if (del.isEmpty()) return;
         int total = 0; for (Object o : items) if (o instanceof Data.Msg) total++;
         String head = del.size() == 1 ? "Delete this text?" : (del.size() == total ? "Delete all " + del.size() + " texts?" : "Delete " + del.size() + " texts?");
-        Ui.confirm(this, t, head, "They're removed from this phone only. This can't be undone.", "Delete", () -> {
+        Ui.confirm(this, t, head, "They go to your Deleted folder, where you can put them back for " + Trash.DAYS + " days.", "Delete", () -> {
             List<Data.Msg> all = withReactions(del);
             for (Data.Msg m : all) hidden.add(m.key());
             for (Data.Msg m : del) Extras.setMyReaction(this, m.key(), null);
             endPick();
             show(lastMsgs);
-            bg(() -> { for (Data.Msg m : all) Data.deleteMessage(this, m); });
+            String who = nameView.getText().toString();
+            bg(() -> Trash.addTexts(this, thread, who, all));
         });
     }
 
@@ -443,7 +444,8 @@ public final class ChatActivity extends Base {
             undoBar.setVisibility(View.GONE);
             Context app = getApplicationContext();
             Extras.setMyReaction(app, m.key(), null);
-            Sender.WORK.execute(() -> { for (Data.Msg x : all) Data.deleteMessage(app, x); });
+            String who = nameView.getText().toString(); long th = thread;
+            Sender.WORK.execute(() -> Trash.addTexts(app, th, who, all));
         };
         undoBar.setTag(all);
         main.postDelayed(pendingDelete, 4500);
@@ -636,9 +638,9 @@ public final class ChatActivity extends Base {
                 case "Archive chat": Extras.archive(this, thread, true); Toast.makeText(this, "Archived", Toast.LENGTH_SHORT).show(); leave(); break;
                 case "Move out of archive": Extras.archive(this, thread, false); Toast.makeText(this, "Moved back to your chats", Toast.LENGTH_SHORT).show(); break;
                 case "Delete chat":
-                    Ui.confirm(this, t, "Delete this chat?", "Every text in this chat is removed from this phone. This can't be undone.", "Delete", () -> {
+                    Ui.confirm(this, t, "Delete this chat?", "It goes to your Deleted folder, where you can put it back for " + Trash.DAYS + " days.", "Delete", () -> {
                         long th = thread;
-                        bg(() -> { Data.deleteThread(this, th); Notify.cancel(this, th); ui(this::leave); });
+                        bg(() -> { Trash.addChat(this, th); Notify.cancel(this, th); ui(this::leave); });
                     });
                     break;
                 default: startActivity(new Intent(this, SettingsActivity.class));
@@ -931,7 +933,10 @@ public final class ChatActivity extends Base {
                     break;
                 }
                 default:
-                    Ui.confirm(this, t, "Delete this text?", "It's removed from this phone only.", "Delete", () -> bg(() -> Data.deleteMessage(this, m)));
+                    Ui.confirm(this, t, "Delete this text?", "It goes to your Deleted folder for " + Trash.DAYS + " days.", "Delete", () -> {
+                        String who = nameView.getText().toString();
+                        bg(() -> Trash.addTexts(this, thread, who, withReactions(java.util.Collections.singletonList(m))));
+                    });
             }
         });
     }
