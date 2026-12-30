@@ -827,7 +827,6 @@ function renderLayout(){
   if (!shown().has('power')) stash.appendChild($('pwrHint'));
   remote.replaceChildren(...nodes);
   if (!nodes.length){ const n = document.createElement('div'); n.className = 'eempty'; n.textContent = EDIT ? 'Tap + Add to bring buttons back' : 'Hold here to add buttons'; remote.appendChild(n); }
-  $('eAdd').disabled = !hiddenItems().length;
 }
 // moves with a short slide so the other buttons glide into their new places
 function relayout(skip){
@@ -877,14 +876,15 @@ function addBack(id){
 }
 function drawAddBack(){
   const box = $('addChips'); box.innerHTML = '';
+  if (!hiddenItems().length){ const n = document.createElement('p'); n.className = 'note'; n.textContent = 'Every button is already on the screen.'; box.appendChild(n); }
   hiddenItems().forEach(id => {
     const b = document.createElement('button'); b.className = 'chip'; b.textContent = ITEM_NAME[id];
     b.onclick = () => addBack(id); box.appendChild(b);
   });
 }
-$('eAdd').onclick = () => { if (!hiddenItems().length) return; drawAddBack(); open('addBack'); };
+$('eAdd').onclick = () => { drawAddBack(); open('addBack'); };
 $('eDone').onclick = exitEdit;
-$('eReset').onclick = () => { LAYOUT = cleanLayout(null); tick(); relayout(); saveLayout(); };
+$('eReset').onclick = () => { LAYOUT = cleanLayout(null); tick(); relayout(); saveLayout(); close('addBack'); };
 $('arrBtn').onclick = () => { close('set'); setTimeout(enterEdit, 250); };
 const prevBack = window.rcBack;
 window.rcBack = () => { if (prevBack()) return true; if (EDIT){ exitEdit(); return true; } return false; };
@@ -958,7 +958,7 @@ remote.addEventListener('pointerdown', e => {
     hx = e.clientX; hy = e.clientY; clearTimeout(holdT);
     holdEl = e.target.closest && e.target.closest('[data-item]');
     // keep holding after the wiggle starts and the button you're on can be dragged straight away
-    holdT = setTimeout(() => { holdT = 0; enterEdit(); if (holdEl && remote.contains(holdEl)) startDrag(holdEl, hx, hy); }, 550);
+    holdT = setTimeout(() => { holdT = 0; enterEdit(); if (holdEl && remote.contains(holdEl)){ startDrag(holdEl, hx, hy); drag.fromHold = true; } }, 550);
     return;
   }
   e.preventDefault(); e.stopPropagation();
@@ -980,7 +980,8 @@ remote.addEventListener('pointermove', e => {
   e.stopPropagation();
   const d = drag, x = e.clientX, y = e.clientY;
   if (!d.on){
-    if (Math.hypot(x - d.x0, y - d.y0) < 6) return;
+    // a finger resting after the hold drifts a little; only a real move picks the button up
+    if (Math.hypot(x - d.x0, y - d.y0) < (d.fromHold ? 18 : 10)) return;
     d.on = true; d.el.classList.add('dragging'); d.el.style.transition = 'none'; tick();
   }
   follow(x, y);

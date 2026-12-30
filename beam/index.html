@@ -22,7 +22,7 @@
   </section>
 
   <!-- shown while arranging the main screen -->
-  <div class="ebar" id="ebar" hidden><button class="ebtn" id="eAdd">+ Add</button><button class="ebtn quiet" id="eReset">Reset</button><button class="ebtn done" id="eDone">Done</button></div>
+  <div class="ebar" id="ebar" hidden><button class="ebtn plus" id="eAdd" aria-label="Add buttons back"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ebtn done" id="eDone">Done</button></div>
   <section id="remote">
     <!-- power in the middle: tap turns the TV on, hold turns it off -->
     <div class="row top3">
@@ -103,6 +103,7 @@
   <div class="shead"><span></span><b>Add back</b><button class="txt strong" data-close>Done</button></div>
   <p class="note">Tap a button to put it back on the main screen.</p>
   <div class="chips addback" id="addChips"></div>
+  <button class="ebtn quiet reset" id="eReset">Reset to the original layout</button>
 </div></div>
 
 <div class="scrim" id="apps"><div class="sheet glass">

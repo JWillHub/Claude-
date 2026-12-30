@@ -327,15 +327,20 @@ main{position:relative;z-index:1;max-width:460px;height:100%;margin:0 auto;displ
 .erow{position:relative}
 .padwrap{position:relative;flex:none;display:grid;place-items:center}
 .quick{position:relative}
-.ebar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px;flex:none;margin:0 2px 2px}
+/* the arrange controls sit up in the status bar strip (+ on the left, Done on the right), so nothing on the screen moves when the wiggle starts */
+.ebar{position:fixed;z-index:40;left:0;right:0;top:max(4px,calc(var(--st) - 34px));max-width:460px;margin:0 auto;padding:0 14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.ebar > *{pointer-events:auto}
 .ebar[hidden]{display:none}
-.ebtn{height:36px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text);background:rgba(var(--lc),.1);box-shadow:inset 0 0 0 1px rgba(var(--lc),.14)}
-.ebtn:disabled{opacity:.35}
-.ebtn.quiet{background:none;box-shadow:none;color:var(--muted);font-weight:400}
-.ebtn.done{background:rgba(var(--ac),.94);color:var(--on-ac);box-shadow:none;padding:0 20px}
-@keyframes wig{0%,100%{rotate:-1.8deg}50%{rotate:1.8deg}}
+.ebtn{height:30px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text);background:rgba(40,40,44,.82);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(var(--lc),.16),0 4px 14px rgba(0,0,0,.5)}
+.ebtn.plus{width:30px;padding:0;display:grid;place-items:center}
+.ebtn.plus .ico{width:18px;height:18px}
+.ebtn.done{background:rgba(var(--ac),.95);color:var(--on-ac)}
+.ebtn.quiet{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--muted);font-weight:400}
+.ebtn.reset{display:block;margin:14px auto 0}
+@keyframes wig{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg}}
 @keyframes wigbig{0%,100%{rotate:-.45deg}50%{rotate:.45deg}}
-#remote.editing [data-item]{position:relative;overflow:visible;animation:wig .3s ease-in-out infinite}
+#remote.editing [data-item]{position:relative;overflow:visible;transform-origin:50% 50%;animation:wig .28s ease-in-out infinite}
 #remote.editing [data-item=lumen],#remote.editing [data-item=pad],#remote.editing [data-item=quick]{animation:wigbig .36s ease-in-out infinite}
 #remote.editing [data-item] *:not(.minus){pointer-events:none}
 #remote.editing [data-item].dragging{animation:none;rotate:0deg;scale:1.08;z-index:20;opacity:.92;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
