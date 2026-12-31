@@ -69,7 +69,7 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
 .seg button{border-radius:9px;padding:10px;min-height:44px;color:var(--b);font-weight:600;background:none}
 .seg button.on{background:var(--b);color:#fff}
 .lk{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;gap:10px}
-.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -253,7 +253,7 @@ const dc=c=>'<span class="d'+(c.g=="MO"?" mo":"")+'">'+(c.g=="MO"?"Missouri":"Ka
 const list=ids=>{const s=ids.map(id=>nm(cl(id)));return s.length>1?s.slice(0,-1).join(", ")+", and "+s.at(-1):s[0]||"no one"};
 const DEF={site:"The Guidance Center testing line",am:"8 and 9 a.m.",pm:"5 and 6 p.m.",end:"If you did not hear your name, you do not test today. Call again tomorrow."};
 const set=()=>Object.assign({},DEF,S.set||{});
-const scriptFor=(date,ids)=>{const o=set();return"Thank you for calling "+o.site+". Today is "+fmt(date)+". If you hear your first name and last initial, you test today. Come in between "+o.am+" or between "+o.pm+". Today's names are: "+list(ids)+". Again: "+list(ids)+". "+o.end};
+const scriptFor=(date,ids)=>{const o=set();return("Thank you for calling "+o.site+". Today is "+fmt(date)+". If you hear your first name and last initial, you test today. Come in between "+o.am+" or between "+o.pm+". Today's names are: "+list(ids)+". Again: "+list(ids)+". "+o.end).replace(/\.\.(\s|$)/g,".$1")};
 const script=w=>scriptFor(W[w],dayIds(w));
 const dayIds=w=>(S.days[WK[w]]||[]).filter(id=>cl(id));
 
