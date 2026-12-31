@@ -44,6 +44,8 @@ p = sys.argv[1]; s = open(p).read()
 assert '<application' in s and 'android:name=".MainActivity"' in s
 if 'screenOrientation' not in s:
     s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:screenOrientation="portrait"', 1)
+if 'windowSoftInputMode' not in s:
+    s = s.replace('android:name=".MainActivity"', 'android:name=".MainActivity"\n            android:windowSoftInputMode="adjustResize"', 1)
 open(p, 'w').write(s)
 PY
 
@@ -51,5 +53,5 @@ PY
 rm -rf "$RES"/mipmap-anydpi-v26
 for d in "$RES"/mipmap-*; do rm -f "$d/ic_launcher_foreground.png"; done
 cp -r native/res/* "$RES"/
-grep -n 'screenOrientation' "$MANIFEST"
+grep -n 'screenOrientation\|windowSoftInputMode' "$MANIFEST"
 echo "patched"

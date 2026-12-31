@@ -38,6 +38,7 @@ ol li .sub{grid-column:2/-1;font-size:13px;color:var(--mu);display:flex;align-it
 .dots i.c{background:#7fb3ec}
 .ft{margin-top:auto;padding-top:14px}
 .note{font-size:13px;color:var(--mu);margin-bottom:10px}
+.note:empty{display:none}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .btn{background:var(--b);color:#fff;font-weight:600;border-radius:14px;padding:13px 12px;min-height:50px;width:100%;font-size:16px}
 .btn.g{background:var(--bl);color:var(--b)}
@@ -111,20 +112,25 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
 .st .pv{background:var(--bl);border-radius:14px;padding:12px 14px;margin:12px 0}
 .st .pv p{margin:4px 0 0;font-size:14px;line-height:1.45}
 .st>.btn{margin-top:2px}
+
+.sh{padding-bottom:var(--kb,0px)}
+.sb{max-height:calc(92dvh - var(--kb,0px))}
+body{padding-bottom:var(--kb,0px)}
+html.kb .fbar{display:none}
 </style>
 </head>
 <body>
 
 <div class="view" id="vHome">
 <header><div class="w">
-  <div class="hr"><div><h1>Today's testers</h1><div id="date"></div></div><button class="cl" id="openC">Clients</button></div>
+  <div class="hr"><h1 id="date"></h1><button class="cl" id="openC">Clients</button></div>
   <div class="days" id="days"></div>
 </div></header>
 <main><div class="w sheet">
   <ol id="list"></ol>
   <div class="ft">
     <div class="note" id="note"></div>
-    <button class="btn" id="repick">Reshuffle</button>
+    <button class="btn" id="repick">Shuffle</button>
   </div>
 </div></main>
 </div>
@@ -139,7 +145,7 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
 
 <div class="view" id="vHist" hidden>
 <header><div class="w">
-  <div class="hr"><div><h1>Client history</h1><div class="sub2">Every day each client was called</div></div></div>
+  <div class="hr"><div><h1>History</h1><div class="sub2">Every day each client was called</div></div></div>
   <label class="sr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6b7d" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="histQ" placeholder="Search a name" aria-label="Search a name" autocomplete="off"></label>
 </div></header>
 <main><div class="w sheet" id="histL"></div></main>
@@ -164,7 +170,7 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
 </div></main>
 </div>
 
-<nav class="fbar" id="fbar"><button data-tab="vHome" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</button><button data-tab="vCal" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button><button data-tab="vHist" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6"/><path d="M16 4.5a4 4 0 0 1 0 7"/></svg>Client history</button><button data-tab="vSet" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></nav>
+<nav class="fbar" id="fbar"><button data-tab="vHome" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</button><button data-tab="vCal" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button><button data-tab="vHist" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6"/><path d="M16 4.5a4 4 0 0 1 0 7"/></svg>History</button><button data-tab="vSet" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></nav>
 
 <!-- Clients panel -->
 <div class="pn" id="pc" hidden>
@@ -276,13 +282,13 @@ function render(){
   const ids=dayIds(sel),k=WK[sel];
   $("list").innerHTML=ids.length?ids.map((id,i)=>{const c=cl(id),n=countTo(id,k),t=target(c);let h="";for(let j=0;j<t;j++)h+='<i class="'+(j<n-1?"f":j==n-1?"c":"")+'"></i>';
     return'<li data-id="'+id+'"><span class="n">'+(i+1)+"</span><b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub"><span class="dots">'+h+"</span>Test "+n+" of "+t+" this month</span></li>"}).join(""):(!S.days[k]?'<li style="display:block;cursor:default"><div class="empty"><b>No list for this day</b>This day came before the app had clients.</div></li>':'<li style="display:block;cursor:default"><div class="empty"><b>No one called this day</b>This week\'s plan put everyone on other days.</div></li>');
-  $("note").textContent=sel<todayIdx?"Past day. Reshuffle changes only today and later.":"Planned so each client reaches their monthly number. Nobody twice in a week. Tap a name to swap it.";
+  $("note").textContent=sel<todayIdx?"Past day. Shuffle changes only today and later.":"";
   $("repick").disabled=sel<todayIdx;$("repick").style.opacity=sel<todayIdx?.5:1;
 }
 
 function renderC(){
   const k=WK[Math.max(sel,0)];
-  $("cc").textContent=S.clients.length+" clients";
+  $("cc").textContent=S.clients.length+(S.clients.length==1?" client":" clients");
   $("clist").innerHTML=S.clients.slice().sort((a,b)=>a.f.localeCompare(b.f)).map(c=>{const n=countMonth(c.id,k);return'<div class="cr"><div class="tx"><b>'+esc(nm(c))+"</b> "+dc(c)+'<div class="small">'+n+" of "+target(c)+" this month"+'</div></div><button data-edit="'+c.id+'">Edit</button></div>'}).join("")||'<div class="note" style="margin-top:14px">No clients yet.</div>';
 }
 
@@ -300,7 +306,7 @@ let nid=null;
 
 document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-id]");if(!b)return;const D=b.dataset;
   if(D.day){sel=+D.day;render()}
-  if(b.id=="repick"){if(sel<todayIdx)return;pickFrom(Math.max(sel,todayIdx));render();toast("Reshuffled from "+DN[W[sel].getDay()]+" on, no one twice this week")}
+  if(b.id=="repick"){if(sel<todayIdx)return;pickFrom(Math.max(sel,todayIdx));render();toast("Shuffled from "+DN[W[sel].getDay()]+" on, no one twice this week")}
   if(b.id=="openC"||D.open!=null){renderC();$("pc").hidden=false;if(D.open!=null)openEdit(null)}
   if(b.id=="closeC"){$("pc").hidden=true;render()}
   if(b.id=="addC")openEdit(null);
@@ -369,6 +375,18 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.dataset.cm){cmo+= +b.dataset.cm;if(cmo<0){cmo=11;cy--}if(cmo>11){cmo=0;cy++}cSel=null;rCal()}
   if(b.dataset.ck){cSel=b.dataset.ck;rCal()}
 });
+
+// Keyboard: Android reports how tall it is (window.uaKb), and the browser's visual viewport is a fallback.
+// Sheets and pages move up by that much, and the field being typed in is scrolled into view.
+{let maxH=innerHeight,nat=0;
+ const apply=()=>{const vv=window.visualViewport,shrink=Math.max(0,maxH-innerHeight),vvKb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;
+   const kb=Math.max(Math.max(0,nat-shrink),vvKb>80?vvKb:0);
+   document.documentElement.style.setProperty("--kb",kb+"px");document.documentElement.classList.toggle("kb",kb>0||shrink>150);
+   const a=document.activeElement;if((kb>0||shrink>150)&&a&&/INPUT|TEXTAREA/.test(a.tagName))setTimeout(()=>a.scrollIntoView({block:"center",behavior:"smooth"}),60)};
+ window.uaKb=px=>{nat=+px||0;if(!nat)maxH=Math.max(maxH,innerHeight);apply()};
+ addEventListener("resize",()=>{if(!nat&&!document.activeElement.matches("input,textarea"))maxH=innerHeight;apply()});
+ window.visualViewport&&visualViewport.addEventListener("resize",apply);
+ document.addEventListener("focusin",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))setTimeout(apply,350)});}
 render();
 }
 </script>
