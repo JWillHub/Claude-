@@ -2,7 +2,7 @@
 
 A scorekeeper for 300 (or 301, 501) down to exactly 0, three darts a turn, 1 v 1 or teams of 2. Any segment can
 finish; going past 0 is a bust and the turn's darts don't count. It is built around Josh's dartboard, kept exactly as
-he sent it (look, colors, ring sizes and touch behavior). Midnight look: black and gold.
+he sent it (look, colors, ring sizes and touch behavior). Line look: black, thin lines and thin numbers, gold for the player up.
 
 - Screens: `darts/` (copied in at build time), so the app and the web version always match.
 - Web version: https://jwillhub.github.io/Claude-/darts/
