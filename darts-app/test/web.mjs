@@ -1,0 +1,107 @@
+// Plays the darts web app in Chrome at a phone's size and saves screenshots to shots/. Exits 1 if a check fails.
+// Run from the repo root after `npm i playwright`, with a server on :8765 serving the repo.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+fs.mkdirSync('darts-app/shots', { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome' });
+const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(String(e)));
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+let fails = 0;
+const ok = (cond, what) => { console.log((cond ? 'PASS ' : 'FAIL ') + what); if (!cond) fails++; };
+const shot = n => page.screenshot({ path: `darts-app/shots/${n}.png` });
+const text = s => page.locator(s).innerText();
+const ORDER = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+async function tap(l) {
+  const b = await page.locator('#board').boundingBox();
+  let x = 0, y = 0;
+  if (l === '25') { y = -14 } else if (l !== 'Bull') {
+    const m = l[0] === 'D' ? 2 : l[0] === 'T' ? 3 : 1, n = +(m > 1 ? l.slice(1) : l), a = ORDER.indexOf(n) * Math.PI / 10, r = m === 2 ? 78.5 : m === 3 ? 46 : 62;
+    x = r * Math.sin(a); y = -r * Math.cos(a);
+  }
+  const px = b.x + (x + 100) / 200 * b.width, py = b.y + (y + 100) / 200 * b.height;
+  await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px + 1, py); await page.mouse.up();
+  await page.waitForTimeout(60);
+}
+const score = k => text(`#panel${k} .sc`);
+
+await page.goto('http://localhost:8765/darts/');
+await page.evaluate(() => localStorage.clear()); await page.reload();
+await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
+await shot('01-setup');
+await page.click('#startBtn');
+ok(await score(0) === '300' && await score(1) === '300', 'both start on 300');
+ok((await text('#hint')).includes('300 left'), 'hint at 300: ' + await text('#hint'));
+await shot('02-start');
+await tap('T20'); await tap('T20');
+await shot('03-two-darts');
+await tap('T20');
+ok(await score(0) === '120', 'Josh 180 leaves 120');
+ok((await text('#hint')).includes('Next up: Nicole'), 'turn over hint');
+await page.click('#nextBtn');
+await tap('20'); await tap('1'); await page.click('#missBtn');
+ok(await score(1) === '279', 'Nicole 21 leaves 279');
+await page.click('#nextBtn');
+await tap('T20');
+ok(await score(0) === '60', 'Josh on 60: ' + await score(0));
+ok((await text('#hint')).startsWith('Finish with T20'), 'finish hint: ' + await text('#hint'));
+ok(await page.locator('#board .aim').count() > 0, 'board lights the aim');
+await shot('04-finish-hint');
+await tap('D20');
+ok(await score(0) === '20', 'Josh on 20');
+await page.click('#nextBtn');   // third dart counts as a miss
+ok(await score(0) === '20', 'Next with 2 darts keeps 20');
+await tap('T20'); await tap('T20'); await tap('T19');
+ok(await score(1) === '102', 'Nicole on 102: ' + await score(1));
+await page.click('#nextBtn');
+await tap('T20');
+ok((await text('#hint')).startsWith('Bust'), 'bust shown: ' + await text('#hint'));
+ok(await score(0) === '20', 'bust keeps 20');
+await shot('05-bust');
+await page.click('#undoBtn');
+await tap('20');
+await page.waitForTimeout(900);
+ok(await page.locator('#win').isVisible(), 'winner shows');
+ok((await text('#winWho')).includes('Josh wins'), 'Josh wins');
+await shot('06-win');
+// undo from the winner card, then win again
+await page.click('#winUndo');
+ok(!(await page.locator('#win').isVisible()) && await score(0) === '20', 'undo from winner card');
+await page.reload();
+ok(await score(0) === '20' && await score(1) === '102', 'game survives closing the app');
+await tap('20'); await page.waitForTimeout(900);
+await page.click('#rematchBtn');
+ok(await score(0) === '300' && await page.locator('#panel1.on').count() === 1, 'rematch: Nicole throws first');
+// undo across turns
+await tap('5'); await page.click('#nextBtn'); await page.click('#undoBtn');
+ok(await score(1) === '295' && await page.locator('#panel1.on').count() === 1, 'undo goes back into the last turn');
+// number pad
+await page.click('#padBtn');
+await page.click('#multSeg [data-m="2"]'); await page.click('#keys [data-k="16"]');
+ok(await score(1) === '263', 'pad D16 = 32: ' + await score(1));
+await shot('07-pad');
+await page.click('#padBtn');
+await shot('08-pad-pins-on-board');
+// teams
+await page.click('#menuBtn'); await page.click('#mNew'); await page.click('#mNew');
+await page.click('#modeSeg [data-mode="teams"]');
+await page.fill('#n00', 'Josh'); await page.fill('#n01', 'Nicole'); await page.fill('#n10', 'Sam'); await page.fill('#n11', 'Alex');
+await shot('09-setup-teams');
+await page.click('#startBtn');
+ok((await text('#panel0 .nm')).includes('Josh & Nicole'), 'team names');
+await tap('T20'); await tap('Bull'); await tap('25'); await page.click('#nextBtn');
+ok(await score(0) === '165', 'team 1 on 165: ' + await score(0));
+ok((await text('#panel1 .sub')).includes('Sam throwing'), 'Sam up next');
+await page.click('#nextBtn');
+ok((await text('#panel0 .sub')).includes('Nicole throwing'), 'Nicole throws for team 1');
+await tap('20');
+await shot('10-teams');
+// small phone
+await page.setViewportSize({ width: 360, height: 740 });
+await shot('11-small-phone');
+ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
+await browser.close();
+console.log(fails ? fails + ' check(s) failed' : 'all checks passed');
+process.exit(fails ? 1 : 0);

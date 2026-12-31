@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.jwillhub.darts",
+  "appName": "Darts",
+  "webDir": "www",
+  "android": { "backgroundColor": "#000000", "adjustMarginsForEdgeToEdge": "force" }
+}

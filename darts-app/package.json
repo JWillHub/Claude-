@@ -1,0 +1,13 @@
+{
+  "name": "darts-android",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Android app build of Darts, a 300-down-to-0 scorekeeper built around Josh's dartboard",
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0"
+  }
+}

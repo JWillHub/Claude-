@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Darts</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<!--
+  Darts: a scorekeeper for 300 down to exactly 0, three darts a turn, 1 v 1 or teams of 2.
+  The board (the #stage block, its styles and the Dartboard script) is Josh's dartboard, kept as he sent it.
+  One addition to its API: Dartboard.show(list) puts the turn's pins back (after an undo, or for darts typed on the number pad).
+  Look: Midnight (black and gold). Everything is kept on the phone in localStorage.
+-->
+<style>
+@font-face{font-family:"Sofia Sans Extra Condensed";font-weight:1 1000;font-display:swap;src:url(fonts/sofia-extra-condensed.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(fonts/inter.woff2) format("woff2")}
+</style>
+<style>
+/* ---------- the board, as sent ---------- */
+html,body{height:100%;margin:0;background:#000}
+#stage{position:relative;width:100%;height:100%;display:grid;place-items:center;container-type:size;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:block;touch-action:none;cursor:crosshair}
+#board text{font:600 11px "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;fill:#efdfb8;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#board .w{stroke:#b9b2a3;stroke-width:.5}
+#board .aim{fill:#ffd23f;animation:aim 1.3s ease-in-out infinite alternate}
+@keyframes aim{from{fill-opacity:1}to{fill-opacity:.72}}
+#board .press{fill:#fff;fill-opacity:1;animation:none}
+#board .pin{fill:#fff;stroke:#171412;stroke-width:1.2;pointer-events:none}
+#tip{position:absolute;pointer-events:none;background:#fff;color:#000;border-radius:6px;padding:6px 14px;font:800 44px/1 "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;transform:translate(-50%,-100%);white-space:nowrap;z-index:2;box-shadow:0 0 0 3px #000}
+#tip[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){#board .aim{animation:none}}
+</style>
+<style>
+/* ---------- Midnight: the app around the board ---------- */
+:root{--bg:#000;--panel:#0e0e0e;--panel2:#161616;--line:#262626;--line2:#383838;--text:#fff;--muted:#a3a3a3;--dim:#6e6e6e;--gold:#ffd23f;--ink:#000;--r:14px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}
+body{color:var(--text);font:400 15px/1.35 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-family:"Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;padding:calc(var(--safe-top) + 10px) 14px calc(var(--safe-bot) + 14px);gap:12px;max-width:560px;margin:0 auto}
+
+/* setup */
+#setup{overflow-y:auto;gap:22px;padding-top:calc(var(--safe-top) + 28px)}
+.brand{text-align:center}
+.brand h1{margin:0;font-size:76px;letter-spacing:.01em}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.field{display:flex;flex-direction:column;gap:8px}
+.field>.lab{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:4px}
+.seg button{height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:8px}
+.side .lab{font-size:12px;color:var(--muted);font-weight:600}
+.side input{width:100%;height:44px;border-radius:10px;border:1px solid var(--line2);background:#000;color:var(--text);font:500 16px Inter,system-ui,sans-serif;padding:0 12px;-webkit-user-select:text;user-select:text}
+.side input::placeholder{color:var(--dim)}
+.grow{flex:1}
+.big{height:58px;border-radius:var(--r);border:1px solid var(--gold);background:var(--gold);color:var(--ink);font-weight:700;font-size:17px;width:100%}
+.ghost{height:52px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel2);color:var(--text);font-weight:600;font-size:15px;width:100%}
+
+/* game */
+.top{height:40px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;flex:none}
+.icon{width:44px;height:44px;border:0;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;border-radius:12px}
+.icon[aria-pressed=true]{color:var(--gold)}
+.info{text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:none}
+.panel{background:var(--panel);border:2px solid var(--line);border-radius:var(--r);padding:12px 10px 11px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;transition:border-color .2s}
+.panel .nm{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px;font-weight:600;max-width:100%}
+.panel .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel .nm i{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none;display:none}
+.panel .sc{font-size:76px;color:var(--muted)}
+.panel .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.panel.on{border-color:var(--gold)}
+.panel.on .nm,.panel.on .sc{color:var(--text)}
+.panel.on .nm i{display:block}
+.panel.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.hint{height:38px;flex:none;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;padding:0 12px;white-space:nowrap;overflow:hidden}
+.hint i{width:10px;height:10px;border-radius:50%;background:var(--gold);flex:none}
+.hint.bust{border-color:var(--text)}
+.boardwrap{flex:1 1 0;min-height:0;position:relative}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
+.slot{height:58px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.slot small{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.slot b{font-size:28px;color:var(--dim)}
+.slot.f{border-color:var(--gold)}
+.slot.f b{color:var(--text)}
+.slot.t{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.slot.t small{color:var(--ink);font-weight:600}
+.slot.t b{color:var(--ink)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
+.act{height:56px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.act:disabled{color:var(--dim)}
+.act.go{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.act.go.pulse{animation:pulse 1.1s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 6px rgba(255,210,63,.18)}}
+@media (prefers-reduced-motion:reduce){.act.go.pulse,.panel.shake{animation:none}}
+
+/* number pad */
+#pad{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
+#pad .seg button{height:40px}
+#pad .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#pad .keys button,#pad .bulls button{height:min(54px,7.2vh);border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:26px}
+#pad .bulls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#pad .bulls button{font-size:22px}
+
+/* sheets */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.sheet{width:100%;max-width:560px;background:var(--panel);border-top:1px solid var(--line2);border-radius:22px 22px 0 0;padding:18px 16px calc(var(--safe-bot) + 18px);display:flex;flex-direction:column;gap:10px}
+.sheet h2{margin:0 0 4px;font-size:15px;color:var(--muted);font-weight:600;text-align:center}
+.win{align-items:center}
+.win .card{width:calc(100% - 28px);max-width:520px;margin:auto;background:var(--panel);border:2px solid var(--gold);border-radius:22px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.win .cap{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.win .who{font-size:64px}
+.win .how{color:var(--muted);font-size:14px;margin-top:-6px}
+.stats{width:100%;border-collapse:collapse;font-size:14px}
+.stats th{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;padding:6px 4px;border-bottom:1px solid var(--line)}
+.stats td{padding:9px 4px;border-bottom:1px solid var(--line)}
+.stats th:first-child,.stats td:first-child{text-align:left}
+.stats th:not(:first-child),.stats td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.linkbtn{border:0;background:transparent;color:var(--muted);height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+</style>
+</head>
+<body>
+
+<!-- ================= setup ================= -->
+<section id="setup" class="screen" aria-label="New game">
+  <div class="brand"><h1 class="num">DARTS</h1><p>Count down to exactly 0</p></div>
+  <div class="field"><span class="lab">Game</span>
+    <div class="seg" id="modeSeg"><button data-mode="1v1">1 v 1</button><button data-mode="teams">Teams of 2</button></div></div>
+  <div class="field"><span class="lab">Start from</span>
+    <div class="seg" id="startSeg"><button data-start="300">300</button><button data-start="301">301</button><button data-start="501">501</button></div></div>
+  <div class="field"><span class="lab">Players</span>
+    <div class="names">
+      <div class="side"><span class="lab" id="sideLab0">Player 1</span><input id="n00" maxlength="16" autocomplete="off" placeholder="Name" aria-labelledby="sideLab0"><input id="n01" maxlength="16" autocomplete="off" placeholder="Teammate" aria-label="Team 1, second player"></div>
+      <div class="side"><span class="lab" id="sideLab1">Player 2</span><input id="n10" maxlength="16" autocomplete="off" placeholder="Name" aria-labelledby="sideLab1"><input id="n11" maxlength="16" autocomplete="off" placeholder="Teammate" aria-label="Team 2, second player"></div>
+    </div></div>
+  <div class="field"><span class="lab">Throws first</span><div class="seg" id="firstSeg"><button data-first="0">Player 1</button><button data-first="1">Player 2</button></div></div>
+  <div class="grow"></div>
+  <button class="ghost" id="resumeBtn" hidden>Resume game</button>
+  <button class="big" id="startBtn">Start game</button>
+</section>
+
+<!-- ================= game ================= -->
+<section id="game" class="screen" aria-label="Game" hidden>
+  <div class="top">
+    <button class="icon" id="menuBtn" aria-label="Menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="info" id="info"></div>
+    <button class="icon" id="padBtn" aria-label="Number pad" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/></svg></button>
+  </div>
+  <div class="scores">
+    <div class="panel" id="panel0"><div class="nm"><i></i><span></span></div><div class="sc num"></div><div class="sub"></div></div>
+    <div class="panel" id="panel1"><div class="nm"><i></i><span></span></div><div class="sc num"></div><div class="sub"></div></div>
+  </div>
+  <div class="hint" id="hint" aria-live="polite"><i></i><span></span></div>
+  <div class="boardwrap">
+    <div id="stage">
+      <svg id="board" viewBox="-100 -100 200 200" role="img" aria-label="Dartboard. Touch where the dart landed."></svg>
+      <div id="tip" hidden></div>
+    </div>
+    <div id="pad" hidden>
+      <div class="seg" id="multSeg"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Triple</button></div>
+      <div class="keys" id="keys"></div>
+      <div class="bulls"><button class="num" data-k="25">25</button><button class="num" data-k="50">BULL</button></div>
+    </div>
+  </div>
+  <div class="slots" id="slots">
+    <div class="slot"><small>Dart 1</small><b class="num">–</b></div>
+    <div class="slot"><small>Dart 2</small><b class="num">–</b></div>
+    <div class="slot"><small>Dart 3</small><b class="num">–</b></div>
+    <div class="slot t"><small>Turn</small><b class="num">0</b></div>
+  </div>
+  <div class="actions">
+    <button class="act" id="undoBtn"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+    <button class="act" id="missBtn">Miss</button>
+    <button class="act go" id="nextBtn">Next</button>
+  </div>
+</section>
+
+<!-- ================= menu ================= -->
+<div class="veil" id="menu" hidden>
+  <div class="sheet" role="dialog" aria-label="Menu">
+    <h2>Game</h2>
+    <button class="ghost" id="mPad">Use number pad</button>
+    <button class="ghost" id="mRestart">Restart this game</button>
+    <button class="ghost" id="mNew">New game</button>
+    <button class="big" id="mClose">Back to the game</button>
+  </div>
+</div>
+
+<!-- ================= winner ================= -->
+<div class="veil win" id="win" hidden>
+  <div class="card" role="dialog" aria-label="Winner">
+    <div class="cap">Winner</div>
+    <div class="who num" id="winWho"></div>
+    <div class="how" id="winHow"></div>
+    <table class="stats"><thead><tr><th>Player</th><th>Avg per turn</th><th>Darts</th></tr></thead><tbody id="winStats"></tbody></table>
+    <button class="big" id="rematchBtn">Rematch</button>
+    <button class="ghost" id="newBtn">New game</button>
+    <button class="linkbtn" id="winUndo">Undo the last dart</button>
+  </div>
+</div>
+
+<script>
+/* ---------- the board, as sent (one addition: show) ---------- */
+const Dartboard=(()=>{
+  const board=document.getElementById('board'),tip=document.getElementById('tip'),stage=document.getElementById('stage');
+  const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];   // clockwise from the top
+  const R=[9,19,40,52,72,85];   // bull, outer bull, inner single, triple, outer single, double
+
+  /* ---------- draw ---------- */
+  const pt=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)];
+  const wedge=(r1,r2,a,b)=>`M${pt(r1,a)}L${pt(r2,a)}A${r2} ${r2} 0 0 1 ${pt(r2,b)}L${pt(r1,b)}A${r1} ${r1} 0 0 0 ${pt(r1,a)}Z`;
+  let h='<circle r="99" fill="#171412"/>';
+  ORDER.forEach((n,i)=>{
+    const a=(i-.5)*Math.PI/10,b=a+Math.PI/10,dark=i%2===0,s=dark?'#26211d':'#efdfb8',m=dark?'#d5273a':'#12925f';
+    [[1,2,s,''+n],[2,3,m,'T'+n],[3,4,s,''+n],[4,5,m,'D'+n]].forEach(([p,q,f,l])=>h+=`<path class="w" data-l="${l}" fill="${f}" d="${wedge(R[p],R[q],a,b)}"/>`);
+    const [x,y]=pt(92,a+Math.PI/20);h+=`<text x="${x}" y="${y}">${n}</text>`;
+  });
+  h+=`<circle class="w" data-l="25" r="${R[1]}" fill="#12925f"/><circle class="w" data-l="Bull" r="${R[0]}" fill="#d5273a"/><g id="pins"></g>`;
+  board.innerHTML=h;
+  const segs=[...board.querySelectorAll('[data-l]')],pinBox=document.getElementById('pins');
+
+  /* ---------- which segment is under the finger ---------- */
+  function where(e){
+    const b=board.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*200-100,y=(e.clientY-b.top)/b.height*200-100,r=Math.hypot(x,y);
+    if(r>R[5]+3)return null;
+    let n,m,l;
+    if(r<=R[0]){n=50;m=1;l='Bull'}
+    else if(r<=R[1]){n=25;m=1;l='25'}
+    else{
+      n=ORDER[Math.floor((Math.atan2(x,-y)/(Math.PI/10)+20.5)%20)];
+      m=r>R[4]?2:r>R[2]&&r<=R[3]?3:1;
+      l=['','','D','T'][m]+n;
+    }
+    return {v:n*m,l,x:+x.toFixed(1),y:+y.toFixed(1)};
+  }
+
+  /* ---------- press, slide, let go ---------- */
+  let held=false,locked=false,pins=[];
+  const showPins=()=>pinBox.innerHTML=pins.map(d=>`<circle class="pin" cx="${d.x}" cy="${d.y}" r="3"/>`).join('');
+  function press(e){
+    const d=where(e),s=stage.getBoundingClientRect();
+    segs.forEach(g=>g.classList.toggle('press',!!d&&g.dataset.l===d.l));
+    tip.hidden=false;
+    tip.textContent=d?(d.l===String(d.v)?d.l:d.l+' = '+d.v):'Cancel';
+    const w=tip.offsetWidth/2+6;
+    tip.style.left=Math.min(s.width-w,Math.max(w,e.clientX-s.left))+'px';
+    tip.style.top=(e.clientY-s.top-46)+'px';
+  }
+  function lift(){held=false;tip.hidden=true;segs.forEach(g=>g.classList.remove('press'))}
+  board.addEventListener('pointerdown',e=>{if(locked)return;held=true;try{board.setPointerCapture(e.pointerId)}catch(x){}press(e)});
+  board.addEventListener('pointermove',e=>{if(held)press(e)});
+  board.addEventListener('pointercancel',lift);
+  board.addEventListener('pointerup',e=>{
+    if(!held)return;
+    const d=where(e);lift();if(!d)return;
+    if(pins.length===3)pins=[];
+    pins.push(d);showPins();
+    document.dispatchEvent(new CustomEvent('dart',{detail:d}));
+  });
+
+  /* ---------- easiest way to finish, singles first ---------- */
+  const ALL=[];   // c = how hard the dart is; lower is easier (rough estimates)
+  for(let n=20;n;n--)ALL.push({v:n,l:''+n,c:.5},{v:2*n,l:'D'+n,c:1.9},{v:3*n,l:'T'+n,c:2.1});
+  ALL.push({v:25,l:'25',c:1.6},{v:50,l:'Bull',c:2.5});
+  const ONE={};for(const d of ALL)if(!ONE[d.v]||d.c<ONE[d.v].c)ONE[d.v]=d;
+  function finish(left,darts=3){
+    if(left<1||darts<1)return null;
+    let best=null,cost=99;
+    const tryIt=a=>{const k=a.reduce((x,d)=>x+d.c,0);if(k<cost-1e-9){cost=k;best=a}};
+    if(ONE[left])tryIt([ONE[left]]);
+    if(darts>1)for(const d of ALL){
+      const e=ONE[left-d.v];if(e)tryIt([d,e]);
+      if(darts>2)for(const f of ALL){if(f.v>d.v)continue;const g=ONE[left-d.v-f.v];if(g)tryIt([d,f,g])}
+    }
+    return best&&best.slice().sort((x,y)=>y.v-x.v).map(d=>d.l);
+  }
+
+  return {
+    undo(){pins.pop();showPins()},
+    clear(){pins=[];showPins()},
+    lock(on){locked=!!on;if(on)lift()},
+    aim(label){segs.forEach(g=>g.classList.toggle('aim',!!label&&g.dataset.l===String(label)))},
+    finish,
+    show(list){pins=list.filter(d=>d&&d.x!=null).slice(-3);showPins()}
+  };
+})();
+</script>
+
+<script>
+/* ---------- the game ---------- */
+(()=>{
+const $=id=>document.getElementById(id);
+const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const KEY_GAME='darts.game',KEY_SETUP='darts.setup';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const save=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+
+/* ---- setup ---- */
+let setup=Object.assign({mode:'1v1',start:300,first:0,names:[['',''],['','']]},load(KEY_SETUP)||{});
+function pressSeg(seg,attr,val){[...seg.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))))}
+function nameOf(s,p){const v=$('n'+s+p).value.trim();return v||(setup.mode==='teams'?'Player '+(p*2+s+1):'Player '+(s+1))}
+function sideName(s){return setup.mode==='teams'?nameOf(s,0)+' & '+nameOf(s,1):nameOf(s,0)}
+function drawSetup(){
+  pressSeg($('modeSeg'),'mode',setup.mode);pressSeg($('startSeg'),'start',setup.start);pressSeg($('firstSeg'),'first',setup.first);
+  const t=setup.mode==='teams';
+  $('n01').hidden=$('n11').hidden=!t;
+  $('sideLab0').textContent=t?'Team 1':'Player 1';$('sideLab1').textContent=t?'Team 2':'Player 2';
+  $('n00').placeholder=t?'Player 1':'Name';$('n10').placeholder=t?'Player 2':'Name';
+  $('n01').placeholder='Player 3';$('n11').placeholder='Player 4';
+  const fb=$('firstSeg').children;fb[0].textContent=sideName(0);fb[1].textContent=sideName(1);
+  $('resumeBtn').hidden=!(G&&!G.winner);
+}
+function readNames(){setup.names=[[$('n00').value.trim(),$('n01').value.trim()],[$('n10').value.trim(),$('n11').value.trim()]];save(KEY_SETUP,setup)}
+[['n00',0,0],['n01',0,1],['n10',1,0],['n11',1,1]].forEach(([id,s,p])=>{$(id).value=setup.names[s][p]||'';$(id).addEventListener('input',()=>{readNames();drawSetup()})});
+$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.mode=b.dataset.mode;save(KEY_SETUP,setup);drawSetup()};
+$('startSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.start=+b.dataset.start;save(KEY_SETUP,setup);drawSetup()};
+$('firstSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.first=+b.dataset.first;save(KEY_SETUP,setup);drawSetup()};
+$('startBtn').onclick=()=>{readNames();newGame(setup.first)};
+$('resumeBtn').onclick=()=>show('game');
+
+/* ---- game state ---- */
+let G=load(KEY_GAME);
+function newGame(first){
+  const t=setup.mode==='teams';
+  const sides=[0,1].map(s=>({players:t?[nameOf(s,0),nameOf(s,1)]:[nameOf(s,0)],left:setup.start}));
+  const base=t?[[0,0],[1,0],[0,1],[1,1]]:[[0,0],[1,0]];
+  const order=first===1?(t?[[1,0],[0,0],[1,1],[0,1]]:[[1,0],[0,0]]):base;
+  G={mode:setup.mode,start:setup.start,first,sides,order,ptr:0,round:1,turn:{darts:[],startLeft:setup.start},history:[],winner:null};
+  commit();show('game');
+}
+const cur=()=>G.order[G.ptr];
+const sumOf=d=>d.reduce((a,x)=>a+x.v,0);
+const teamName=s=>G.sides[s].players.join(' & ');
+function evalTurn(){
+  const t=G.turn,sum=sumOf(t.darts);
+  t.bust=t.startLeft-sum<0;
+  const left=t.bust?t.startLeft:t.startLeft-sum;
+  G.sides[cur()[0]].left=left;
+  G.winner=(left===0&&!t.bust)?cur()[0]:null;
+}
+function commit(){save(KEY_GAME,G);render()}
+
+function addDart(d){
+  if(!G||G.winner!=null)return;
+  const t=G.turn;if(t.darts.length>=3||t.bust)return;
+  t.darts.push({v:d.v,l:d.l,x:d.x,y:d.y});
+  evalTurn();buzz(t.bust?[30,40,30]:12);
+  if(t.bust){const p=$('panel'+cur()[0]);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
+  commit();
+  if(G.winner!=null){buzz([40,60,40,60,120]);setTimeout(()=>{if(G&&G.winner!=null)showWin()},550)}
+}
+function undo(){
+  if(!G)return;
+  $('win').hidden=true;
+  const t=G.turn;
+  if(t.darts.length){t.darts.pop();evalTurn();return commit()}
+  const last=G.history.pop();if(!last)return;
+  G.ptr=(G.ptr-1+G.order.length)%G.order.length;if(G.ptr===G.order.length-1)G.round=Math.max(1,G.round-1);
+  G.turn={darts:last.darts.filter(d=>!d.pad),startLeft:last.startLeft};
+  evalTurn();commit();
+}
+function next(){
+  if(!G||G.winner!=null)return;
+  const t=G.turn;
+  if(!t.bust)while(t.darts.length<3)t.darts.push({v:0,l:'Miss',pad:true});
+  evalTurn();
+  const [s,p]=cur();
+  G.history.push({side:s,player:p,darts:t.darts,startLeft:t.startLeft,endLeft:G.sides[s].left,bust:!!t.bust});
+  G.ptr=(G.ptr+1)%G.order.length;if(G.ptr===0)G.round++;
+  G.turn={darts:[],startLeft:G.sides[cur()[0]].left};
+  buzz(8);commit();
+}
+
+/* ---- pin spot for darts typed on the pad ---- */
+function spot(l){
+  if(l==='Bull')return {x:0,y:0};if(l==='25')return {x:0,y:-14};
+  const m=l[0]==='D'?2:l[0]==='T'?3:1,n=+(m>1?l.slice(1):l),i=ORDER.indexOf(n),r=m===2?78.5:m===3?46:62,a=i*Math.PI/10;
+  return {x:+(r*Math.sin(a)).toFixed(1),y:+(-r*Math.cos(a)).toFixed(1)};
+}
+
+/* ---- render ---- */
+const fmt=l=>l==='Miss'?'0':l;
+function render(){
+  if(!G)return;
+  const [s,p]=cur(),t=G.turn,n=t.darts.length,done=n>=3||t.bust,won=G.winner!=null,teams=G.mode==='teams';
+  $('info').textContent='Round '+G.round+' · '+(teams?'Teams of 2':'1 v 1')+' · '+G.start;
+  [0,1].forEach(k=>{
+    const el=$('panel'+k),on=k===s;
+    el.classList.toggle('on',on);
+    el.querySelector('.nm span').textContent=teamName(k);
+    el.querySelector('.sc').textContent=G.sides[k].left;
+    let sub;
+    if(on){
+      sub=teams?G.sides[k].players[p]+' throwing':(n?t.darts.map(d=>fmt(d.l)).join(' · '):'Throwing');
+      if(teams&&n)sub=G.sides[k].players[p]+': '+t.darts.map(d=>fmt(d.l)).join(' · ');
+    }else{
+      const last=[...G.history].reverse().find(h=>h.side===k);
+      const nextIdx=G.order.findIndex((o,i)=>i>G.ptr&&o[0]===k),np=G.order[nextIdx>=0?nextIdx:G.order.findIndex(o=>o[0]===k)][1];
+      sub=teams?G.sides[k].players[np]+' next':(last?(last.bust?'Bust last turn':'Last turn '+sumOf(last.darts)):'Waiting');
+    }
+    el.querySelector('.sub').textContent=sub;
+  });
+  /* hint + aim */
+  let txt,dot=false,aim='';
+  const who=teams?G.sides[s].players[p]:teamName(s);
+  const [ns,np]=G.order[(G.ptr+1)%G.order.length],nextWho=teams?G.sides[ns].players[np]:teamName(ns);
+  if(won)txt=who+' finished!';
+  else if(t.bust)txt='Bust. '+who+' stays on '+t.startLeft;
+  else if(n>=3)txt='Turn over. Next up: '+nextWho;
+  else{const f=Dartboard.finish(G.sides[s].left,3-n);if(f){txt='Finish with '+f.join(' · ');dot=true;aim=f[0]}else txt=G.sides[s].left+' left · '+(3-n)+(3-n===1?' dart':' darts')}
+  $('hint').querySelector('span').textContent=txt;$('hint').querySelector('i').hidden=!dot;$('hint').classList.toggle('bust',!!t.bust);
+  Dartboard.aim(aim);
+  Dartboard.show(t.darts.map(d=>d.x!=null?d:(d.l!=='Miss'?Object.assign({},d,spot(d.l)):d)));
+  Dartboard.lock(done||won);
+  /* slots */
+  const sl=$('slots').children;
+  for(let i=0;i<3;i++){const d=t.darts[i];sl[i].classList.toggle('f',!!d);sl[i].querySelector('b').textContent=d?fmt(d.l):'–'}
+  sl[3].querySelector('b').textContent=t.bust?'BUST':sumOf(t.darts);
+  $('undoBtn').disabled=!n&&!G.history.length;
+  $('missBtn').disabled=done||won;
+  $('nextBtn').disabled=won;
+  $('nextBtn').classList.toggle('pulse',done&&!won);
+  [...$('keys').children,...document.querySelectorAll('#pad .bulls button')].forEach(b=>b.disabled=done||won);
+}
+
+/* ---- screens and controls ---- */
+function show(which){$('setup').hidden=which!=='setup';$('game').hidden=which!=='game';if(which==='setup')drawSetup();else render()}
+document.addEventListener('dart',e=>addDart(e.detail));
+$('undoBtn').onclick=undo;
+$('missBtn').onclick=()=>addDart({v:0,l:'Miss'});
+$('nextBtn').onclick=next;
+
+/* number pad */
+let usePad=!!(setup.pad),mult=1;
+for(let i=1;i<=20;i++){const b=document.createElement('button');b.className='num';b.textContent=i;b.dataset.k=i;$('keys').appendChild(b)}
+function drawPad(){
+  $('pad').hidden=!usePad;$('stage').hidden=usePad;
+  $('padBtn').setAttribute('aria-pressed',String(usePad));$('padBtn').setAttribute('aria-label',usePad?'Use the dartboard':'Use the number pad');
+  $('mPad').textContent=usePad?'Use the dartboard':'Use number pad';
+  pressSeg($('multSeg'),'m',mult);
+  document.querySelector('#pad .bulls [data-k="25"]').textContent=mult===2?'BULL':'25';
+}
+function setPad(on){usePad=on;setup.pad=on;save(KEY_SETUP,setup);drawPad()}
+$('padBtn').onclick=()=>setPad(!usePad);
+$('multSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mult=+b.dataset.m;drawPad()};
+$('pad').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;
+  const k=+b.dataset.k;let d;
+  if(k===50||(k===25&&mult>=2))d={v:50,l:'Bull'};
+  else if(k===25)d={v:25,l:'25'};
+  else d={v:k*mult,l:['','','D','T'][mult]+k};
+  mult=1;drawPad();addDart(d);
+});
+
+/* menu */
+let confirmAct=null;
+function openMenu(){confirmAct=null;$('mRestart').textContent='Restart this game';$('mNew').textContent='New game';$('menu').hidden=false}
+const closeMenu=()=>{$('menu').hidden=true};
+$('menuBtn').onclick=openMenu;$('mClose').onclick=closeMenu;
+$('menu').onclick=e=>{if(e.target===$('menu'))closeMenu()};
+$('mPad').onclick=()=>{setPad(!usePad);closeMenu()};
+const playing=()=>G&&(G.history.length||G.turn.darts.length)&&G.winner==null;
+$('mRestart').onclick=()=>{if(playing()&&confirmAct!=='restart'){confirmAct='restart';$('mRestart').textContent='Tap again to restart';return}closeMenu();restart(G.first)};
+$('mNew').onclick=()=>{if(playing()&&confirmAct!=='new'){confirmAct='new';$('mNew').textContent='Tap again to end this game';return}closeMenu();G=null;save(KEY_GAME,null);show('setup')};
+function restart(first){
+  const t=G.mode==='teams';
+  G.sides.forEach(sd=>sd.left=G.start);
+  G.first=first;
+  G.order=first===1?(t?[[1,0],[0,0],[1,1],[0,1]]:[[1,0],[0,0]]):(t?[[0,0],[1,0],[0,1],[1,1]]:[[0,0],[1,0]]);
+  Object.assign(G,{ptr:0,round:1,turn:{darts:[],startLeft:G.start},history:[],winner:null});
+  $('win').hidden=true;commit();
+}
+
+/* winner */
+function showWin(){
+  const w=G.winner,t=G.turn,[s,p]=cur();
+  $('winWho').textContent=(G.mode==='teams'?teamName(w)+' win':teamName(w)+' wins');
+  $('winHow').textContent=(G.mode==='teams'?G.sides[s].players[p]+' finished on ':'Finished on ')+t.darts.filter(d=>d.l!=='Miss').map(d=>d.l).join(' · ')+' in round '+G.round;
+  const turns=G.history.concat([{side:s,player:p,darts:t.darts,bust:false}]);
+  const rows=[];
+  G.sides.forEach((sd,k)=>sd.players.forEach((name,j)=>{
+    const mine=turns.filter(h=>h.side===k&&h.player===j);
+    const darts=mine.reduce((a,h)=>a+h.darts.length,0),pts=mine.reduce((a,h)=>a+(h.bust?0:sumOf(h.darts)),0);
+    rows.push(`<tr><td></td><td>${darts?(pts/darts*3).toFixed(1):'–'}</td><td>${darts}</td></tr>`);
+  }));
+  $('winStats').innerHTML=rows.join('');
+  let i=0;G.sides.forEach(sd=>sd.players.forEach(name=>{$('winStats').children[i++].firstChild.textContent=name}));
+  $('win').hidden=false;
+}
+$('winUndo').onclick=undo;
+$('rematchBtn').onclick=()=>restart(G.first===1?0:1);   // the other side throws first in a rematch
+$('newBtn').onclick=()=>{$('win').hidden=true;G=null;save(KEY_GAME,null);show('setup')};
+
+/* Android back button (the app asks this first) */
+window.dartsBack=()=>{
+  if(!$('menu').hidden){closeMenu();return true}
+  if(!$('game').hidden){openMenu();return true}
+  return false;
+};
+
+/* start */
+drawPad();
+if(G&&G.sides){show('game');if(G.winner!=null)showWin()}else{G=null;show('setup')}
+})();
+</script>
+</body>
+</html>
