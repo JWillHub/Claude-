@@ -23,7 +23,7 @@
 html,body{height:100%;margin:0;background:#000}
 #stage{position:relative;width:100%;height:100%;display:grid;place-items:center;container-type:size;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:block;touch-action:none;cursor:crosshair}
-#board text{font:600 12px "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;fill:#e9d4a6;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#board text{font:600 13px "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;fill:#e9d4a6;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #board .w{stroke:#e9d4a6;stroke-width:.6}
 #board .deco{pointer-events:none}
 #board .aim{fill:#16dcff}
@@ -98,7 +98,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .panel.on .sc,.panel.on .nm{color:var(--text)}
 .panel.shake{animation:shake .35s}
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-.hint{height:30px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin-top:8px;white-space:nowrap;overflow:hidden;text-align:center}
+/* the line above the board is gone; it stays only for screen readers */
+.hint{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .hint .l{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--muted)}
 .hint .r{display:none!important;color:var(--gold);font-family:"Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;font-size:30px;font-weight:600;line-height:1}
 .hint .r i{display:none}
@@ -196,7 +197,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
   <div class="hint" id="hint" aria-live="polite"><span class="l"></span><span class="r"><i></i><em style="font-style:normal"></em></span></div>
   <div class="boardwrap">
     <div id="stage">
-      <svg id="board" viewBox="-100 -100 200 200" role="img" aria-label="Dartboard. Touch where the dart landed."></svg>
+      <svg id="board" viewBox="-106 -106 212 212" role="img" aria-label="Dartboard. Touch where the dart landed."></svg>
       <div id="tip" hidden></div>
     </div>
     <div id="pad" hidden>
@@ -252,19 +253,19 @@ const Dartboard=(()=>{
   /* ---------- draw ---------- */
   const pt=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)];
   const wedge=(r1,r2,a,b)=>`M${pt(r1,a)}L${pt(r2,a)}A${r2} ${r2} 0 0 1 ${pt(r2,b)}L${pt(r1,b)}A${r1} ${r1} 0 0 0 ${pt(r1,a)}Z`;
-  let h='<circle r="99" fill="#0a0a0a"/>';
+  let h='<circle r="105.5" fill="#0a0a0a"/>';
   ORDER.forEach((n,i)=>{
     const a=(i-.5)*Math.PI/10,b=a+Math.PI/10,dark=i%2===0,s=dark?'#121212':'#efe3c8',m=dark?'#b8323c':'#2e7d5b';
     [[1,2,s,''+n],[2,3,m,'T'+n],[3,4,s,''+n],[4,5,m,'D'+n]].forEach(([p,q,f,l])=>h+=`<path class="w" data-l="${l}" fill="${f}" d="${wedge(R[p],R[q],a,b)}"/>`);
-    const [x,y]=pt(92,a+Math.PI/20);h+=`<text x="${x}" y="${y}">${n}</text>`;
+    const [x,y]=pt(94.6,a+Math.PI/20);   // halfway between the double ring and the gold rimh+=`<text x="${x}" y="${y}">${n}</text>`;
   });
-  h+=`<circle class="w" data-l="25" r="${R[1]}" fill="#2e7d5b"/><circle class="w" data-l="Bull" r="${R[0]}" fill="#b8323c"/><circle class="deco" r="85" fill="url(#vig)"/><circle class="deco" r="98.4" fill="none" stroke="#e9d4a6" stroke-width="1"/><defs><radialGradient id="vig"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient><filter id="aimGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="halo"></g><g id="pins"></g>`;
+  h+=`<circle class="w" data-l="25" r="${R[1]}" fill="#2e7d5b"/><circle class="w" data-l="Bull" r="${R[0]}" fill="#b8323c"/><circle class="deco" r="85" fill="url(#vig)"/><circle class="deco" r="104.6" fill="none" stroke="#e9d4a6" stroke-width="1.2"/><defs><radialGradient id="vig"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient><filter id="aimGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="halo"></g><g id="pins"></g>`;
   board.innerHTML=h;
   const segs=[...board.querySelectorAll('[data-l]')],pinBox=document.getElementById('pins'),haloBox=document.getElementById('halo');
 
   /* ---------- which segment is under the finger ---------- */
   function where(e){
-    const b=board.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*200-100,y=(e.clientY-b.top)/b.height*200-100,r=Math.hypot(x,y);
+    const b=board.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*212-106,y=(e.clientY-b.top)/b.height*212-106,r=Math.hypot(x,y);
     if(r>R[5]+3)return null;
     let n,m,l;
     if(r<=R[0]){n=50;m=1;l='Bull'}
@@ -580,8 +581,8 @@ function render(){
   const who=teams?G.sides[s].players[p]:teamName(s);
   const [ns,np]=G.order[(G.ptr+1)%G.order.length],nextWho=teams?G.sides[ns].players[np]:teamName(ns);
   if(won)txt=G.winner===-1?'It\'s a tie':(teams?teamName(G.winner)+' win!':teamName(G.winner)+' wins!');
-  else if(t.bust){txt='Bust · '+who+' stays on '+t.start.left;right='Next: '+nextWho;plain=true}
-  else if(n>=3){txt='Turn over · Next: '+nextWho}
+  else if(t.bust){txt='Bust · '+who+' stays on '+t.start.left;right='Next: '+nextWho;plain=true;mid=['Bust',['Tap Next']]}
+  else if(n>=3){txt='Turn over · Next: '+nextWho;mid=['Turn over',['Tap Next']]}
   else{const g=guide(s,3-n);txt=g.txt;right=g.right||'';plain=!!g.plain;aim=g.aim||'';mid=g.mid||null}
   const M=$('mid');M.textContent='';M.classList.toggle('empty',!mid);
   if(mid){const c=document.createElement('small');c.textContent=mid[0];M.appendChild(c);mid[1].forEach(v=>{const b=document.createElement('b');b.textContent=v;M.appendChild(b)})}
