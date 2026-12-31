@@ -23,6 +23,7 @@ for m in re.finditer(r'<node [^>]*>',x):
 else: print('not found',t)
 PY
 }
+tapText "Wait"; sleep 2   # an emulator "isn't responding" box can cover the app
 tapText "Clients"; sleep 2
 tapText "+ Add client"; sleep 2
 adb exec-out screencap -p > shots/emu-2-add.png
