@@ -234,9 +234,9 @@ const W=[0,1,2,3].map(i=>{const d=new Date(mon);d.setDate(mon.getDate()+i);retur
 const WK=W.map(ymd);
 const todayIdx=WK.indexOf(ymd(base));
 let sel=todayIdx;
-// A day is locked once it has passed, and today locks at 10 a.m.
-const LOCK_HOUR=10;
-const locked=i=>{const n=new Date();return i<todayIdx||(WK[i]==ymd(n)&&n.getHours()>=LOCK_HOUR)};
+// A day is locked once it has passed, and today locks at 8:30 a.m.
+const LOCK_H=8,LOCK_M=30;
+const locked=i=>{const n=new Date();return i<todayIdx||(WK[i]==ymd(n)&&n.getHours()*60+n.getMinutes()>=LOCK_H*60+LOCK_M)};
 const lockSvg='<svg class="lk" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-label="Locked"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
 const cl=id=>S.clients.find(c=>c.id==id);
@@ -392,8 +392,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  const vv=window.visualViewport;
  vv&&vv.addEventListener("resize",()=>{if(native)return;const k=Math.max(0,innerHeight-vv.height-vv.offsetTop);set(k>80?k:0)});}
 
-// lock today's list at 10 a.m. even if the app stays open, and start fresh on a new day
-{const at=()=>{const n=new Date(),t=new Date(n);t.setHours(LOCK_HOUR,0,5,0);if(t>n)setTimeout(()=>{if(tab=="vHome")render()},t-n)};at();
+// lock today's list at 8:30 a.m. even if the app stays open, and start fresh on a new day
+{const at=()=>{const n=new Date(),t=new Date(n);t.setHours(LOCK_H,LOCK_M,5,0);if(t>n)setTimeout(()=>{if(tab=="vHome")render()},t-n)};at();
  document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(ymd(new Date())!=ymd(today)){location.reload();return}if(tab=="vHome")render()})}
 render();
 }
