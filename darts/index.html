@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:stretch;padding:calc(var(--safe-top) + 8px) 18px calc(var(--safe-bot) + 12px);max-width:560px;margin:0 auto}
 
 /* setup */
-#setup{overflow-y:auto;gap:22px;padding-top:calc(var(--safe-top) + 26px)}
+#setup{overflow-y:auto;gap:22px;padding-top:calc(var(--safe-top) + 8px)}
 .brand{text-align:center}
 .brand h1{margin:0;font-size:84px;font-weight:300;letter-spacing:.06em}
 .brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
@@ -154,15 +154,83 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .stats th:first-child,.stats td:first-child{text-align:left}
 .stats th:not(:first-child),.stats td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 .linkbtn{color:var(--muted);height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+
+/* home, practice and tips, with the tab bar */
+.tabbed{overflow-y:auto;padding-top:calc(var(--safe-top) + 22px);padding-bottom:calc(var(--safe-bot) + 88px)}
+#home .brand h1{font-size:60px;letter-spacing:.12em}
+.playtile{display:flex;align-items:center;gap:14px;width:100%;flex:none;margin-top:22px;padding:18px;border-radius:24px;background:var(--gold);color:var(--ink);text-align:left}
+.playtile .pi{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center}
+.playtile .pt{flex:1;min-width:0}
+.playtile b{display:block;font-size:18px;font-weight:600}
+.playtile small{display:block;font-size:13px;color:#4a3f2a;margin-top:3px}
+.rowhead{display:flex;justify-content:space-between;align-items:center;margin-top:26px;flex:none}
+.rowhead .lab{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.see{color:var(--gold);font-size:13px;font-weight:500;height:36px;padding:0 2px}
+.drills{flex:none}
+.drill{display:flex;align-items:center;gap:14px;width:100%;padding:13px 0;border-bottom:1px solid var(--line);text-align:left}
+.drill .dk{width:30px;flex:none;font-size:26px;font-weight:600;color:var(--gold)}
+.drill .dt{flex:1;min-width:0}
+.drill .dn{display:block;font-size:16px;font-weight:500;color:var(--text)}
+.drill .dd{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.drill .db{font-size:12px;color:var(--gold);white-space:nowrap}
+.drill svg{color:var(--muted);flex:none}
+.tipcard{margin-top:12px;flex:none;border:1px solid var(--line2);border-radius:22px;padding:16px 18px;font-size:15px;line-height:1.45;color:#d8d8d8}
+.pagehead{flex:none}
+.pagehead h1{margin:0;font-size:44px;font-weight:300;letter-spacing:.1em}
+.pagehead p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.tipgroup{flex:none}
+.tipgroup h2{margin:26px 0 4px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.tipgroup p{margin:0;padding:12px 0;border-bottom:1px solid var(--line);color:#d8d8d8;font-size:15px;line-height:1.45}
+#tabs{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#000;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 calc(var(--safe-bot) + 8px);z-index:3}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:52px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.06em}
+#tabs button[aria-current=page]{color:var(--gold)}
+#setup .top{margin-bottom:-6px}
+#typeBlurb{margin:-2px 0 0;color:var(--muted);font-size:13px;text-align:center}
+.scores.solo #panel1 .sc{color:var(--muted)}
+/* setup in the home page's style: section labels on the left, names in a card */
+#setup .field>.lab{text-align:left}
+#setup #typeBlurb{text-align:left}
+#setup .names{border:1px solid var(--line2);border-radius:22px;padding:14px 16px 16px;margin-top:2px}
+
+
 </style>
 </head>
 <body>
 
+<!-- ================= home ================= -->
+<section id="home" class="screen tabbed" aria-label="Home">
+  <div class="brand"><h1 class="num">DARTS</h1></div>
+  <button class="playtile" id="playBtn"><span class="pi"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span><span class="pt"><b>Play a game</b><small>Countdown, Cricket, High score</small></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  <div class="rowhead"><span class="lab">Practice</span><button class="see" data-go="practice">See all</button></div>
+  <div class="drills" id="homeDrills"></div>
+  <div class="rowhead"><span class="lab">Tip of the day</span><button class="see" data-go="tips">More tips</button></div>
+  <div class="tipcard" id="tipToday"></div>
+</section>
+
+<!-- ================= practice ================= -->
+<section id="practice" class="screen tabbed" aria-label="Practice" hidden>
+  <div class="pagehead"><h1 class="num">PRACTICE</h1><p>Solo drills. Your best score is saved for each one.</p></div>
+  <div class="drills" id="allDrills" style="margin-top:10px"></div>
+</section>
+
+<!-- ================= tips ================= -->
+<section id="tips" class="screen tabbed" aria-label="Tips" hidden>
+  <div class="pagehead"><h1 class="num">TIPS</h1><p>Small habits that make your darts land closer together.</p></div>
+  <div id="tipList"></div>
+</section>
+
+<nav id="tabs" aria-label="Sections">
+  <button data-go="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Play</button>
+  <button data-go="practice"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20 15 9"/><path d="M15 9l1.5-4.5L20 4l-.5 3.5L15 9z"/><path d="M4 20l2.5-.5M4 20l.5-2.5"/></svg>Practice</button>
+  <button data-go="tips"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Tips</button>
+</nav>
+
 <!-- ================= setup ================= -->
-<section id="setup" class="screen" aria-label="New game">
-  <div class="brand"><h1 class="num">DARTS</h1><p id="typeBlurb">Count down to exactly 0</p></div>
+<section id="setup" class="screen" aria-label="New game" hidden>
+  <div class="top"><button class="icon" id="setupBack" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="info">New game</div><div></div></div>
   <div class="field"><span class="lab">Game type</span>
-    <div class="seg two" id="typeSeg"><button data-type="countdown">Countdown</button><button data-type="cricket">Cricket</button><button data-type="clock">Around the clock</button><button data-type="high">High score</button></div></div>
+    <div class="seg" id="typeSeg"><button data-type="countdown">Countdown</button><button data-type="cricket">Cricket</button><button data-type="high">High score</button></div>
+    <p id="typeBlurb">Count down to exactly 0</p></div>
   <div class="field" id="startField"><span class="lab">Start from</span>
     <div class="seg" id="startSeg"><button data-start="300">300</button><button data-start="301">301</button><button data-start="501">501</button></div></div>
   <div class="field" id="finishField"><span class="lab">Finish on</span>
@@ -177,7 +245,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     </div></div>
   <div class="field"><span class="lab">Throws first</span><div class="seg" id="firstSeg"><button data-first="0">Player 1</button><button data-first="1">Player 2</button></div></div>
   <div class="grow"></div>
-  <button class="ghost" id="resumeBtn" hidden>Resume game</button>
   <button class="big" id="startBtn">Start game</button>
 </section>
 
@@ -225,7 +292,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <h2>Game</h2>
     <button class="ghost" id="mPad">Use number pad</button>
     <button class="ghost" id="mRestart">Restart this game</button>
-    <button class="ghost" id="mNew">New game</button>
+    <button class="ghost" id="mNew">Leave this game</button>
     <button class="big" id="mClose">Back to the game</button>
   </div>
 </div>
@@ -414,8 +481,106 @@ const RULES={
   }
 };
 
+/* ---- practice drills (one player) ---- */
+const BOB=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(n=>'D'+n).concat('Bull');
+const short=l=>l==='Bull'?'BULL':l==='25'?'25':l;
+const thrown=()=>G.history.reduce((a,h)=>a+h.darts.length,0)+G.turn.darts.length;
+const finishFor=(left,k,g)=>g.dbl?finishDouble(left,k):Dartboard.finish(left,k);
+function targetRun(list,label){   // hit each target in order, as many darts as it takes
+  return {
+    init:()=>({t:0}),
+    apply(st,darts){let t=st.t,won=false;for(const d of darts){if(t<list.length&&d.l!==undefined&&(d.l===list[t]||(label==='num'&&numOf(d.l)===numOf(list[t])&&d.l!=='Miss')))t++;if(t>=list.length){won=true;break}}return {st:{t},bust:false,won,stop:won}},
+    big:st=>st.t>=list.length?'✓':short(list[st.t]),cap:()=>'Target',
+    side:st=>({cap:'Darts',big:thrown(),name:'Hit '+Math.min(st.t,list.length)+' of '+list.length}),
+    guide:(st)=>st.t<list.length?{aim:list[st.t],mid:['Hit',[short(list[st.t])]]}:{},
+    result:st=>{const d=thrown();return {who:d+' darts',how:'All '+list.length+' targets in '+d+' darts',val:d,low:true}}
+  };
+}
+const CLOCKL=CLOCK.map(n=>n===25?'25':''+n);
+const DRILLS={
+  bobs27:{name:"Bob's 27",desc:'Doubles in order, starting on 27 points'},
+  c121:{name:'121 checkout',desc:'Finish in 9 darts, then the target goes up'},
+  clock:{name:'Around the clock',desc:'Hit 1 to 20, then the bull'},
+  doubles:{name:'Doubles round the board',desc:'D1 to D20, then the bull'},
+  t20:{name:'Treble 20',desc:'30 darts, count your treble 20s'}
+};
+Object.assign(RULES,{
+  p_bobs27:{
+    init:()=>({score:27,r:0,out:false}),
+    apply(st,darts){
+      const s=clone(st),tg=BOB[st.r],val=tg==='Bull'?50:2*numOf(tg),hits=darts.filter(d=>d.l===tg).length;
+      s.score=st.score+hits*val;
+      if(darts.length>=3){if(!hits)s.score=st.score-val;s.r=st.r+1;if(s.score<=0)s.out=true}
+      return {st:s,bust:false,won:darts.length>=3&&(s.out||s.r>=BOB.length)};
+    },
+    big:st=>st.score,cap:()=>'Points',
+    side:st=>({cap:'Target',big:st.r<BOB.length?short(BOB[st.r]):'✓',name:'Round '+Math.min(st.r+1,BOB.length)+' of '+BOB.length}),
+    guide:st=>st.r<BOB.length?{aim:BOB[st.r],mid:['Aim',[short(BOB[st.r])]]}:{},
+    result:st=>({who:st.score+' points',how:st.out?'Out on '+short(BOB[st.r-1]):'You made it all the way to the bull',val:st.score})
+  },
+  p_c121:{
+    init:()=>({target:121,left:121,used:0,tries:0,cleared:0,best:0}),
+    apply(st,darts,opp,g){
+      const s=clone(st);let left=st.left,bust=false,hit=false;
+      for(const d of darts){left-=d.v;if(left<0||(g.dbl&&left===1)){bust=true;break}if(left===0){if(g.dbl&&!isDouble(d.l)){bust=true;break}hit=true;break}}
+      s.left=bust?st.left:left;
+      if(hit||bust||darts.length>=3){
+        const used=st.used+3;
+        if(hit){s.cleared++;s.best=Math.max(s.best,st.target);s.target=st.target+1;s.tries++;s.left=s.target;s.used=0}
+        else if(used>=9){s.tries++;s.target=Math.max(121,st.target-1);s.left=s.target;s.used=0}
+        else s.used=used;
+      }
+      return {st:s,bust,won:s.tries>=10,stop:hit};
+    },
+    big:st=>st.left,cap:()=>'Left',
+    side:st=>({cap:'Target',big:st.target,name:'Try '+Math.min(st.tries+1,10)+' of 10 · '+(9-st.used)+' darts'}),
+    guide:(st,k,g)=>{const f=finishFor(st.left,Math.min(k,9-st.used),g);return f?{aim:f,mid:['Finish',f]}:{}},
+    result:st=>({who:st.cleared+' of 10',how:st.cleared?'Highest checkout '+st.best:'No checkouts this time',val:st.cleared})
+  },
+  p_clock:targetRun(CLOCKL,'num'),
+  p_doubles:targetRun(BOB),
+  p_t20:{
+    init:()=>({hits:0,pts:0,thrown:0}),
+    apply(st,darts){const done=st.thrown+darts.length;return {st:{hits:st.hits+darts.filter(d=>d.l==='T20').length,pts:st.pts+sumOf(darts),thrown:done},bust:false,won:darts.length>=3&&done>=30}},
+    big:st=>st.hits,cap:()=>'Treble 20s',
+    side:st=>({cap:'Darts left',big:Math.max(0,30-st.thrown),name:'Round '+Math.min(Math.floor(st.thrown/3)+1,10)+' of 10'}),
+    guide:()=>({aim:'T20',mid:['Aim',['T20']]}),
+    result:st=>({who:st.hits+' of 30',how:st.pts+' points in all',val:st.hits})
+  }
+});
+const KEY_BEST='darts.best';
+const bests=()=>load(KEY_BEST)||{};
+function bestText(k){const b=bests()[k];if(b==null)return '';return 'Best '+(k==='clock'||k==='doubles'?b+' darts':k==='bobs27'?b:k==='c121'?b+'/10':b)}
+function drillRows(keys){return keys.map((k,i)=>`<button class="drill" data-drill="${k}"><span class="dk num">${i+1}</span><span class="dt"><span class="dn">${DRILLS[k].name}</span><span class="dd">${DRILLS[k].desc}</span></span><span class="db">${bestText(k)}</span>${'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>'}</button>`).join('')}
+const TIPS=[
+  ['Stance',['Stand with your throwing-side foot forward and most of your weight on it. Point that foot at the board or turn it slightly.','Lean a little toward the board, but stay balanced. You should be able to hold still after the throw without stepping.']],
+  ['Grip',['Hold the dart firmly enough to control it, but loosely enough that your fingertips do not turn white.','Most players use three fingers. Try two, three and four, and keep the grip that groups your darts closest.']],
+  ['Throw',['Keep your elbow still and let your forearm do the throwing. A steady elbow makes your darts land in a tighter group.','Follow through toward the target and finish with your arm pointing where you aimed.','Throw at the same pace every time. A smooth rhythm you can repeat matters more than power.']],
+  ['Aiming and finishing',['Pick one small spot, not the whole segment, and keep your eyes on it until the dart lands.','Learn the common double finishes, like D20 on 40 and D16 on 32, so you are not doing math in the middle of a turn.','If a dart is blocking the treble 20, switch to the treble 19 instead of forcing the shot.']],
+  ['Practice',['Fifteen focused minutes most days beats one long session a week.','Play the same drill often, like Bob\'s 27, and watch your best score climb.']]
+];
+const TIP_LIST=TIPS.flatMap(g=>g[1]);
+function drawHome(){
+  $('homeDrills').innerHTML=drillRows(['bobs27','c121','doubles','t20']).replace(/data-drill="(\w+)"><span class="dk num">\d<\/span>/g,'data-drill="$1"><span class="dk num" hidden></span>');
+  $('allDrills').innerHTML=drillRows(Object.keys(DRILLS));
+  const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+  $('tipToday').textContent=TIP_LIST[day%TIP_LIST.length];
+}
+$('tipList').innerHTML=TIPS.map(g=>`<div class="tipgroup"><h2>${g[0]}</h2>${g[1].map(t=>`<p>${t}</p>`).join('')}</div>`).join('');
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-drill]');if(d){startPractice(d.dataset.drill);return}
+  const g=e.target.closest('[data-go]');if(g)show(g.dataset.go);
+});
+function startPractice(key){
+  const name=(setup.names[0][0]||'').trim()||'You';
+  G={type:'p_'+key,drill:key,practice:true,mode:'solo',dbl:!!setup.dbl,first:0,sides:[{players:[name]}],order:[[0,0]],ptr:0,round:1,turn:null,history:[],winner:null};
+  G.sides[0].st=RULES[G.type].init(G);G.turn={darts:[],start:clone(G.sides[0].st)};
+  commit();show('game');
+}
+
 /* ---- setup ---- */
 let setup=Object.assign({type:'countdown',mode:'1v1',start:300,dbl:false,rounds:7,first:0,names:[['',''],['','']]},load(KEY_SETUP)||{});
+if(setup.type==='clock')setup.type='countdown';   // around the clock is a practice drill now
 function pressSeg(seg,attr,val){[...seg.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))))}
 function nameOf(s,p){const v=$('n'+s+p).value.trim();return v||(setup.mode==='teams'?'Player '+(p*2+s+1):'Player '+(s+1))}
 function sideName(s){return setup.mode==='teams'?nameOf(s,0)+' & '+nameOf(s,1):nameOf(s,0)}
@@ -430,7 +595,6 @@ function drawSetup(){
   $('n00').placeholder=t?'Player 1':'Name';$('n10').placeholder=t?'Player 2':'Name';
   $('n01').placeholder='Player 3';$('n11').placeholder='Player 4';
   const fb=$('firstSeg').children;fb[0].textContent=sideName(0);fb[1].textContent=sideName(1);
-  $('resumeBtn').hidden=!(G&&G.winner==null);
 }
 function readNames(){setup.names=[[$('n00').value.trim(),$('n01').value.trim()],[$('n10').value.trim(),$('n11').value.trim()]];save(KEY_SETUP,setup)}
 [['n00',0,0],['n01',0,1],['n10',1,0],['n11',1,1]].forEach(([id,s,p])=>{$(id).value=setup.names[s][p]||'';$(id).addEventListener('input',()=>{readNames();drawSetup()})});
@@ -442,7 +606,8 @@ segPick('finishSeg',d=>setup.dbl=d.dbl==='1');
 segPick('roundsSeg',d=>setup.rounds=+d.rounds);
 segPick('firstSeg',d=>setup.first=+d.first);
 $('startBtn').onclick=()=>{readNames();newGame(setup.first)};
-$('resumeBtn').onclick=()=>show('game');
+$('playBtn').onclick=()=>show('setup');
+$('setupBack').onclick=()=>show('home');
 
 /* ---- game state ---- */
 let G=load(KEY_GAME);
@@ -468,8 +633,8 @@ const teamName=s=>G.sides[s].players.join(' & ');
 const over=()=>G.type==='high'&&G.round>G.rounds;
 function evalTurn(){
   const [s]=cur(),t=G.turn;
-  const r=RULES[G.type].apply(clone(t.start),t.darts,G.sides[1-s].st,G);
-  G.sides[s].st=r.st;t.bust=r.bust;t.won=r.won;
+  const r=RULES[G.type].apply(clone(t.start),t.darts,G.sides[1-s]&&G.sides[1-s].st,G);
+  G.sides[s].st=r.st;t.bust=r.bust;t.won=r.won;t.stop=!!r.stop;
   if(r.won)G.winner=s;
   else if(over()){const a=G.sides[0].st.total,b=G.sides[1].st.total;G.winner=a===b?-1:a>b?0:1}
   else G.winner=null;
@@ -478,7 +643,7 @@ function commit(){save(KEY_GAME,G);render()}
 
 function addDart(d){
   if(!G||G.winner!=null||over())return;
-  const t=G.turn;if(t.darts.length>=3||t.bust)return;
+  const t=G.turn;if(t.darts.length>=3||t.bust||t.stop)return;
   t.darts.push({v:d.v,l:d.l,x:d.x,y:d.y});
   evalTurn();buzz(t.bust?[30,40,30]:12);
   if(t.bust){const p=$('panel'+cur()[0]);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
@@ -488,7 +653,7 @@ function addDart(d){
 function winSoon(){buzz([40,60,40,60,120]);setTimeout(()=>{if(G&&G.winner!=null)showWin()},550)}
 function undo(){
   if(!G)return;
-  $('win').hidden=true;
+  $('win').hidden=true;G.saved=false;
   const t=G.turn;
   if(t.darts.length){t.darts.pop();evalTurn();return commit()}
   const last=G.history.pop();if(!last)return;
@@ -501,6 +666,7 @@ function next(){
   const t=G.turn;
   if(!t.bust)while(t.darts.length<3)t.darts.push({v:0,l:'Miss',pad:true});
   evalTurn();
+  if(G.winner!=null){commit();winSoon();return}   // a drill can end on the last turn's Next
   const [s,p]=cur();
   G.history.push({side:s,player:p,darts:t.darts,start:t.start,bust:!!t.bust,end:clone(G.sides[s].st)});
   G.ptr=(G.ptr+1)%G.order.length;if(G.ptr===0)G.round++;
@@ -520,6 +686,7 @@ function spot(l){
 const dartsWord=k=>k+(k===1?' dart':' darts');
 function guide(s,k){
   const st=G.sides[s].st,dw=dartsWord(k);
+  if(G.practice){const g=RULES[G.type].guide(st,k,G)||{};return {txt:dw+' · '+DRILLS[G.drill].name,right:'',aim:g.aim||'',mid:g.mid||null}}
   if(G.type==='countdown'){
     const f=G.dbl?finishDouble(st.left,k):Dartboard.finish(st.left,k);
     return {txt:dw+' · '+st.left+' left',right:f?f.join(' · '):'',aim:f||'',mid:f?['Finish',f]:null};   // every finish dart lights up
@@ -548,7 +715,15 @@ function turnTotal(t){
 }
 function render(){
   if(!G)return;
-  const [s,p]=cur(),t=G.turn,n=t.darts.length,won=G.winner!=null,done=n>=3||t.bust,teams=G.mode==='teams',R=RULES[G.type];
+  const [s,p]=cur(),t=G.turn,n=t.darts.length,won=G.winner!=null,done=n>=3||t.bust||t.stop,teams=G.mode==='teams',R=RULES[G.type];
+  $('panel1').closest('.scores').classList.toggle('solo',!!G.practice);
+  if(G.practice){
+    $('info').textContent='Practice · '+DRILLS[G.drill].name;
+    const st=G.sides[0].st,sd=R.side(st),p0=$('panel0'),p1=$('panel1');
+    p0.classList.toggle('on',!won);p1.classList.remove('on');
+    p0.querySelector('.cap').textContent=R.cap(st);p0.querySelector('.sc').textContent=R.big(st);p0.querySelector('.nm span').textContent=G.sides[0].players[0];
+    p1.querySelector('.cap').textContent=sd.cap;p1.querySelector('.sc').textContent=sd.big;p1.querySelector('.nm span').textContent=sd.name;
+  }else{
   const head=G.type==='countdown'?G.start+(G.dbl?' double out':''):TYPES[G.type];
   $('info').textContent=(G.type==='high'?'Round '+Math.min(G.round,G.rounds)+' of '+G.rounds:'Round '+G.round)+' · '+(teams?'Teams':'1 v 1')+' · '+head;
   [0,1].forEach(k=>{
@@ -570,6 +745,7 @@ function render(){
     el.querySelector('.sub').textContent=sub;
     el.querySelector('.cap').textContent=G.type==='clock'?'Target':G.type==='countdown'?'':'Points';
   });
+  }
   /* cricket marks */
   $('marks').hidden=G.type!=='cricket';
   if(G.type==='cricket'){
@@ -581,8 +757,10 @@ function render(){
   let txt,right='',plain=false,aim='',mid=null;
   const who=teams?G.sides[s].players[p]:teamName(s);
   const [ns,np]=G.order[(G.ptr+1)%G.order.length],nextWho=teams?G.sides[ns].players[np]:teamName(ns);
-  if(won)txt=G.winner===-1?'It\'s a tie':(teams?teamName(G.winner)+' win!':teamName(G.winner)+' wins!');
+  if(won&&G.practice)txt='Practice done';
+  else if(won)txt=G.winner===-1?'It\'s a tie':(teams?teamName(G.winner)+' win!':teamName(G.winner)+' wins!');
   else if(t.bust){txt='Bust · '+who+' stays on '+t.start.left;right='Next: '+nextWho;plain=true}
+  else if(t.stop)txt='Checked out · tap Next';
   else if(n>=3){txt='Turn over · Next: '+nextWho}
   else{const g=guide(s,3-n);txt=g.txt;right=g.right||'';plain=!!g.plain;aim=g.aim||'';mid=g.mid||null}
   const M=$('mid');M.textContent='';M.classList.toggle('empty',!mid);
@@ -606,7 +784,14 @@ function render(){
 }
 
 /* ---- screens and controls ---- */
-function show(which){$('setup').hidden=which!=='setup';$('game').hidden=which!=='game';if(which==='setup')drawSetup();else render()}
+const SCREENS=['home','practice','tips','setup','game'];
+function show(which){
+  SCREENS.forEach(k=>$(k).hidden=k!==which);
+  const tabbed=['home','practice','tips'].includes(which);$('tabs').hidden=!tabbed;
+  [...$('tabs').children].forEach(b=>b.dataset.go===which?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(tabbed){drawHome();$(which).scrollTop=0}
+  if(which==='setup')drawSetup();else if(which==='game')render();
+}
 document.addEventListener('dart',e=>addDart(e.detail));
 $('undoBtn').onclick=undo;
 $('missBtn').onclick=()=>addDart({v:0,l:'Miss'});
@@ -636,23 +821,34 @@ $('pad').addEventListener('click',e=>{
 
 /* menu */
 let confirmAct=null;
-function openMenu(){confirmAct=null;$('mRestart').textContent='Restart this game';$('mNew').textContent='New game';$('menu').hidden=false}
+function openMenu(){confirmAct=null;$('mRestart').textContent=G&&G.practice?'Restart this drill':'Restart this game';$('mNew').textContent=G&&G.practice?'Leave this drill':'Leave this game';$('menu').hidden=false}
 const closeMenu=()=>{$('menu').hidden=true};
 $('menuBtn').onclick=openMenu;$('mClose').onclick=closeMenu;
 $('menu').onclick=e=>{if(e.target===$('menu'))closeMenu()};
 $('mPad').onclick=()=>{setPad(!usePad);closeMenu()};
 const playing=()=>G&&(G.history.length||G.turn.darts.length)&&G.winner==null;
 $('mRestart').onclick=()=>{if(playing()&&confirmAct!=='restart'){confirmAct='restart';$('mRestart').textContent='Tap again to restart';return}closeMenu();restart(G.first)};
-$('mNew').onclick=()=>{if(playing()&&confirmAct!=='new'){confirmAct='new';$('mNew').textContent='Tap again to end this game';return}closeMenu();G=null;save(KEY_GAME,null);show('setup')};
+$('mNew').onclick=()=>{if(playing()&&confirmAct!=='new'){confirmAct='new';$('mNew').textContent='Tap again to leave';return}closeMenu();const pr=G&&G.practice;G=null;save(KEY_GAME,null);show(pr?'practice':'home')};
 function restart(first){
-  G.first=first;G.order=orderFor(G.mode==='teams',first);
+  G.first=first;G.order=G.practice?[[0,0]]:orderFor(G.mode==='teams',first);
   G.sides.forEach(sd=>sd.st=RULES[G.type].init(G));
   Object.assign(G,{ptr:0,round:1,turn:{darts:[],start:clone(G.sides[G.order[0][0]].st)},history:[],winner:null});
   $('win').hidden=true;commit();
 }
 
 /* winner */
+function showPracticeEnd(){
+  const r=RULES[G.type].result(G.sides[0].st),b=bests(),old=b[G.drill],better=old==null||(r.low?r.val<old:r.val>old);
+  if(!G.saved){if(better){b[G.drill]=r.val;save(KEY_BEST,b)}G.saved=true;G.newBest=better&&old!=null;save(KEY_GAME,G)}
+  $('winCap').textContent=DRILLS[G.drill].name;$('winWho').textContent=r.who;
+  $('winHow').textContent=r.how+(G.newBest?' · New best!':'');
+  $('winStats').closest('table').hidden=true;
+  $('rematchBtn').textContent='Go again';$('newBtn').textContent='More drills';
+  $('win').hidden=false;
+}
 function showWin(){
+  if(G.practice)return showPracticeEnd();
+  $('winStats').closest('table').hidden=false;$('rematchBtn').textContent='Rematch';$('newBtn').textContent='New game';
   const w=G.winner,t=G.turn,[s,p]=cur(),teams=G.mode==='teams';
   $('winCap').textContent=w===-1?'Final':'Winner';
   $('winWho').textContent=w===-1?'It\'s a tie':(teams?teamName(w)+' win':teamName(w)+' wins');
@@ -678,19 +874,20 @@ function showWin(){
   $('win').hidden=false;
 }
 $('winUndo').onclick=undo;
-$('rematchBtn').onclick=()=>restart(G.first===1?0:1);   // the other side throws first in a rematch
-$('newBtn').onclick=()=>{$('win').hidden=true;G=null;save(KEY_GAME,null);show('setup')};
+$('rematchBtn').onclick=()=>restart(G.practice?0:G.first===1?0:1);   // the other side throws first in a rematch
+$('newBtn').onclick=()=>{$('win').hidden=true;const pr=G&&G.practice;G=null;save(KEY_GAME,null);show(pr?'practice':'setup')};
 
 /* Android back button (the app asks this first) */
 window.dartsBack=()=>{
   if(!$('menu').hidden){closeMenu();return true}
   if(!$('game').hidden){openMenu();return true}
-  return false;
+  if(!$('home').hidden)return false;
+  show('home');return true;
 };
 
 /* start */
 drawPad();
-if(G&&G.sides){show('game');if(G.winner!=null)showWin()}else{G=null;show('setup')}
+if(G&&G.sides){show('game');if(G.winner!=null)showWin()}else{G=null;show('home')}
 })();
 </script>
 </body>

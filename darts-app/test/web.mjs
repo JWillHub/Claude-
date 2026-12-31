@@ -21,7 +21,7 @@ async function tap(l) {
     const m = l[0] === 'D' ? 2 : l[0] === 'T' ? 3 : 1, n = +(m > 1 ? l.slice(1) : l), a = ORDER.indexOf(n) * Math.PI / 10, r = m === 2 ? 78.5 : m === 3 ? 46 : 62;
     x = r * Math.sin(a); y = -r * Math.cos(a);
   }
-  const px = b.x + (x + 100) / 200 * b.width, py = b.y + (y + 100) / 200 * b.height;
+  const px = b.x + (x + 106) / 212 * b.width, py = b.y + (y + 106) / 212 * b.height;
   await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px + 1, py); await page.mouse.up();
   await page.waitForTimeout(60);
 }
@@ -29,6 +29,10 @@ const score = k => text(`#panel${k} .sc`);
 
 await page.goto('http://localhost:8765/darts/');
 await page.evaluate(() => localStorage.clear()); await page.reload();
+ok(await page.locator('#home').isVisible() && await page.locator('#homeDrills .drill').count() === 4, 'opens on the home page with 4 drills');
+ok((await text('#tipToday')).length > 20, 'tip of the day shows');
+await shot('00-home');
+await page.click('#playBtn');
 await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
 await shot('01-setup');
 await page.click('#startBtn');
@@ -90,6 +94,8 @@ await page.click('#padBtn');
 await shot('08-pad-pins-on-board');
 // teams
 await page.click('#menuBtn'); await page.click('#mNew'); await page.click('#mNew');
+ok(await page.locator('#home').isVisible(), 'leaving a game goes home');
+await page.click('#playBtn');
 await page.click('#modeSeg [data-mode="teams"]');
 await page.fill('#n00', 'Josh'); await page.fill('#n01', 'Nicole'); await page.fill('#n10', 'Sam'); await page.fill('#n11', 'Alex');
 await shot('09-setup-teams');
@@ -105,7 +111,8 @@ await shot('10-teams');
 
 // ---- more game types ----
 async function newSetup(type, extra) {
-  await page.click('#menuBtn'); await page.click('#mNew'); if (await page.locator('#menu').isVisible()) await page.click('#mNew');
+  if (await page.locator('#game').isVisible()) { await page.click('#menuBtn'); await page.click('#mNew'); if (await page.locator('#menu').isVisible()) await page.click('#mNew'); }
+  if (await page.locator('#home').isVisible()) await page.click('#playBtn');
   await page.click('#modeSeg [data-mode="1v1"]');
   await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
   await page.click(`#typeSeg [data-type="${type}"]`);
@@ -141,14 +148,45 @@ await tap('25'); await page.waitForTimeout(900);
 ok((await text('#winWho')).includes('Josh wins'), 'cricket: closing everything ahead wins');
 await shot('16-cricket-win');
 await page.click('#newBtn');
-// around the clock
-await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
-await page.click('#typeSeg [data-type="clock"]'); await page.click('#startBtn');
+// practice drills
+await page.click('#setupBack');
+await page.click('#tabs [data-go="practice"]');
+ok(await page.locator('#allDrills .drill').count() === 5, 'practice lists 5 drills');
+await shot('20-practice');
+async function drill(k) {
+  if (await page.locator('#game').isVisible()) { await page.click('#menuBtn'); await page.click('#mNew'); if (await page.locator('#menu').isVisible()) await page.click('#mNew'); }
+  await page.click(`#allDrills [data-drill="${k}"]`);
+}
+await drill('clock');
 await tap('1'); await tap('D2'); await tap('5');
-ok(await score(0) === '3', 'clock: 1 and 2 hit, 5 not yet: target ' + await score(0));
-await page.click('#nextBtn');
-ok((await text('#hint')).includes('Hit 1'), 'clock: Nicole starts on 1: ' + await text('#hint'));
+ok(await score(0) === '3', 'around the clock drill: 1 and 2 hit, target now 3: ' + await score(0));
 await shot('17-clock');
+await drill('bobs27');
+ok(await score(0) === '27' && await score(1) === 'D1', "Bob's 27 starts on 27 aiming at D1");
+await tap('D1'); await page.click('#nextBtn');
+ok(await score(0) === '29', "Bob's 27: one D1 adds 2: " + await score(0));
+await page.click('#nextBtn');
+ok(await score(0) === '25' && await score(1) === 'D3', "Bob's 27: no D2 takes 4 off: " + await score(0));
+await shot('21-bobs27');
+await drill('c121');
+ok(await score(0) === '121', '121 checkout starts on 121');
+await tap('T20'); await tap('T20'); await tap('1');
+ok(await score(0) === '122' && await score(1) === '122', '121 checked out, target goes up to 122: ' + await score(1));
+await shot('22-checkout-121');
+await drill('t20');
+await tap('T20'); await tap('T20'); await tap('5');
+ok(await score(0) === '2' && await score(1) === '27', 'treble 20: 2 hits, 27 darts left');
+for (let i = 0; i < 10; i++) await page.click('#nextBtn');
+await page.waitForTimeout(900);
+ok(await page.locator('#win').isVisible() && (await text('#winWho')) === '2 of 30', 'treble 20 ends after 30 darts: ' + await text('#winWho'));
+await shot('23-t20-end');
+await page.click('#newBtn');
+ok(await page.locator('#practice').isVisible() && (await text('#allDrills')).includes('Best 2'), 'best score saved: ' + await text('#allDrills [data-drill="t20"]'));
+await page.click('#tabs [data-go="tips"]');
+ok(await page.locator('#tipList p').count() >= 10, 'tips tab lists tips');
+await shot('24-tips');
+await page.click('#tabs [data-go="home"]');
+await page.click('#playBtn');
 // high score
 await newSetup('high', async () => { await page.click('#roundsSeg [data-rounds="5"]'); });
 await page.click('#startBtn');
