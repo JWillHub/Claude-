@@ -53,5 +53,20 @@ PY
 rm -rf "$RES"/mipmap-anydpi-v26
 for d in "$RES"/mipmap-*; do rm -f "$d/ic_launcher_foreground.png"; done
 cp -r native/res/* "$RES"/
+# Window behind the app: black from the first frame (no white splash, no gray strips around the bars), light bar icons
+STYLES=android/app/src/main/res/values/styles.xml
+python3 - "$STYLES" <<'PY'
+import re, sys
+p = sys.argv[1]; s = open(p).read()
+items = ('<item name="android:windowBackground">@android:color/black</item>'
+         '<item name="android:statusBarColor">@android:color/black</item>'
+         '<item name="android:navigationBarColor">@android:color/black</item>'
+         '<item name="android:windowLightStatusBar">false</item>'
+         '<item name="android:windowLightNavigationBar">false</item>')
+s = re.sub(r'(<style name="AppTheme[^"]*"[^>]*>)', lambda m: m.group(1) + items, s)
+s = s.replace('<item name="android:background">@drawable/splash</item>', '')
+open(p, 'w').write(s)
+print(s)
+PY
 grep -n 'VIBRATE\|screenOrientation' "$MANIFEST"
 echo "patched"

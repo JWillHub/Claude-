@@ -11,6 +11,7 @@
   Darts: a scorekeeper for 300 down to exactly 0 (also 301/501, double out, Cricket, Around the clock, High score), three darts a turn, 1 v 1 or teams of 2.
   The board (the #stage block, its styles and the Dartboard script) is Josh's dartboard, kept as he sent it.
   One addition to its API: Dartboard.show(list) puts the turn's pins back (after an undo, or for darts typed on the number pad).
+  The aim glow is stronger than first sent (a pulsing, glowing copy of the target on top), as Josh asked.
   Look: Pure (black, big thin numbers in round score rings, champagne for the player up). Everything is kept on the phone in localStorage.
 -->
 <style>
@@ -24,13 +25,15 @@ html,body{height:100%;margin:0;background:#000}
 #board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:block;touch-action:none;cursor:crosshair}
 #board text{font:600 11px "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;fill:#efdfb8;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #board .w{stroke:#b9b2a3;stroke-width:.5}
-#board .aim{fill:#ffd23f;animation:aim 1.3s ease-in-out infinite alternate}
-@keyframes aim{from{fill-opacity:1}to{fill-opacity:.72}}
+#board .aim{fill:#ffd23f}
+#board .halo{fill:#ffd23f;stroke:#fff6cf;stroke-width:1.6;stroke-linejoin:round;filter:url(#aimGlow);pointer-events:none;animation:halo .9s ease-in-out infinite alternate}
+@keyframes halo{from{opacity:1;stroke-width:2.4}to{opacity:.5;stroke-width:.8}}
+#board.pressing #halo{display:none}
 #board .press{fill:#fff;fill-opacity:1;animation:none}
 #board .pin{fill:#fff;stroke:#171412;stroke-width:1.2;pointer-events:none}
 #tip{position:absolute;pointer-events:none;background:#fff;color:#000;border-radius:6px;padding:6px 14px;font:800 44px/1 "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;transform:translate(-50%,-100%);white-space:nowrap;z-index:2;box-shadow:0 0 0 3px #000}
 #tip[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){#board .aim{animation:none}}
+@media (prefers-reduced-motion:reduce){#board .halo{animation:none}}
 </style>
 <style>
 /* ---------- Pure: the app around the board (big thin numbers in round rings, champagne for the player up) ---------- */
@@ -254,9 +257,9 @@ const Dartboard=(()=>{
     [[1,2,s,''+n],[2,3,m,'T'+n],[3,4,s,''+n],[4,5,m,'D'+n]].forEach(([p,q,f,l])=>h+=`<path class="w" data-l="${l}" fill="${f}" d="${wedge(R[p],R[q],a,b)}"/>`);
     const [x,y]=pt(92,a+Math.PI/20);h+=`<text x="${x}" y="${y}">${n}</text>`;
   });
-  h+=`<circle class="w" data-l="25" r="${R[1]}" fill="#12925f"/><circle class="w" data-l="Bull" r="${R[0]}" fill="#d5273a"/><g id="pins"></g>`;
+  h+=`<circle class="w" data-l="25" r="${R[1]}" fill="#12925f"/><circle class="w" data-l="Bull" r="${R[0]}" fill="#d5273a"/><defs><filter id="aimGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="halo"></g><g id="pins"></g>`;
   board.innerHTML=h;
-  const segs=[...board.querySelectorAll('[data-l]')],pinBox=document.getElementById('pins');
+  const segs=[...board.querySelectorAll('[data-l]')],pinBox=document.getElementById('pins'),haloBox=document.getElementById('halo');
 
   /* ---------- which segment is under the finger ---------- */
   function where(e){
@@ -277,7 +280,7 @@ const Dartboard=(()=>{
   let held=false,locked=false,pins=[];
   const showPins=()=>pinBox.innerHTML=pins.map(d=>`<circle class="pin" cx="${d.x}" cy="${d.y}" r="3"/>`).join('');
   function press(e){
-    const d=where(e),s=stage.getBoundingClientRect();
+    const d=where(e),s=stage.getBoundingClientRect();board.classList.add('pressing');
     segs.forEach(g=>g.classList.toggle('press',!!d&&g.dataset.l===d.l));
     tip.hidden=false;
     tip.textContent=d?(d.l===String(d.v)?d.l:d.l+' = '+d.v):'Cancel';
@@ -285,7 +288,7 @@ const Dartboard=(()=>{
     tip.style.left=Math.min(s.width-w,Math.max(w,e.clientX-s.left))+'px';
     tip.style.top=(e.clientY-s.top-46)+'px';
   }
-  function lift(){held=false;tip.hidden=true;segs.forEach(g=>g.classList.remove('press'))}
+  function lift(){held=false;tip.hidden=true;board.classList.remove('pressing');segs.forEach(g=>g.classList.remove('press'))}
   board.addEventListener('pointerdown',e=>{if(locked)return;held=true;try{board.setPointerCapture(e.pointerId)}catch(x){}press(e)});
   board.addEventListener('pointermove',e=>{if(held)press(e)});
   board.addEventListener('pointercancel',lift);
@@ -318,7 +321,12 @@ const Dartboard=(()=>{
     undo(){pins.pop();showPins()},
     clear(){pins=[];showPins()},
     lock(on){locked=!!on;if(on)lift()},
-    aim(label){segs.forEach(g=>g.classList.toggle('aim',!!label&&g.dataset.l===String(label)))},
+    aim(label){
+      segs.forEach(g=>g.classList.toggle('aim',!!label&&g.dataset.l===String(label)));
+      // a glowing, pulsing copy on top so the target stands out (taps still go to the segment underneath)
+      haloBox.textContent='';
+      if(label)segs.filter(g=>g.dataset.l===String(label)).forEach(g=>{const c=g.cloneNode(false);c.removeAttribute('data-l');c.setAttribute('class','halo');haloBox.appendChild(c)});
+    },
     finish,
     show(list){pins=list.filter(d=>d&&d.x!=null).slice(-3);showPins()}
   };

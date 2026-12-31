@@ -47,7 +47,7 @@ await page.click('#nextBtn');
 await tap('T20');
 ok(await score(0) === '60', 'Josh on 60: ' + await score(0));
 ok(await text('#hint .l') === '2 darts · 60 left' && (await page.locator('#mid b').allTextContents()).join(' · ') === 'T20', 'finish between the rings: ' + (await page.locator('#mid').textContent()));
-ok(await page.locator('#board .aim').count() > 0, 'board lights the aim');
+ok(await page.locator('#board .aim').count() > 0 && await page.locator('#board #halo .halo').count() > 0, 'board lights and glows the aim');
 await shot('04-finish-hint');
 await tap('D20');
 ok(await score(0) === '20', 'Josh on 20');
