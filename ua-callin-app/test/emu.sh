@@ -24,7 +24,7 @@ else: print('not found',t)
 PY
 }
 tapText "Clients"; sleep 2
-tapText "Add client"; sleep 2
+tapText "+ Add client"; sleep 2
 adb exec-out screencap -p > shots/emu-2-add.png
 tapText "First name"; sleep 3
 adb exec-out screencap -p > shots/emu-3-keyboard.png
