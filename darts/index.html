@@ -324,10 +324,11 @@ const Dartboard=(()=>{
     clear(){pins=[];showPins()},
     lock(on){locked=!!on;if(on)lift()},
     aim(label){
-      segs.forEach(g=>g.classList.toggle('aim',!!label&&g.dataset.l===String(label)));
+      const want=new Set((Array.isArray(label)?label:label?[label]:[]).map(String));label=[...want];
+      segs.forEach(g=>g.classList.toggle('aim',want.has(g.dataset.l)));
       // a glowing, pulsing copy on top so the target stands out (taps still go to the segment underneath)
       haloBox.textContent='';
-      if(label)segs.filter(g=>g.dataset.l===String(label)).forEach(g=>{const c=g.cloneNode(false);c.removeAttribute('data-l');c.setAttribute('class','halo');haloBox.appendChild(c)});
+      segs.filter(g=>want.has(g.dataset.l)).forEach(g=>{const c=g.cloneNode(false);c.removeAttribute('data-l');c.setAttribute('class','halo');haloBox.appendChild(c)});
     },
     finish,
     show(list){pins=list.filter(d=>d&&d.x!=null).slice(-3);showPins()}
@@ -521,7 +522,7 @@ function guide(s,k){
   const st=G.sides[s].st,dw=dartsWord(k);
   if(G.type==='countdown'){
     const f=G.dbl?finishDouble(st.left,k):Dartboard.finish(st.left,k);
-    return {txt:dw+' · '+st.left+' left',right:f?f.join(' · '):'',aim:f?f[0]:'',mid:f?['Finish',f]:null};
+    return {txt:dw+' · '+st.left+' left',right:f?f.join(' · '):'',aim:f||'',mid:f?['Finish',f]:null};   // every finish dart lights up
   }
   if(G.type==='cricket'){
     const opp=G.sides[1-s].st,open=CRICKET.find(n=>st.marks[n]<3);
@@ -581,8 +582,8 @@ function render(){
   const who=teams?G.sides[s].players[p]:teamName(s);
   const [ns,np]=G.order[(G.ptr+1)%G.order.length],nextWho=teams?G.sides[ns].players[np]:teamName(ns);
   if(won)txt=G.winner===-1?'It\'s a tie':(teams?teamName(G.winner)+' win!':teamName(G.winner)+' wins!');
-  else if(t.bust){txt='Bust · '+who+' stays on '+t.start.left;right='Next: '+nextWho;plain=true;mid=['Bust',['Tap Next']]}
-  else if(n>=3){txt='Turn over · Next: '+nextWho;mid=['Turn over',['Tap Next']]}
+  else if(t.bust){txt='Bust · '+who+' stays on '+t.start.left;right='Next: '+nextWho;plain=true}
+  else if(n>=3){txt='Turn over · Next: '+nextWho}
   else{const g=guide(s,3-n);txt=g.txt;right=g.right||'';plain=!!g.plain;aim=g.aim||'';mid=g.mid||null}
   const M=$('mid');M.textContent='';M.classList.toggle('empty',!mid);
   if(mid){const c=document.createElement('small');c.textContent=mid[0];M.appendChild(c);mid[1].forEach(v=>{const b=document.createElement('b');b.textContent=v;M.appendChild(b)})}

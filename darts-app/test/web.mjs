@@ -49,6 +49,10 @@ ok(await score(0) === '60', 'Josh on 60: ' + await score(0));
 ok(await text('#hint .l') === '2 darts · 60 left' && (await page.locator('#mid b').allTextContents()).join(' · ') === 'T20', 'finish between the rings: ' + (await page.locator('#mid').textContent()));
 ok(await page.locator('#board .aim').count() > 0 && await page.locator('#board #halo .halo').count() > 0, 'board lights and glows the aim');
 await shot('04-finish-hint');
+await page.evaluate(() => Dartboard.aim(['T20', 'T17', 'D20']));
+ok(await page.locator('#board #halo .halo').count() === 3 && await page.locator('#board .aim').count() === 3, 'every finish segment lights up at once');
+await shot('04b-all-finish-darts');
+await page.evaluate(() => Dartboard.aim('T20'));
 await tap('D20');
 ok(await score(0) === '20', 'Josh on 20');
 await page.click('#nextBtn');   // third dart counts as a miss
