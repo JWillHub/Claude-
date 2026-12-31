@@ -89,6 +89,12 @@ jobs:
           disable-animations: true
           working-directory: darts-app
           script: ./test/emu.sh
+      - name: Print small screenshots into the log
+        if: always()
+        working-directory: darts-app
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          for f in shots/*.png; do convert "$f" -resize 412x -quality 82 s.jpg; echo "SHOT $(basename $f .png) $(base64 -w0 s.jpg)"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
