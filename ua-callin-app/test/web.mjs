@@ -13,6 +13,7 @@ let fails = 0;
 const ok = (cond, what) => { console.log((cond ? 'PASS ' : 'FAIL ') + what); if (!cond) fails++; };
 const shot = n => page.screenshot({ path: `ua-callin-app/shots/${n}.png` });
 
+await page.clock.install({ time: new Date('2027-02-01T08:00:00') }); // a Monday, before the 10 a.m. lock
 await page.goto('http://localhost:8765/ua-callin/');
 await page.evaluate(() => localStorage.clear()); await page.reload();
 await shot('01-empty');
@@ -60,6 +61,15 @@ await page.fill('#sAm', '7:30 and 8:30 a.m.');
 ok((await page.locator('#sPv').innerText()).includes('7:30 and 8:30 a.m.'), 'script uses the morning window from Settings');
 await shot('07-settings');
 ok(await page.evaluate(() => window.uaBack()) === true && await page.locator('#vHome').isVisible(), 'back goes to Home');
+
+// today locks at 10 a.m.
+await page.clock.setFixedTime(new Date('2027-02-01T10:30:00'));
+await page.click('[data-day="1"]'); await page.click('[data-day="0"]');
+ok(await page.locator('#repick').isDisabled(), 'Shuffle is blocked on today after 10 a.m.');
+ok(await page.locator('[data-day="0"] svg').count() === 1 && await page.locator('[data-day="1"] svg').count() === 0, 'lock icon on today only');
+await page.click('[data-day="1"]');
+ok(!(await page.locator('#repick').isDisabled()), 'Shuffle still works for Tuesday');
+await shot('08-locked');
 ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
 await browser.close();
 process.exit(fails ? 1 : 0);

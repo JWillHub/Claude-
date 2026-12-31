@@ -3,14 +3,29 @@ package io.github.jwillhub.uacallin;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebView;
+import java.util.List;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     private int lastKb = -1;
+    private boolean animating = false;
+
+    private void sendKeyboard(WindowInsetsCompat insets) {
+        Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
+        Insets nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+        int px = Math.max(0, ime.bottom - nav.bottom);
+        int css = Math.round(px / getResources().getDisplayMetrics().density);
+        if (css == lastKb) return;
+        lastKb = css;
+        WebView web = getBridge() != null ? getBridge().getWebView() : null;
+        if (web != null) web.evaluateJavascript("window.uaKb && window.uaKb(" + css + ")", null);
+    }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -21,20 +36,29 @@ public class MainActivity extends BridgeActivity {
         } catch (Exception ignored) {}
 
 
-        // Tell the page how tall the keyboard is (in CSS pixels), so it can move text boxes above it
+        // Tell the page how tall the keyboard is (in CSS pixels) on every frame of its slide, so text boxes
+        // move up with it smoothly. The app draws behind the keyboard and the page makes room itself.
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         final View decor = getWindow().getDecorView();
         ViewCompat.setOnApplyWindowInsetsListener(decor, (v, insets) -> {
-            Insets ime = insets.getInsets(WindowInsetsCompat.Type.ime());
-            Insets nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
-            int px = Math.max(0, ime.bottom - nav.bottom);
-            float density = getResources().getDisplayMetrics().density;
-            int css = Math.round(px / density);
-            if (css != lastKb) {
-                lastKb = css;
-                WebView web = getBridge() != null ? getBridge().getWebView() : null;
-                if (web != null) web.post(() -> web.evaluateJavascript("window.uaKb && window.uaKb(" + css + ")", null));
-            }
+            if (!animating) sendKeyboard(insets);
             return ViewCompat.onApplyWindowInsets(v, insets);
+        });
+        ViewCompat.setWindowInsetsAnimationCallback(decor, new WindowInsetsAnimationCompat.Callback(
+                WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE) {
+            @Override
+            public void onPrepare(WindowInsetsAnimationCompat animation) { animating = true; }
+            @Override
+            public WindowInsetsCompat onProgress(WindowInsetsCompat insets, List<WindowInsetsAnimationCompat> running) {
+                sendKeyboard(insets);
+                return insets;
+            }
+            @Override
+            public void onEnd(WindowInsetsAnimationCompat animation) {
+                animating = false;
+                WindowInsetsCompat now = ViewCompat.getRootWindowInsets(decor);
+                if (now != null) sendKeyboard(now);
+            }
         });
 
         // Android's back: close an open sheet or the Clients screen first, then leave the app
