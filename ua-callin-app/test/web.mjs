@@ -32,7 +32,7 @@ ok(st.clients.filter(c => c.g === 'MO').map(c => c.t).join() === '6,4,8', 'Misso
 await page.click('#closeC');
 await page.waitForTimeout(200);
 const n = await page.locator('#list li[data-id]').count();
-ok(n >= 0 && n <= 5, 'today has at most 5 names: ' + n);
+ok(n >= 1 && n <= 8, 'today has the clients still due: ' + n);
 await shot('03-today');
 for (let i = 0; i < 20; i++) {
   await page.click('#repick');

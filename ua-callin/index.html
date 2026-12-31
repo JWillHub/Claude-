@@ -150,8 +150,6 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
   <div class="hr"><div><h1>Settings</h1><div class="sub2">Saved on this phone</div></div></div>
 </div></header>
 <main><div class="w sheet st">
-  <h2>Daily list</h2>
-  <div class="set"><span>Most names in one day</span><div class="step"><button data-per="-" aria-label="Fewer">&minus;</button><b id="per">4</b><button data-per="+" aria-label="More">+</button></div></div>
   <h2>Call-in script</h2>
   <label>Line name<input id="sSite" autocomplete="off"></label>
   <label>Morning window<input id="sAm" autocomplete="off"></label>
@@ -215,7 +213,7 @@ const DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fmt=d=>d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
 
-let S={clients:[],days:{},max:5,next:1};
+let S={clients:[],days:{},next:1};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.clients)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("This browser can't save. Copy a backup.")}};
 
@@ -238,11 +236,9 @@ function countMonth(id,k,skip){let n=0;for(const dk in S.days){if(skip&&skip.has
 // pick days from index `from` to Thursday, keeping earlier days as they are
 // testing weeks (Mon-Thu) left in month mk, counting from date key k
 function weeksLeft(mk,k){const d=new Date(k+"T12:00"),set=new Set();while(ymd(d).slice(0,7)==mk){const g=d.getDay();if(g>=1&&g<=4){const m=new Date(d);m.setDate(d.getDate()-(g-1));set.add(ymd(m))}d.setDate(d.getDate()+1)}return set.size}
-function daysLeft(mk,k){const d=new Date(k+"T12:00");let n=0;while(ymd(d).slice(0,7)==mk){const g=d.getDay();if(g>=1&&g<=4)n++;d.setDate(d.getDate()+1)}return n}
-const MAX=()=>S.max||5;
 // Plan the rest of this week (days from index `from`), keeping earlier days as they are.
 // Each client still short for the month is sure to land this week if they're behind,
-// or gets a fair chance if on track; each one goes on one random day, at most MAX a day.
+// or gets a fair chance if on track; each one goes on one day, spread evenly across Monday to Thursday.
 function pickFrom(from){
   const R=WK.slice(from),redo=new Set(R);
   const used=new Set();WK.slice(0,from).forEach(k=>(S.days[k]||[]).forEach(id=>used.add(id)));
@@ -252,21 +248,15 @@ function pickFrom(from){
   const cand=[];
   for(const mk in groups){const k0=groups[mk][0],wl=weeksLeft(mk,k0),list=[];let total=0;
     for(const c of S.clients){if(used.has(c.id)||cand.some(x=>x.id==c.id))continue;const need=target(c)-countMonth(c.id,k0,redo);if(need<=0)continue;total+=need;list.push({id:c.id,mk,p:need/wl})}
-    const L=Math.min(Math.ceil(total/wl),groups[mk].length*MAX());
+    const L=Math.ceil(total/wl);
     const sure=list.filter(x=>x.p>=1),rest=list.filter(x=>x.p<1).map(x=>({...x,r:Math.pow(Math.random(),1/x.p)})).sort((a,b)=>b.r-a.r);
     cand.push(...sure,...rest.slice(0,Math.max(0,L-sure.length)))}
   cand.sort((a,b)=>b.p-a.p||Math.random()-.5);
   const out={};R.forEach(k=>out[k]=[]);
-  for(const x of cand){const open=groups[x.mk].filter(k=>out[k].length<MAX());if(!open.length)continue;out[open[Math.floor(Math.random()*open.length)]].push(x.id)}
+  for(const x of cand){const g=groups[x.mk],lo=Math.min(...g.map(k=>out[k].length)),open=g.filter(k=>out[k].length==lo);out[open[Math.floor(Math.random()*open.length)]].push(x.id)}
   R.forEach(k=>S.days[k]=out[k].sort(()=>Math.random()-.5));
   save();
 }
-// tests this month that can't fit before month's end with the daily max
-function shortfall(){const k=WK[todayIdx],mk=k.slice(0,7);const after=new Date(W[3]);after.setDate(after.getDate()+4);const ak=ymd(after);
-  const wl=ak.slice(0,7)==mk?weeksLeft(mk,ak):0,cap=ak.slice(0,7)==mk?daysLeft(mk,ak)*MAX():0;
-  let need=0,over=0;for(const c of S.clients){const n=Math.max(0,target(c)-countMonth(c.id,k));need+=n;over+=Math.max(0,n-wl)}
-  const n=Math.max(over,need-cap),wm=weeksLeft(mk,mk+"-01");let fixed=0;for(const c of S.clients)fixed+=Math.max(0,target(c)-wm);
-  return{n,why:fixed>=n?"since nobody is called twice in a week":"with "+MAX()+" a day"}}
 function ensure(){if(!S.clients.length)return;const f=WK.findIndex((k,i)=>i>=todayIdx&&!S.days[k]);if(f>=0)pickFrom(f)}
 
 const nm=c=>c.f+" "+c.l+".";
@@ -286,7 +276,7 @@ function render(){
   const ids=dayIds(sel),k=WK[sel];
   $("list").innerHTML=ids.length?ids.map((id,i)=>{const c=cl(id),n=countTo(id,k),t=target(c);let h="";for(let j=0;j<t;j++)h+='<i class="'+(j<n-1?"f":j==n-1?"c":"")+'"></i>';
     return'<li data-id="'+id+'"><span class="n">'+(i+1)+"</span><b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub"><span class="dots">'+h+"</span>Test "+n+" of "+t+" this month</span></li>"}).join(""):(!S.days[k]?'<li style="display:block;cursor:default"><div class="empty"><b>No list for this day</b>This day came before the app had clients.</div></li>':'<li style="display:block;cursor:default"><div class="empty"><b>No one called this day</b>This week\'s plan put everyone on other days.</div></li>');
-  const sf=shortfall();$("note").textContent=(sel<todayIdx?"Past day. Repick changes only today and later.":"Planned so each client reaches their monthly number. Nobody twice in a week, at most "+MAX()+" a day. Tap a name to swap it.")+(sf.n>0?" Heads up: "+sf.n+(sf.n==1?" test":" tests")+" this month won't fit, "+sf.why+".":"");
+  $("note").textContent=sel<todayIdx?"Past day. Repick changes only today and later.":"Planned so each client reaches their monthly number. Nobody twice in a week. Tap a name to swap it.";
   $("repick").disabled=sel<todayIdx;$("repick").style.opacity=sel<todayIdx?.5:1;
 }
 
@@ -324,7 +314,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-i
     if(ed.id){Object.assign(cl(ed.id),{f,l,g:ed.g,t:ed.t})}else{S.clients.push({id:S.next++,f,l,g:ed.g,t:ed.t})}
     save();$("se").hidden=true;renderC();toast(f+" "+l+". saved")}
   if(b.id=="seD"){if(b.dataset.sure){S.clients=S.clients.filter(c=>c.id!=ed.id);for(const k in S.days)if(WK.indexOf(k)>=todayIdx)S.days[k]=S.days[k].filter(id=>id!=ed.id);save();$("se").hidden=true;renderC();toast("Client removed");delete b.dataset.sure;b.textContent="Remove client"}else{b.dataset.sure=1;b.textContent="Tap again to remove"}}
-  if(D.per){S.max=Math.max(1,Math.min(12,MAX()+(D.per=="+"?1:-1)));save();rSet();toast("Applies from the next repick")}
+  
   if(D.id){nid=+D.id;const c=cl(nid);$("snT").textContent=nm(c);$("snN").textContent=(c.g=="MO"?"Missouri":"Kansas")+", test "+countTo(nid,WK[sel])+" of "+target(c)+" this month. Swap if the officer excused them or they can't be called today.";$("snSwap").disabled=sel<todayIdx;$("snSwap").style.opacity=sel<todayIdx?.5:1;$("sn").hidden=false}
   if(b.id=="snX")$("sn").hidden=true;
   if(b.id=="snSwap"&&sel>=todayIdx){const k=WK[sel],used=new Set();WK.forEach(x=>(S.days[x]||[]).forEach(id=>used.add(id)));
@@ -336,7 +326,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-i
   if(b.id=="bkC")copy(JSON.stringify(S),"Backup copied");
   if(b.id=="bkR"){$("fBackup").value="";$("sr").hidden=false}
   if(b.id=="srX")$("sr").hidden=true;
-  if(b.id=="srS"){try{const s=JSON.parse($("fBackup").value);if(!s||!Array.isArray(s.clients))throw 0;S=Object.assign({clients:[],days:{},max:5,next:1},s);save();$("sr").hidden=true;rSet();render();toast("Backup restored")}catch(x){toast("That backup didn't read. Paste the whole thing.")}}
+  if(b.id=="srS"){try{const s=JSON.parse($("fBackup").value);if(!s||!Array.isArray(s.clients))throw 0;S=Object.assign({clients:[],days:{},next:1},s);save();$("sr").hidden=true;rSet();render();toast("Backup restored")}catch(x){toast("That backup didn't read. Paste the whole thing.")}}
 });
 
 // tabs
@@ -369,7 +359,7 @@ function rHist(){const q=$("histQ").value.trim().toLowerCase(),mk=todayK.slice(0
     return'<div class="hc"><div class="t"><b>'+esc(nm(c))+"</b>"+dc(c)+'</div><div class="cnt">'+n+" of "+target(c)+" this month · called "+ds.length+(ds.length==1?" time":" times")+' in all</div><div class="dts">'+ds.slice(0,8).map(k=>'<span class="'+(k.startsWith(mk)?"now":"")+'">'+new Date(k+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:k.slice(0,4)==todayK.slice(0,4)?undefined:"numeric"})+"</span>").join("")+(ds.length>8?"<span>+"+(ds.length-8)+" more</span>":"")+(ds.length?"":'<span style="border:0;padding:0;color:var(--mu)">Not called yet</span>')+"</div></div>"}).join(""):'<div class="empty">No client matches that name</div>'}
 $("histQ").addEventListener("input",rHist);
 // settings
-function rSet(){const o=set();$("per").textContent=MAX();
+function rSet(){const o=set();
   [["sSite","site"],["sAm","am"],["sPm","pm"],["sEnd","end"]].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=o[k]});
   const sample=S.clients.slice(0,2).map(c=>c.id);$("sPv").textContent=scriptFor(W[Math.max(sel,0)],sample.length?sample:[]).replace("Today's names are: no one. Again: no one. ","Today's names are: (names). ");
   const n=Object.keys(S.days).length;$("sInfo").textContent=S.clients.length+" clients · "+n+" days of call-in lists saved"}

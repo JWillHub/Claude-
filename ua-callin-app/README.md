@@ -1,7 +1,7 @@
 # UA Call-in for Android
 
 The daily call-in list for the UA testing site. Clients are added by first name and last initial, with their district
-and monthly test count (Kansas is always 2; Missouri is set per client). Each week it plans who tests and puts each on a random Monday to Thursday, at most 5 a day, never
+and monthly test count (Kansas is always 2; Missouri is set per client). Each week it plans who tests and puts each on a random Monday to Thursday, spread evenly across the days, never
 calls anyone twice in a week, skips anyone done for the month, and leans toward whoever is furthest behind. It shows a
 numbered call sheet and copies the call-in line script.
 
