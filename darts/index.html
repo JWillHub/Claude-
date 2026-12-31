@@ -89,6 +89,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .panel .nm i{display:none}
 .panel .nm em{font-style:normal}
 .panel .nm em.up{color:var(--gold)}
+.panel .nm em.mate{color:var(--muted)}
 .panel.on .ring{border:2px solid var(--gold)}
 .panel.on .sc,.panel.on .nm{color:var(--text)}
 .panel.shake{animation:shake .35s}
@@ -544,7 +545,7 @@ function render(){
     el.classList.toggle('on',on);
     const nm=el.querySelector('.nm span');nm.textContent='';
     G.sides[k].players.forEach((pl,j)=>{if(j){nm.appendChild(document.createTextNode(' & '))}const e=document.createElement('em');e.textContent=pl;
-      e.className=teams&&on&&j===p?'up':'';nm.appendChild(e)});
+      e.className=teams&&on?(j===p?'up':'mate'):'';nm.appendChild(e)});
     el.querySelector('.sc').textContent=R.big(G.sides[k].st);
     let sub;
     if(on){
