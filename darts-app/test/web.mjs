@@ -90,7 +90,7 @@ await page.click('#modeSeg [data-mode="teams"]');
 await page.fill('#n00', 'Josh'); await page.fill('#n01', 'Nicole'); await page.fill('#n10', 'Sam'); await page.fill('#n11', 'Alex');
 await shot('09-setup-teams');
 await page.click('#startBtn');
-ok((await text('#panel0 .nm')).includes('Josh & Nicole'), 'team names');
+ok((await page.locator('#panel0 .nm').textContent()).includes('Josh & Nicole'), 'team names');
 await tap('T20'); await tap('Bull'); await tap('25'); await page.click('#nextBtn');
 ok(await score(0) === '165', 'team 1 on 165: ' + await score(0));
 ok((await text('#panel1 .sub')).includes('Sam throwing'), 'Sam up next');
@@ -153,7 +153,7 @@ await page.waitForTimeout(900);
 ok((await text('#winWho')).includes('Josh wins') && (await text('#winHow')).includes('300 to 100'), 'high score: 300 to 100 after 5 rounds');
 await shot('19-high-win');
 await page.click('#winUndo');
-ok(!(await page.locator('#win').isVisible()) && (await text('#info')).includes('Round 5 of 5'), 'high score: undo reopens the last turn');
+ok(!(await page.locator('#win').isVisible()) && (await page.locator('#info').textContent()).includes('Round 5 of 5'), 'high score: undo reopens the last turn');
 // small phone
 await page.setViewportSize({ width: 360, height: 740 });
 await shot('11-small-phone');
