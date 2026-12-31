@@ -23,11 +23,12 @@
 html,body{height:100%;margin:0;background:#000}
 #stage{position:relative;width:100%;height:100%;display:grid;place-items:center;container-type:size;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 #board{width:min(100cqw,100cqh);height:min(100cqw,100cqh);display:block;touch-action:none;cursor:crosshair}
-#board text{font:600 11px "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;fill:#efdfb8;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-#board .w{stroke:#b9b2a3;stroke-width:.5}
-#board .aim{fill:#ffd23f}
-#board .halo{fill:#ffd23f;stroke:#fff6cf;stroke-width:1.6;stroke-linejoin:round;filter:url(#aimGlow);pointer-events:none;animation:halo .9s ease-in-out infinite alternate}
-@keyframes halo{from{opacity:1;stroke-width:2.4}to{opacity:.5;stroke-width:.8}}
+#board text{font:600 12px "Sofia Sans Extra Condensed","Roboto Condensed","Arial Narrow",sans-serif;fill:#e9d4a6;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#board .w{stroke:#e9d4a6;stroke-width:.6}
+#board .deco{pointer-events:none}
+#board .aim{fill:#16dcff}
+#board .halo{fill:#16dcff;stroke:#e8fcff;stroke-width:.8;stroke-linejoin:round;filter:url(#aimGlow);pointer-events:none;animation:halo .8s ease-in-out infinite alternate}
+@keyframes halo{from{fill:#16dcff}to{fill:#b8f5ff}}
 #board.pressing #halo{display:none}
 #board .press{fill:#fff;fill-opacity:1;animation:none}
 #board .pin{fill:#fff;stroke:#171412;stroke-width:1.2;pointer-events:none}
@@ -251,13 +252,13 @@ const Dartboard=(()=>{
   /* ---------- draw ---------- */
   const pt=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)];
   const wedge=(r1,r2,a,b)=>`M${pt(r1,a)}L${pt(r2,a)}A${r2} ${r2} 0 0 1 ${pt(r2,b)}L${pt(r1,b)}A${r1} ${r1} 0 0 0 ${pt(r1,a)}Z`;
-  let h='<circle r="99" fill="#171412"/>';
+  let h='<circle r="99" fill="#0a0a0a"/>';
   ORDER.forEach((n,i)=>{
-    const a=(i-.5)*Math.PI/10,b=a+Math.PI/10,dark=i%2===0,s=dark?'#26211d':'#efdfb8',m=dark?'#d5273a':'#12925f';
+    const a=(i-.5)*Math.PI/10,b=a+Math.PI/10,dark=i%2===0,s=dark?'#121212':'#efe3c8',m=dark?'#b8323c':'#2e7d5b';
     [[1,2,s,''+n],[2,3,m,'T'+n],[3,4,s,''+n],[4,5,m,'D'+n]].forEach(([p,q,f,l])=>h+=`<path class="w" data-l="${l}" fill="${f}" d="${wedge(R[p],R[q],a,b)}"/>`);
     const [x,y]=pt(92,a+Math.PI/20);h+=`<text x="${x}" y="${y}">${n}</text>`;
   });
-  h+=`<circle class="w" data-l="25" r="${R[1]}" fill="#12925f"/><circle class="w" data-l="Bull" r="${R[0]}" fill="#d5273a"/><defs><filter id="aimGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="halo"></g><g id="pins"></g>`;
+  h+=`<circle class="w" data-l="25" r="${R[1]}" fill="#2e7d5b"/><circle class="w" data-l="Bull" r="${R[0]}" fill="#b8323c"/><circle class="deco" r="85" fill="url(#vig)"/><circle class="deco" r="98.4" fill="none" stroke="#e9d4a6" stroke-width="1"/><defs><radialGradient id="vig"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient><filter id="aimGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="halo"></g><g id="pins"></g>`;
   board.innerHTML=h;
   const segs=[...board.querySelectorAll('[data-l]')],pinBox=document.getElementById('pins'),haloBox=document.getElementById('halo');
 
