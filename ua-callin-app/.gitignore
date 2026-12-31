@@ -1,0 +1,8 @@
+node_modules/
+android/
+package-lock.json
+ua-callin.apk
+version.json
+shots/
+www/*
+!www/.gitkeep

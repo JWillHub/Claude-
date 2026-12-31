@@ -1,0 +1,102 @@
+# Tests the UA Call-in web app (ua-callin/) in Chrome, builds the Android app (ua-callin-app/) and publishes the APK as the "ua-callin-latest" release.
+name: UA Call-in app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ua-callin/**', 'ua-callin-app/**', '.github/workflows/ua-callin-app.yml']
+permissions:
+  contents: write
+concurrency: ua-callin-app
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Try it in Chrome (phone size)
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          node ua-callin-app/test/web.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Create the Android project
+        working-directory: ua-callin-app
+        run: |
+          npm install --no-audit --no-fund
+          cp -r ../ua-callin/. www/
+          echo "{\"build\": ${GITHUB_RUN_NUMBER}}" > version.json
+          npx cap add android
+          ./scripts/patch-android.sh
+          npx cap sync android
+      - name: Unlock the private signing key (SIGNING_PASSPHRASE secret)
+        working-directory: ua-callin-app
+        env:
+          PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          if [ -n "$PASSPHRASE" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing.keystore.enc -out debug.keystore -pass env:PASSPHRASE
+            echo "KS_PASS=$PASSPHRASE" >> "$GITHUB_ENV"
+          else
+            echo "::warning::SIGNING_PASSPHRASE secret is not set, so this build uses the old public key"
+            echo "KS_PASS=android" >> "$GITHUB_ENV"
+          fi
+      - name: Build APK
+        working-directory: ua-callin-app/android
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Rename and check it's signed with the app's own key
+        working-directory: ua-callin-app
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk ua-callin.apk
+          want=$(keytool -list -v -keystore debug.keystore -storepass "$KS_PASS" | grep -m1 'SHA256:' | awk '{print $2}')
+          got=$(keytool -printcert -jarfile ua-callin.apk | grep -m1 'SHA256:' | awk '{print $2}')
+          echo "want $want"; echo "got  $got"
+          test "$want" = "$got"
+          rm debug.keystore
+      - name: Publish as the ua-callin-latest release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ua-callin-latest
+          name: UA Call-in for Android (latest build)
+          body: "Latest build from ${{ github.sha }}. Download ua-callin.apk on your phone and open it to install or update."
+          prerelease: false
+          make_latest: false
+          files: |
+            ua-callin-app/ua-callin.apk
+            ua-callin-app/version.json
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open it on an emulator
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          cores: 4
+          ram-size: 4096M
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          working-directory: ua-callin-app
+          script: ./test/emu.sh
+      - name: Print small screenshots into the log
+        if: always()
+        working-directory: ua-callin-app
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          for f in shots/*.png; do convert "$f" -resize 412x -quality 82 s.jpg; echo "SHOT $(basename $f .png) $(base64 -w0 s.jpg)"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: ua-callin-app/shots

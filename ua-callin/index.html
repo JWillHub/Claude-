@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UA call-in</title>
+<meta name="claude:search" content="A UA call-in randomizer for a testing site coordinator. Add clients by first name and last initial with their monthly test count, and it picks Monday to Thursday testers at random, never twice in a week, leaning toward whoever is furthest behind for the month. Shows a numbered call sheet and copies the call-in line script.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&family=Archivo:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--b:#0b5cab;--bh:#2c72b8;--bl:#e8f1fb;--ink:#0d1b2a;--mu:#5b6b7d;--ln:#dbe4ee;--mo:#6b4bd1;--mol:#efeafd;--red:#b42318}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--b);overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border:0;color:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid #7fb3ec;outline-offset:2px}
+.w{width:100%;max-width:480px;margin:0 auto}
+header{color:#fff;padding:22px 18px 18px}
+.hr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1{font:800 30px/1.1 Manrope,sans-serif;margin:0}
+#date{color:#d5e4f5;font-size:16px;margin-top:4px}
+.cl{background:var(--bh);color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px;flex:none}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.days button{background:var(--bh);color:#fff;border-radius:14px;min-height:50px;font:700 17px Manrope,sans-serif}
+.days button.on{background:#fff;color:var(--b)}
+main{flex:1;display:flex;padding:0 14px 14px}
+.sheet{background:#fff;border-radius:18px;padding:6px 18px 16px;flex:1;display:flex;flex-direction:column}
+ol{margin:0;padding:0;list-style:none}
+ol li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:12px 0;border-bottom:1px dashed var(--ln);cursor:pointer}
+ol li .n{font:800 22px Archivo,sans-serif;color:var(--b)}
+ol li b{font:700 21px Archivo,sans-serif}
+ol li .sub{grid-column:2/-1;font-size:13px;color:var(--mu);display:flex;align-items:center;gap:8px}
+.d{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--bl);color:var(--b);white-space:nowrap}
+.d.mo{background:var(--mol);color:var(--mo)}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--ln)}
+.dots i.f{background:var(--b)}
+.dots i.c{background:#7fb3ec}
+.ft{margin-top:auto;padding-top:14px}
+.note{font-size:13px;color:var(--mu);margin-bottom:10px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.btn{background:var(--b);color:#fff;font-weight:600;border-radius:14px;padding:13px 12px;min-height:50px;width:100%;font-size:16px}
+.btn.g{background:var(--bl);color:var(--b)}
+.btn.r{background:#fdecea;color:var(--red)}
+.empty{text-align:center;padding:40px 10px;color:var(--mu)}
+.empty b{display:block;color:var(--ink);font:800 20px Manrope,sans-serif;margin-bottom:6px}
+/* panels */
+.pn{position:fixed;inset:0;background:#fff;z-index:5;display:flex;flex-direction:column;overflow:auto}
+.pn[hidden],.sh[hidden]{display:none}
+.pn header{background:var(--b)}
+.pn .bd{padding:14px 18px 24px}
+.cr{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--ln)}
+.cr .tx{flex:1}
+.cr b{font-size:17px}
+.cr .small{font-size:13px;color:var(--mu)}
+.cr button{background:var(--bl);color:var(--b);border-radius:10px;padding:8px 12px;min-height:44px;font-weight:600;font-size:14px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--ln)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:10px;background:var(--bl);color:var(--b);font-size:20px;font-weight:600}
+.step b{width:28px;text-align:center;font-size:18px}
+h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
+.sh{position:fixed;inset:0;background:rgba(13,27,42,.4);z-index:8;display:flex;align-items:flex-end}
+.sb{background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:22px 22px 0 0;padding:20px 18px 26px;display:flex;flex-direction:column;gap:12px;max-height:92dvh;overflow:auto}
+.sb .t{font:800 20px Manrope,sans-serif}
+.sb label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
+.sb input,.sb textarea{font:16px Inter,sans-serif;padding:12px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);width:100%}
+.sb textarea{min-height:120px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bl);border-radius:12px;padding:4px}
+.seg button{border-radius:9px;padding:10px;min-height:44px;color:var(--b);font-weight:600;background:none}
+.seg button.on{background:var(--b);color:#fff}
+.lk{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;gap:10px}
+.toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header><div class="w">
+  <div class="hr"><div><h1>Today's testers</h1><div id="date"></div></div><button class="cl" id="openC">Clients</button></div>
+  <div class="days" id="days"></div>
+</div></header>
+<main><div class="w sheet">
+  <ol id="list"></ol>
+  <div class="ft">
+    <div class="note" id="note"></div>
+    <div class="row"><button class="btn g" id="repick">Repick</button><button class="btn" id="copy">Copy for the line</button></div>
+  </div>
+</div></main>
+
+<!-- Clients panel -->
+<div class="pn" id="pc" hidden>
+  <header><div class="w"><div class="hr"><div><h1>Clients</h1><div id="cc" style="color:#d5e4f5"></div></div><button class="cl" id="closeC">Done</button></div></div></header>
+  <div class="w bd">
+    <button class="btn" id="addC">+ Add client</button>
+    <div id="clist"></div>
+    <h2>Settings</h2>
+    <div class="set"><span>Names called each day</span><div class="step"><button data-per="-" aria-label="Fewer">&minus;</button><b id="per">4</b><button data-per="+" aria-label="More">+</button></div></div>
+    <h2>Backup</h2>
+    <div class="note">Your list is saved on this phone only. Copy a backup now and then, or to move the list to someone else.</div>
+    <div class="row"><button class="btn g" id="bkC">Copy backup</button><button class="btn g" id="bkR">Restore backup</button></div>
+  </div>
+</div>
+
+<!-- Client edit sheet -->
+<div class="sh" id="se" hidden><div class="sb">
+  <div class="t" id="seT">Add client</div>
+  <label>First name<input id="fFirst" autocomplete="off"></label>
+  <label>Last initial<input id="fLast" maxlength="1" autocomplete="off"></label>
+  <div class="seg"><button data-g="KS">Kansas</button><button data-g="MO">Missouri</button></div>
+  <div id="cnt"></div>
+  <div class="row"><button class="btn g" id="seX">Cancel</button><button class="btn" id="seS">Save</button></div>
+  <button class="btn r" id="seD">Remove client</button>
+</div></div>
+
+<!-- Name menu sheet -->
+<div class="sh" id="sn" hidden><div class="sb">
+  <div class="t" id="snT"></div>
+  <div class="note" id="snN"></div>
+  <button class="btn g" id="snSwap">Swap for someone else</button>
+  <button class="btn g" id="snX">Close</button>
+</div></div>
+
+<!-- Restore sheet -->
+<div class="sh" id="sr" hidden><div class="sb">
+  <div class="t">Restore backup</div>
+  <div class="note">Paste a backup you copied from this app. It replaces the list on this phone.</div>
+  <label>Backup<textarea id="fBackup"></textarea></label>
+  <div class="row"><button class="btn g" id="srX">Cancel</button><button class="btn" id="srS">Restore</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY="ua-callin-v1";
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const fmt=d=>d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+
+let S={clients:[],days:{},per:4,next:1};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.clients)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("This browser can't save. Copy a backup.")}};
+
+// the work week shown
+const today=new Date();today.setHours(12,0,0,0);
+const base=new Date(today);while(base.getDay()<1||base.getDay()>4)base.setDate(base.getDate()+1);
+const mon=new Date(base);mon.setDate(base.getDate()-(base.getDay()-1));
+const W=[0,1,2,3].map(i=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d});
+const WK=W.map(ymd);
+const todayIdx=WK.indexOf(ymd(base));
+let sel=todayIdx;
+
+const cl=id=>S.clients.find(c=>c.id==id);
+const target=c=>c.g=="KS"?2:c.t;
+const ym=k=>k.slice(0,7);
+// tests counted this month up to and including day key k
+function countTo(id,k,skip){let n=0;for(const dk in S.days){if(skip&&skip.has(dk))continue;if(ym(dk)==ym(k)&&dk<=k&&S.days[dk].includes(id))n++}return n}
+function countMonth(id,k,skip){let n=0;for(const dk in S.days){if(skip&&skip.has(dk))continue;if(ym(dk)==ym(k)&&S.days[dk].includes(id))n++}return n}
+
+// pick days from index `from` to Thursday, keeping earlier days as they are
+function pickFrom(from){
+  const redo=new Set(WK.slice(from));
+  const used=new Set();WK.slice(0,from).forEach(k=>(S.days[k]||[]).forEach(id=>used.add(id)));
+  for(let w=from;w<4;w++){const k=WK[w];
+    const el=S.clients.filter(c=>!used.has(c.id)&&countMonth(c.id,k,redo)<target(c));
+    const ch=el.map(c=>{const left=(target(c)-countMonth(c.id,k,redo))/target(c);return[c.id,Math.pow(Math.random(),1/(left+.15))]}).sort((a,b)=>b[1]-a[1]).slice(0,S.per).map(x=>x[0]);
+    S.days[k]=ch;redo.delete(k);ch.forEach(id=>used.add(id));
+  }
+  save();
+}
+function ensure(){if(!S.clients.length)return;const f=WK.findIndex((k,i)=>i>=todayIdx&&!S.days[k]);if(f>=0)pickFrom(f)}
+
+const nm=c=>c.f+" "+c.l+".";
+const dc=c=>'<span class="d'+(c.g=="MO"?" mo":"")+'">'+(c.g=="MO"?"Missouri":"Kansas")+"</span>";
+const list=ids=>{const s=ids.map(id=>nm(cl(id)));return s.length>1?s.slice(0,-1).join(", ")+", and "+s.at(-1):s[0]||"no one"};
+const script=w=>"Thank you for calling The Guidance Center testing line. Today is "+fmt(W[w])+". If you hear your first name and last initial, you test today. Come in between 8 and 9 a.m. or between 5 and 6 p.m. Today's names are: "+list(dayIds(w))+". Again: "+list(dayIds(w))+". If you did not hear your name, you do not test today. Call again tomorrow.";
+const dayIds=w=>(S.days[WK[w]]||[]).filter(id=>cl(id));
+
+function render(){
+  ensure();
+  $("date").textContent=fmt(W[sel]);
+  $("days").innerHTML=W.map((d,i)=>'<button class="'+(i==sel?"on":"")+'" data-day="'+i+'">'+DN[d.getDay()].slice(0,3)+"</button>").join("");
+  if(!S.clients.length){$("list").innerHTML='<li style="display:block;cursor:default;border:0"><div class="empty"><b>Add your clients to start</b>First name, last initial, district and monthly count.</div><button class="btn" data-open>Add clients</button></li>';$("note").textContent="";return}
+  const ids=dayIds(sel),k=WK[sel];
+  $("list").innerHTML=ids.length?ids.map((id,i)=>{const c=cl(id),n=countTo(id,k),t=target(c);let h="";for(let j=0;j<t;j++)h+='<i class="'+(j<n-1?"f":j==n-1?"c":"")+'"></i>';
+    return'<li data-id="'+id+'"><span class="n">'+(i+1)+"</span><b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub"><span class="dots">'+h+"</span>Test "+n+" of "+t+" this month</span></li>"}).join(""):(!S.days[k]?'<li style="display:block;cursor:default"><div class="empty"><b>No list for this day</b>This day came before the app had clients.</div></li>':'<li style="display:block;cursor:default"><div class="empty"><b>No one left to call</b>Everyone is called this week or done for the month.</div></li>');
+  $("note").textContent=sel<todayIdx?"Past day. Repick changes only today and later.":"Picked at random from clients not called this week and still short for the month. Whoever is furthest behind comes up most. Tap a name to swap it.";
+  $("repick").disabled=sel<todayIdx;$("repick").style.opacity=sel<todayIdx?.5:1;
+}
+
+function renderC(){
+  const k=WK[Math.max(sel,0)];
+  $("cc").textContent=S.clients.length+" clients";$("per").textContent=S.per;
+  $("clist").innerHTML=S.clients.slice().sort((a,b)=>a.f.localeCompare(b.f)).map(c=>{const n=countMonth(c.id,k);return'<div class="cr"><div class="tx"><b>'+esc(nm(c))+"</b> "+dc(c)+'<div class="small">'+n+" of "+target(c)+" this month"+'</div></div><button data-edit="'+c.id+'">Edit</button></div>'}).join("")||'<div class="note" style="margin-top:14px">No clients yet.</div>';
+}
+
+// edit sheet
+let ed=null;
+function openEdit(c){ed=c?{...c}:{id:0,f:"",l:"",g:"KS",t:4};$("seT").textContent=c?"Edit client":"Add client";$("fFirst").value=ed.f;$("fLast").value=ed.l;$("seD").hidden=!c;delete $("seD").dataset.sure;$("seD").textContent="Remove client";rEdit();$("se").hidden=false;setTimeout(()=>{try{$("fFirst").focus()}catch(e){}},50)}
+function rEdit(){document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g==ed.g));
+  $("cnt").innerHTML=ed.g=="KS"?'<div class="lk"><b>2 tests a month</b></div>':'<div class="lk"><b>Monthly tests</b><div class="step"><button data-t="-" aria-label="Fewer">&minus;</button><b>'+ed.t+'</b><button data-t="+" aria-label="More">+</button></div></div>'}
+
+const tt=$("toast"),toast=t=>{tt.textContent=t;tt.classList.add("on");clearTimeout(tt._t);tt._t=setTimeout(()=>tt.classList.remove("on"),1900)};
+const copy=(t,msg)=>{const old=()=>{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?msg:"Copy isn't allowed here")};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),old)};
+// Android back button: close the top sheet or panel first
+window.uaBack=()=>{for(const i of["sr","sn","se","pc"]){if(!$(i).hidden){$(i).hidden=true;if(i=="pc")render();return true}}return false};
+let nid=null;
+
+document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-id]");if(!b)return;const D=b.dataset;
+  if(D.day){sel=+D.day;render()}
+  if(b.id=="repick"){if(sel<todayIdx)return;pickFrom(Math.max(sel,todayIdx));render();toast("New picks from "+DN[W[sel].getDay()]+" on, no one twice this week")}
+  if(b.id=="copy"){if(!dayIds(sel).length){toast("No names for this day");return}copy(script(sel),"Script copied")}
+  if(b.id=="openC"||D.open!=null){renderC();$("pc").hidden=false;if(D.open!=null)openEdit(null)}
+  if(b.id=="closeC"){$("pc").hidden=true;render()}
+  if(b.id=="addC")openEdit(null);
+  if(D.edit)openEdit(cl(+D.edit));
+  if(D.g){ed.g=D.g;rEdit()}
+  if(D.t){ed.t=Math.max(1,Math.min(12,ed.t+(D.t=="+"?1:-1)));rEdit()}
+  if(b.id=="seX")$("se").hidden=true;
+  if(b.id=="seS"){const f=$("fFirst").value.trim(),l=$("fLast").value.trim().toUpperCase().replace(/[^A-Z]/g,"");
+    if(!f||!l){toast("Add a first name and last initial");return}
+    if(ed.id){Object.assign(cl(ed.id),{f,l,g:ed.g,t:ed.t})}else{S.clients.push({id:S.next++,f,l,g:ed.g,t:ed.t})}
+    save();$("se").hidden=true;renderC();toast(f+" "+l+". saved")}
+  if(b.id=="seD"){if(b.dataset.sure){S.clients=S.clients.filter(c=>c.id!=ed.id);for(const k in S.days)if(WK.indexOf(k)>=todayIdx)S.days[k]=S.days[k].filter(id=>id!=ed.id);save();$("se").hidden=true;renderC();toast("Client removed");delete b.dataset.sure;b.textContent="Remove client"}else{b.dataset.sure=1;b.textContent="Tap again to remove"}}
+  if(D.per){S.per=Math.max(1,Math.min(12,S.per+(D.per=="+"?1:-1)));save();renderC();toast("Applies from the next repick")}
+  if(D.id){nid=+D.id;const c=cl(nid);$("snT").textContent=nm(c);$("snN").textContent=(c.g=="MO"?"Missouri":"Kansas")+", test "+countTo(nid,WK[sel])+" of "+target(c)+" this month. Swap if the officer excused them or they can't be called today.";$("snSwap").disabled=sel<todayIdx;$("snSwap").style.opacity=sel<todayIdx?.5:1;$("sn").hidden=false}
+  if(b.id=="snX")$("sn").hidden=true;
+  if(b.id=="snSwap"&&sel>=todayIdx){const k=WK[sel],used=new Set();WK.forEach(x=>(S.days[x]||[]).forEach(id=>used.add(id)));
+    const el=S.clients.filter(c=>!used.has(c.id)&&countMonth(c.id,k)<target(c));
+    if(!el.length){toast("No one else can be called this day");return}
+    const r=el.map(c=>[c.id,Math.pow(Math.random(),1/((target(c)-countMonth(c.id,k))/target(c)+.15))]).sort((a,b)=>b[1]-a[1])[0][0];
+    S.days[k]=S.days[k].map(id=>id==nid?r:id);save();$("sn").hidden=true;render();toast(nm(cl(r))+" swapped in")}
+  if(b.id=="bkC")copy(JSON.stringify(S),"Backup copied");
+  if(b.id=="bkR"){$("fBackup").value="";$("sr").hidden=false}
+  if(b.id=="srX")$("sr").hidden=true;
+  if(b.id=="srS"){try{const s=JSON.parse($("fBackup").value);if(!s||!Array.isArray(s.clients))throw 0;S=Object.assign({clients:[],days:{},per:4,next:1},s);save();$("sr").hidden=true;renderC();render();toast("Backup restored")}catch(x){toast("That backup didn't read. Paste the whole thing.")}}
+});
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

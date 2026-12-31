@@ -1,0 +1,50 @@
+// Opens the UA Call-in web app in Chrome at a phone's size, adds clients and checks the picks. Exits 1 if a check fails.
+// Run from the repo root after `npm i playwright`, with a server on :8765 serving the repo.
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+fs.mkdirSync('ua-callin-app/shots', { recursive: true });
+const browser = await chromium.launch({ channel: 'chrome' });
+const ctx = await browser.newContext({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', e => errors.push(String(e)));
+page.on('console', m => { if (m.type() === 'error' && !/fonts\.g/.test(m.text())) errors.push(m.text()); });
+let fails = 0;
+const ok = (cond, what) => { console.log((cond ? 'PASS ' : 'FAIL ') + what); if (!cond) fails++; };
+const shot = n => page.screenshot({ path: `ua-callin-app/shots/${n}.png` });
+
+await page.goto('http://localhost:8765/ua-callin/');
+await page.evaluate(() => localStorage.clear()); await page.reload();
+await shot('01-empty');
+const people = [['Test','A','KS'],['Sample','B','MO',6],['Demo','C','KS'],['Trial','D','MO',4],['Check','E','KS'],['Mock','F','KS'],['Proof','G','MO',8],['Draft','H','KS']];
+await page.click('#openC');
+for (const [f, l, g, t] of people) {
+  await page.click('#addC');
+  await page.fill('#fFirst', f); await page.fill('#fLast', l);
+  await page.click(`[data-g="${g}"]`);
+  if (g === 'MO') for (let i = 4; i < t; i++) await page.click('[data-t="+"]');
+  await page.click('#seS');
+}
+await shot('02-clients');
+const st = await page.evaluate(() => JSON.parse(localStorage.getItem('ua-callin-v1')));
+ok(st.clients.length === 8, '8 clients saved');
+ok(st.clients.filter(c => c.g === 'MO').map(c => c.t).join() === '6,4,8', 'Missouri counts saved: ' + st.clients.filter(c => c.g === 'MO').map(c => c.t).join());
+await page.click('#closeC');
+await page.waitForTimeout(200);
+const n = await page.locator('#list li[data-id]').count();
+ok(n >= 1 && n <= 4, 'today has 1 to 4 names: ' + n);
+await shot('03-today');
+for (let i = 0; i < 20; i++) {
+  await page.click('#repick');
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem('ua-callin-v1')));
+  const all = Object.values(s.days).flat();
+  if (new Set(all).size !== all.length) { ok(false, 'nobody twice in a week'); break; }
+  if (i === 19) ok(true, 'nobody twice in a week over 20 repicks');
+}
+await page.locator('#list li[data-id]').first().click();
+ok(await page.locator('#sn').isVisible(), 'tapping a name opens the swap sheet');
+await shot('04-swap');
+ok(await page.evaluate(() => window.uaBack()) === true, 'back closes the sheet');
+ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
+await browser.close();
+process.exit(fails ? 1 : 0);

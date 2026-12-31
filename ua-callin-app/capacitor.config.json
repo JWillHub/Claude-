@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.jwillhub.uacallin",
+  "appName": "UA Call-in",
+  "webDir": "www",
+  "android": { "backgroundColor": "#0b5cab", "adjustMarginsForEdgeToEdge": "force" }
+}
