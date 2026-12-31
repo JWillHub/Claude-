@@ -45,6 +45,21 @@ await page.locator('#list li[data-id]').first().click();
 ok(await page.locator('#sn').isVisible(), 'tapping a name opens the swap sheet');
 await shot('04-swap');
 ok(await page.evaluate(() => window.uaBack()) === true, 'back closes the sheet');
+
+// tabs
+await page.click('[data-tab="vCal"]');
+ok(await page.locator('#vCal').isVisible() && !(await page.locator('#vHome').isVisible()), 'Calendar tab opens');
+ok(await page.locator('#calL li').count() >= 1, 'calendar shows the picked day\'s names: ' + await page.locator('#calL li').count());
+await shot('05-calendar');
+await page.click('[data-tab="vHist"]');
+await page.fill('#histQ', 'Sample');
+ok(await page.locator('.hc').count() === 1, 'client history search finds one client');
+await shot('06-history');
+await page.click('[data-tab="vSet"]');
+await page.fill('#sAm', '7:30 and 8:30 a.m.');
+ok((await page.locator('#sPv').innerText()).includes('7:30 and 8:30 a.m.'), 'script uses the morning window from Settings');
+await shot('07-settings');
+ok(await page.evaluate(() => window.uaBack()) === true && await page.locator('#vHome').isVisible(), 'back goes to Home');
 ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
 await browser.close();
 process.exit(fails ? 1 : 0);

@@ -72,10 +72,50 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
 .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.view{min-height:100dvh;display:flex;flex-direction:column}
+.view[hidden]{display:none}
+.view main{padding-bottom:104px}
+.sub2{color:#d5e4f5;font-size:16px;margin-top:4px}
+.fbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(440px,calc(100% - 32px));background:#fff;border-radius:24px;box-shadow:0 10px 30px rgba(4,31,61,.28);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px;z-index:4}
+.fbar button{border-radius:18px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mu);background:none}
+.fbar button.on{background:var(--b);color:#fff}
+.mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
+.mnav button{width:44px;height:44px;border-radius:12px;background:var(--bh);color:#fff;font-size:22px;font-weight:700}
+.mnav b{font:800 20px Manrope,sans-serif;text-align:center;flex:1}
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 4px}
+.cal .hd{font-size:12px;color:var(--mu);text-align:center;font-weight:600}
+.cal button{background:var(--bl);border-radius:12px;min-height:54px;padding:6px 4px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.cal button b{font:800 17px Manrope,sans-serif}
+.cal button span{font-size:11px;color:var(--mu)}
+.cal button.on{background:var(--b);color:#fff}
+.cal button.on span{color:#cfe0f5}
+.cal button.today{box-shadow:inset 0 0 0 2px var(--b)}
+.cal button:disabled{background:none;color:#b8c3cf;cursor:default}
+.dh{font:800 16px Manrope,sans-serif;margin-top:12px}
+#calL li{cursor:default}
+.sr{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 14px;margin-top:16px;min-height:50px}
+.sr input{flex:1;background:none;min-height:48px;font-size:16px;color:var(--ink);border:0;font-family:Inter,sans-serif}
+.sr input:focus-visible{outline:none}
+.hc{padding:12px 0;border-bottom:1px dashed var(--ln)}
+.hc .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hc b{font:700 19px Archivo,sans-serif}
+.hc .cnt{font-size:13px;color:var(--mu);margin-top:4px}
+.hc .dts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.hc .dts span{font-size:13px;border:1px solid var(--ln);border-radius:8px;padding:3px 8px}
+.hc .dts span.now{border-color:var(--b);color:var(--b);font-weight:600}
+
+.st h2:first-child{margin-top:12px}
+.st label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu);margin-top:10px}
+.st input{font:16px Inter,sans-serif;padding:12px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);width:100%}
+.st .pv{background:var(--bl);border-radius:14px;padding:12px 14px;margin:12px 0}
+.st .pv p{margin:4px 0 0;font-size:14px;line-height:1.45}
+.st>.btn{margin-top:2px}
 </style>
 </head>
 <body>
 
+<div class="view" id="vHome">
 <header><div class="w">
   <div class="hr"><div><h1>Today's testers</h1><div id="date"></div></div><button class="cl" id="openC">Clients</button></div>
   <div class="days" id="days"></div>
@@ -87,6 +127,46 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
     <div class="row"><button class="btn g" id="repick">Repick</button><button class="btn" id="copy">Copy for the line</button></div>
   </div>
 </div></main>
+</div>
+
+<div class="view" id="vCal" hidden>
+<header><div class="w">
+  <div class="hr"><div><h1>Calendar</h1><div class="sub2">Tap a day to see who was called</div></div></div>
+  <div class="mnav"><button data-cm="-1" aria-label="Earlier month">&lsaquo;</button><b id="calM"></b><button data-cm="1" aria-label="Later month">&rsaquo;</button></div>
+</div></header>
+<main><div class="w sheet"><div class="cal" id="calG"></div><div class="dh" id="calD"></div><ol id="calL"></ol></div></main>
+</div>
+
+<div class="view" id="vHist" hidden>
+<header><div class="w">
+  <div class="hr"><div><h1>Client history</h1><div class="sub2">Every day each client was called</div></div></div>
+  <label class="sr"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6b7d" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="histQ" placeholder="Search a name" aria-label="Search a name" autocomplete="off"></label>
+</div></header>
+<main><div class="w sheet" id="histL"></div></main>
+</div>
+
+<div class="view" id="vSet" hidden>
+<header><div class="w">
+  <div class="hr"><div><h1>Settings</h1><div class="sub2">Saved on this phone</div></div></div>
+</div></header>
+<main><div class="w sheet st">
+  <h2>Daily list</h2>
+  <div class="set"><span>Names called each day</span><div class="step"><button data-per="-" aria-label="Fewer">&minus;</button><b id="per">4</b><button data-per="+" aria-label="More">+</button></div></div>
+  <h2>Call-in script</h2>
+  <label>Line name<input id="sSite" autocomplete="off"></label>
+  <label>Morning window<input id="sAm" autocomplete="off"></label>
+  <label>Evening window<input id="sPm" autocomplete="off"></label>
+  <label>Closing line<input id="sEnd" autocomplete="off"></label>
+  <div class="pv"><b>Preview</b><p id="sPv"></p></div>
+  <button class="btn g" id="sReset">Reset script wording</button>
+  <h2>Backup</h2>
+  <div class="note">Your clients and every past list are saved on this phone only. Copy a backup now and then, or to hand the list to someone else.</div>
+  <div class="row"><button class="btn g" id="bkC">Copy backup</button><button class="btn g" id="bkR">Restore backup</button></div>
+  <div class="note" id="sInfo" style="margin-top:16px"></div>
+</div></main>
+</div>
+
+<nav class="fbar" id="fbar"><button data-tab="vHome" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Home</button><button data-tab="vCal" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button><button data-tab="vHist" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 4-6 7-6s6 2 7 6"/><path d="M16 4.5a4 4 0 0 1 0 7"/></svg>Client history</button><button data-tab="vSet" class=""><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button></nav>
 
 <!-- Clients panel -->
 <div class="pn" id="pc" hidden>
@@ -94,11 +174,6 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
   <div class="w bd">
     <button class="btn" id="addC">+ Add client</button>
     <div id="clist"></div>
-    <h2>Settings</h2>
-    <div class="set"><span>Names called each day</span><div class="step"><button data-per="-" aria-label="Fewer">&minus;</button><b id="per">4</b><button data-per="+" aria-label="More">+</button></div></div>
-    <h2>Backup</h2>
-    <div class="note">Your list is saved on this phone only. Copy a backup now and then, or to move the list to someone else.</div>
-    <div class="row"><button class="btn g" id="bkC">Copy backup</button><button class="btn g" id="bkR">Restore backup</button></div>
   </div>
 </div>
 
@@ -176,7 +251,10 @@ function ensure(){if(!S.clients.length)return;const f=WK.findIndex((k,i)=>i>=tod
 const nm=c=>c.f+" "+c.l+".";
 const dc=c=>'<span class="d'+(c.g=="MO"?" mo":"")+'">'+(c.g=="MO"?"Missouri":"Kansas")+"</span>";
 const list=ids=>{const s=ids.map(id=>nm(cl(id)));return s.length>1?s.slice(0,-1).join(", ")+", and "+s.at(-1):s[0]||"no one"};
-const script=w=>"Thank you for calling The Guidance Center testing line. Today is "+fmt(W[w])+". If you hear your first name and last initial, you test today. Come in between 8 and 9 a.m. or between 5 and 6 p.m. Today's names are: "+list(dayIds(w))+". Again: "+list(dayIds(w))+". If you did not hear your name, you do not test today. Call again tomorrow.";
+const DEF={site:"The Guidance Center testing line",am:"8 and 9 a.m.",pm:"5 and 6 p.m.",end:"If you did not hear your name, you do not test today. Call again tomorrow."};
+const set=()=>Object.assign({},DEF,S.set||{});
+const scriptFor=(date,ids)=>{const o=set();return"Thank you for calling "+o.site+". Today is "+fmt(date)+". If you hear your first name and last initial, you test today. Come in between "+o.am+" or between "+o.pm+". Today's names are: "+list(ids)+". Again: "+list(ids)+". "+o.end};
+const script=w=>scriptFor(W[w],dayIds(w));
 const dayIds=w=>(S.days[WK[w]]||[]).filter(id=>cl(id));
 
 function render(){
@@ -193,7 +271,7 @@ function render(){
 
 function renderC(){
   const k=WK[Math.max(sel,0)];
-  $("cc").textContent=S.clients.length+" clients";$("per").textContent=S.per;
+  $("cc").textContent=S.clients.length+" clients";
   $("clist").innerHTML=S.clients.slice().sort((a,b)=>a.f.localeCompare(b.f)).map(c=>{const n=countMonth(c.id,k);return'<div class="cr"><div class="tx"><b>'+esc(nm(c))+"</b> "+dc(c)+'<div class="small">'+n+" of "+target(c)+" this month"+'</div></div><button data-edit="'+c.id+'">Edit</button></div>'}).join("")||'<div class="note" style="margin-top:14px">No clients yet.</div>';
 }
 
@@ -206,7 +284,7 @@ function rEdit(){document.querySelectorAll("[data-g]").forEach(b=>b.classList.to
 const tt=$("toast"),toast=t=>{tt.textContent=t;tt.classList.add("on");clearTimeout(tt._t);tt._t=setTimeout(()=>tt.classList.remove("on"),1900)};
 const copy=(t,msg)=>{const old=()=>{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?msg:"Copy isn't allowed here")};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),old)};
 // Android back button: close the top sheet or panel first
-window.uaBack=()=>{for(const i of["sr","sn","se","pc"]){if(!$(i).hidden){$(i).hidden=true;if(i=="pc")render();return true}}return false};
+window.uaBack=()=>{for(const i of["sr","sn","se","pc"]){if(!$(i).hidden){$(i).hidden=true;if(i=="pc")render();return true}}if(tab!="vHome"){show("vHome");return true}return false};
 let nid=null;
 
 document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-id]");if(!b)return;const D=b.dataset;
@@ -225,7 +303,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-i
     if(ed.id){Object.assign(cl(ed.id),{f,l,g:ed.g,t:ed.t})}else{S.clients.push({id:S.next++,f,l,g:ed.g,t:ed.t})}
     save();$("se").hidden=true;renderC();toast(f+" "+l+". saved")}
   if(b.id=="seD"){if(b.dataset.sure){S.clients=S.clients.filter(c=>c.id!=ed.id);for(const k in S.days)if(WK.indexOf(k)>=todayIdx)S.days[k]=S.days[k].filter(id=>id!=ed.id);save();$("se").hidden=true;renderC();toast("Client removed");delete b.dataset.sure;b.textContent="Remove client"}else{b.dataset.sure=1;b.textContent="Tap again to remove"}}
-  if(D.per){S.per=Math.max(1,Math.min(12,S.per+(D.per=="+"?1:-1)));save();renderC();toast("Applies from the next repick")}
+  if(D.per){S.per=Math.max(1,Math.min(12,S.per+(D.per=="+"?1:-1)));save();rSet();toast("Applies from the next repick")}
   if(D.id){nid=+D.id;const c=cl(nid);$("snT").textContent=nm(c);$("snN").textContent=(c.g=="MO"?"Missouri":"Kansas")+", test "+countTo(nid,WK[sel])+" of "+target(c)+" this month. Swap if the officer excused them or they can't be called today.";$("snSwap").disabled=sel<todayIdx;$("snSwap").style.opacity=sel<todayIdx?.5:1;$("sn").hidden=false}
   if(b.id=="snX")$("sn").hidden=true;
   if(b.id=="snSwap"&&sel>=todayIdx){const k=WK[sel],used=new Set();WK.forEach(x=>(S.days[x]||[]).forEach(id=>used.add(id)));
@@ -233,10 +311,53 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-i
     if(!el.length){toast("No one else can be called this day");return}
     const r=el.map(c=>[c.id,Math.pow(Math.random(),1/((target(c)-countMonth(c.id,k))/target(c)+.15))]).sort((a,b)=>b[1]-a[1])[0][0];
     S.days[k]=S.days[k].map(id=>id==nid?r:id);save();$("sn").hidden=true;render();toast(nm(cl(r))+" swapped in")}
+  if(b.id=="sReset"){delete S.set;save();rSet();toast("Script wording reset")}
   if(b.id=="bkC")copy(JSON.stringify(S),"Backup copied");
   if(b.id=="bkR"){$("fBackup").value="";$("sr").hidden=false}
   if(b.id=="srX")$("sr").hidden=true;
-  if(b.id=="srS"){try{const s=JSON.parse($("fBackup").value);if(!s||!Array.isArray(s.clients))throw 0;S=Object.assign({clients:[],days:{},per:4,next:1},s);save();$("sr").hidden=true;renderC();render();toast("Backup restored")}catch(x){toast("That backup didn't read. Paste the whole thing.")}}
+  if(b.id=="srS"){try{const s=JSON.parse($("fBackup").value);if(!s||!Array.isArray(s.clients))throw 0;S=Object.assign({clients:[],days:{},per:4,next:1},s);save();$("sr").hidden=true;rSet();render();toast("Backup restored")}catch(x){toast("That backup didn't read. Paste the whole thing.")}}
+});
+
+// tabs
+let tab="vHome";
+function show(t){tab=t;["vHome","vCal","vHist","vSet"].forEach(v=>$(v).hidden=v!=t);document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab==t));if(t=="vHome")render();if(t=="vCal")rCal();if(t=="vHist")rHist();if(t=="vSet")rSet();scrollTo(0,0)}
+// calendar: real month grid, Monday to Thursday
+const todayK=ymd(today);
+let cy=today.getFullYear(),cmo=today.getMonth(),cSel=null;
+const fmtS=k=>new Date(k+"T12:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+function rCal(){const first=new Date(cy,cmo,1,12),mk=ymd(first).slice(0,7);
+  $("calM").textContent=first.toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  const inM=Object.keys(S.days).filter(k=>k.startsWith(mk)&&(S.days[k]||[]).some(id=>cl(id))).sort();
+  if(!cSel||!cSel.startsWith(mk))cSel=inM.filter(k=>k<=todayK).at(-1)||inM[0]||null;
+  let h=["Mon","Tue","Wed","Thu"].map(x=>'<div class="hd">'+x+"</div>").join("");
+  const s0=new Date(first);s0.setDate(1-((first.getDay()+6)%7));
+  for(let x=new Date(s0);x.getMonth()==cmo||x<first;x.setDate(x.getDate()+7))for(let i=0;i<4;i++){const y=new Date(x);y.setDate(x.getDate()+i);const k=ymd(y);
+    if(y.getMonth()!=cmo){h+='<button disabled><b>'+y.getDate()+"</b><span></span></button>";continue}
+    const ids=(S.days[k]||[]).filter(id=>cl(id));
+    h+='<button class="'+(k==cSel?"on ":"")+(k==todayK?"today":"")+'" data-ck="'+k+'"'+(ids.length?"":" disabled")+"><b>"+y.getDate()+"</b><span>"+(ids.length?ids.length+(k>todayK?" planned":" called"):"")+"</span></button>"}
+  $("calG").innerHTML=h;
+  if(cSel){const ids=(S.days[cSel]||[]).filter(id=>cl(id));$("calD").textContent=fmtS(cSel)+(cSel>todayK?" (planned)":"");
+    $("calL").innerHTML=ids.map((id,i)=>{const c=cl(id),n=countTo(id,cSel),t=target(c);return'<li><span class="n">'+(i+1)+"</span><b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub">Test '+n+" of "+t+" that month</span></li>"}).join("")}
+  else{$("calD").textContent="";$("calL").innerHTML='<li style="display:block;cursor:default;border:0"><div class="empty">No call-in lists this month</div></li>'}}
+// client history
+function rHist(){const q=$("histQ").value.trim().toLowerCase(),mk=todayK.slice(0,7);
+  const all=Object.keys(S.days).filter(k=>k<=todayK).sort().reverse();
+  const rows=S.clients.slice().sort((a,b)=>a.f.localeCompare(b.f)).filter(c=>!q||nm(c).toLowerCase().includes(q)).map(c=>({c,ds:all.filter(k=>S.days[k].includes(c.id))}));
+  if(!S.clients.length){$("histL").innerHTML='<div class="empty"><b>No clients yet</b>Add clients on the Home tab.</div>';return}
+  $("histL").innerHTML=rows.length?rows.map(({c,ds})=>{const n=ds.filter(k=>k.startsWith(mk)).length;
+    return'<div class="hc"><div class="t"><b>'+esc(nm(c))+"</b>"+dc(c)+'</div><div class="cnt">'+n+" of "+target(c)+" this month · called "+ds.length+(ds.length==1?" time":" times")+' in all</div><div class="dts">'+ds.slice(0,8).map(k=>'<span class="'+(k.startsWith(mk)?"now":"")+'">'+new Date(k+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:k.slice(0,4)==todayK.slice(0,4)?undefined:"numeric"})+"</span>").join("")+(ds.length>8?"<span>+"+(ds.length-8)+" more</span>":"")+(ds.length?"":'<span style="border:0;padding:0;color:var(--mu)">Not called yet</span>')+"</div></div>"}).join(""):'<div class="empty">No client matches that name</div>'}
+$("histQ").addEventListener("input",rHist);
+// settings
+function rSet(){const o=set();$("per").textContent=S.per;
+  [["sSite","site"],["sAm","am"],["sPm","pm"],["sEnd","end"]].forEach(([i,k])=>{if(document.activeElement!==$(i))$(i).value=o[k]});
+  const sample=S.clients.slice(0,2).map(c=>c.id);$("sPv").textContent=scriptFor(W[Math.max(sel,0)],sample.length?sample:[]).replace("Today's names are: no one. Again: no one. ","Today's names are: (names). ");
+  const n=Object.keys(S.days).length;$("sInfo").textContent=S.clients.length+" clients · "+n+" days of call-in lists saved"}
+[["sSite","site"],["sAm","am"],["sPm","pm"],["sEnd","end"]].forEach(([i,k])=>$(i).addEventListener("input",()=>{S.set=S.set||{};const v=$(i).value.trim();if(v)S.set[k]=v;else delete S.set[k];save();rSet()}));
+
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab)show(b.dataset.tab);
+  if(b.dataset.cm){cmo+= +b.dataset.cm;if(cmo<0){cmo=11;cy--}if(cmo>11){cmo=0;cy++}cSel=null;rCal()}
+  if(b.dataset.ck){cSel=b.dataset.ck;rCal()}
 });
 render();
 }
