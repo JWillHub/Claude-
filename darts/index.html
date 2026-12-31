@@ -492,7 +492,7 @@ function targetRun(list,label){   // hit each target in order, as many darts as 
     apply(st,darts){let t=st.t,won=false;for(const d of darts){if(t<list.length&&d.l!==undefined&&(d.l===list[t]||(label==='num'&&numOf(d.l)===numOf(list[t])&&d.l!=='Miss')))t++;if(t>=list.length){won=true;break}}return {st:{t},bust:false,won,stop:won}},
     big:st=>st.t>=list.length?'✓':short(list[st.t]),cap:()=>'Target',
     side:st=>({cap:'Darts',big:thrown(),name:'Hit '+Math.min(st.t,list.length)+' of '+list.length}),
-    guide:(st)=>st.t<list.length?{aim:list[st.t],mid:['Hit',[short(list[st.t])]]}:{},
+    guide:(st)=>st.t<list.length?{aim:list[st.t]}:{},   // the target ring already names it
     result:st=>{const d=thrown();return {who:d+' darts',how:'All '+list.length+' targets in '+d+' darts',val:d,low:true}}
   };
 }
@@ -515,7 +515,7 @@ Object.assign(RULES,{
     },
     big:st=>st.score,cap:()=>'Points',
     side:st=>({cap:'Target',big:st.r<BOB.length?short(BOB[st.r]):'✓',name:'Round '+Math.min(st.r+1,BOB.length)+' of '+BOB.length}),
-    guide:st=>st.r<BOB.length?{aim:BOB[st.r],mid:['Aim',[short(BOB[st.r])]]}:{},
+    guide:st=>st.r<BOB.length?{aim:BOB[st.r]}:{},
     result:st=>({who:st.score+' points',how:st.out?'Out on '+short(BOB[st.r-1]):'You made it all the way to the bull',val:st.score})
   },
   p_c121:{
@@ -533,7 +533,7 @@ Object.assign(RULES,{
       return {st:s,bust,won:s.tries>=10,stop:hit};
     },
     big:st=>st.left,cap:()=>'Left',
-    side:st=>({cap:'Target',big:st.target,name:'Try '+Math.min(st.tries+1,10)+' of 10 · '+(9-st.used)+' darts'}),
+    side:st=>({cap:'Target',big:st.target,name:'Try '+Math.min(st.tries+1,10)+' · '+(9-st.used)+' darts'}),
     guide:(st,k,g)=>{const f=finishFor(st.left,Math.min(k,9-st.used),g);return f?{aim:f,mid:['Finish',f]}:{}},
     result:st=>({who:st.cleared+' of 10',how:st.cleared?'Highest checkout '+st.best:'No checkouts this time',val:st.cleared})
   },
@@ -544,7 +544,7 @@ Object.assign(RULES,{
     apply(st,darts){const done=st.thrown+darts.length;return {st:{hits:st.hits+darts.filter(d=>d.l==='T20').length,pts:st.pts+sumOf(darts),thrown:done},bust:false,won:darts.length>=3&&done>=30}},
     big:st=>st.hits,cap:()=>'Treble 20s',
     side:st=>({cap:'Darts left',big:Math.max(0,30-st.thrown),name:'Round '+Math.min(Math.floor(st.thrown/3)+1,10)+' of 10'}),
-    guide:()=>({aim:'T20',mid:['Aim',['T20']]}),
+    guide:()=>({aim:'T20'}),
     result:st=>({who:st.hits+' of 30',how:st.pts+' points in all',val:st.hits})
   }
 });

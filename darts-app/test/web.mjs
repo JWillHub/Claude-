@@ -170,7 +170,7 @@ ok(await score(0) === '25' && await score(1) === 'D3', "Bob's 27: no D2 takes 4 
 await shot('21-bobs27');
 await drill('c121');
 ok(await score(0) === '121', '121 checkout starts on 121');
-await tap('T20'); await tap('T20'); await tap('1');
+await tap('T20'); await tap('T11'); await tap('D14');   // 60 + 33 + 28 works with any finish rule
 ok(await score(0) === '122' && await score(1) === '122', '121 checked out, target goes up to 122: ' + await score(1));
 await shot('22-checkout-121');
 await drill('t20');
