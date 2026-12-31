@@ -124,7 +124,7 @@ h2{font:800 18px Manrope,sans-serif;margin:22px 0 6px}
   <ol id="list"></ol>
   <div class="ft">
     <div class="note" id="note"></div>
-    <div class="row"><button class="btn g" id="repick">Repick</button><button class="btn" id="copy">Copy for the line</button></div>
+    <button class="btn" id="repick">Reshuffle</button>
   </div>
 </div></main>
 </div>
@@ -276,7 +276,7 @@ function render(){
   const ids=dayIds(sel),k=WK[sel];
   $("list").innerHTML=ids.length?ids.map((id,i)=>{const c=cl(id),n=countTo(id,k),t=target(c);let h="";for(let j=0;j<t;j++)h+='<i class="'+(j<n-1?"f":j==n-1?"c":"")+'"></i>';
     return'<li data-id="'+id+'"><span class="n">'+(i+1)+"</span><b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub"><span class="dots">'+h+"</span>Test "+n+" of "+t+" this month</span></li>"}).join(""):(!S.days[k]?'<li style="display:block;cursor:default"><div class="empty"><b>No list for this day</b>This day came before the app had clients.</div></li>':'<li style="display:block;cursor:default"><div class="empty"><b>No one called this day</b>This week\'s plan put everyone on other days.</div></li>');
-  $("note").textContent=sel<todayIdx?"Past day. Repick changes only today and later.":"Planned so each client reaches their monthly number. Nobody twice in a week. Tap a name to swap it.";
+  $("note").textContent=sel<todayIdx?"Past day. Reshuffle changes only today and later.":"Planned so each client reaches their monthly number. Nobody twice in a week. Tap a name to swap it.";
   $("repick").disabled=sel<todayIdx;$("repick").style.opacity=sel<todayIdx?.5:1;
 }
 
@@ -300,8 +300,7 @@ let nid=null;
 
 document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-id]");if(!b)return;const D=b.dataset;
   if(D.day){sel=+D.day;render()}
-  if(b.id=="repick"){if(sel<todayIdx)return;pickFrom(Math.max(sel,todayIdx));render();toast("New picks from "+DN[W[sel].getDay()]+" on, no one twice this week")}
-  if(b.id=="copy"){if(!dayIds(sel).length){toast("No names for this day");return}copy(script(sel),"Script copied")}
+  if(b.id=="repick"){if(sel<todayIdx)return;pickFrom(Math.max(sel,todayIdx));render();toast("Reshuffled from "+DN[W[sel].getDay()]+" on, no one twice this week")}
   if(b.id=="openC"||D.open!=null){renderC();$("pc").hidden=false;if(D.open!=null)openEdit(null)}
   if(b.id=="closeC"){$("pc").hidden=true;render()}
   if(b.id=="addC")openEdit(null);
