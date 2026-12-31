@@ -33,7 +33,7 @@ await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
 await shot('01-setup');
 await page.click('#startBtn');
 ok(await score(0) === '300' && await score(1) === '300', 'both start on 300');
-ok((await text('#hint')).includes('300 left'), 'hint at 300: ' + await text('#hint'));
+ok((await text('#hint')).startsWith('3 darts · 300 left'), 'darts come first, then points: ' + await text('#hint'));
 await shot('02-start');
 await tap('T20'); await tap('T20');
 await shot('03-two-darts');
@@ -46,7 +46,7 @@ ok(await score(1) === '279', 'Nicole 21 leaves 279');
 await page.click('#nextBtn');
 await tap('T20');
 ok(await score(0) === '60', 'Josh on 60: ' + await score(0));
-ok((await text('#hint')).startsWith('Finish with T20'), 'finish hint: ' + await text('#hint'));
+ok((await text('#hint')).includes('Finish with T20'), 'finish hint: ' + await text('#hint'));
 ok(await page.locator('#board .aim').count() > 0, 'board lights the aim');
 await shot('04-finish-hint');
 await tap('D20');
@@ -98,6 +98,62 @@ await page.click('#nextBtn');
 ok((await text('#panel0 .sub')).includes('Nicole throwing'), 'Nicole throws for team 1');
 await tap('20');
 await shot('10-teams');
+
+// ---- more game types ----
+async function newSetup(type, extra) {
+  await page.click('#menuBtn'); await page.click('#mNew'); if (await page.locator('#menu').isVisible()) await page.click('#mNew');
+  await page.click('#modeSeg [data-mode="1v1"]');
+  await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
+  await page.click(`#typeSeg [data-type="${type}"]`);
+  if (extra) await extra();
+}
+// double out
+await newSetup('countdown', async () => { await page.click('#finishSeg [data-dbl="1"]'); await page.click('#startSeg [data-start="300"]'); });
+await shot('12-setup-double-out');
+await page.click('#startBtn');
+await tap('T20'); await tap('T20'); await tap('T20'); await page.click('#nextBtn'); await page.click('#nextBtn');
+await tap('T20');
+ok(/Finish with .*D\d+$|Finish with .*Bull$/.test(await text('#hint')), 'double-out finish ends on a double: ' + await text('#hint'));
+await tap('20'); await tap('20'); await page.click('#nextBtn'); await page.click('#nextBtn');
+await tap('20');
+ok((await text('#hint')).startsWith('Bust') && await score(0) === '20', 'double out: a single to 0 is a bust');
+await page.click('#undoBtn'); await tap('D10'); await page.waitForTimeout(900);
+ok((await text('#winWho')).includes('Josh wins'), 'double out: D10 wins');
+await page.click('#newBtn');
+// cricket
+await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
+await page.click('#typeSeg [data-type="cricket"]');
+await shot('13-setup-cricket');
+await page.click('#startBtn');
+ok((await text('#hint')).startsWith('3 darts · Close 20'), 'cricket hint: ' + await text('#hint'));
+await tap('T20'); await tap('T20'); await tap('T19');
+ok(await score(0) === '60', 'cricket: extra 20s score 60: ' + await score(0));
+await shot('14-cricket');
+await page.click('#nextBtn'); await page.click('#nextBtn');
+await tap('T18'); await tap('T17'); await tap('T16'); await page.click('#nextBtn'); await page.click('#nextBtn');
+await tap('T15'); await tap('Bull');
+await shot('15-cricket-late');
+await tap('25'); await page.waitForTimeout(900);
+ok((await text('#winWho')).includes('Josh wins'), 'cricket: closing everything ahead wins');
+await shot('16-cricket-win');
+await page.click('#newBtn');
+// around the clock
+await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
+await page.click('#typeSeg [data-type="clock"]'); await page.click('#startBtn');
+await tap('1'); await tap('D2'); await tap('5');
+ok(await score(0) === '3', 'clock: 1 and 2 hit, 5 not yet: target ' + await score(0));
+await page.click('#nextBtn');
+ok((await text('#hint')).includes('Hit 1'), 'clock: Nicole starts on 1: ' + await text('#hint'));
+await shot('17-clock');
+// high score
+await newSetup('high', async () => { await page.click('#roundsSeg [data-rounds="5"]'); });
+await page.click('#startBtn');
+for (let i = 0; i < 5; i++) { await tap('T20'); await page.click('#nextBtn'); await tap('20'); if (i === 2) await shot('18-high'); await page.click('#nextBtn'); }
+await page.waitForTimeout(900);
+ok((await text('#winWho')).includes('Josh wins') && (await text('#winHow')).includes('300 to 100'), 'high score: 300 to 100 after 5 rounds');
+await shot('19-high-win');
+await page.click('#winUndo');
+ok(!(await page.locator('#win').isVisible()) && (await text('#info')).includes('Round 5 of 5'), 'high score: undo reopens the last turn');
 // small phone
 await page.setViewportSize({ width: 360, height: 740 });
 await shot('11-small-phone');

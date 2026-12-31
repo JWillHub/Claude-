@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <!--
-  Darts: a scorekeeper for 300 down to exactly 0, three darts a turn, 1 v 1 or teams of 2.
+  Darts: a scorekeeper for 300 down to exactly 0 (also 301/501, double out, Cricket, Around the clock, High score), three darts a turn, 1 v 1 or teams of 2.
   The board (the #stage block, its styles and the Dartboard script) is Josh's dartboard, kept as he sent it.
   One addition to its API: Dartboard.show(list) puts the turn's pins back (after an undo, or for darts typed on the number pad).
   Look: Midnight (black and gold). Everything is kept on the phone in localStorage.
@@ -74,6 +74,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .panel .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .panel .nm i{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none;display:none}
 .panel .sc{font-size:76px;color:var(--muted)}
+.panel .cap{font-size:10px;line-height:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.panel .cap:empty{display:none}
 .panel .sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .panel.on{border-color:var(--gold)}
 .panel.on .nm,.panel.on .sc{color:var(--text)}
@@ -123,6 +125,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .stats td{padding:9px 4px;border-bottom:1px solid var(--line)}
 .stats th:first-child,.stats td:first-child{text-align:left}
 .stats th:not(:first-child),.stats td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.seg.two{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+#marks{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:none}
+#marks .mc{height:38px;border-radius:10px;background:var(--panel);border:1px solid var(--line);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;padding:0 2px}
+#marks .mc b{font-size:20px;color:var(--text)}
+#marks .mc.dead b{color:var(--dim);text-decoration:line-through}
+#marks .mc.aim{border-color:var(--gold)}
+#marks svg{width:14px;height:14px;color:var(--gold)}
+#marks svg.o{color:var(--muted)}
 .linkbtn{border:0;background:transparent;color:var(--muted);height:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
@@ -130,12 +140,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
 <!-- ================= setup ================= -->
 <section id="setup" class="screen" aria-label="New game">
-  <div class="brand"><h1 class="num">DARTS</h1><p>Count down to exactly 0</p></div>
-  <div class="field"><span class="lab">Game</span>
-    <div class="seg" id="modeSeg"><button data-mode="1v1">1 v 1</button><button data-mode="teams">Teams of 2</button></div></div>
-  <div class="field"><span class="lab">Start from</span>
+  <div class="brand"><h1 class="num">DARTS</h1><p id="typeBlurb">Count down to exactly 0</p></div>
+  <div class="field"><span class="lab">Game type</span>
+    <div class="seg two" id="typeSeg"><button data-type="countdown">Countdown</button><button data-type="cricket">Cricket</button><button data-type="clock">Around the clock</button><button data-type="high">High score</button></div></div>
+  <div class="field" id="startField"><span class="lab">Start from</span>
     <div class="seg" id="startSeg"><button data-start="300">300</button><button data-start="301">301</button><button data-start="501">501</button></div></div>
+  <div class="field" id="finishField"><span class="lab">Finish on</span>
+    <div class="seg" id="finishSeg"><button data-dbl="0">Any segment</button><button data-dbl="1">A double</button></div></div>
+  <div class="field" id="roundsField" hidden><span class="lab">Rounds</span>
+    <div class="seg" id="roundsSeg"><button data-rounds="5">5</button><button data-rounds="7">7</button><button data-rounds="10">10</button></div></div>
   <div class="field"><span class="lab">Players</span>
+    <div class="seg" id="modeSeg"><button data-mode="1v1">1 v 1</button><button data-mode="teams">Teams of 2</button></div>
     <div class="names">
       <div class="side"><span class="lab" id="sideLab0">Player 1</span><input id="n00" maxlength="16" autocomplete="off" placeholder="Name" aria-labelledby="sideLab0"><input id="n01" maxlength="16" autocomplete="off" placeholder="Teammate" aria-label="Team 1, second player"></div>
       <div class="side"><span class="lab" id="sideLab1">Player 2</span><input id="n10" maxlength="16" autocomplete="off" placeholder="Name" aria-labelledby="sideLab1"><input id="n11" maxlength="16" autocomplete="off" placeholder="Teammate" aria-label="Team 2, second player"></div>
@@ -154,9 +169,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <button class="icon" id="padBtn" aria-label="Number pad" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/></svg></button>
   </div>
   <div class="scores">
-    <div class="panel" id="panel0"><div class="nm"><i></i><span></span></div><div class="sc num"></div><div class="sub"></div></div>
-    <div class="panel" id="panel1"><div class="nm"><i></i><span></span></div><div class="sc num"></div><div class="sub"></div></div>
+    <div class="panel" id="panel0"><div class="nm"><i></i><span></span></div><div class="cap"></div><div class="sc num"></div><div class="sub"></div></div>
+    <div class="panel" id="panel1"><div class="nm"><i></i><span></span></div><div class="cap"></div><div class="sc num"></div><div class="sub"></div></div>
   </div>
+  <div id="marks" hidden></div>
   <div class="hint" id="hint" aria-live="polite"><i></i><span></span></div>
   <div class="boardwrap">
     <div id="stage">
@@ -196,10 +212,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <!-- ================= winner ================= -->
 <div class="veil win" id="win" hidden>
   <div class="card" role="dialog" aria-label="Winner">
-    <div class="cap">Winner</div>
+    <div class="cap" id="winCap">Winner</div>
     <div class="who num" id="winWho"></div>
     <div class="how" id="winHow"></div>
-    <table class="stats"><thead><tr><th>Player</th><th>Avg per turn</th><th>Darts</th></tr></thead><tbody id="winStats"></tbody></table>
+    <table class="stats"><thead><tr><th>Player</th><th id="winStat">Avg per turn</th><th>Darts</th></tr></thead><tbody id="winStats"></tbody></table>
     <button class="big" id="rematchBtn">Rematch</button>
     <button class="ghost" id="newBtn">New game</button>
     <button class="linkbtn" id="winUndo">Undo the last dart</button>
@@ -298,65 +314,151 @@ const Dartboard=(()=>{
 (()=>{
 const $=id=>document.getElementById(id);
 const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+const CRICKET=[20,19,18,17,16,15,25];
+const CLOCK=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25];
+const TYPES={countdown:'Countdown',cricket:'Cricket',clock:'Around the clock',high:'High score'};
+const BLURB={countdown:'Count down to exactly 0',cricket:'Close 15 to 20 and the bull, score on the rest',clock:'Hit 1 to 20 in order, then the bull',high:'Most points after the last round wins'};
 const KEY_GAME='darts.game',KEY_SETUP='darts.setup';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const numOf=l=>l==='Bull'||l==='25'?25:l==='Miss'?0:+l.replace(/^[DT]/,'');
+const multOf=l=>l==='Bull'?2:l==='Miss'?0:l[0]==='T'?3:l[0]==='D'?2:1;
+const isDouble=l=>l==='Bull'||l[0]==='D';
+
+/* ---- double-out finishes (the board's own finish() is the any-segment house rule) ---- */
+const ALL=[];for(let n=20;n;n--)ALL.push({v:n,l:''+n,c:.5},{v:2*n,l:'D'+n,c:1.9},{v:3*n,l:'T'+n,c:2.1});
+ALL.push({v:25,l:'25',c:1.6},{v:50,l:'Bull',c:2.5});
+const ONE={},DBL={};for(const d of ALL){if(!ONE[d.v]||d.c<ONE[d.v].c)ONE[d.v]=d;if(isDouble(d.l)&&(!DBL[d.v]||d.c<DBL[d.v].c))DBL[d.v]=d}
+function finishDouble(left,darts){
+  if(left<2||darts<1)return null;let best=null,cost=99;
+  const tryIt=a=>{const k=a.reduce((x,d)=>x+d.c,0);if(k<cost-1e-9){cost=k;best=a}};
+  if(DBL[left])tryIt([DBL[left]]);
+  if(darts>1)for(const d of ALL){const e=DBL[left-d.v];if(e)tryIt([d,e]);
+    if(darts>2)for(const f of ALL){const g=DBL[left-d.v-f.v];if(g)tryIt([d,f,g])}}
+  return best&&best.map(d=>d.l);
+}
+
+/* ---- rules: how a turn's darts change the thrower's state ---- */
+const RULES={
+  countdown:{
+    init:g=>({left:g.start}),
+    apply(st,darts,opp,g){
+      let left=st.left,bust=false,won=false;
+      for(const d of darts){
+        left-=d.v;
+        if(left<0||(g.dbl&&left===1)){bust=true;break}
+        if(left===0){if(g.dbl&&!isDouble(d.l)){bust=true;break}won=true;break}
+      }
+      return {st:{left:bust?st.left:left},bust,won};
+    },
+    big:st=>st.left
+  },
+  cricket:{
+    init:()=>({marks:{20:0,19:0,18:0,17:0,16:0,15:0,25:0},points:0,hits:0}),
+    apply(st,darts,opp){
+      const s=clone(st);let won=false;
+      for(const d of darts){
+        const n=numOf(d.l),m=multOf(d.l);
+        if(CRICKET.includes(n))for(let i=0;i<m;i++){
+          if(s.marks[n]<3){s.marks[n]++;s.hits++}
+          else if(opp.marks[n]<3){s.points+=n;s.hits++}
+        }
+        if(CRICKET.every(k=>s.marks[k]>=3)&&s.points>=opp.points){won=true;break}
+      }
+      return {st:s,bust:false,won};
+    },
+    big:st=>st.points
+  },
+  clock:{
+    init:()=>({t:0}),
+    apply(st,darts){
+      let t=st.t,won=false;
+      for(const d of darts){if(t<CLOCK.length&&numOf(d.l)===CLOCK[t])t++;if(t>=CLOCK.length){won=true;break}}
+      return {st:{t},bust:false,won};
+    },
+    big:st=>st.t>=CLOCK.length?'✓':CLOCK[st.t]===25?'BULL':CLOCK[st.t]
+  },
+  high:{
+    init:()=>({total:0}),
+    apply(st,darts){return {st:{total:st.total+darts.reduce((a,d)=>a+d.v,0)},bust:false,won:false}},
+    big:st=>st.total
+  }
+};
 
 /* ---- setup ---- */
-let setup=Object.assign({mode:'1v1',start:300,first:0,names:[['',''],['','']]},load(KEY_SETUP)||{});
+let setup=Object.assign({type:'countdown',mode:'1v1',start:300,dbl:false,rounds:7,first:0,names:[['',''],['','']]},load(KEY_SETUP)||{});
 function pressSeg(seg,attr,val){[...seg.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))))}
 function nameOf(s,p){const v=$('n'+s+p).value.trim();return v||(setup.mode==='teams'?'Player '+(p*2+s+1):'Player '+(s+1))}
 function sideName(s){return setup.mode==='teams'?nameOf(s,0)+' & '+nameOf(s,1):nameOf(s,0)}
 function drawSetup(){
-  pressSeg($('modeSeg'),'mode',setup.mode);pressSeg($('startSeg'),'start',setup.start);pressSeg($('firstSeg'),'first',setup.first);
+  pressSeg($('typeSeg'),'type',setup.type);pressSeg($('modeSeg'),'mode',setup.mode);pressSeg($('startSeg'),'start',setup.start);
+  pressSeg($('finishSeg'),'dbl',setup.dbl?1:0);pressSeg($('roundsSeg'),'rounds',setup.rounds);pressSeg($('firstSeg'),'first',setup.first);
+  $('typeBlurb').textContent=setup.type==='countdown'?(setup.dbl?'Count down to 0, finishing on a double':'Count down to exactly 0'):BLURB[setup.type];
+  $('startField').hidden=$('finishField').hidden=setup.type!=='countdown';$('roundsField').hidden=setup.type!=='high';
   const t=setup.mode==='teams';
   $('n01').hidden=$('n11').hidden=!t;
   $('sideLab0').textContent=t?'Team 1':'Player 1';$('sideLab1').textContent=t?'Team 2':'Player 2';
   $('n00').placeholder=t?'Player 1':'Name';$('n10').placeholder=t?'Player 2':'Name';
   $('n01').placeholder='Player 3';$('n11').placeholder='Player 4';
   const fb=$('firstSeg').children;fb[0].textContent=sideName(0);fb[1].textContent=sideName(1);
-  $('resumeBtn').hidden=!(G&&!G.winner);
+  $('resumeBtn').hidden=!(G&&G.winner==null);
 }
 function readNames(){setup.names=[[$('n00').value.trim(),$('n01').value.trim()],[$('n10').value.trim(),$('n11').value.trim()]];save(KEY_SETUP,setup)}
 [['n00',0,0],['n01',0,1],['n10',1,0],['n11',1,1]].forEach(([id,s,p])=>{$(id).value=setup.names[s][p]||'';$(id).addEventListener('input',()=>{readNames();drawSetup()})});
-$('modeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.mode=b.dataset.mode;save(KEY_SETUP,setup);drawSetup()};
-$('startSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.start=+b.dataset.start;save(KEY_SETUP,setup);drawSetup()};
-$('firstSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setup.first=+b.dataset.first;save(KEY_SETUP,setup);drawSetup()};
+function segPick(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset);save(KEY_SETUP,setup);drawSetup()}}
+segPick('typeSeg',d=>setup.type=d.type);
+segPick('modeSeg',d=>setup.mode=d.mode);
+segPick('startSeg',d=>setup.start=+d.start);
+segPick('finishSeg',d=>setup.dbl=d.dbl==='1');
+segPick('roundsSeg',d=>setup.rounds=+d.rounds);
+segPick('firstSeg',d=>setup.first=+d.first);
 $('startBtn').onclick=()=>{readNames();newGame(setup.first)};
 $('resumeBtn').onclick=()=>show('game');
 
 /* ---- game state ---- */
 let G=load(KEY_GAME);
+if(G&&G.sides&&!G.type){   // a game saved by the first version
+  G.type='countdown';G.dbl=false;G.rounds=7;
+  G.sides.forEach(sd=>{sd.st={left:sd.left}});
+  G.turn={darts:G.turn.darts,start:{left:G.turn.startLeft}};
+  G.history=G.history.map(h=>({side:h.side,player:h.player,darts:h.darts,start:{left:h.startLeft},bust:h.bust}));
+}
+const orderFor=(teams,first)=>{const o=teams?[[0,0],[1,0],[0,1],[1,1]]:[[0,0],[1,0]];return first===1?(teams?[[1,0],[0,0],[1,1],[0,1]]:[[1,0],[0,0]]):o};
 function newGame(first){
   const t=setup.mode==='teams';
-  const sides=[0,1].map(s=>({players:t?[nameOf(s,0),nameOf(s,1)]:[nameOf(s,0)],left:setup.start}));
-  const base=t?[[0,0],[1,0],[0,1],[1,1]]:[[0,0],[1,0]];
-  const order=first===1?(t?[[1,0],[0,0],[1,1],[0,1]]:[[1,0],[0,0]]):base;
-  G={mode:setup.mode,start:setup.start,first,sides,order,ptr:0,round:1,turn:{darts:[],startLeft:setup.start},history:[],winner:null};
+  G={type:setup.type,mode:setup.mode,start:setup.start,dbl:!!setup.dbl,rounds:setup.rounds,first,
+     sides:[0,1].map(s=>({players:t?[nameOf(s,0),nameOf(s,1)]:[nameOf(s,0)]})),
+     order:orderFor(t,first),ptr:0,round:1,turn:null,history:[],winner:null};
+  G.sides.forEach(sd=>sd.st=RULES[G.type].init(G));
+  G.turn={darts:[],start:clone(G.sides[G.order[0][0]].st)};
   commit();show('game');
 }
 const cur=()=>G.order[G.ptr];
 const sumOf=d=>d.reduce((a,x)=>a+x.v,0);
 const teamName=s=>G.sides[s].players.join(' & ');
+const over=()=>G.type==='high'&&G.round>G.rounds;
 function evalTurn(){
-  const t=G.turn,sum=sumOf(t.darts);
-  t.bust=t.startLeft-sum<0;
-  const left=t.bust?t.startLeft:t.startLeft-sum;
-  G.sides[cur()[0]].left=left;
-  G.winner=(left===0&&!t.bust)?cur()[0]:null;
+  const [s]=cur(),t=G.turn;
+  const r=RULES[G.type].apply(clone(t.start),t.darts,G.sides[1-s].st,G);
+  G.sides[s].st=r.st;t.bust=r.bust;t.won=r.won;
+  if(r.won)G.winner=s;
+  else if(over()){const a=G.sides[0].st.total,b=G.sides[1].st.total;G.winner=a===b?-1:a>b?0:1}
+  else G.winner=null;
 }
 function commit(){save(KEY_GAME,G);render()}
 
 function addDart(d){
-  if(!G||G.winner!=null)return;
+  if(!G||G.winner!=null||over())return;
   const t=G.turn;if(t.darts.length>=3||t.bust)return;
   t.darts.push({v:d.v,l:d.l,x:d.x,y:d.y});
   evalTurn();buzz(t.bust?[30,40,30]:12);
   if(t.bust){const p=$('panel'+cur()[0]);p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake')}
   commit();
-  if(G.winner!=null){buzz([40,60,40,60,120]);setTimeout(()=>{if(G&&G.winner!=null)showWin()},550)}
+  if(G.winner!=null)winSoon();
 }
+function winSoon(){buzz([40,60,40,60,120]);setTimeout(()=>{if(G&&G.winner!=null)showWin()},550)}
 function undo(){
   if(!G)return;
   $('win').hidden=true;
@@ -364,58 +466,96 @@ function undo(){
   if(t.darts.length){t.darts.pop();evalTurn();return commit()}
   const last=G.history.pop();if(!last)return;
   G.ptr=(G.ptr-1+G.order.length)%G.order.length;if(G.ptr===G.order.length-1)G.round=Math.max(1,G.round-1);
-  G.turn={darts:last.darts.filter(d=>!d.pad),startLeft:last.startLeft};
+  G.turn={darts:last.darts.filter(d=>!d.pad),start:last.start};
   evalTurn();commit();
 }
 function next(){
-  if(!G||G.winner!=null)return;
+  if(!G||G.winner!=null||over())return;
   const t=G.turn;
   if(!t.bust)while(t.darts.length<3)t.darts.push({v:0,l:'Miss',pad:true});
   evalTurn();
   const [s,p]=cur();
-  G.history.push({side:s,player:p,darts:t.darts,startLeft:t.startLeft,endLeft:G.sides[s].left,bust:!!t.bust});
+  G.history.push({side:s,player:p,darts:t.darts,start:t.start,bust:!!t.bust,end:clone(G.sides[s].st)});
   G.ptr=(G.ptr+1)%G.order.length;if(G.ptr===0)G.round++;
-  G.turn={darts:[],startLeft:G.sides[cur()[0]].left};
-  buzz(8);commit();
+  G.turn={darts:[],start:clone(G.sides[cur()[0]].st)};
+  evalTurn();buzz(8);commit();
+  if(G.winner!=null)winSoon();
 }
 
 /* ---- pin spot for darts typed on the pad ---- */
 function spot(l){
   if(l==='Bull')return {x:0,y:0};if(l==='25')return {x:0,y:-14};
-  const m=l[0]==='D'?2:l[0]==='T'?3:1,n=+(m>1?l.slice(1):l),i=ORDER.indexOf(n),r=m===2?78.5:m===3?46:62,a=i*Math.PI/10;
+  const m=multOf(l),n=numOf(l),i=ORDER.indexOf(n),r=m===2?78.5:m===3?46:62,a=i*Math.PI/10;
   return {x:+(r*Math.sin(a)).toFixed(1),y:+(-r*Math.cos(a)).toFixed(1)};
+}
+
+/* ---- what to aim for, and the line above the board ---- */
+const dartsWord=k=>k+(k===1?' dart':' darts');
+function guide(s,k){
+  const st=G.sides[s].st;
+  if(G.type==='countdown'){
+    const f=G.dbl?finishDouble(st.left,k):Dartboard.finish(st.left,k);
+    return f?{txt:dartsWord(k)+' · Finish with '+f.join(' · '),aim:f[0],dot:true}:{txt:dartsWord(k)+' · '+st.left+' left'};
+  }
+  if(G.type==='cricket'){
+    const opp=G.sides[1-s].st,open=CRICKET.find(n=>st.marks[n]<3);
+    const behind=st.points<opp.points,score=CRICKET.find(n=>st.marks[n]>=3&&opp.marks[n]<3);
+    if((behind||open==null)&&score!=null)return {txt:dartsWord(k)+' · Score on '+(score===25?'the bull':score),aim:score===25?'25':'T'+score,dot:true};
+    if(open!=null)return {txt:dartsWord(k)+' · Close '+(open===25?'the bull':open),aim:open===25?'25':'T'+open,dot:true};
+    return {txt:dartsWord(k)+' · Score to catch up'};
+  }
+  if(G.type==='clock'){const n=CLOCK[st.t];return {txt:dartsWord(k)+' · Hit '+(n===25?'the bull':n),aim:n===25?'25':''+n,dot:true}}
+  return {txt:dartsWord(k)+' · Round '+G.round+' of '+G.rounds};
 }
 
 /* ---- render ---- */
 const fmt=l=>l==='Miss'?'0':l;
+const MARK=['','<svg aria-hidden="true" viewBox="0 0 14 14"><path d="M3 11 11 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  '<svg aria-hidden="true" viewBox="0 0 14 14"><path d="M3 11 11 3M3 3l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  '<svg aria-hidden="true" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9.5l5-5M4.5 4.5l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'];
+function turnTotal(t){
+  if(t.bust)return 'BUST';
+  if(G.type==='cricket'){const s=cur()[0];return G.sides[s].st.hits-t.start.hits}
+  if(G.type==='clock'){const s=cur()[0];return G.sides[s].st.t-t.start.t}
+  return sumOf(t.darts);
+}
 function render(){
   if(!G)return;
-  const [s,p]=cur(),t=G.turn,n=t.darts.length,done=n>=3||t.bust,won=G.winner!=null,teams=G.mode==='teams';
-  $('info').textContent='Round '+G.round+' · '+(teams?'Teams of 2':'1 v 1')+' · '+G.start;
+  const [s,p]=cur(),t=G.turn,n=t.darts.length,won=G.winner!=null,done=n>=3||t.bust,teams=G.mode==='teams',R=RULES[G.type];
+  const head=G.type==='countdown'?G.start+(G.dbl?' double out':''):TYPES[G.type];
+  $('info').textContent=(G.type==='high'?'Round '+Math.min(G.round,G.rounds)+' of '+G.rounds:'Round '+G.round)+' · '+(teams?'Teams':'1 v 1')+' · '+head;
   [0,1].forEach(k=>{
-    const el=$('panel'+k),on=k===s;
+    const el=$('panel'+k),on=k===s&&!won;
     el.classList.toggle('on',on);
     el.querySelector('.nm span').textContent=teamName(k);
-    el.querySelector('.sc').textContent=G.sides[k].left;
+    el.querySelector('.sc').textContent=R.big(G.sides[k].st);
     let sub;
     if(on){
-      sub=teams?G.sides[k].players[p]+' throwing':(n?t.darts.map(d=>fmt(d.l)).join(' · '):'Throwing');
-      if(teams&&n)sub=G.sides[k].players[p]+': '+t.darts.map(d=>fmt(d.l)).join(' · ');
+      const ds=t.darts.map(d=>fmt(d.l)).join(' · ');
+      sub=teams?G.sides[k].players[p]+(n?': '+ds:' throwing'):(n?ds:'Throwing');
     }else{
       const last=[...G.history].reverse().find(h=>h.side===k);
       const nextIdx=G.order.findIndex((o,i)=>i>G.ptr&&o[0]===k),np=G.order[nextIdx>=0?nextIdx:G.order.findIndex(o=>o[0]===k)][1];
-      sub=teams?G.sides[k].players[np]+' next':(last?(last.bust?'Bust last turn':'Last turn '+sumOf(last.darts)):'Waiting');
+      sub=teams?G.sides[k].players[np]+' next':(last?(last.bust?'Bust last turn':'Last turn '+(G.type==='cricket'?(last.end.hits-last.start.hits)+' marks':G.type==='clock'?(last.end.t-last.start.t)+' hits':sumOf(last.darts))):'Waiting');
     }
     el.querySelector('.sub').textContent=sub;
+    el.querySelector('.cap').textContent=G.type==='clock'?'Target':G.type==='countdown'?'':'Points';
   });
-  /* hint + aim */
+  /* cricket marks */
+  $('marks').hidden=G.type!=='cricket';
+  if(G.type==='cricket'){
+    const m0=G.sides[0].st.marks,m1=G.sides[1].st.marks,g=!won&&!done?guide(s,3-n):null;
+    const mk=(k,side)=>side===s&&!won?MARK[k]:MARK[k].replace('<svg','<svg class="o"');
+    $('marks').innerHTML=CRICKET.map(k=>`<div class="mc${m0[k]>=3&&m1[k]>=3?' dead':''}${g&&g.aim===(k===25?'25':'T'+k)?' aim':''}"><span>${mk(m0[k],0)}</span><b class="num">${k===25?'B':k}</b><span>${mk(m1[k],1)}</span></div>`).join('');
+  }
+  /* the line above the board */
   let txt,dot=false,aim='';
   const who=teams?G.sides[s].players[p]:teamName(s);
   const [ns,np]=G.order[(G.ptr+1)%G.order.length],nextWho=teams?G.sides[ns].players[np]:teamName(ns);
-  if(won)txt=who+' finished!';
-  else if(t.bust)txt='Bust. '+who+' stays on '+t.startLeft;
+  if(won)txt=G.winner===-1?'It\'s a tie':(teams?teamName(G.winner)+' win!':teamName(G.winner)+' wins!');
+  else if(t.bust)txt='Bust. '+who+' stays on '+t.start.left;
   else if(n>=3)txt='Turn over. Next up: '+nextWho;
-  else{const f=Dartboard.finish(G.sides[s].left,3-n);if(f){txt='Finish with '+f.join(' · ');dot=true;aim=f[0]}else txt=G.sides[s].left+' left · '+(3-n)+(3-n===1?' dart':' darts')}
+  else{const g=guide(s,3-n);txt=g.txt;dot=!!g.dot;aim=g.aim||''}
   $('hint').querySelector('span').textContent=txt;$('hint').querySelector('i').hidden=!dot;$('hint').classList.toggle('bust',!!t.bust);
   Dartboard.aim(aim);
   Dartboard.show(t.darts.map(d=>d.x!=null?d:(d.l!=='Miss'?Object.assign({},d,spot(d.l)):d)));
@@ -423,7 +563,8 @@ function render(){
   /* slots */
   const sl=$('slots').children;
   for(let i=0;i<3;i++){const d=t.darts[i];sl[i].classList.toggle('f',!!d);sl[i].querySelector('b').textContent=d?fmt(d.l):'–'}
-  sl[3].querySelector('b').textContent=t.bust?'BUST':sumOf(t.darts);
+  sl[3].querySelector('small').textContent=G.type==='cricket'?'Marks':G.type==='clock'?'Hits':'Turn';
+  sl[3].querySelector('b').textContent=turnTotal(t);
   $('undoBtn').disabled=!n&&!G.history.length;
   $('missBtn').disabled=done||won;
   $('nextBtn').disabled=won;
@@ -471,28 +612,36 @@ const playing=()=>G&&(G.history.length||G.turn.darts.length)&&G.winner==null;
 $('mRestart').onclick=()=>{if(playing()&&confirmAct!=='restart'){confirmAct='restart';$('mRestart').textContent='Tap again to restart';return}closeMenu();restart(G.first)};
 $('mNew').onclick=()=>{if(playing()&&confirmAct!=='new'){confirmAct='new';$('mNew').textContent='Tap again to end this game';return}closeMenu();G=null;save(KEY_GAME,null);show('setup')};
 function restart(first){
-  const t=G.mode==='teams';
-  G.sides.forEach(sd=>sd.left=G.start);
-  G.first=first;
-  G.order=first===1?(t?[[1,0],[0,0],[1,1],[0,1]]:[[1,0],[0,0]]):(t?[[0,0],[1,0],[0,1],[1,1]]:[[0,0],[1,0]]);
-  Object.assign(G,{ptr:0,round:1,turn:{darts:[],startLeft:G.start},history:[],winner:null});
+  G.first=first;G.order=orderFor(G.mode==='teams',first);
+  G.sides.forEach(sd=>sd.st=RULES[G.type].init(G));
+  Object.assign(G,{ptr:0,round:1,turn:{darts:[],start:clone(G.sides[G.order[0][0]].st)},history:[],winner:null});
   $('win').hidden=true;commit();
 }
 
 /* winner */
 function showWin(){
-  const w=G.winner,t=G.turn,[s,p]=cur();
-  $('winWho').textContent=(G.mode==='teams'?teamName(w)+' win':teamName(w)+' wins');
-  $('winHow').textContent=(G.mode==='teams'?G.sides[s].players[p]+' finished on ':'Finished on ')+t.darts.filter(d=>d.l!=='Miss').map(d=>d.l).join(' · ')+' in round '+G.round;
-  const turns=G.history.concat([{side:s,player:p,darts:t.darts,bust:false}]);
-  const rows=[];
+  const w=G.winner,t=G.turn,[s,p]=cur(),teams=G.mode==='teams';
+  $('winCap').textContent=w===-1?'Final':'Winner';
+  $('winWho').textContent=w===-1?'It\'s a tie':(teams?teamName(w)+' win':teamName(w)+' wins');
+  let how;
+  if(G.type==='countdown')how=(teams?G.sides[s].players[p]+' finished on ':'Finished on ')+t.darts.filter(d=>d.l!=='Miss').map(d=>d.l).join(' · ')+' in round '+G.round;
+  else if(G.type==='cricket')how='Closed everything in round '+G.round+', '+G.sides[0].st.points+' to '+G.sides[1].st.points;
+  else if(G.type==='clock')how='Hit the bull in round '+G.round;
+  else how='Final score '+G.sides[0].st.total+' to '+G.sides[1].st.total;
+  $('winHow').textContent=how;
+  const turns=G.history.concat(t.darts.length?[{side:s,player:p,darts:t.darts,start:t.start,end:clone(G.sides[s].st),bust:false}]:[]);
+  $('winStat').textContent=G.type==='cricket'?'Marks per turn':G.type==='clock'?'Hits per turn':'Avg per turn';
+  const body=$('winStats');body.innerHTML='';
   G.sides.forEach((sd,k)=>sd.players.forEach((name,j)=>{
-    const mine=turns.filter(h=>h.side===k&&h.player===j);
-    const darts=mine.reduce((a,h)=>a+h.darts.length,0),pts=mine.reduce((a,h)=>a+(h.bust?0:sumOf(h.darts)),0);
-    rows.push(`<tr><td></td><td>${darts?(pts/darts*3).toFixed(1):'–'}</td><td>${darts}</td></tr>`);
+    const mine=turns.filter(h=>h.side===k&&h.player===j),darts=mine.reduce((a,h)=>a+h.darts.length,0);
+    let pts;
+    if(G.type==='cricket')pts=mine.reduce((a,h)=>a+(h.end.hits-h.start.hits),0);
+    else if(G.type==='clock')pts=mine.reduce((a,h)=>a+(h.end.t-h.start.t),0);
+    else pts=mine.reduce((a,h)=>a+(h.bust?0:sumOf(h.darts)),0);
+    const tr=document.createElement('tr');
+    [name,darts?(pts/darts*3).toFixed(1):'–',darts].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+    body.appendChild(tr);
   }));
-  $('winStats').innerHTML=rows.join('');
-  let i=0;G.sides.forEach(sd=>sd.players.forEach(name=>{$('winStats').children[i++].firstChild.textContent=name}));
   $('win').hidden=false;
 }
 $('winUndo').onclick=undo;
