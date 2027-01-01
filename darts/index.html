@@ -144,19 +144,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #pad button:disabled{color:var(--dim)}
 /* voice: tap the mic and say the darts */
 #voice{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(22px,2.6vh);text-align:center;padding:0 10px}
-#voice .vcap{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-#voice .vsaid{font-size:20px;color:var(--text);min-height:27px;max-width:100%}
-#voice .vsaid:empty::before{content:"Say up to three darts";color:var(--dim)}
-#voice .vring{position:relative;width:min(200px,26vh);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
-#voice .vring::before,#voice .vring::after{content:"";position:absolute;border-radius:50%}
-#voice .vring::before{inset:0;border:1px solid var(--line)}
-#voice .vring::after{inset:12%;border:1px solid var(--line2)}
-#micBtn{position:relative;z-index:1;width:54%;aspect-ratio:1;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(233,212,166,.14)}
-#micBtn:disabled{background:var(--line2);color:var(--dim);box-shadow:none}
-#voice.on #micBtn{animation:listen 1s ease-in-out infinite alternate}
-@keyframes listen{to{box-shadow:0 0 0 22px rgba(233,212,166,.22)}}
-#voice .vhelp{font-size:12px;color:var(--muted);line-height:1.5}
-@media (prefers-reduced-motion:reduce){#voice.on #micBtn{animation:none}}
+/* only the mic shows: gold and glowing while it waits, bright blue like the finish targets while it listens */
+#voice .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#micBtn{width:min(150px,19vh);aspect-ratio:1;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 18px 4px rgba(233,212,166,.75),0 0 60px 18px rgba(233,212,166,.35);animation:micglow .9s ease-in-out infinite alternate}
+#micBtn svg{width:42%;height:42%}
+@keyframes micglow{from{box-shadow:0 0 22px 6px rgba(233,212,166,.85),0 0 70px 24px rgba(233,212,166,.4)}to{box-shadow:0 0 8px 1px rgba(233,212,166,.45),0 0 30px 8px rgba(233,212,166,.15)}}
+#voice.on #micBtn{background:#16dcff;color:#00222a;animation:listen .8s ease-in-out infinite alternate}
+@keyframes listen{from{background:#16dcff;box-shadow:0 0 24px 8px rgba(22,220,255,.9),0 0 80px 28px rgba(22,220,255,.45)}to{background:#b8f5ff;box-shadow:0 0 10px 2px rgba(22,220,255,.5),0 0 36px 10px rgba(22,220,255,.2)}}
+#voice .vmsg{position:absolute;bottom:4px;left:0;right:0;font-size:13px;color:var(--muted);transition:opacity .4s}
+#voice .vmsg:empty{opacity:0}
+@media (prefers-reduced-motion:reduce){#micBtn,#voice.on #micBtn{animation:none}}
 .inseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .inseg button{height:48px;border-radius:24px;border:1px solid var(--line2);color:var(--muted);font-weight:500}
 .inseg button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:600}
@@ -290,10 +288,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
       <div id="tip" hidden></div>
     </div>
     <div id="voice" hidden aria-live="polite">
-      <div class="vcap" id="vCap">Tap the mic</div>
-      <div class="vsaid" id="vSaid"></div>
-      <div class="vring"><button id="micBtn" aria-label="Say your darts"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
-      <div class="vhelp" id="vHelp">Like “treble 20, 5, double 8”.<br>Say “miss” for a miss, “undo” to take one back, “next” to pass.</div>
+      <span class="sr" id="vCap">Tap the mic</span><span class="sr" id="vSaid"></span>
+      <button id="micBtn" aria-label="Say your darts"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <div class="vmsg" id="vHelp"></div>
     </div>
     <div id="pad" hidden>
       <div class="seg" id="multSeg"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Triple</button></div>
@@ -873,8 +870,12 @@ function parseVoice(text){
 }
 window.dartsParse=parseVoice;
 let listening=false;
-function voiceUI(cap,said,help){$('vCap').textContent=cap;if(said!=null)$('vSaid').textContent=said;if(help!=null)$('vHelp').innerHTML=help;$('voice').classList.toggle('on',listening)}
-const HELP_DEFAULT=$('vHelp').innerHTML;
+let msgTimer=0;
+function voiceUI(cap,said,help){
+  $('vCap').textContent=cap;if(said!=null)$('vSaid').textContent=said;$('voice').classList.toggle('on',listening);
+  if(help!=null){$('vHelp').textContent=help;clearTimeout(msgTimer);if(help)msgTimer=setTimeout(()=>$('vHelp').textContent='',4000)}
+}
+const HELP_DEFAULT='';
 let webRec=null;
 function voiceStart(){
   if(listening){voiceStop();return}
@@ -919,7 +920,7 @@ window.dartsVoice=(kind,text)=>{
     const t=G.turn;if(t.darts.length>=3||t.bust||t.stop)break;
     addDart(it);added.push(it.l==='Miss'?'miss':it.l);
   }
-  voiceUI('Tap the mic','“'+said+'”',added.length?'Added '+added.join(' · '):'That turn is full. Say “next” or tap Next.');
+  voiceUI('Tap the mic','“'+said+'”',added.length?'':'That turn is full. Say “next” or tap Next.');
 };
 $('micBtn').onclick=voiceStart;
 $('multSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mult=+b.dataset.m;drawPad()};
