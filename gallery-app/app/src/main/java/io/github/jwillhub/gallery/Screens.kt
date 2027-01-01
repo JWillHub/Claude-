@@ -100,9 +100,7 @@ fun PermissionScreen(asked: Boolean, onRequest: () -> Unit, onSettings: () -> Un
 @Composable
 fun MainTabs(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
     val holder = rememberSaveableStateHolder()
-    Box(Modifier.fillMaxSize()) {
-        // Blurred newest photo behind the whole app, like frosted glass over your pictures
-        GlassBackdrop(vm.all.firstOrNull()?.uri)
+    Box(Modifier.fillMaxSize().background(Bg)) {
         // Switching tabs: the old one fades away while the new one fades up and settles into place
         AnimatedContent(
             targetState = vm.tab,
@@ -203,7 +201,7 @@ fun AlbumsTab(vm: GalleryViewModel) {
                 Text("Tools", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Mute, modifier = Modifier.padding(top = 14.dp, start = 6.dp))
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.glass(RoundedCornerShape(26.dp))) {
+                Column(Modifier.clip(RoundedCornerShape(26.dp)).background(CardC)) {
                     MoreRow(Icons.Filled.Lock, "Hidden", "Fingerprint") { vm.open(Route.Hidden) }
                     MoreRow(
                         Icons.Filled.Delete, "Recycle bin",

@@ -131,11 +131,10 @@ fun RoundIcon(icon: ImageVector, desc: String, onClick: () -> Unit) {
 @Composable
 fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
     val bg by animateColorAsState(if (on) Accent else GlassFill, tween(320, easing = Glide), label = "chip")
-    val fg by animateColorAsState(if (on) OnAccent else Ink, tween(320, easing = Glide), label = "chipText")
+    val fg by animateColorAsState(if (on) OnAccent else Mute, tween(320, easing = Glide), label = "chipText")
     Text(
         text,
         Modifier.press(onClick = onClick).clip(RoundedCornerShape(17.dp)).background(bg)
-            .border(1.dp, if (on) Color.Transparent else GlassEdge, RoundedCornerShape(17.dp))
             .padding(horizontal = 15.dp, vertical = 8.dp),
         color = fg, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
     )
@@ -145,14 +144,15 @@ fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
 fun BottomPill(tab: Tab, onTab: (Tab) -> Unit, modifier: Modifier = Modifier) {
     // A floating glass dock. The tab you're on grows into a seafoam pill with its name; the others shrink to icons.
     Row(
-        modifier.navigationBarsPadding().padding(bottom = 14.dp).glass(RoundedCornerShape(32.dp)).padding(6.dp),
+        modifier.navigationBarsPadding().padding(bottom = 14.dp).clip(RoundedCornerShape(32.dp)).background(CardC)
+            .border(1.dp, GlassEdge, RoundedCornerShape(32.dp)).padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Tab.entries.forEach { t ->
             val on = t == tab
             val bg by animateColorAsState(if (on) Accent else Color.Transparent, tween(380, easing = Glide), label = "dockBg")
-            val fg by animateColorAsState(if (on) OnAccent else Ink, tween(380, easing = Glide), label = "dockFg")
+            val fg by animateColorAsState(if (on) OnAccent else Mute2, tween(380, easing = Glide), label = "dockFg")
             Row(
                 Modifier.height(50.dp).press(scaleTo = 0.92f) { onTab(t) }.clip(RoundedCornerShape(25.dp)).background(bg)
                     .padding(horizontal = 16.dp),
@@ -272,7 +272,7 @@ fun Tile(m: Media, vm: GalleryViewModel, selectable: Boolean, badge: String?, on
                 onLongClick = { if (selectable) vm.toggleSelect(m.id) },
                 onClick = { if (selecting) vm.toggleSelect(m.id) else onOpen() },
             )
-            .background(Color.White.copy(alpha = 0.04f)),
+            .background(CardC),
     ) {
         AsyncImage(
             model = model, contentDescription = m.name, imageLoader = Thumbs.get(ctx),

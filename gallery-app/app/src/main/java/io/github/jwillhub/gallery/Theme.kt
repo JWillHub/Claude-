@@ -41,7 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
-// Glass look in the Moments colors: warm charcoal ground, frosted panels, one seafoam accent
+// Glass layout in the Moments colors: flat charcoal ground, warm gray panels, one seafoam accent
 val Bg = Color(0xFF161412)
 val CardC = Color(0xFF211E1B)
 val Card2 = Color(0xFF2A2622)
@@ -50,8 +50,11 @@ val Mute = Color(0xFFB9B2A8)
 val Accent = Color(0xFF7DE0C3)
 val OnAccent = Color(0xFF0C2A22)
 val Line = Color(0xFF2E2A26)
-val GlassFill = Color(0xFFF3EFE9).copy(alpha = 0.10f)
-val GlassEdge = Color.White.copy(alpha = 0.16f)
+val Mute2 = Color(0xFF8D867C)
+val Chip2 = Color(0xFFD8D1C7)
+// Glass panels in the Moments colors: solid warm gray with a thin warm edge on the flat charcoal ground
+val GlassFill = Color(0xFF24211E)
+val GlassEdge = Color(0xFF2E2A26)
 
 /** The one easing every move uses: quick to start, long soft landing. */
 val Glide = CubicBezierEasing(0.22f, 0.9f, 0.24f, 1f)
@@ -102,31 +105,4 @@ fun Modifier.press(onLongClick: (() -> Unit)? = null, scaleTo: Float = 0.95f, on
     val s by animateFloatAsState(if (pressed) scaleTo else 1f, spring(dampingRatio = 0.7f, stiffness = 700f), label = "press")
     this.graphicsLayer { scaleX = s; scaleY = s }
         .combinedClickable(interactionSource = src, indication = null, onLongClick = onLongClick, onClick = onClick)
-}
-
-/** A blurred, darkened copy of a photo behind everything, fading softly when the photo changes. */
-@Composable
-fun GlassBackdrop(uri: Uri?, modifier: Modifier = Modifier.fillMaxSize()) {
-    val ctx = LocalContext.current
-    val canBlur = Build.VERSION.SDK_INT >= 31
-    Box(modifier.background(Bg)) {
-        Crossfade(uri, animationSpec = tween(700, easing = Glide), label = "backdrop") { u ->
-            if (u != null) {
-                AsyncImage(
-                    model = remember(u) { Thumb(u, 256) }, contentDescription = null, imageLoader = Thumbs.get(ctx),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                        .then(if (canBlur) Modifier.blur(60.dp, BlurredEdgeTreatment.Rectangle) else Modifier),
-                )
-            }
-        }
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    if (canBlur) listOf(Bg.copy(alpha = 0.50f), Bg.copy(alpha = 0.70f))
-                    else listOf(Bg.copy(alpha = 0.86f), Bg.copy(alpha = 0.92f)),
-                ),
-            ),
-        )
-    }
 }
