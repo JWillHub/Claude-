@@ -250,9 +250,31 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #typeBlurb{margin:-2px 0 0;color:var(--muted);font-size:13px;text-align:center}
 .scores.solo #panel1 .sc{color:var(--muted)}
 /* setup in the home page's style: section labels on the left, names in a card */
-#setup .field>.lab{text-align:left}
-#setup #typeBlurb{text-align:left}
-#setup .names{border:1px solid var(--line2);border-radius:22px;padding:14px 16px 16px;margin-top:2px}
+/* setup: the two players as rings, then one arrow row per setting */
+#setup{gap:0}
+.prings{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;margin-top:22px;flex:none}
+.pring{justify-self:center;width:min(140px,36vw);aspect-ratio:1;border-radius:50%;border:1px solid var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:border-color .25s}
+.pring.first{border:2px solid var(--gold)}
+.pring input{width:78%;height:34px;border:0;background:transparent;color:var(--muted);font:500 19px Inter,system-ui,sans-serif;text-align:center;padding:0;-webkit-user-select:text;user-select:text}
+.pring.first input{color:var(--text)}
+.pring input:focus{outline:none;color:var(--text);border-bottom:1px solid var(--gold)}
+.pring input::placeholder{color:var(--dim)}
+#setup.teams .pring input{height:28px;font-size:16px}
+.pcap{font-size:9px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:4px}
+.pring.first .pcap{color:var(--gold)}
+.vs{text-align:center;font-size:22px;font-weight:400;color:var(--dim)}
+.phint{text-align:center;font-size:12px;color:var(--dim);margin:14px 0 0;flex:none}
+.plink{color:var(--gold);font-size:12px;padding:6px 2px}
+.steps{display:flex;flex-direction:column;gap:22px;margin-top:30px;flex:none}
+.step{display:flex;flex-direction:column;align-items:center;gap:8px}
+.step .lab{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.srow{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;width:100%;max-width:360px}
+.sb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);color:var(--gold);display:flex;align-items:center;justify-content:center}
+.sb:active{background:var(--gold);color:var(--ink)}
+.sv{text-align:center;font-size:34px;font-weight:300;letter-spacing:.05em;text-transform:uppercase}
+#stType .sv,#stFinish .sv{font-size:28px}
+#setup #typeBlurb{text-align:center;margin:20px 0 0;flex:none}
+#setup .big{margin-top:18px;flex:none}
 
 
 </style>
@@ -303,22 +325,19 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <!-- ================= setup ================= -->
 <section id="setup" class="screen" aria-label="New game" hidden>
   <div class="top"><button class="icon" id="setupBack" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="info">New game</div><div></div></div>
-  <div class="field"><span class="lab">Game type</span>
-    <div class="seg" id="typeSeg"><button data-type="countdown">Countdown</button><button data-type="cricket">Cricket</button><button data-type="high">High score</button></div>
-    <p id="typeBlurb">Count down to exactly 0</p></div>
-  <div class="field" id="startField"><span class="lab">Start from</span>
-    <div class="seg" id="startSeg"><button data-start="300">300</button><button data-start="301">301</button><button data-start="501">501</button></div></div>
-  <div class="field" id="finishField"><span class="lab">Finish on</span>
-    <div class="seg" id="finishSeg"><button data-dbl="0">Any segment</button><button data-dbl="1">A double</button></div></div>
-  <div class="field" id="roundsField" hidden><span class="lab">Rounds</span>
-    <div class="seg" id="roundsSeg"><button data-rounds="5">5</button><button data-rounds="7">7</button><button data-rounds="10">10</button></div></div>
-  <div class="field"><span class="lab">Players</span>
-    <div class="seg" id="modeSeg"><button data-mode="1v1">1 v 1</button><button data-mode="teams">Teams of 2</button></div>
-    <div class="names">
-      <div class="side"><span class="lab" id="sideLab0">Player 1</span><input id="n00" maxlength="16" autocomplete="off" placeholder="Name" aria-labelledby="sideLab0"><input id="n01" maxlength="16" autocomplete="off" placeholder="Teammate" aria-label="Team 1, second player"></div>
-      <div class="side"><span class="lab" id="sideLab1">Player 2</span><input id="n10" maxlength="16" autocomplete="off" placeholder="Name" aria-labelledby="sideLab1"><input id="n11" maxlength="16" autocomplete="off" placeholder="Teammate" aria-label="Team 2, second player"></div>
-    </div></div>
-  <div class="field"><span class="lab">Throws first</span><div class="seg" id="firstSeg"><button data-first="0">Player 1</button><button data-first="1">Player 2</button></div></div>
+  <div class="prings">
+    <div class="pring" id="ring0"><input id="n00" maxlength="16" autocomplete="off" placeholder="Name" aria-label="Player 1"><input id="n01" maxlength="16" autocomplete="off" placeholder="Player 3" aria-label="Team 1, second player"><span class="pcap" id="cap0"></span></div>
+    <span class="vs num">VS</span>
+    <div class="pring" id="ring1"><input id="n10" maxlength="16" autocomplete="off" placeholder="Name" aria-label="Player 2"><input id="n11" maxlength="16" autocomplete="off" placeholder="Player 4" aria-label="Team 2, second player"><span class="pcap" id="cap1"></span></div>
+  </div>
+  <p class="phint">Tap a ring to pick who throws first · <button class="plink" id="teamsBtn">Teams of 2</button></p>
+  <div class="steps">
+  <div class="step" id="stType"><span class="lab">Game</span><div class="srow"><button class="sb" data-dir="-1" aria-label="Previous"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b class="num sv"></b><button class="sb" data-dir="1" aria-label="Next"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+  <div class="step" id="stStart"><span class="lab">Start from</span><div class="srow"><button class="sb" data-dir="-1" aria-label="Previous"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b class="num sv"></b><button class="sb" data-dir="1" aria-label="Next"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+  <div class="step" id="stFinish"><span class="lab">Finish on</span><div class="srow"><button class="sb" data-dir="-1" aria-label="Previous"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b class="num sv"></b><button class="sb" data-dir="1" aria-label="Next"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+  <div class="step" id="stRounds"><span class="lab">Rounds</span><div class="srow"><button class="sb" data-dir="-1" aria-label="Previous"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b class="num sv"></b><button class="sb" data-dir="1" aria-label="Next"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
+  </div>
+  <p id="typeBlurb"></p>
   <div class="grow"></div>
   <button class="big" id="startBtn">Start game</button>
 </section>
@@ -691,27 +710,34 @@ if(setup.type==='clock')setup.type='countdown';   // around the clock is a pract
 function pressSeg(seg,attr,val){[...seg.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[attr]===String(val))))}
 function nameOf(s,p){const v=$('n'+s+p).value.trim();return v||(setup.mode==='teams'?'Player '+(p*2+s+1):'Player '+(s+1))}
 function sideName(s){return setup.mode==='teams'?nameOf(s,0)+' & '+nameOf(s,1):nameOf(s,0)}
+const SET_OPTS={
+  stType:{key:'type',list:['countdown','cricket','high'],text:v=>TYPES[v]},
+  stStart:{key:'start',list:[300,301,501],text:v=>v},
+  stFinish:{key:'dbl',list:[false,true],text:v=>v?'A double':'Any segment'},
+  stRounds:{key:'rounds',list:[5,7,10],text:v=>v}
+};
 function drawSetup(){
-  pressSeg($('typeSeg'),'type',setup.type);pressSeg($('modeSeg'),'mode',setup.mode);pressSeg($('startSeg'),'start',setup.start);
-  pressSeg($('finishSeg'),'dbl',setup.dbl?1:0);pressSeg($('roundsSeg'),'rounds',setup.rounds);pressSeg($('firstSeg'),'first',setup.first);
-  $('typeBlurb').textContent=setup.type==='countdown'?(setup.dbl?'Count down to 0, finishing on a double':'Count down to exactly 0'):BLURB[setup.type];
-  $('startField').hidden=$('finishField').hidden=setup.type!=='countdown';$('roundsField').hidden=setup.type!=='high';
   const t=setup.mode==='teams';
+  $('setup').classList.toggle('teams',t);$('setup').dataset.mode=t?'teams':'1v1';
+  for(const [id,o] of Object.entries(SET_OPTS)){
+    const v=setup[o.key];$(id).querySelector('.sv').textContent=o.text(v);$(id).dataset.value=String(v===false?0:v===true?1:v);
+  }
+  $('stStart').hidden=$('stFinish').hidden=setup.type!=='countdown';$('stRounds').hidden=setup.type!=='high';
+  $('typeBlurb').textContent=setup.type==='countdown'?(setup.dbl?'Count down to 0, finishing on a double':'Count down to exactly 0'):BLURB[setup.type];
   $('n01').hidden=$('n11').hidden=!t;
-  $('sideLab0').textContent=t?'Team 1':'Player 1';$('sideLab1').textContent=t?'Team 2':'Player 2';
   $('n00').placeholder=t?'Player 1':'Name';$('n10').placeholder=t?'Player 2':'Name';
-  $('n01').placeholder='Player 3';$('n11').placeholder='Player 4';
-  const fb=$('firstSeg').children;fb[0].textContent=sideName(0);fb[1].textContent=sideName(1);
+  [0,1].forEach(k=>{$('ring'+k).classList.toggle('first',setup.first===k);$('cap'+k).textContent=setup.first===k?'Throws first':'Tap to go first'});
+  $('teamsBtn').textContent=t?'1 v 1':'Teams of 2';
 }
 function readNames(){setup.names=[[$('n00').value.trim(),$('n01').value.trim()],[$('n10').value.trim(),$('n11').value.trim()]];save(KEY_SETUP,setup)}
-[['n00',0,0],['n01',0,1],['n10',1,0],['n11',1,1]].forEach(([id,s,p])=>{$(id).value=setup.names[s][p]||'';$(id).addEventListener('input',()=>{readNames();drawSetup()})});
-function segPick(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset);save(KEY_SETUP,setup);drawSetup()}}
-segPick('typeSeg',d=>setup.type=d.type);
-segPick('modeSeg',d=>setup.mode=d.mode);
-segPick('startSeg',d=>setup.start=+d.start);
-segPick('finishSeg',d=>setup.dbl=d.dbl==='1');
-segPick('roundsSeg',d=>setup.rounds=+d.rounds);
-segPick('firstSeg',d=>setup.first=+d.first);
+[['n00',0,0],['n01',0,1],['n10',1,0],['n11',1,1]].forEach(([id,s,p])=>{$(id).value=setup.names[s][p]||'';$(id).addEventListener('input',readNames)});
+for(const [id,o] of Object.entries(SET_OPTS)){
+  $(id).onclick=e=>{const b=e.target.closest('.sb');if(!b)return;
+    const i=o.list.indexOf(setup[o.key]),n=o.list.length;
+    setup[o.key]=o.list[((i<0?0:i)+(+b.dataset.dir)+n)%n];save(KEY_SETUP,setup);drawSetup()};
+}
+[0,1].forEach(k=>$('ring'+k).onclick=e=>{if(e.target.tagName==='INPUT')return;setup.first=k;save(KEY_SETUP,setup);drawSetup()});
+$('teamsBtn').onclick=()=>{setup.mode=setup.mode==='teams'?'1v1':'teams';save(KEY_SETUP,setup);drawSetup()};
 $('startBtn').onclick=()=>{readNames();newGame(setup.first)};
 $('playBtn').onclick=()=>show('setup');
 $('setupBack').onclick=()=>show('home');

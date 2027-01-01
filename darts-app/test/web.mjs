@@ -26,6 +26,8 @@ async function tap(l) {
   await page.waitForTimeout(60);
 }
 const score = k => text(`#panel${k} .sc`);
+async function stepTo(id, value) { for (let i = 0; i < 6 && (await page.getAttribute('#' + id, 'data-value')) !== String(value); i++) await page.click(`#${id} [data-dir="1"]`); }
+async function setMode(m) { if ((await page.getAttribute('#setup', 'data-mode')) !== m) await page.click('#teamsBtn'); }
 
 await page.goto('http://localhost:8765/darts/');
 await page.evaluate(() => localStorage.clear()); await page.reload();
@@ -110,7 +112,7 @@ await page.click('#mBack');
 await page.click('#mNew');   // no second tap to confirm
 ok(await page.locator('#home').isVisible(), 'leaving a game goes home at once');
 await page.click('#playBtn');
-await page.click('#modeSeg [data-mode="teams"]');
+await setMode('teams');
 await page.fill('#n00', 'Josh'); await page.fill('#n01', 'Nicole'); await page.fill('#n10', 'Sam'); await page.fill('#n11', 'Alex');
 await shot('09-setup-teams');
 await page.click('#startBtn');
@@ -127,13 +129,13 @@ await shot('10-teams');
 async function newSetup(type, extra) {
   if (await page.locator('#game').isVisible()) { await page.click('#menuBtn'); await page.click('#mNew'); }
   if (await page.locator('#home').isVisible()) await page.click('#playBtn');
-  await page.click('#modeSeg [data-mode="1v1"]');
+  await setMode('1v1');
   await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
-  await page.click(`#typeSeg [data-type="${type}"]`);
+  await stepTo('stType', type);
   if (extra) await extra();
 }
 // double out
-await newSetup('countdown', async () => { await page.click('#finishSeg [data-dbl="1"]'); await page.click('#startSeg [data-start="300"]'); });
+await newSetup('countdown', async () => { await stepTo('stFinish', 1); await stepTo('stStart', 300); });
 await shot('12-setup-double-out');
 await page.click('#startBtn');
 await tap('T20'); await tap('T20'); await tap('T20'); await page.click('#nextBtn'); await page.click('#nextBtn');
@@ -147,7 +149,7 @@ ok((await text('#winWho')).includes('Josh wins'), 'double out: D10 wins');
 await page.click('#newBtn');
 // cricket
 await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
-await page.click('#typeSeg [data-type="cricket"]');
+await stepTo('stType', 'cricket');
 await shot('13-setup-cricket');
 await page.click('#startBtn');
 ok((await text('#hint')).startsWith('3 darts · Close 20') && (await page.locator('#mid b').textContent()) === 'T20', 'cricket hint: ' + await text('#hint'));
@@ -209,7 +211,7 @@ await shot('24-tips');
 await page.click('#tabs [data-go="home"]');
 await page.click('#playBtn');
 // high score
-await newSetup('high', async () => { await page.click('#roundsSeg [data-rounds="5"]'); });
+await newSetup('high', async () => { await stepTo('stRounds', 5); });
 await page.click('#startBtn');
 for (let i = 0; i < 5; i++) { await tap('T20'); await page.click('#nextBtn'); await tap('20'); if (i === 2) await shot('18-high'); await page.click('#nextBtn'); }
 await page.waitForTimeout(900);
