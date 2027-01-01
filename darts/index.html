@@ -163,27 +163,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center;z-index:5}
 .sheet{width:100%;max-width:560px;background:#0b0b0b;border-top:1px solid var(--line2);border-radius:26px 26px 0 0;padding:18px 18px calc(var(--safe-bot) + 18px);display:flex;flex-direction:column;gap:10px}
 .sheet h2{margin:0 0 4px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:center}
-/* game menu: a card that slides up from the bottom (eased like Lumen's sheets) */
-#menu{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;visibility:hidden;pointer-events:none;
-  transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s linear .6s}
-#menu.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .45s cubic-bezier(.4,0,.2,1),visibility 0s}
-.mcard{width:100%;max-width:560px;background:#0b0b0b;border-top:1px solid var(--line2);border-radius:30px 30px 0 0;padding:10px 18px calc(var(--safe-bot) + 26px);
-  transform:translateY(105%);transition:transform .6s cubic-bezier(.22,.9,.24,1);touch-action:none}
-#menu.open .mcard{transform:none}
-.mcard.drag{transition:none}
-.grab{width:40px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 18px}
-.mview{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;animation:mfade .35s cubic-bezier(.22,.9,.24,1)}
-.mview.set{display:flex;flex-direction:column;gap:14px}
-@keyframes mfade{from{opacity:0;transform:translateY(8px)}}
-.mact{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
-.mact .mi{width:64px;height:64px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--gold);transition:background .2s,color .2s}
-.mact:active .mi{background:var(--gold);color:var(--ink);border-color:var(--gold)}
-.mact .ml{font-size:13px;font-weight:600;letter-spacing:.06em;color:var(--text)}
-.mhead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;margin:-10px -6px 0}
-.mhead>span:nth-child(2){text-align:center;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-.mlab{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){#menu,#menu.open,.mcard{transition:none}.mview{animation:none}}
 .win{align-items:center}
 .win .card{width:calc(100% - 36px);max-width:520px;margin:auto;background:#000;border:1px solid var(--line2);border-radius:28px;padding:24px 18px 14px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .win .cap{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
@@ -344,7 +323,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <!-- ================= game ================= -->
 <section id="game" class="screen" aria-label="Game" hidden>
   <div class="top">
-    <button class="icon" id="menuBtn" aria-label="Menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="icon" id="homeBtn" aria-label="Home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg></button>
     <div class="info" id="info"></div>
     <button class="icon" id="padBtn" aria-label="Number pad" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="4" height="4" rx="1"/><rect x="10" y="4" width="4" height="4" rx="1"/><rect x="16" y="4" width="4" height="4" rx="1"/><rect x="4" y="10" width="4" height="4" rx="1"/><rect x="10" y="10" width="4" height="4" rx="1"/><rect x="16" y="10" width="4" height="4" rx="1"/><rect x="10" y="16" width="4" height="4" rx="1"/></svg></button>
   </div>
@@ -383,23 +362,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <button class="act" id="missBtn">Miss</button>
   </div>
 </section>
-
-<!-- ================= menu ================= -->
-<div id="menu" aria-hidden="true">
-  <div class="mcard" id="mCard" role="dialog" aria-label="Game menu">
-    <div class="grab" aria-hidden="true"></div>
-    <div class="mview" id="mMain">
-      <button class="mact" id="mNew"><span class="mi"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg></span><span class="ml">Leave</span></button>
-      <button class="mact" id="mRestart"><span class="mi"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></span><span class="ml">Restart</span></button>
-      <button class="mact" id="mSettings"><span class="mi"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><span class="ml">Settings</span></button>
-    </div>
-    <div class="mview set" id="mSet" hidden>
-      <div class="mhead"><button class="icon" id="mBack" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><span>Settings</span><span></span></div>
-      <span class="mlab">Enter darts with</span>
-      <div class="inseg" id="inSeg"><button data-in="board">Board</button><button data-in="pad">Keypad</button><button data-in="voice">Voice</button></div>
-    </div>
-  </div>
-</div>
 
 <!-- ================= winner ================= -->
 <div class="veil win" id="win" hidden>
@@ -941,14 +903,12 @@ function drawPad(){
   $('pad').hidden=inputMode!=='pad';$('stage').hidden=inputMode!=='board';$('voice').hidden=inputMode!=='voice';
   $('padBtn').innerHTML=ICONS[inputMode];$('padBtn').setAttribute('aria-pressed',String(inputMode!=='board'));
   $('padBtn').setAttribute('aria-label','Entering darts with '+MODE_NAME[inputMode]+'. Tap to switch.');
-  pressSeg($('inSeg'),'in',inputMode);
   if(inputMode!=='voice')voiceStop();
   pressSeg($('multSeg'),'m',mult);
   document.querySelector('#pad .bulls [data-k="25"]').textContent=mult===2?'BULL':'25';
 }
 function setInput(m){inputMode=m;setup.input=m;delete setup.pad;save(KEY_SETUP,setup);drawPad()}
 $('padBtn').onclick=()=>setInput(MODES[(MODES.indexOf(inputMode)+1)%MODES.length]);
-$('inSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setInput(b.dataset.in);closeMenu()};
 
 /* voice: the phone turns speech into words, and these lines turn the words into darts */
 const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20};
@@ -1040,24 +1000,10 @@ $('pad').addEventListener('click',e=>{
   mult=1;drawPad();addDart(d);
 });
 
-/* menu */
-const menuOpen=()=>$('menu').classList.contains('open');
-function menuView(v){$('mMain').hidden=v!=='main';$('mSet').hidden=v!=='set'}
-function openMenu(){menuView('main');$('mCard').style.transform='';$('menu').setAttribute('aria-hidden','false');$('menu').classList.add('open')}
-function closeMenu(){$('mCard').style.transform='';$('menu').classList.remove('open');$('menu').setAttribute('aria-hidden','true')}
-$('menuBtn').onclick=openMenu;
-$('menu').onclick=e=>{if(e.target===$('menu'))closeMenu()};
-$('mSettings').onclick=()=>menuView('set');
-$('mBack').onclick=()=>menuView('main');
-/* pull the card down to close it */
-{let y0=null,dy=0;const c=$('mCard');
- c.addEventListener('pointerdown',e=>{y0=e.clientY;dy=0});
- c.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);if(dy>6){c.classList.add('drag');c.style.transform='translateY('+dy+'px)'}});
- const end=()=>{if(y0==null)return;y0=null;c.classList.remove('drag');if(dy>90)closeMenu();else c.style.transform=''};
- c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);}
+/* top-left home button: straight home, no card */
+function goHome(){$('win').hidden=true;G=null;save(KEY_GAME,null);show('home')}
+$('homeBtn').onclick=goHome;
 const playing=()=>G&&(G.history.length||G.turn.darts.length)&&G.winner==null;
-$('mRestart').onclick=()=>{closeMenu();restart(G.first)};
-$('mNew').onclick=()=>{closeMenu();const pr=G&&G.practice;G=null;save(KEY_GAME,null);show(pr?'practice':'home')};
 function restart(first){
   G.first=first;G.order=G.practice?[[0,0]]:orderFor(G.mode==='teams',first);
   G.sides.forEach(sd=>sd.st=RULES[G.type].init(G));
@@ -1108,8 +1054,7 @@ $('newBtn').onclick=()=>{$('win').hidden=true;const pr=G&&G.practice;G=null;save
 
 /* Android back button (the app asks this first) */
 window.dartsBack=()=>{
-  if(menuOpen()){if(!$('mSet').hidden)menuView('main');else closeMenu();return true}
-  if(!$('game').hidden){openMenu();return true}
+  if(!$('game').hidden){goHome();return true}
   if(!$('home').hidden)return false;
   show(!$('drill').hidden?'practice':'home');return true;
 };
