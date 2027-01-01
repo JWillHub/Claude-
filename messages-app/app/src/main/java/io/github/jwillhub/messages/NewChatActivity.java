@@ -50,7 +50,7 @@ public final class NewChatActivity extends Base {
         ImageView back = Ui.barIcon(this, "back", t.accentOnInk(), "Back");
         bar.addView(back);
         back.setOnClickListener(v -> finish());
-        TextView title = Ui.title(this, "New chat", 30, t.accentOnInk());
+        TextView title = Ui.title(this, "New chat", 26, t.accentOnInk());
         title.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
         bar.addView(title, Ui.weight());
         LinearLayout box = Ui.joinedBox(this, t);
@@ -62,7 +62,7 @@ public final class NewChatActivity extends Base {
         LinearLayout toBox = new LinearLayout(this);
         toBox.setOrientation(LinearLayout.VERTICAL);
         toBox.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
-        toBox.setBackground(Ui.box(t.theirs, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)));
+        toBox.setBackground(Ui.box(Ui.soft(t), Ui.dp(this, 25), 0, 0));
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(-1, -2); tlp.topMargin = Ui.dp(this, 12); tlp.leftMargin = Ui.dp(this, 12); tlp.rightMargin = Ui.dp(this, 12);
         box.addView(toBox, tlp);
         chipScroll = new HorizontalScrollView(this);
@@ -180,7 +180,7 @@ public final class NewChatActivity extends Base {
     private void drawChips() {
         chips.removeAllViews();
         for (String n : picked) {
-            TextView chip = Ui.title(this, Data.name(this, n) + "  ×", 17, t.textOn(t.mine));
+            TextView chip = Ui.title(this, Data.name(this, n) + "  ×", 14, t.textOn(t.mine));
             chip.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 5));
             chip.setBackground(Ui.box(t.mine, Ui.dp(this, 16), t.ink, Ui.dp(this, 2.5f)));
             chip.setContentDescription("Remove " + Data.name(this, n));
@@ -215,7 +215,7 @@ public final class NewChatActivity extends Base {
             row.setGravity(Gravity.CENTER_VERTICAL);
             int pad = Ui.dp(NewChatActivity.this, 10);
             row.setPadding(pad, pad, pad + Ui.dp(NewChatActivity.this, 4), pad);
-            row.setBackground(Ui.press(Ui.box(t.theirs, Ui.dp(NewChatActivity.this, 14), t.ink, Ui.dp(NewChatActivity.this, 3)), t.ink));
+            row.setBackground(Ui.press(Ui.box(Ui.card(t), Ui.dp(NewChatActivity.this, 20), 0, 0), t.ink));
             int fg = t.textOn(t.theirs);
             String nm = p.name == null ? "Text " + Data.pretty(p.number) : p.name;
             if (p.name == null) {
@@ -225,7 +225,7 @@ public final class NewChatActivity extends Base {
             LinearLayout mid = new LinearLayout(NewChatActivity.this);
             mid.setOrientation(LinearLayout.VERTICAL);
             mid.setPadding(Ui.dp(NewChatActivity.this, 12), 0, 0, 0);
-            TextView a = Ui.title(NewChatActivity.this, nm, 20, fg);
+            TextView a = Ui.title(NewChatActivity.this, nm, 16, fg);
             a.setSingleLine(true); a.setEllipsize(TextUtils.TruncateAt.END);
             mid.addView(a);
             if (p.name != null) {

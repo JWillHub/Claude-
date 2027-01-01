@@ -24,15 +24,11 @@ final class Widgets {
         @Override protected void onMeasure(int w, int h) { setMeasuredDimension(Ui.dp(getContext(), 58), Ui.dp(getContext(), 34)); }
         @Override protected void onDraw(Canvas c) {
             float sw = Ui.dp(getContext(), 3), w = getWidth(), h = getHeight();
-            RectF r = new RectF(sw / 2, sw / 2, w - sw / 2, h - sw / 2);
-            p.setStyle(Paint.Style.FILL); p.setColor(on ? t.accent : Ui.mix(t.theirs, t.ink, 0.18f));
+            RectF r = new RectF(0, 0, w, h);
+            p.setStyle(Paint.Style.FILL); p.setColor(on ? t.accent : Ui.mix(t.theirs, t.ink, 0.12f));
             c.drawRoundRect(r, h / 2, h / 2, p);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(sw); p.setColor(t.ink);
-            c.drawRoundRect(r, h / 2, h / 2, p);
-            float rad = h / 2 - sw * 1.6f, cx = on ? w - h / 2 : h / 2;
-            p.setStyle(Paint.Style.FILL); p.setColor(t.theirs);
-            c.drawCircle(cx, h / 2, rad, p);
-            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(sw * 0.8f); p.setColor(t.ink);
+            float rad = h / 2 - sw, cx = on ? w - h / 2 : h / 2;
+            p.setColor(on ? t.textOn(t.accent) : Ui.withAlpha(t.ink, 0xB3));
             c.drawCircle(cx, h / 2, rad, p);
         }
     }

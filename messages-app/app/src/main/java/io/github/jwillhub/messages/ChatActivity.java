@@ -58,6 +58,7 @@ public final class ChatActivity extends Base {
     private List<Data.Msg> lastMsgs = new ArrayList<>();
     private LinearLayout normalBar, pickBar;
     private TextView pickCount, undoBar;
+    private FrameLayout headFace;
     private ImageView pickCopy, pickMore;
     private Runnable pendingDelete;
     /** texts just sent, shown right away until the phone's message store has them */
@@ -84,18 +85,20 @@ public final class ChatActivity extends Base {
         bubbleMax = Math.round((getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 70)) * 0.8f);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.setBackgroundColor(t.bg);
         Ui.fullScreen(col, t);
 
-        // header strip, like the mockup: back, NAME, "Episode: Today"
+        // header: back, their circle and name, call, more
         LinearLayout bar = Ui.bar(this, t);
         int acc = t.accentOnInk();
         ImageView back = Ui.barIcon(this, "back", acc, "Back");
         bar.addView(back);
         back.setOnClickListener(v -> leave());
-        nameView = Ui.title(this, "", 30, acc);
+        headFace = new FrameLayout(this);
+        bar.addView(headFace, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
+        nameView = Ui.text(this, "", 18, acc);
+        nameView.setTypeface(Ui.medium(this));
         nameView.setSingleLine(true); nameView.setEllipsize(TextUtils.TruncateAt.END);
-        nameView.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), Ui.dp(this, 8), 0);
+        nameView.setPadding(Ui.dp(this, 12), 0, Ui.dp(this, 8), 0);
         bar.addView(nameView, Ui.weight());
         call = Ui.barIcon(this, "phone", acc, "Call");
         call.setVisibility(View.GONE);
@@ -106,7 +109,6 @@ public final class ChatActivity extends Base {
         more.setOnClickListener(v -> menu());
         LinearLayout box = Ui.joinedBox(this, t);
         col.addView(box, new LinearLayout.LayoutParams(-1, 0, 1f));
-        bar.setBackgroundColor(t.ink);
         box.addView(bar);
         normalBar = bar;
 
@@ -115,7 +117,7 @@ public final class ChatActivity extends Base {
         ImageView done = Ui.barIcon(this, "close", acc, "Stop picking");
         pickBar.addView(done);
         done.setOnClickListener(v -> endPick());
-        pickCount = Ui.title(this, "", 28, acc);
+        pickCount = Ui.title(this, "", 22, acc);
         pickCount.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
         pickBar.addView(pickCount, Ui.weight());
         ImageView all = Ui.barIcon(this, "selectall", acc, "Select all");
@@ -128,14 +130,15 @@ public final class ChatActivity extends Base {
         pickMore.setOnClickListener(v -> { Data.Msg m = onlyPicked(); if (m != null) { endPick(); options(m); } });
         trash.setOnClickListener(v -> deletePicked());
         pickBar.setVisibility(View.GONE);
-        pickBar.setBackgroundColor(t.ink);
         box.addView(pickBar);
 
-        // the panel the strip sits in
+        // the rounded card the chat sits in
         FrameLayout panel = new FrameLayout(this);
-        panel.setPadding(Ui.dp(this, 3), 0, Ui.dp(this, 3), Ui.dp(this, 3));
         panel.setBackground(new Wallpaper(this, t));
-        box.addView(panel, new LinearLayout.LayoutParams(-1, 0, 1f));
+        Ui.clipRound(panel, Ui.dp(this, 30));
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, 0, 1f);
+        pl.leftMargin = Ui.dp(this, 6); pl.rightMargin = Ui.dp(this, 6); pl.topMargin = Ui.dp(this, 4);
+        box.addView(panel, pl);
         list = new ListView(this);
         list.setStackFromBottom(true);
         list.setTranscriptMode(AbsListView.TRANSCRIPT_MODE_NORMAL);
@@ -143,15 +146,16 @@ public final class ChatActivity extends Base {
         list.setSelector(new ColorDrawable(0));
         list.setVerticalScrollBarEnabled(false);
         list.setClipToPadding(false);
-        list.setPadding(Ui.dp(this, 16), Ui.dp(this, 11), Ui.dp(this, 16), Ui.dp(this, 8));
+        list.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 10));
         list.setAdapter(adapter);
         panel.addView(list, new FrameLayout.LayoutParams(-1, -1));
-        empty = Ui.caption(this, "Start the story...", t);
+        empty = Ui.caption(this, "", t);
         panel.addView(empty, Ui.frame(-2, -2, Gravity.CENTER));
         empty.setVisibility(View.GONE);
-        undoBar = Ui.title(this, "", 18, t.textOn(t.accent));
+        undoBar = Ui.text(this, "", 15, t.textOn(t.accent));
+        undoBar.setTypeface(Ui.medium(this));
         undoBar.setGravity(Gravity.CENTER);
-        undoBar.setPadding(Ui.dp(this, 20), Ui.dp(this, 10), Ui.dp(this, 20), Ui.dp(this, 8));
+        undoBar.setPadding(Ui.dp(this, 20), Ui.dp(this, 12), Ui.dp(this, 20), Ui.dp(this, 12));
         undoBar.setBackground(Ui.press(Ui.box(t.accent, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)), t.ink));
         undoBar.setElevation(Ui.dp(this, 4));
         FrameLayout.LayoutParams ul = Ui.frame(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); ul.bottomMargin = Ui.dp(this, 14);
@@ -223,10 +227,11 @@ public final class ChatActivity extends Base {
             LinearLayout qr = new LinearLayout(this);
             qs.addView(qr);
             for (String q : quick) {
-                TextView chip = Ui.text(this, q, 14, t.textOn(t.mine));
+                TextView chip = Ui.text(this, q, 14, t.textOn(t.theirs));
+                chip.setTypeface(Ui.comicRegular(this));
                 chip.setSingleLine(true);
-                chip.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
-                chip.setBackground(Ui.press(Ui.box(t.mine, Ui.dp(this, 18), t.ink, Ui.dp(this, 2.5f)), t.ink));
+                chip.setPadding(Ui.dp(this, 16), Ui.dp(this, 9), Ui.dp(this, 16), Ui.dp(this, 9));
+                chip.setBackground(Ui.press(Ui.box(Ui.soft(t), Ui.dp(this, 19), 0, 0), t.ink));
                 LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2); cl.rightMargin = Ui.dp(this, 8);
                 qr.addView(chip, cl);
                 chip.setOnClickListener(v -> {
@@ -240,28 +245,28 @@ public final class ChatActivity extends Base {
             col.addView(qs, ql);
         }
 
-        // typing row: one long bar with a + for Camera and Photos inside it, then send
+        // typing row: a round + for Camera and Photos, one long bar, then send
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.BOTTOM);
         LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-1, -2); rlp.topMargin = Ui.dp(this, 12);
         col.addView(row, rlp);
         int fg = t.textOn(t.theirs);
+        ImageView plus = Ui.iconButton(this, "plus", Ui.soft(t), 0, fg, 48, "Add a photo or picture");
+        LinearLayout.LayoutParams pll = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)); pll.rightMargin = Ui.dp(this, 8); pll.bottomMargin = Ui.dp(this, 1);
+        row.addView(plus, pll);
         LinearLayout typeBar = new LinearLayout(this);
         typeBar.setGravity(Gravity.BOTTOM);
-        typeBar.setBackground(Ui.box(t.theirs, Ui.dp(this, 25), t.ink, Ui.dp(this, 3)));
-        typeBar.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
+        typeBar.setBackground(Ui.box(Ui.soft(t), Ui.dp(this, 25), 0, 0));
+        typeBar.setPadding(Ui.dp(this, 6), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
         typeBar.setMinimumHeight(Ui.dp(this, 50));
-        ImageView plus = Ui.barIcon(this, "plus", fg, "Add a photo or picture");
-        plus.setFocusable(true);
-        typeBar.addView(plus);
         plus.setOnClickListener(v -> Ui.choose(this, t, "Add to this text", new String[]{"Camera", "Photos"},
                 new String[]{"camera", "photo"}, which -> { if (which == 0) takePhoto(); else pickPicture(); }));
         input = new EditText(this);
-        input.setHint("Say it...");
+        input.setHint("Text message");
         input.setTypeface(Ui.comic(this)); input.setTextSize(Prefs.textSp(this) - 1);
         input.setTextColor(fg); input.setHintTextColor(Ui.withAlpha(fg, 0x8C));
         input.setBackground(null);
-        input.setPadding(Ui.dp(this, 4), Ui.dp(this, 9), Ui.dp(this, 14), Ui.dp(this, 9));
+        input.setPadding(Ui.dp(this, 12), Ui.dp(this, 9), Ui.dp(this, 12), Ui.dp(this, 9));
         input.setMinHeight(Ui.dp(this, 44)); input.setMaxLines(6);
         Ui.selection(input, t, t.theirs);
         input.setInputType(EditorInfo.TYPE_CLASS_TEXT | EditorInfo.TYPE_TEXT_FLAG_CAP_SENTENCES | EditorInfo.TYPE_TEXT_FLAG_AUTO_CORRECT
@@ -273,7 +278,8 @@ public final class ChatActivity extends Base {
         typeBar.addView(input, Ui.weight());
         LinearLayout.LayoutParams blp = Ui.weight(); blp.rightMargin = Ui.dp(this, 8);
         row.addView(typeBar, blp);
-        ImageView sendBtn = Ui.iconButton(this, "send", t.mine, t.ink, t.textOn(t.mine), 50, "Send");
+        ImageView sendBtn = Ui.iconButton(this, "send", t.accent, 0, t.textOn(t.accent), 50, "Send");
+        sendBtn.setImageDrawable(new Icon("send", t.textOn(t.accent), Ui.dp(this, 2.2f)));
         row.addView(sendBtn);
         sendBtn.setOnClickListener(v -> send());
         setContentView(col);
@@ -310,6 +316,8 @@ public final class ChatActivity extends Base {
             String title = Data.title(this, who);
             ui(() -> {
                 thread = fth; people = fwho; nameView.setText(title); call.setVisibility(fwho.size() == 1 ? View.VISIBLE : View.GONE);
+                headFace.removeAllViews();
+                if (!fwho.isEmpty()) headFace.addView(Ui.avatar(this, fwho.size() > 1 ? title : Data.name(this, fwho.get(0)), 40, t, Ui.personColor(t, fwho.get(0))), new FrameLayout.LayoutParams(-1, -1));
                 // bring back words typed here earlier and not sent
                 String d = Extras.draft(this, fwho);
                 if (d != null && input.length() == 0) { input.setText(d); input.setSelection(input.length()); }
@@ -756,7 +764,7 @@ public final class ChatActivity extends Base {
             boolean newSpeaker = !(prev instanceof Data.Msg) || ((Data.Msg) prev).dir != m.dir
                     || !TextUtils.equals(((Data.Msg) prev).from, m.from);
             if (group && !mine && newSpeaker && Prefs.names(c)) {
-                TextView who = Ui.title(c, Data.name(c, m.from), 14, t.textOn(t.panel));
+                TextView who = Ui.text(c, Data.name(c, m.from), 12, Ui.withAlpha(t.onPanel(), 0xB3));
                 who.setPadding(Ui.dp(c, 12), 0, 0, Ui.dp(c, 4));
                 wrap.addView(who);
             }
@@ -766,10 +774,10 @@ public final class ChatActivity extends Base {
             int fill = mine ? t.mine : t.theirs, fg = t.textOn(fill);
             LinearLayout bubble = new LinearLayout(c);
             bubble.setOrientation(LinearLayout.VERTICAL);
-            bubble.setBackground(new Balloon(fill, t.ink, Ui.dp(c, on ? 4.5f : 3), Ui.dp(c, 22),
+            bubble.setBackground(new Balloon(fill, t.ink, on ? Ui.dp(c, 2.5f) : 0, Ui.dp(c, 20),
                     tail ? (mine ? Balloon.RIGHT : Balloon.LEFT) : Balloon.NONE,
-                    Ui.dp(c, 20), Ui.dp(c, 12), Ui.dp(c, 26), Ui.dp(c, 14), Ui.dp(c, 10)));
-            if (!tail) wrap.setPadding(0, 0, 0, Ui.dp(c, 4));
+                    0, 0, 0, Ui.dp(c, 15), Ui.dp(c, 10)));
+            if (!tail) wrap.setPadding(0, 0, 0, Ui.dp(c, 3));
 
             for (Uri p : m.pictures) {
                 ImageView iv = new ImageView(c);
@@ -786,7 +794,7 @@ public final class ChatActivity extends Base {
                 iv.setOnLongClickListener(v -> { togglePick(m); return true; });
             }
             for (String[] f : m.files) {
-                TextView fv = Ui.text(c, "▶  " + f[2] + " (tap to open)", Prefs.textSp(c) - 1, fg);
+                TextView fv = Ui.text(c, "▶  " + f[2], Prefs.textSp(c) - 1, fg);
                 fv.setPadding(0, Ui.dp(c, 2), 0, Ui.dp(c, 4));
                 bubble.addView(fv);
                 fv.setOnClickListener(v -> {
@@ -795,7 +803,7 @@ public final class ChatActivity extends Base {
                 });
             }
             String body = m.body;
-            if (m.notDownloaded) body = m.status == Data.ST_WAITING ? "Getting the picture message..." : "Picture message. Tap to download it.";
+            if (m.notDownloaded) body = m.status == Data.ST_WAITING ? "Getting the picture message..." : "Picture message";
             String[] reply = m.notDownloaded ? null : Extras.parseReply(body);
             if (reply != null) {
                 TextView qv = Ui.text(c, reply[0], Prefs.textSp(c) - 3, Ui.withAlpha(fg, 0xC0));
@@ -829,10 +837,10 @@ public final class ChatActivity extends Base {
             bubble.setOnLongClickListener(v -> { togglePick(m); return true; });
             if (on) {
                 ImageView ck = new ImageView(c);
-                ck.setImageDrawable(new Icon("check", t.textOn(t.accent), Ui.dp(c, 3)));
+                ck.setImageDrawable(new Icon("check", t.textOn(t.accent), Ui.dp(c, 2.4f)));
                 ck.setPadding(Ui.dp(c, 5), Ui.dp(c, 5), Ui.dp(c, 5), Ui.dp(c, 5));
-                ck.setBackground(Ui.box(t.accent, Ui.dp(c, 15), t.ink, Ui.dp(c, 2.5f)));
-                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.dp(c, 30), Ui.dp(c, 30));
+                ck.setBackground(Ui.box(t.accent, Ui.dp(c, 13), 0, 0));
+                LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.dp(c, 26), Ui.dp(c, 26));
                 cl.bottomMargin = Ui.dp(c, 4);
                 wrap.addView(ck, cl);
             }
@@ -845,9 +853,9 @@ public final class ChatActivity extends Base {
                 java.util.Map<String, Integer> count = new java.util.LinkedHashMap<>();
                 for (String e : rx.values()) count.merge(e, 1, Integer::sum);
                 for (java.util.Map.Entry<String, Integer> en : count.entrySet()) { sb.append(en.getKey()); if (en.getValue() > 1) sb.append(en.getValue()); sb.append(' '); }
-                TextView badge = Ui.text(c, sb.toString().trim(), 15, t.textOn(t.theirs));
+                TextView badge = Ui.text(c, sb.toString().trim(), 14, t.textOn(t.theirs));
                 badge.setPadding(Ui.dp(c, 8), Ui.dp(c, 3), Ui.dp(c, 8), Ui.dp(c, 3));
-                badge.setBackground(Ui.box(t.theirs, Ui.dp(c, 14), t.ink, Ui.dp(c, 2.5f)));
+                badge.setBackground(Ui.ring(t.theirs, Ui.dp(c, 14), Ui.mix(t.bg, t.panel, 0.77f), Ui.dp(c, 2)));
                 LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2);
                 bl.topMargin = -Ui.dp(c, 12);
                 if (mine) bl.rightMargin = Ui.dp(c, 54); else bl.leftMargin = Ui.dp(c, 54);
@@ -860,11 +868,12 @@ public final class ChatActivity extends Base {
                 LinearLayout cp = new LinearLayout(c);
                 cp.setGravity(Gravity.CENTER_VERTICAL);
                 cp.setPadding(Ui.dp(c, 12), Ui.dp(c, 6), Ui.dp(c, 14), Ui.dp(c, 6));
-                cp.setBackground(Ui.press(Ui.box(t.accent, Ui.dp(c, 18), t.ink, Ui.dp(c, 2.5f)), t.ink));
+                cp.setBackground(Ui.press(Ui.box(t.accent, Ui.dp(c, 18), 0, 0), t.ink));
                 ImageView ki = new ImageView(c);
-                ki.setImageDrawable(new Icon("copy", t.textOn(t.accent), Ui.dp(c, 2.4f)));
-                cp.addView(ki, new LinearLayout.LayoutParams(Ui.dp(c, 20), Ui.dp(c, 20)));
-                TextView ct = Ui.title(c, "Copy code " + code, 16, t.textOn(t.accent));
+                ki.setImageDrawable(new Icon("copy", t.textOn(t.accent), Ui.dp(c, 2f)));
+                cp.addView(ki, new LinearLayout.LayoutParams(Ui.dp(c, 18), Ui.dp(c, 18)));
+                TextView ct = Ui.text(c, "Copy code " + code, 14, t.textOn(t.accent));
+                ct.setTypeface(Ui.medium(c));
                 ct.setPadding(Ui.dp(c, 8), 0, 0, 0);
                 cp.addView(ct);
                 cp.setContentDescription("Copy code " + code);
@@ -874,22 +883,24 @@ public final class ChatActivity extends Base {
             }
 
             String status = null;
-            if (m.status == Data.ST_FAILED) status = "Didn't send · Tap to try again";
+            if (m.status == Data.ST_FAILED) status = "Didn't send · Try again";
             else if (m.status == Data.ST_SENDING) status = "Sending...";
             else if (mine && isLastMine(i)) status = m.status == Data.ST_DELIVERED ? "Delivered" : "Sent";
             if (expanded.contains(m.key())) status = (status == null ? "" : status + " · ") + time(m.date);
             if (status != null) {
-                TextView st = Ui.title(c, status, 13, m.status == Data.ST_FAILED ? t.textOn(t.accent) : t.textOn(t.panel));
+                TextView st = Ui.text(c, status, 11, m.status == Data.ST_FAILED ? t.textOn(t.accent) : Ui.withAlpha(t.onPanel(), 0x99));
+                st.setTypeface(Ui.comicRegular(c));
                 if (m.status == Data.ST_FAILED) {
-                    st.setBackground(Ui.box(t.accent, Ui.dp(c, 4), t.ink, Ui.dp(c, 2)));
-                    st.setPadding(Ui.dp(c, 8), Ui.dp(c, 3), Ui.dp(c, 8), Ui.dp(c, 2));
+                    st.setTypeface(Ui.medium(c));
+                    st.setBackground(Ui.box(t.accent, Ui.dp(c, 10), 0, 0));
+                    st.setPadding(Ui.dp(c, 10), Ui.dp(c, 4), Ui.dp(c, 10), Ui.dp(c, 4));
                     st.setOnClickListener(v -> Sender.WORK.execute(() -> Sender.retry(getApplicationContext(), m, thread)));
                 } else st.setPadding(Ui.dp(c, 6), 0, Ui.dp(c, 6), 0);
                 LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2); sl.topMargin = Ui.dp(c, 2);
                 wrap.addView(st, sl);
             }
             if (on) {
-                // a picked text pops: a bolder outline and a touch bigger, nothing shaded behind it
+                // a picked text pops: a thin outline and a touch bigger, nothing shaded behind it
                 wrap.setClipChildren(false); wrap.setClipToPadding(false);
                 wrap.setPadding(0, Ui.dp(c, 4), 0, Ui.dp(c, 12));
                 final View bb = bubble;

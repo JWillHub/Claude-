@@ -25,38 +25,44 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Shared comic-book pieces: fonts, ink outlines, header bar, buttons and dialogs. */
+/** Shared pieces: fonts, cards, header bar, buttons and dialogs. */
 final class Ui {
-    // ---------- fonts: picked in Settings, Comic by default ----------
+    // ---------- fonts: picked in Settings, Sora by default ----------
 
-    static final String[] FONTS = {"comic", "hand", "easy", "phone", "serif"};
-    static final String[] FONT_NAMES = {"Comic", "Handwritten", "Easy to read", "Phone's own font", "Classic serif"};
+    static final String[] FONTS = {"sora", "comic", "hand", "easy", "phone", "serif"};
+    static final String[] FONT_NAMES = {"Sora", "Comic", "Handwritten", "Easy to read", "Phone's own font", "Classic serif"};
     private static final java.util.Map<String, Typeface> FACES = new java.util.HashMap<>();
 
     static String font(Context c) {
-        String f = Prefs.get(c).getString("font", "comic");
+        String f = Prefs.get(c).getString("font", "sora");
         for (String k : FONTS) if (k.equals(f)) return f;
-        return "comic";
+        return "sora";
     }
 
-    /** style: 0 regular, 1 bold, 2 bold italic (titles and names) */
+    /** style: 0 light, 1 body, 2 titles and names, 3 medium */
     static Typeface face(Context c, String font, int style) {
         String key = font + style;
         Typeface got = FACES.get(key);
         if (got != null) return got;
-        int sys = style == 0 ? Typeface.NORMAL : style == 1 ? Typeface.BOLD : Typeface.BOLD_ITALIC;
+        int sys = style == 0 ? Typeface.NORMAL : style == 2 ? Typeface.BOLD_ITALIC : Typeface.BOLD;
         try {
             switch (font) {
+                case "sora": {
+                    int wght = style == 0 ? 300 : style == 1 ? 400 : style == 2 ? 600 : 500;
+                    got = new Typeface.Builder(c.getAssets(), "sora.ttf").setFontVariationSettings("'wght' " + wght).build();
+                    if (got == null) got = Typeface.create(Typeface.DEFAULT, sys);
+                    break;
+                }
                 case "hand": // one weight only; the phone thickens it for bold
                     got = Typeface.create(Typeface.createFromAsset(c.getAssets(), "patrickhand.ttf"), style == 0 ? Typeface.NORMAL : Typeface.BOLD);
                     break;
                 case "easy":
-                    got = Typeface.createFromAsset(c.getAssets(), style == 0 ? "atkinson.ttf" : style == 1 ? "atkinson-bold.ttf" : "atkinson-bolditalic.ttf");
+                    got = Typeface.createFromAsset(c.getAssets(), style == 0 ? "atkinson.ttf" : style == 2 ? "atkinson-bolditalic.ttf" : "atkinson-bold.ttf");
                     break;
                 case "phone": got = Typeface.create(Typeface.DEFAULT, sys); break;
                 case "serif": got = Typeface.create(Typeface.SERIF, sys); break;
                 default:
-                    got = Typeface.createFromAsset(c.getAssets(), style == 0 ? "comicneue.ttf" : style == 1 ? "comicneue-bold.ttf" : "comicneue-bolditalic.ttf");
+                    got = Typeface.createFromAsset(c.getAssets(), style == 0 ? "comicneue.ttf" : style == 2 ? "comicneue-bolditalic.ttf" : "comicneue-bold.ttf");
             }
         } catch (Exception e) { got = Typeface.create(Typeface.DEFAULT, sys); }
         FACES.put(key, got);
@@ -67,32 +73,47 @@ final class Ui {
     static Typeface headline(Context c) { return face(c, font(c), 2); }
     static Typeface comic(Context c) { return face(c, font(c), 1); }
     static Typeface comicRegular(Context c) { return face(c, font(c), 0); }
+    static Typeface medium(Context c) { return face(c, font(c), 3); }
 
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
     static TextView title(Context c, CharSequence s, float sp, int color) {
         TextView t = new TextView(c);
         t.setText(s); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTypeface(headline(c)); t.setTextColor(color);
-        t.setLetterSpacing(0f); t.setIncludeFontPadding(false);
+        t.setLetterSpacing(sp >= 26 ? -0.02f : 0f); t.setIncludeFontPadding(false);
         return t;
     }
 
     static TextView text(Context c, CharSequence s, float sp, int color) {
         TextView t = new TextView(c);
         t.setText(s); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTypeface(comic(c)); t.setTextColor(color);
-        t.setIncludeFontPadding(false); t.setLineSpacing(0, 1.18f);
+        t.setIncludeFontPadding(false); t.setLineSpacing(0, 1.22f);
         return t;
     }
 
+    /** a filled rounded shape; the sleek look has no outlines, so the stroke is ignored (use ring for one) */
     static GradientDrawable box(int fill, float radius, int stroke, int strokeW) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill); g.setCornerRadius(radius);
+        return g;
+    }
+
+    /** a filled rounded shape with a thin outline, for things that are picked */
+    static GradientDrawable ring(int fill, float radius, int stroke, int strokeW) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill); g.setCornerRadius(radius);
         if (strokeW > 0) g.setStroke(strokeW, stroke);
         return g;
     }
 
-    /** an outlined comic panel */
-    static GradientDrawable panel(Context c, int fill, int ink) { return box(fill, dp(c, 6), ink, dp(c, 3)); }
+    /** a rounded card */
+    static GradientDrawable panel(Context c, int fill, int ink) { return box(fill, dp(c, 22), 0, 0); }
+
+    /** the see-through card color that lets the moving background show through */
+    static int card(Theme t) { return withAlpha(t.panel, 0xC4); }
+
+    /** a soft field or button color that sits on the card or background */
+    static int soft(Theme t) { return withAlpha(mix(t.theirs, t.panel, 0.35f), 0xE6); }
 
     static Drawable press(Drawable base, int ink) {
         return new RippleDrawable(ColorStateList.valueOf(withAlpha(ink, 0x33)), base, null);
@@ -123,8 +144,8 @@ final class Ui {
     /** a round outlined button holding one icon */
     static ImageView iconButton(Context c, String icon, int fill, int ink, int iconColor, int sizeDp, String label) {
         ImageView b = new ImageView(c);
-        b.setImageDrawable(new Icon(icon, iconColor, dp(c, 2.4f)));
-        int p = dp(c, sizeDp * 0.26f);
+        b.setImageDrawable(new Icon(icon, iconColor, dp(c, 1.9f)));
+        int p = dp(c, sizeDp * 0.27f);
         b.setPadding(p, p, p, p);
         b.setBackground(press(fill == 0 ? new ColorDrawable(0) : box(fill, dp(c, sizeDp / 2f), ink, dp(c, 3)), ink));
         b.setContentDescription(label);
@@ -135,8 +156,8 @@ final class Ui {
     /** a bare icon for the dark header bar */
     static ImageView barIcon(Context c, String icon, int color, String label) {
         ImageView b = new ImageView(c);
-        b.setImageDrawable(new Icon(icon, color, dp(c, 2.4f)));
-        int p = dp(c, 10);
+        b.setImageDrawable(new Icon(icon, color, dp(c, 1.9f)));
+        int p = dp(c, 11);
         b.setPadding(p, p, p, p);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(withAlpha(color, 0x40)), null, new android.graphics.drawable.ShapeDrawable(new android.graphics.drawable.shapes.OvalShape())));
         b.setFocusable(false);
@@ -145,23 +166,21 @@ final class Ui {
         return b;
     }
 
-    /** a word button, filled and outlined like a balloon */
+    /** a rounded word button */
     static TextView pill(Context c, String s, int fill, int ink, Theme t) {
-        TextView b = title(c, s, 20, t.textOn(fill));
+        TextView b = title(c, s, 15, t.textOn(fill));
+        b.setTypeface(medium(c));
         b.setGravity(Gravity.CENTER);
-        b.setPadding(dp(c, 20), dp(c, 10), dp(c, 20), dp(c, 9));
+        b.setPadding(dp(c, 20), dp(c, 10), dp(c, 20), dp(c, 10));
         b.setMinHeight(dp(c, 50));
         b.setBackground(press(box(fill, dp(c, 25), ink, dp(c, 3)), ink));
         return b;
     }
 
-    /** the outlined box every screen sits in: dark header strip on top, panel color under it, one shared outline */
+    /** what every screen sits in: the header on top, the screen's content under it, over the moving background */
     static LinearLayout joinedBox(Context c, Theme t) {
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setBackgroundColor(t.panel);
-        box.setForeground(box(0, dp(c, 6), t.ink, dp(c, 3)));
-        clipRound(box, dp(c, 6));
         return box;
     }
 
@@ -183,24 +202,22 @@ final class Ui {
         } catch (Exception ignored) { }
     }
 
-    /** the black header strip at the top of each screen */
+    /** the header at the top of each screen */
     static LinearLayout bar(Context c, Theme t) {
         LinearLayout bar = new LinearLayout(c);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        bar.setPadding(dp(c, 4), dp(c, 6), dp(c, 8), dp(c, 6));
-        bar.setBackground(box(t.ink, dp(c, 6), 0, 0));
+        bar.setPadding(dp(c, 6), dp(c, 6), dp(c, 8), dp(c, 6));
         bar.setMinimumHeight(dp(c, 60));
         bar.setTag("bar");
         return bar;
     }
 
-    /** a caption box like the narration boxes in comics: used for day breaks and notes */
+    /** a small quiet label: day breaks and section names */
     static TextView caption(Context c, String s, Theme t) {
-        TextView v = title(c, s, 14, t.textOn(t.accent));
-        v.setPadding(dp(c, 10), dp(c, 5), dp(c, 10), dp(c, 4));
-        v.setBackground(box(t.accent, dp(c, 2), t.ink, dp(c, 2.5f)));
-        v.setRotation(-1.5f);
+        TextView v = text(c, s, 12, withAlpha(t.onBg(), 0x8C));
+        v.setTypeface(comicRegular(c));
+        v.setPadding(dp(c, 4), dp(c, 4), dp(c, 4), dp(c, 4));
         return v;
     }
 
@@ -221,7 +238,7 @@ final class Ui {
      */
     static void fullScreen(LinearLayout col, Theme t) {
         Context c = col.getContext();
-        col.setBackgroundColor(t.panel);
+        col.setBackgroundColor(0);
         col.setOnApplyWindowInsetsListener((v, ins) -> {
             android.graphics.Insets s = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             boolean below = col.getChildCount() > 1;
@@ -233,7 +250,7 @@ final class Ui {
                 for (int i = 0; i < box.getChildCount(); i++) {
                     View h = box.getChildAt(i);
                     if (!"bar".equals(h.getTag())) continue;
-                    h.setBackgroundColor(t.ink);
+                    h.setBackgroundColor(0);
                     h.setPadding(h.getPaddingLeft(), dp(c, 6) + s.top, h.getPaddingRight(), h.getPaddingBottom());
                     h.setMinimumHeight(dp(c, 60) + s.top);
                 }
@@ -253,9 +270,9 @@ final class Ui {
         });
         if (c instanceof Activity) {
             Window w = ((Activity) c).getWindow();
-            w.getDecorView().setBackgroundColor(t.panel);
-            int light = (Theme.dark(t.ink) ? 0 : android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS)
-                    | (Theme.dark(t.panel) ? 0 : android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            w.getDecorView().setBackgroundColor(t.bg);
+            int light = Theme.dark(t.bg) ? 0 : (android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
             w.getInsetsController().setSystemBarsAppearance(light,
                     android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
         }
@@ -281,10 +298,10 @@ final class Ui {
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout box = new LinearLayout(c);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(c, 18), dp(c, 16), dp(c, 18), dp(c, 16));
-        box.setBackground(panel(c, t.theirs, t.ink));
+        box.setPadding(dp(c, 20), dp(c, 20), dp(c, 20), dp(c, 16));
+        box.setBackground(box(mix(t.theirs, t.panel, 0.25f), dp(c, 28), 0, 0));
         if (heading != null) {
-            TextView h = title(c, heading, 26, t.textOn(t.theirs));
+            TextView h = title(c, heading, 20, t.textOn(t.theirs));
             h.setPadding(0, 0, 0, dp(c, 10));
             box.addView(h);
         }
@@ -320,7 +337,7 @@ final class Ui {
         LinearLayout list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
         Dialog[] d = new Dialog[1];
-        int fg = t.textOn(t.theirs);
+        int fg = t.textOn(mix(t.theirs, t.panel, 0.25f));
         for (int i = 0; i < items.length; i++) {
             final int which = i;
             LinearLayout row = new LinearLayout(c);
@@ -329,10 +346,10 @@ final class Ui {
             row.setBackground(press(new ColorDrawable(0), t.ink));
             if (icons != null && icons[i] != null) {
                 ImageView ic = new ImageView(c);
-                ic.setImageDrawable(new Icon(icons[i], fg, dp(c, 2.2f)));
+                ic.setImageDrawable(new Icon(icons[i], fg, dp(c, 1.8f)));
                 row.addView(ic, new LinearLayout.LayoutParams(dp(c, 24), dp(c, 24)));
             }
-            TextView l = text(c, items[i], 18, fg);
+            TextView l = text(c, items[i], 16, fg);
             l.setPadding(dp(c, 14), 0, 0, 0);
             row.addView(l);
             row.setOnClickListener(v -> { d[0].dismiss(); onPick.pick(which); });
@@ -346,11 +363,11 @@ final class Ui {
 
     /** a round avatar with the person's initial */
     static TextView avatar(Context c, String name, int sizeDp, Theme t, int fill) {
-        TextView a = title(c, initial(name), sizeDp * 0.48f, t.textOn(fill));
+        TextView a = title(c, initial(name), sizeDp * 0.4f, t.textOn(fill));
+        a.setTypeface(comic(c));
         a.setGravity(Gravity.CENTER);
-        a.setBackground(box(fill, dp(c, sizeDp / 2f), t.ink, dp(c, 2.5f)));
+        a.setBackground(box(fill, dp(c, sizeDp / 2f), 0, 0));
         a.setLayoutParams(new LinearLayout.LayoutParams(dp(c, sizeDp), dp(c, sizeDp)));
-        a.setPadding(0, dp(c, 2), 0, 0);
         return a;
     }
 
@@ -365,7 +382,7 @@ final class Ui {
 
     /** a few soft avatar fills picked from the theme, so people are told apart in groups */
     static int personColor(Theme t, String key) {
-        int[] pool = {t.mine, t.accent, Ui.mix(t.theirs, t.bg, 0.35f), Ui.mix(t.mine, t.bg, 0.3f), Ui.mix(t.accent, t.theirs, 0.5f)};
+        int[] pool = {mix(t.bg, t.accent, 0.2f), mix(t.bg, t.accent, 0.3f), mix(t.theirs, t.accent, 0.15f), mix(t.bg, t.ink, 0.16f), mix(t.theirs, t.bg, 0.2f)};
         int h = key == null ? 0 : Math.abs(key.hashCode());
         return pool[h % pool.length];
     }

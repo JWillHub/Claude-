@@ -31,7 +31,7 @@ public final class DeletedActivity extends Base {
         ImageView back = Ui.barIcon(this, "back", acc, "Back");
         bar.addView(back);
         back.setOnClickListener(v -> finish());
-        TextView title = Ui.title(this, "Deleted", 30, acc);
+        TextView title = Ui.title(this, "Deleted", 26, acc);
         title.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
         bar.addView(title, Ui.weight());
         ImageView more = Ui.barIcon(this, "more", acc, "More");
@@ -47,13 +47,10 @@ public final class DeletedActivity extends Base {
         sv.addView(inner);
         box.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        TextView note = Ui.text(this, "Deleted texts and chats wait here for " + Trash.DAYS + " days, then they're erased for good. Tap one to put it back.", 15, t.onPanel());
-        note.setPadding(Ui.dp(this, 4), 0, Ui.dp(this, 4), Ui.dp(this, 12));
-        inner.addView(note);
         rows = new LinearLayout(this);
         rows.setOrientation(LinearLayout.VERTICAL);
         inner.addView(rows);
-        empty = Ui.title(this, "Nothing deleted", 20, t.onPanel());
+        empty = Ui.title(this, "Nothing deleted", 16, t.onPanel());
         empty.setGravity(Gravity.CENTER);
         empty.setPadding(0, Ui.dp(this, 48), 0, 0);
         inner.addView(empty);
@@ -79,9 +76,9 @@ public final class DeletedActivity extends Base {
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.VERTICAL);
             row.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 12));
-            row.setBackground(Ui.press(Ui.box(t.theirs, Ui.dp(this, 18), t.ink, Ui.dp(this, 3)), t.ink));
+            row.setBackground(Ui.press(Ui.box(Ui.card(t), Ui.dp(this, 20), 0, 0), t.ink));
             int fg = t.textOn(t.theirs);
-            TextView who = Ui.title(this, TextUtils.isEmpty(it.who) ? "Unknown" : it.who, 20, fg);
+            TextView who = Ui.title(this, TextUtils.isEmpty(it.who) ? "Unknown" : it.who, 16, fg);
             who.setSingleLine(true); who.setEllipsize(TextUtils.TruncateAt.END);
             row.addView(who);
             String what = it.chat ? "Whole chat, " + it.count + (it.count == 1 ? " text" : " texts") + (TextUtils.isEmpty(it.words) ? "" : ". Last: " + it.words) : it.words;

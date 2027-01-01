@@ -49,7 +49,7 @@ public final class ShareActivity extends Base {
         ImageView back = Ui.barIcon(this, "close", t.accentOnInk(), "Cancel");
         bar.addView(back);
         back.setOnClickListener(v -> finish());
-        TextView title = Ui.title(this, "Send to...", 30, t.accentOnInk());
+        TextView title = Ui.title(this, "Send to...", 26, t.accentOnInk());
         title.setPadding(Ui.dp(this, 4), Ui.dp(this, 3), 0, 0);
         bar.addView(title, Ui.weight());
         box.addView(bar);
@@ -119,11 +119,11 @@ public final class ShareActivity extends Base {
             row.setGravity(Gravity.CENTER_VERTICAL);
             int pad = Ui.dp(ShareActivity.this, 10);
             row.setPadding(pad, pad, pad, pad);
-            row.setBackground(Ui.press(Ui.box(t.theirs, Ui.dp(ShareActivity.this, 14), t.ink, Ui.dp(ShareActivity.this, 3)), t.ink));
+            row.setBackground(Ui.press(Ui.box(Ui.card(t), Ui.dp(ShareActivity.this, 20), 0, 0), t.ink));
             String title = v.title(ShareActivity.this);
             String key = v.addresses.isEmpty() ? "" : v.addresses.get(0);
             row.addView(Ui.avatar(ShareActivity.this, title, 40, t, Ui.personColor(t, key)));
-            TextView n = Ui.title(ShareActivity.this, title, 20, t.textOn(t.theirs));
+            TextView n = Ui.title(ShareActivity.this, title, 16, t.onPanel());
             n.setSingleLine(true); n.setEllipsize(TextUtils.TruncateAt.END);
             n.setPadding(Ui.dp(ShareActivity.this, 12), 0, 0, 0);
             row.addView(n, Ui.weight());

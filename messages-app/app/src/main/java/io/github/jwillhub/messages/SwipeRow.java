@@ -25,6 +25,9 @@ final class SwipeRow extends FrameLayout {
     private float downX, downY;
     private boolean dragging;
     boolean enabled = true;
+    /** a solid color the row takes while it is dragged, so the strip under it doesn't show through */
+    int solid;
+    private android.graphics.drawable.Drawable restBg;
     OnSwiped onSwiped, onReply;
     private final Theme t;
 
@@ -35,7 +38,7 @@ final class SwipeRow extends FrameLayout {
         this.t = t; this.content = content;
         slop = ViewConfiguration.get(c).getScaledTouchSlop();
         under = new FrameLayout(c);
-        under.setBackground(Ui.box(t.accent, Ui.dp(c, 16), t.ink, Ui.dp(c, 3)));
+        under.setBackground(Ui.box(t.accent, canReply ? Ui.dp(c, 20) : 0, 0, 0));
         int fg = t.textOn(t.accent);
         leftSide = canReply ? side(c, fg, "reply", "Reply", true) : side(c, fg, "trash", "Delete", true);
         rightSide = side(c, fg, "trash", "Delete", false);
@@ -50,7 +53,7 @@ final class SwipeRow extends FrameLayout {
             replyBadge = new ImageView(c);
             int pad = Ui.dp(c, 7);
             replyBadge.setPadding(pad, pad, pad, pad);
-            replyBadge.setImageDrawable(new Icon("reply", t.textOn(t.accent), Ui.dp(c, 2.4f)));
+            replyBadge.setImageDrawable(new Icon("reply", t.textOn(t.accent), Ui.dp(c, 2f)));
             replyBadge.setBackground(Ui.box(t.accent, Ui.dp(c, 20), t.ink, Ui.dp(c, 2.5f)));
             replyBadge.setAlpha(0f); replyBadge.setScaleX(.5f); replyBadge.setScaleY(.5f);
             replyBadge.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -117,7 +120,10 @@ final class SwipeRow extends FrameLayout {
             case MotionEvent.ACTION_MOVE: {
                 track(e);
                 float dx = e.getX() - downX;
-                if (!dragging && Math.abs(dx) > slop * 1.5f) { dragging = true; getParent().requestDisallowInterceptTouchEvent(true); }
+                if (!dragging && Math.abs(dx) > slop * 1.5f) {
+                    dragging = true; getParent().requestDisallowInterceptTouchEvent(true);
+                    if (solid != 0 && restBg == null) { restBg = content.getBackground(); content.setBackgroundColor(solid); }
+                }
                 if (dragging) {
                     if (replying(dx)) {
                         float pull = replyPull(dx);
@@ -161,7 +167,7 @@ final class SwipeRow extends FrameLayout {
                 } else if (wasDragging && up && !replying(dx) && Math.abs(dx) > getWidth() * 0.33f) {
                     content.animate().translationX(Math.signum(dx) * getWidth()).setDuration(160).withEndAction(() -> { if (onSwiped != null) onSwiped.swiped(); }).start();
                 } else {
-                    content.animate().translationX(0).setDuration(180).withEndAction(() -> under.setAlpha(0f)).start();
+                    content.animate().translationX(0).setDuration(180).withEndAction(() -> { under.setAlpha(0f); if (restBg != null) { content.setBackground(restBg); restBg = null; } }).start();
                 }
                 return true;
             }

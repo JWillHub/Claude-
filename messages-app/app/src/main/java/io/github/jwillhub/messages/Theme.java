@@ -7,28 +7,32 @@ import android.graphics.Color;
 /** The six colors every screen is drawn from. Saved on the phone; presets are starting points. */
 final class Theme {
     static final String[] KEYS = {"bg", "panel", "theirs", "mine", "ink", "accent"};
-    static final String[] NAMES = {"Background", "Chat panel", "Their balloons", "Your balloons", "Outlines and text", "Accent"};
-    static final String[] HINTS = {
-            "Behind everything", "The comic panel your chat sits in", "Messages people send you",
-            "Messages you send", "Balloon outlines, header bar and words", "Titles, unread badges and buttons"};
+    static final String[] NAMES = {"Background", "Card", "Their bubbles", "Your bubbles", "Text", "Accent"};
 
-    static final String[] PRESET_NAMES = {"Teal Classic", "Night Ink", "Sunday Paper", "Pop Art", "Purple Haze", "Forest", "Brick", "Midnight Blue"};
+    static final String[] PRESET_NAMES = {"Night", "Drift", "Aurora", "Ember", "Forest", "Black"};
     static final int[][] PRESETS = {
-            // bg, panel, theirs, mine, ink, accent
-            {0xFF3E6E73, 0xFF4D8287, 0xFFF4F1E8, 0xFFF6E7A8, 0xFF1D1D1B, 0xFFF6E7A8},
-            {0xFF1E2126, 0xFF2B3038, 0xFFE9E6DD, 0xFFFFD166, 0xFF0E0F11, 0xFFFFD166},
-            {0xFFE9E1CF, 0xFFF5EFE0, 0xFFFFFFFF, 0xFFBFE3E0, 0xFF22201C, 0xFFD8432F},
-            {0xFFD8432F, 0xFFE86A55, 0xFFFFF8E7, 0xFFFFE14D, 0xFF141414, 0xFFFFE14D},
-            {0xFF4B3A6B, 0xFF5D4A80, 0xFFF3EEF8, 0xFFFFC2D6, 0xFF1A1424, 0xFFFFC2D6},
-            {0xFF3F5A3C, 0xFF4E6B4A, 0xFFF1EEDF, 0xFFE8D27A, 0xFF1B2118, 0xFFE8D27A},
-            {0xFF8A3B2E, 0xFF9C4C3E, 0xFFF6EBDD, 0xFFF2C46B, 0xFF231512, 0xFFF2C46B},
-            {0xFF1F3354, 0xFF2C4468, 0xFFEEF1F6, 0xFF9FD8FF, 0xFF0C1322, 0xFF9FD8FF},
+            // bg, card, theirs, mine, text, accent
+            {0xFF0B1633, 0xFF0A1128, 0xFF1C2A57, 0xFFA8C8FF, 0xFFEEF3FF, 0xFFA8C8FF},
+            {0xFF062629, 0xFF041C1F, 0xFF123E42, 0xFF86E3D2, 0xFFE9FBF8, 0xFF86E3D2},
+            {0xFF130B26, 0xFF0F081F, 0xFF2A1C4D, 0xFFE6C8FF, 0xFFF6EEFF, 0xFFE6C8FF},
+            {0xFF21150F, 0xFF1A100B, 0xFF3B2A20, 0xFFFFC48A, 0xFFFFF3E8, 0xFFFFC48A},
+            {0xFF0B1F17, 0xFF081811, 0xFF18392C, 0xFFB4F0A6, 0xFFEDFBEF, 0xFFB4F0A6},
+            {0xFF000000, 0xFF111113, 0xFF1F1F22, 0xFFFFFFFF, 0xFFF4F4F5, 0xFFFFFFFF},
     };
 
     int bg, panel, theirs, mine, ink, accent;
 
     static Theme load(Context c) {
         SharedPreferences p = Prefs.get(c);
+        if (!p.getBoolean("sleek", false)) {
+            // the comic look is gone: start everyone on Night, and on the new font unless they picked another
+            SharedPreferences.Editor e = p.edit().putBoolean("sleek", true);
+            int[] n = PRESETS[0];
+            e.putInt("c_bg", n[0]).putInt("c_panel", n[1]).putInt("c_theirs", n[2]).putInt("c_mine", n[3]).putInt("c_ink", n[4]).putInt("c_accent", n[5]);
+            if ("comic".equals(p.getString("font", "comic"))) e.putString("font", "sora");
+            if (p.getInt("wall", 0) == 1) e.putInt("wall", 0);
+            e.commit();
+        }
         Theme t = new Theme();
         int[] d = PRESETS[0];
         t.bg = p.getInt("c_bg", d[0]); t.panel = p.getInt("c_panel", d[1]); t.theirs = p.getInt("c_theirs", d[2]);
@@ -69,20 +73,22 @@ final class Theme {
     private static double ch(int v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); }
     static double contrast(int a, int b) { double x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
 
-    /** ink if it reads on this color, else whichever of near-black or cream reads best */
+    /** the text color if it reads on this color, else a deep shade of the background or near-white */
     int textOn(int fill) {
         if (contrast(ink, fill) >= 4.5) return ink;
-        return contrast(0xFF141414, fill) >= contrast(0xFFFBF8EF, fill) ? 0xFF141414 : 0xFFFBF8EF;
+        int deep = Ui.mix(bg, 0xFF000000, 0.35f);
+        if (contrast(deep, fill) >= 4.5) return deep;
+        return contrast(0xFF101014, fill) >= contrast(0xFFF6F6F8, fill) ? 0xFF101014 : 0xFFF6F6F8;
     }
 
-    /** text sitting straight on the background or panel (dates, captions) */
-    int onBg() { return contrast(theirs, bg) >= 3 ? theirs : textOn(bg); }
+    /** text sitting straight on the background */
+    int onBg() { return textOn(bg); }
 
-    /** text sitting straight on the panel color */
-    int onPanel() { return contrast(theirs, panel) >= 3 ? theirs : textOn(panel); }
+    /** text sitting straight on the card color */
+    int onPanel() { return textOn(panel); }
 
-    /** the accent on the ink header bar: falls back to cream when the accent is too dark there */
-    int accentOnInk() { return contrast(accent, ink) >= 3 ? accent : (contrast(0xFFFBF8EF, ink) >= 3 ? 0xFFFBF8EF : 0xFF141414); }
+    /** titles and icons at the top of each screen, on the background */
+    int accentOnInk() { return textOn(bg); }
 
     static boolean dark(int c) { return lum(c) < 0.3; }
 

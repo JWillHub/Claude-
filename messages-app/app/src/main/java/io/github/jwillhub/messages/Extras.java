@@ -31,6 +31,18 @@ final class Extras {
     }
     static boolean isArchived(Context c, long thread) { return p(c).getStringSet("archived", new HashSet<>()).contains(String.valueOf(thread)); }
 
+    // ---------- pinned to the circles at the top ----------
+    static Set<Long> pinned(Context c) {
+        Set<Long> out = new HashSet<>();
+        for (String s : p(c).getStringSet("pinned", new HashSet<>())) try { out.add(Long.parseLong(s)); } catch (Exception ignored) { }
+        return out;
+    }
+    static void pin(Context c, long thread, boolean on) {
+        Set<String> s = new HashSet<>(p(c).getStringSet("pinned", new HashSet<>()));
+        if (on) s.add(String.valueOf(thread)); else s.remove(String.valueOf(thread));
+        p(c).edit().putStringSet("pinned", s).apply();
+    }
+
     // ---------- mute ----------
     /** muted until this time, Long.MAX_VALUE for until turned back on, 0 for not muted */
     static long mutedUntil(Context c, long thread) {

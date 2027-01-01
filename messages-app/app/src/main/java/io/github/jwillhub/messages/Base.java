@@ -11,7 +11,7 @@ import android.os.Looper;
 import android.view.inputmethod.InputMethodManager;
 import android.view.View;
 
-/** Shared by every screen: the saved colors, full-screen layout and live refresh when texts change. */
+/** Shared by every screen: the saved colors, moving background, full-screen layout and live refresh when texts change. */
 abstract class Base extends Activity {
     static int themeVersion = 0;
     Theme t;
@@ -45,6 +45,15 @@ abstract class Base extends Activity {
     }
 
     void onDataChanged() { }
+
+    /** every screen sits on the background color, with the floating specks when they're on */
+    @Override public void setContentView(View v) {
+        android.widget.FrameLayout holder = new android.widget.FrameLayout(this);
+        holder.setBackgroundColor(t.bg);
+        if (Specks.on(this)) holder.addView(new Specks(this, t), new android.widget.FrameLayout.LayoutParams(-1, -1));
+        holder.addView(v, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        super.setContentView(holder);
+    }
 
     static boolean isDefault(Context c) {
         RoleManager rm = c.getSystemService(RoleManager.class);

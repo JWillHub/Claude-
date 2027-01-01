@@ -1,4 +1,4 @@
-"""Runs on the emulator: makes Comic the texting app, has the emulator's fake radio deliver a few texts,
+"""Runs on the emulator: makes Messages the texting app, has the emulator's fake radio deliver a few texts,
 opens each screen, sends a reply back to the fake radio (it reaches no one) and takes screenshots."""
 import os, re, subprocess, sys, time
 os.makedirs('shots', exist_ok=True)
@@ -31,16 +31,24 @@ def tap(word, tries=6):
     print('not on screen:', word, re.findall(r'(?:text|content-desc)="([^"]+)"', x)[:40]); return False
 def where(word):
     return find(word, screen())
+def last(word):
+    """the last match on screen: chat rows sit below the round circles at the top, which can show the same name"""
+    got = None
+    for node in re.findall(r'<node [^>]*>', screen()):
+        if f'text="{word}"' in node or f'content-desc="{word}"' in node or (word.startswith('~') and word[1:] in node):
+            a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
+            got = ((a + c) // 2, (b + d) // 2)
+    return got
 def hold(word):
-    p = where(word)
+    p = last(word)
     if not p: print('cannot hold', word); return False
     sh('input', 'swipe', str(p[0]), str(p[1]), str(p[0]), str(p[1]), '900'); return True
 def swipe_left(word):
-    p = where(word)
+    p = last(word)
     if not p: print('cannot swipe', word); return False
     sh('input', 'swipe', str(w - 80), str(p[1]), str(60), str(p[1]), '250'); return True
 def swipe_right(word):
-    p = where(word)
+    p = last(word)
     if not p: print('cannot swipe', word); return False
     sx = max(200, p[0] - 250); sh('input', 'swipe', str(sx), str(p[1]), str(min(w - 60, sx + w // 2)), str(p[1]), '350'); return True
 info = {}
@@ -90,12 +98,13 @@ sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(4); shot('03-list')
 ok['list full screen'] = full_screen('list')
 ok['list shows chat'] = has('Nicole') or has('~123-4567')
 ok['unread badge'] = has('2', 2)
+ok['search bar'] = has('Search', 2)
 ok['open chat'] = tap('Nicole') or tap('~123-4567')
 time.sleep(3); shot('04-chat')
 ok['chat full screen'] = full_screen('chat')
 ok['balloon'] = has('She has practice till 4:30')
 ok['call button'] = has('Call', 2) and not has('~Episode', 1)
-ok['type'] = tap('Say it...')
+ok['type'] = tap('Text message')
 sh('input', 'text', 'Yep%sleaving%swork%sat%s3'); time.sleep(1)
 tap('Send'); time.sleep(0.7)
 ok['shows right away'] = has('Yep leaving work at 3', 1); shot('05a-right-away')
@@ -152,7 +161,7 @@ tap('~React &#128077;'); time.sleep(5)
 ok['reaction sent as text'] = 'Liked' in provider('content://sms', 'body')
 ok['swipe right replies'] = swipe_right('Can you grab her from school today?') and has('~Replying to', 3)
 shot('22-replying')
-tap('Say it...'); sh('input', 'text', 'Yes%sI%scan'); time.sleep(1); tap('Send'); time.sleep(5)
+tap('Text message'); sh('input', 'text', 'Yes%sI%scan'); time.sleep(1); tap('Send'); time.sleep(5)
 ok['reply sent with quote'] = '↪' in provider('content://sms', 'body')
 shot('23-reply-bubble')
 ok['plus button'] = has('Add a photo or picture', 2)
@@ -215,11 +224,11 @@ tap('~555-9876'); time.sleep(1); tap('Delete forever'); time.sleep(1); tap('Dele
 ok['delete forever'] = '5559876' not in provider('content://sms', 'address') and not has('~555-9876', 1); shot('42-erased')
 sh('input', 'keyevent', 'BACK'); time.sleep(2)
 tap('Settings'); time.sleep(3); shot('06-settings')
-ok['settings'] = has('Their balloons')
+ok['settings'] = has('Their bubbles')
 for _ in range(2): sh('input', 'swipe', str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), '400'); time.sleep(1)
 shot('07-settings-more')
 for _ in range(4): sh('input', 'swipe', str(w // 2), str(h // 4), str(w // 2), str(h * 3 // 4), '300'); time.sleep(.5)
-tap('Your balloons'); time.sleep(2); shot('08-picker')
+tap('Your bubbles'); time.sleep(2); shot('08-picker')
 ok['picker'] = has('Use it')
 tap('#FFC2D6'); time.sleep(1); tap('Use it'); time.sleep(3); shot('09-pink-mine')
 sh('input', 'swipe', str(w * 3 // 4), str(h // 2), str(w // 4), str(h // 2), '300'); time.sleep(1); shot('10-purple-preset')
@@ -233,7 +242,7 @@ for _ in range(8):
 ok['circles switch'] = found and tap('Picture circles in the chat list'); time.sleep(1); shot('11b-circles-off')
 sh('input', 'keyevent', 'BACK'); time.sleep(3); shot('11c-list-no-circles')
 ok['circles hidden'] = not has('N', 1)
-# pick another font in Settings, see it in use, then go back to Comic
+# pick another font in Settings, see it in use, then go back to Sora
 tap('Settings'); time.sleep(2)
 for _ in range(8):
     if where('Font'): break
@@ -245,14 +254,14 @@ for _ in range(8):
     if where('Easy to read'): break
     sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
 ok['font picked'] = has('Easy to read', 2); shot('46-font-easy')
-tap('Font'); time.sleep(2); tap('~Font Comic'); time.sleep(3)
+tap('Font'); time.sleep(2); tap('~Font Sora'); time.sleep(3)
 sh('input', 'keyevent', 'BACK'); time.sleep(2)
-# comic dots behind chats, and a backup saved through Android's file picker
+# dots behind chats, and a backup saved through Android's file picker
 tap('Settings'); time.sleep(2)
 for _ in range(10):
     if where('Chat background'): break
     sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
-tap('Chat background'); time.sleep(1); tap('Comic dots'); time.sleep(2)
+tap('Chat background'); time.sleep(1); tap('Dots'); time.sleep(2)
 for _ in range(6):
     if where('Save a backup'): break
     sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
@@ -267,11 +276,13 @@ ok['new chat'] = has('New chat')
 sh('input', 'text', '5550000'); time.sleep(2); shot('13-new-number')
 sh('input', 'keyevent', 'BACK'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(2)
-tap('Settings'); time.sleep(2); tap('~Teal Classic'); time.sleep(2)
+tap('Settings'); time.sleep(2); tap('~Drift'); time.sleep(2); shot('14a-drift-settings')
+sh('input', 'keyevent', 'BACK'); time.sleep(2); shot('14b-drift-list')
+tap('Settings'); time.sleep(2); tap('~Night'); time.sleep(2)
 sh('input', 'keyevent', 'BACK'); time.sleep(1)
 tap('Nicole') or tap('~123-4567'); time.sleep(2); shot('14-chat-teal')
 # words typed but not sent stay in the chat as a draft, even after the app is closed
-tap('Say it...'); sh('input', 'text', 'Draft%sstays%shere'); time.sleep(1)
+tap('Text message'); sh('input', 'text', 'Draft%sstays%shere'); time.sleep(1)
 sh('input', 'keyevent', 'BACK'); time.sleep(1)
 if has('Send', 1): sh('input', 'keyevent', 'BACK'); time.sleep(2)
 ok['draft on chat list'] = has('~Draft: Draft stays here', 3); shot('43-draft-list')
@@ -306,7 +317,7 @@ for num in ('5550001', '5550002'):
     sh('input', 'keyevent', 'ENTER'); time.sleep(2)
 shot('47-group-picked')
 ok['group chat button'] = tap('~Start group chat', 2); time.sleep(3)
-tap('Say it...'); sh('input', 'text', 'Group%shello'); time.sleep(1); tap('Send'); time.sleep(8)
+tap('Text message'); sh('input', 'text', 'Group%shello'); time.sleep(1); tap('Send'); time.sleep(8)
 ok['group text saved'] = has('Group hello', 3)
 addrs = provider('content://mms-sms/canonical-addresses', 'address'); print(addrs)
 ok['group numbers plain'] = 'address=5550001' in addrs and 'address=5550002' in addrs

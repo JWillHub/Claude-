@@ -13,7 +13,7 @@ import android.graphics.drawable.Drawable;
 
 import java.io.File;
 
-/** What sits behind a chat: the plain panel color, comic halftone dots, or a dimmed photo. */
+/** What sits behind a chat: the see-through card, fine dots, or a dimmed photo. */
 final class Wallpaper extends Drawable {
     private final int kind, panel, ink, dim;
     private final float dot;
@@ -36,17 +36,17 @@ final class Wallpaper extends Drawable {
 
     @Override public void draw(Canvas c) {
         Rect b = getBounds();
-        c.drawColor(panel);
+        c.drawColor(kind == 2 && photo != null ? panel : Ui.withAlpha(panel, 0xC4));
         if (kind == 1) {
-            // dots that grow from the top-left corner to the bottom-right, like a printed comic
-            float step = dot * 11;
-            paint.setColor(Ui.withAlpha(ink, 0x2E));
+            // a fine grid of dots that grow toward the bottom-right corner
+            float step = dot * 14;
+            paint.setColor(Ui.withAlpha(ink, 0x1C));
             int row = 0;
             for (float y = b.top; y < b.bottom + step; y += step, row++) {
                 float off = (row % 2) * step / 2;
                 for (float x = b.left - step + off; x < b.right + step; x += step) {
                     float t = ((x - b.left) / Math.max(1, b.width()) + (y - b.top) / Math.max(1, b.height())) / 2f;
-                    float r = dot * (0.6f + 2.4f * Math.max(0, Math.min(1, t)));
+                    float r = dot * (0.5f + 1.1f * Math.max(0, Math.min(1, t)));
                     c.drawCircle(x, y, r, paint);
                 }
             }
@@ -64,5 +64,5 @@ final class Wallpaper extends Drawable {
 
     @Override public void setAlpha(int a) { }
     @Override public void setColorFilter(ColorFilter f) { }
-    @Override public int getOpacity() { return PixelFormat.OPAQUE; }
+    @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
 }
