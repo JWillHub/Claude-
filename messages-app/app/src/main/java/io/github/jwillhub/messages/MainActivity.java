@@ -522,8 +522,8 @@ public class MainActivity extends Base {
                 tl.addView(mi, new LinearLayout.LayoutParams(Ui.dp(c, 14), Ui.dp(c, 14)));
                 LinearLayout.LayoutParams tml = new LinearLayout.LayoutParams(-2, -2); tml.leftMargin = Ui.dp(c, 4);
                 tl.addView(tm, tml);
-                right.addView(tl);
-            } else right.addView(tm);
+                right.addView(tl, new LinearLayout.LayoutParams(-2, -2));
+            } else right.addView(tm, new LinearLayout.LayoutParams(-2, -2));
             if (v.unread > 0) {
                 TextView badge = Ui.text(c, v.unread > 99 ? "99+" : String.valueOf(v.unread), 12, t.textOn(t.accent));
                 badge.setTypeface(Ui.headline(c));
