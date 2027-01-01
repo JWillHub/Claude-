@@ -5,34 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UA call-in</title>
 <link rel="icon" href="data:,">
+<script>{let l="editorial";try{l=localStorage.getItem("ua-callin-look")||l}catch(e){}if(!/^(editorial|glass|friendly)$/.test(l))l="editorial";document.documentElement.dataset.look=l}</script>
 <meta name="claude:search" content="A UA call-in randomizer for a testing site coordinator. Add clients by first name and last initial with their monthly test count, and it picks Monday to Thursday testers at random, never twice in a week, leaning toward whoever is furthest behind for the month. Shows a numbered call sheet and copies the call-in line script.">
 <style>
-@font-face{font-family:"Jakarta";src:url(fonts/jakarta-400.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Jakarta";src:url(fonts/jakarta-500.woff2) format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Jakarta";src:url(fonts/jakarta-600.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Jakarta";src:url(fonts/jakarta-700.woff2) format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Jakarta";src:url(fonts/jakarta-800.woff2) format("woff2");font-weight:800;font-display:swap}
-:root{color-scheme:light;--b:#0b5cab;--bh:#2c72b8;--bl:#e8f1fb;--ink:#0d1b2a;--mu:#5b6b7d;--ln:#dbe4ee;--mo:#6b4bd1;--mol:#efeafd;--red:#b42318}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(fonts/fraunces-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dmsans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dmsans-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(fonts/dmsans-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Outfit";src:url(fonts/outfit-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Outfit";src:url(fonts/outfit-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Outfit";src:url(fonts/outfit-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Outfit";src:url(fonts/outfit-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Outfit";src:url(fonts/outfit-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Nunito";src:url(fonts/nunito-900.woff2) format("woff2");font-weight:900;font-display:swap}
+:root{color-scheme:light;--fh:Outfit,system-ui,sans-serif;--fb:Outfit,system-ui,sans-serif;--b:#0b5cab;--bh:#2c72b8;--bl:#e8f1fb;--ink:#0d1b2a;--mu:#5b6b7d;--ln:#dbe4ee;--mo:#6b4bd1;--mol:#efeafd;--red:#b42318}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;font:16px/1.5 Jakarta,system-ui,sans-serif;color:var(--ink);background:var(--b);overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
+body{margin:0;font:16px/1.5 var(--fb);color:var(--ink);background:var(--b);overflow-x:clip;min-height:100dvh;display:flex;flex-direction:column}
 button{font:inherit;cursor:pointer;border:0;color:inherit;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:3px solid #7fb3ec;outline-offset:2px}
 .w{width:100%;max-width:480px;margin:0 auto}
 header{color:#fff;padding:22px 18px 18px}
 .hr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-h1{font:800 30px/1.1 Jakarta,system-ui,sans-serif;margin:0}
-#date{font:800 28px/1.15 Jakarta,system-ui,sans-serif;margin:0;white-space:nowrap;overflow:hidden;flex:1;min-width:0;letter-spacing:-.01em}
+h1{font:800 30px/1.1 var(--fh);margin:0}
+#date{font:800 28px/1.15 var(--fh);margin:0;white-space:nowrap;overflow:hidden;flex:1;min-width:0;letter-spacing:-.01em}
 .cl{background:var(--bh);color:#fff;border-radius:12px;padding:8px 14px;min-height:44px;font-weight:600;font-size:15px;flex:none}
 .days{display:grid;grid-template-columns:34px repeat(4,minmax(0,1fr)) 34px;gap:6px;margin-top:18px}
 .days .wk{background:none;padding:0;min-width:0}
-.days button{background:var(--bh);color:#fff;border-radius:14px;min-height:50px;font:700 17px Jakarta,system-ui,sans-serif}
+.days button{background:var(--bh);color:#fff;border-radius:14px;min-height:50px;font:700 17px var(--fh)}
 .days button.on{background:#fff;color:var(--b)}
 main{flex:1;display:flex;padding:0 14px 14px}
 .sheet{background:#fff;border-radius:18px;padding:6px 18px 16px;flex:1;display:flex;flex-direction:column}
 ol{margin:0;padding:0;list-style:none}
 ol li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:12px 0;border-bottom:1px dashed var(--ln);cursor:pointer}
-ol li .n{font:800 22px Jakarta,system-ui,sans-serif;color:var(--b)}
-ol li b{font:700 21px Jakarta,system-ui,sans-serif}
+ol li .n{font:800 22px var(--fh);color:var(--b)}
+ol li b{font:700 21px var(--fh)}
 ol li .sub{grid-column:2/-1;font-size:13px;color:var(--mu);display:flex;align-items:center;gap:8px}
 .d{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--bl);color:var(--b);white-space:nowrap}
 .d.mo{background:var(--mol);color:var(--mo)}
@@ -48,7 +59,7 @@ ol li .sub{grid-column:2/-1;font-size:13px;color:var(--mu);display:flex;align-it
 .btn.g{background:var(--bl);color:var(--b)}
 .btn.r{background:#fdecea;color:var(--red)}
 .empty{text-align:center;padding:40px 10px;color:var(--mu)}
-.empty b{display:block;color:var(--ink);font:800 20px Jakarta,system-ui,sans-serif;margin-bottom:6px}
+.empty b{display:block;color:var(--ink);font:800 20px var(--fh);margin-bottom:6px}
 /* panels */
 .pn{position:fixed;inset:0;background:#fff;z-index:5;display:flex;flex-direction:column;overflow:auto}
 .pn[hidden],.sh[hidden]{display:none}
@@ -63,12 +74,12 @@ ol li .sub{grid-column:2/-1;font-size:13px;color:var(--mu);display:flex;align-it
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:44px;height:44px;border-radius:10px;background:var(--bl);color:var(--b);font-size:20px;font-weight:600}
 .step b{width:28px;text-align:center;font-size:18px}
-h2{font:800 18px Jakarta,system-ui,sans-serif;margin:22px 0 6px}
+h2{font:800 18px var(--fh);margin:22px 0 6px}
 .sh{position:fixed;inset:0;background:rgba(13,27,42,.4);z-index:8;display:flex;align-items:flex-end}
 .sb{background:#fff;width:100%;max-width:480px;margin:0 auto;border-radius:22px 22px 0 0;padding:20px 18px 26px;display:flex;flex-direction:column;gap:12px;max-height:92dvh;overflow:auto}
-.sb .t{font:800 20px Jakarta,system-ui,sans-serif}
+.sb .t{font:800 20px var(--fh)}
 .sb label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
-.sb input,.sb textarea{font:16px Jakarta,system-ui,sans-serif;padding:12px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);width:100%}
+.sb input,.sb textarea{font:16px var(--fb);padding:12px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);width:100%}
 .sb textarea{min-height:120px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bl);border-radius:12px;padding:4px}
 .seg button{border-radius:9px;padding:10px;min-height:44px;color:var(--b);font-weight:600;background:none}
@@ -87,24 +98,24 @@ h2{font:800 18px Jakarta,system-ui,sans-serif;margin:22px 0 6px}
 .fbar button.on{background:var(--b);color:#fff}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px}
 .mnav button{width:44px;height:44px;border-radius:12px;background:var(--bh);color:#fff;font-size:22px;font-weight:700}
-.mnav b{font:800 20px Jakarta,system-ui,sans-serif;text-align:center;flex:1}
+.mnav b{font:800 20px var(--fh);text-align:center;flex:1}
 .cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 4px}
 .cal .hd{font-size:12px;color:var(--mu);text-align:center;font-weight:600}
 .cal button{background:var(--bl);border-radius:12px;min-height:54px;padding:6px 4px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.cal button b{font:800 17px Jakarta,system-ui,sans-serif}
+.cal button b{font:800 17px var(--fh)}
 .cal button span{font-size:11px;color:var(--mu)}
 .cal button.on{background:var(--b);color:#fff}
 .cal button.on span{color:#cfe0f5}
 .cal button.today{box-shadow:inset 0 0 0 2px var(--b)}
 .cal button:disabled{background:none;color:#b8c3cf;cursor:default}
-.dh{font:800 16px Jakarta,system-ui,sans-serif;margin-top:12px}
+.dh{font:800 16px var(--fh);margin-top:12px}
 #calL li{cursor:default}
 .sr{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:0 14px;margin-top:16px;min-height:50px}
-.sr input{flex:1;background:none;min-height:48px;font-size:16px;color:var(--ink);border:0;font-family:Jakarta,system-ui,sans-serif}
+.sr input{flex:1;background:none;min-height:48px;font-size:16px;color:var(--ink);border:0;font-family:var(--fb)}
 .sr input:focus-visible{outline:none}
 .hc{padding:12px 0;border-bottom:1px dashed var(--ln)}
 .hc .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.hc b{font:700 19px Jakarta,system-ui,sans-serif}
+.hc b{font:700 19px var(--fh)}
 .hc .cnt{font-size:13px;color:var(--mu);margin-top:4px}
 .hc .dts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .hc .dts span{font-size:13px;border:1px solid var(--ln);border-radius:8px;padding:3px 8px}
@@ -112,7 +123,7 @@ h2{font:800 18px Jakarta,system-ui,sans-serif;margin:22px 0 6px}
 
 .st h2:first-child{margin-top:12px}
 .st label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu);margin-top:10px}
-.st input{font:16px Jakarta,system-ui,sans-serif;padding:12px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);width:100%}
+.st input{font:16px var(--fb);padding:12px;border:1px solid var(--ln);border-radius:12px;color:var(--ink);width:100%}
 .st .pv{background:var(--bl);border-radius:14px;padding:12px 14px;margin:12px 0}
 .st .pv p{margin:4px 0 0;font-size:14px;line-height:1.45}
 .st>.btn{margin-top:2px}
@@ -124,6 +135,174 @@ html.kb .fbar{display:none}
 
 .days button{display:flex;align-items:center;justify-content:center;gap:5px}
 .days .lockic{opacity:.85;flex:none}
+
+/* date forms: one line (Blue glass), big number (Editorial), two lines (Friendly) */
+#date .d2,#date .d3{display:none}
+#repick{display:flex;align-items:center;justify-content:center;gap:10px}
+ol li .av{display:none}
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.st .seg{margin-top:8px}
+
+/* ===== 1 Editorial: Fraunces + DM Sans, navy ===== */
+html[data-look=editorial]{--fh:Fraunces,Georgia,serif;--fb:"DM Sans",system-ui,sans-serif;--nv:#082b57}
+html[data-look=editorial] body{background:#fff}
+html[data-look=editorial] .view>header,html[data-look=editorial] .pn header{background:var(--nv);border-radius:0 0 28px 28px;padding-bottom:20px}
+html[data-look=editorial] #date .d1{display:none}
+html[data-look=editorial] #date .d2{display:flex;align-items:center;gap:.43em}
+html[data-look=editorial] #date .num{font:800 2.3em/.9 Fraunces,Georgia,serif}
+html[data-look=editorial] #date .tx{font:600 .8em/1.1 Fraunces,Georgia,serif}
+html[data-look=editorial] #date .tx small{display:block;font:500 .5em "DM Sans",system-ui,sans-serif;color:#9fc3ee;letter-spacing:.02em;margin-top:4px}
+html[data-look=editorial] h1{font-weight:600}
+html[data-look=editorial] .hr{align-items:center}
+html[data-look=editorial] .cl{background:none;border:1.5px solid rgba(255,255,255,.35);font-weight:700;font-family:var(--fb)}
+html[data-look=editorial] .days{align-items:center}
+html[data-look=editorial] .days .wk{color:#9fc3ee}
+html[data-look=editorial] .days button:not(.wk){background:none;color:#cfe0f5;border-radius:12px;font:600 18px var(--fh)}
+html[data-look=editorial] .days button.on{background:#fff;color:var(--nv)}
+html[data-look=editorial] main{padding-top:10px}
+html[data-look=editorial] .sheet{border-radius:0;padding:6px 6px 16px}
+html[data-look=editorial] ol li{grid-template-columns:44px minmax(0,1fr) auto;border-bottom:1px solid #e3eaf2;padding:13px 0}
+html[data-look=editorial] ol li .n{font:800 30px/1 var(--fh);color:var(--b)}
+html[data-look=editorial] ol li b{font:600 24px var(--fh)}
+html[data-look=editorial] .d{font-weight:700;padding:3px 10px}
+html[data-look=editorial] .d.mo{color:#5b3cc4}
+html[data-look=editorial] .btn{background:var(--nv);border-radius:16px;font-weight:700;font-size:17px}
+html[data-look=editorial] .btn.g{background:#e8f1fb;color:var(--nv)}
+html[data-look=editorial] .btn.r{background:#fdecea;color:var(--red)}
+html[data-look=editorial] .fbar{background:var(--nv);border-radius:22px;box-shadow:0 10px 30px rgba(8,43,87,.35)}
+html[data-look=editorial] .fbar button{color:#9fc3ee;border-radius:16px}
+html[data-look=editorial] .fbar button.on{background:#fff;color:var(--nv)}
+html[data-look=editorial] .mnav button{background:rgba(255,255,255,.12)}
+html[data-look=editorial] .mnav b{font-weight:600;font-size:22px}
+html[data-look=editorial] .cal button{background:#f2f6fb}
+html[data-look=editorial] .cal button b{font-weight:600;font-size:18px}
+html[data-look=editorial] .cal button.on{background:var(--nv)}
+html[data-look=editorial] .cal button.today{box-shadow:inset 0 0 0 2px var(--nv)}
+html[data-look=editorial] .cal button:disabled{background:none}
+html[data-look=editorial] .dh,html[data-look=editorial] h2,html[data-look=editorial] .sb .t,html[data-look=editorial] .empty b{font-weight:600}
+html[data-look=editorial] .dh{font-size:19px}
+html[data-look=editorial] h2{font-size:21px}
+html[data-look=editorial] .hc{border-bottom:1px solid #e3eaf2}
+html[data-look=editorial] .hc b{font:600 21px var(--fh)}
+html[data-look=editorial] .hc .dts span.now{border-color:var(--nv);color:var(--nv)}
+html[data-look=editorial] .seg button.on{background:var(--nv)}
+html[data-look=editorial] .seg button{color:var(--nv)}
+html[data-look=editorial] .cr b{font:600 19px var(--fh)}
+
+/* ===== 2 Blue glass: Outfit, gradient and frosted cards ===== */
+html[data-look=glass]{--fh:Outfit,system-ui,sans-serif;--fb:Outfit,system-ui,sans-serif;--gl:rgba(255,255,255,.14);--gb:1px solid rgba(255,255,255,.24);--gt:#d8e9ff}
+html[data-look=glass] body,html[data-look=glass] .pn{background:radial-gradient(120% 80% at 100% 0%,#2f9bff 0%,rgba(47,155,255,0) 60%),radial-gradient(90% 70% at 0% 100%,#0a3d82 0%,rgba(10,61,130,0) 70%),linear-gradient(160deg,#0b5cab,#0a4a92);background-attachment:fixed;color:#fff}
+html[data-look=glass] body::before,html[data-look=glass] body::after{content:"";position:fixed;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none;z-index:0}
+html[data-look=glass] body::before{width:260px;height:260px;right:-90px;top:-60px}
+html[data-look=glass] body::after{width:180px;height:180px;left:-70px;top:320px}
+html[data-look=glass] .view{position:relative;z-index:1}
+html[data-look=glass] h1,html[data-look=glass] #date{font-weight:700;letter-spacing:-.01em}
+html[data-look=glass] .cl{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-look=glass] .days button:not(.wk){background:rgba(255,255,255,.1);border-radius:16px;font:600 17px var(--fh)}
+html[data-look=glass] .days button.on{background:#fff;color:var(--b);box-shadow:0 8px 24px rgba(0,0,0,.18)}
+html[data-look=glass] .sheet{background:none;padding:0 0 16px;color:#fff}
+html[data-look=glass] .view ol li{background:var(--gl);border:var(--gb);border-radius:20px;padding:14px 16px;margin-bottom:10px;grid-template-columns:40px minmax(0,1fr) auto;gap:2px 12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-look=glass] ol li .n{width:40px;height:40px;border-radius:12px;background:#fff;color:var(--b);display:grid;place-items:center;font:800 18px var(--fh);grid-row:span 2}
+html[data-look=glass] ol li b{font:600 21px var(--fh)}
+html[data-look=glass] ol li .sub{color:var(--gt)}
+html[data-look=glass] .view .d,html[data-look=glass] .pn .d{background:rgba(255,255,255,.2);color:#fff}
+html[data-look=glass] .view .d.mo,html[data-look=glass] .pn .d.mo{background:rgba(196,176,255,.34)}
+html[data-look=glass] .view .dots i{background:rgba(255,255,255,.25)}
+html[data-look=glass] .view .dots i.f{background:#fff}
+html[data-look=glass] .view .dots i.c{background:#8fd0ff}
+html[data-look=glass] .view .empty,html[data-look=glass] .view .note,html[data-look=glass] .pn .note{color:var(--gt)}
+html[data-look=glass] .view .empty b{color:#fff}
+html[data-look=glass] .view .btn,html[data-look=glass] .pn .btn{background:#fff;color:var(--b);border-radius:18px;font-weight:700;font-size:17px;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+html[data-look=glass] .view .btn.g{background:rgba(255,255,255,.16);color:#fff;border:var(--gb);box-shadow:none;font-weight:600;font-size:16px}
+html[data-look=glass] .fbar{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:26px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+html[data-look=glass] .fbar button{color:var(--gt);border-radius:20px;font-weight:500}
+html[data-look=glass] .fbar button.on{background:#fff;color:var(--b)}
+html[data-look=glass] .mnav button{background:rgba(255,255,255,.16);border:var(--gb)}
+html[data-look=glass] .cal .hd{color:var(--gt)}
+html[data-look=glass] .cal button{background:var(--gl);border:var(--gb);color:#fff;border-radius:14px}
+html[data-look=glass] .cal button span{color:var(--gt)}
+html[data-look=glass] .cal button.on{background:#fff;color:var(--b)}
+html[data-look=glass] .cal button.on span{color:var(--mu)}
+html[data-look=glass] .cal button.today{box-shadow:inset 0 0 0 2px #fff}
+html[data-look=glass] .cal button:disabled{background:none;border-color:transparent;color:rgba(255,255,255,.3)}
+html[data-look=glass] .dh{margin:16px 0 8px}
+html[data-look=glass] .sr{background:rgba(255,255,255,.16);border:var(--gb);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html[data-look=glass] .sr svg{stroke:var(--gt)}
+html[data-look=glass] .sr input{color:#fff}
+html[data-look=glass] .sr input::placeholder{color:rgba(255,255,255,.7)}
+html[data-look=glass] .hc{background:var(--gl);border:var(--gb);border-radius:20px;padding:14px 16px;margin-bottom:10px}
+html[data-look=glass] .hc b{font-weight:600;font-size:20px}
+html[data-look=glass] .hc .cnt{color:var(--gt)}
+html[data-look=glass] .hc .dts span{border-color:rgba(255,255,255,.3)}
+html[data-look=glass] .hc .dts span.now{background:#fff;border-color:#fff;color:var(--b)}
+html[data-look=glass] .st{background:var(--gl);border:var(--gb);border-radius:22px;padding:6px 18px 18px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html[data-look=glass] .st label{color:var(--gt)}
+html[data-look=glass] .st input{background:rgba(255,255,255,.94);border-color:transparent}
+html[data-look=glass] .st .pv{background:rgba(255,255,255,.12);border:var(--gb)}
+html[data-look=glass] .st .seg{background:rgba(255,255,255,.12)}
+html[data-look=glass] .st .seg button{color:#fff}
+html[data-look=glass] .st .seg button.on{background:#fff;color:var(--b)}
+html[data-look=glass] .pn header{background:none}
+html[data-look=glass] .cr{border-color:rgba(255,255,255,.18)}
+html[data-look=glass] .cr .small{color:var(--gt)}
+html[data-look=glass] .cr button{background:rgba(255,255,255,.16);border:var(--gb);color:#fff}
+html[data-look=glass] .sb{color:var(--ink)}
+html[data-look=glass] .sb .btn{box-shadow:none}
+
+/* ===== 4 Friendly: Nunito, rounded cards, yellow ===== */
+html[data-look=friendly]{--fh:Nunito,system-ui,sans-serif;--fb:Nunito,system-ui,sans-serif;--bg:#eef5fd;--yl:#ffd447}
+html[data-look=friendly] body,html[data-look=friendly] .pn{background:var(--bg)}
+html[data-look=friendly] .view>header,html[data-look=friendly] .pn header{background:var(--b);border-radius:0 0 34px 34px;padding-bottom:46px}
+html[data-look=friendly] .view>main{margin-top:-28px}
+html[data-look=friendly] .pn .bd{margin-top:-26px}
+html[data-look=friendly] h1{font-weight:900}
+html[data-look=friendly] #date{white-space:nowrap}
+html[data-look=friendly] #date .d1{display:none}
+html[data-look=friendly] #date .d3{display:block;font:900 .96em/1.15 var(--fh)}
+html[data-look=friendly] #date .d3 small{display:block;font:700 .54em var(--fh);color:#cfe3fa;margin-bottom:2px}
+html[data-look=friendly] .hr{align-items:center}
+html[data-look=friendly] .cl{background:#fff;color:var(--b);border-radius:999px;padding:8px 16px;font-weight:800}
+html[data-look=friendly] .days{align-items:center}
+html[data-look=friendly] .days button:not(.wk){border-radius:999px;background:rgba(255,255,255,.16);font:800 16px var(--fh)}
+html[data-look=friendly] .days button.on{background:var(--yl);color:var(--ink)}
+html[data-look=friendly] .sheet{border-radius:26px;box-shadow:0 6px 18px rgba(11,92,171,.08)}
+html[data-look=friendly] #vHome .sheet{background:none;box-shadow:none;padding:0 0 16px}
+html[data-look=friendly] #vHome ol li,html[data-look=friendly] #calL li{grid-template-columns:50px minmax(0,1fr) auto;grid-template-areas:"av nm pl" "av sb pl";gap:0 12px}
+html[data-look=friendly] #vHome ol li{background:#fff;border-radius:22px;padding:12px 14px;margin-bottom:10px;border:0;box-shadow:0 6px 18px rgba(11,92,171,.08)}
+html[data-look=friendly] ol li .n{display:none}
+html[data-look=friendly] ol li .av{grid-area:av;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;font:900 18px var(--fh);background:#dbeafc;color:var(--b)}
+html[data-look=friendly] ol li .av.mo{background:#ebe4fd;color:#5b3cc4}
+html[data-look=friendly] #vHome ol li b,html[data-look=friendly] #calL li b{grid-area:nm;font:800 20px var(--fh);align-self:end}
+html[data-look=friendly] #vHome ol li .d,html[data-look=friendly] #calL li .d{grid-area:pl}
+html[data-look=friendly] #vHome ol li .sub,html[data-look=friendly] #calL li .sub{grid-area:sb;font-weight:600;align-self:start}
+html[data-look=friendly] .d{border-radius:999px;font-weight:800;padding:4px 10px;background:var(--bg)}
+html[data-look=friendly] .d.mo{background:#f3effe;color:#5b3cc4}
+html[data-look=friendly] .btn{border-radius:999px;font-weight:800}
+html[data-look=friendly] .btn.g{background:#fff;color:var(--b);box-shadow:0 4px 12px rgba(11,92,171,.08)}
+html[data-look=friendly] .sheet .btn.g,html[data-look=friendly] .sb .btn.g{background:var(--bg);box-shadow:none}
+html[data-look=friendly] #repick{background:var(--yl);color:var(--ink);font-weight:900;font-size:18px;box-shadow:0 8px 20px rgba(255,180,0,.3)}
+html[data-look=friendly] .fbar{border-radius:999px;box-shadow:0 10px 30px rgba(11,92,171,.18)}
+html[data-look=friendly] .fbar button{border-radius:999px;color:#7b8a9b;font-weight:800}
+html[data-look=friendly] .fbar button.on{background:var(--b);color:#fff}
+html[data-look=friendly] .mnav button{border-radius:999px;background:rgba(255,255,255,.16)}
+html[data-look=friendly] .mnav b{font-weight:900}
+html[data-look=friendly] .cal button{background:var(--bg);border-radius:16px}
+html[data-look=friendly] .cal button b{font-weight:900}
+html[data-look=friendly] .cal button.today{box-shadow:inset 0 0 0 2px var(--yl)}
+html[data-look=friendly] .cal button:disabled{background:none}
+html[data-look=friendly] .dh,html[data-look=friendly] h2,html[data-look=friendly] .sb .t{font-weight:900}
+html[data-look=friendly] .sr{border-radius:999px;padding:0 18px}
+html[data-look=friendly] .hc b{font-weight:800}
+html[data-look=friendly] .hc .dts span{border-radius:999px;padding:3px 10px}
+html[data-look=friendly] .seg,html[data-look=friendly] .seg button{border-radius:999px}
+html[data-look=friendly] .st input,html[data-look=friendly] .sb input,html[data-look=friendly] .sb textarea{border-radius:16px}
+html[data-look=friendly] .sb{border-radius:28px 28px 0 0}
+html[data-look=friendly] .pn .bd>.btn{margin-bottom:6px}
+html[data-look=friendly] #clist{background:#fff;border-radius:22px;padding:0 14px;margin-top:10px;box-shadow:0 6px 18px rgba(11,92,171,.08)}
+html[data-look=friendly] #clist .cr:last-child{border-bottom:0}
+html[data-look=friendly] .cr b{font-weight:800}
+html[data-look=friendly] .cr button{border-radius:999px;padding:8px 14px}
+html[data-look=friendly] .step button{border-radius:50%}
 </style>
 </head>
 <body>
@@ -137,7 +316,7 @@ html.kb .fbar{display:none}
   <ol id="list"></ol>
   <div class="ft">
     <div class="note" id="note"></div>
-    <button class="btn" id="repick">Shuffle</button>
+    <button class="btn" id="repick"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Shuffle</button>
   </div>
 </div></main>
 </div>
@@ -163,6 +342,8 @@ html.kb .fbar{display:none}
   <div class="hr"><div><h1>Settings</h1></div></div>
 </div></header>
 <main><div class="w sheet st">
+  <h2>Look</h2>
+  <div class="seg three" id="lookSeg"><button data-look="editorial">Editorial</button><button data-look="glass">Blue glass</button><button data-look="friendly">Friendly</button></div>
   <h2>Call-in script</h2>
   <label>Line name<input id="sSite" autocomplete="off"></label>
   <label>Morning window<input id="sAm" autocomplete="off"></label>
@@ -284,6 +465,7 @@ function ensure(){if(!S.clients.length||wo<0)return;const keep=wo;
   setWeek(keep)}
 
 const nm=c=>c.f+" "+c.l+".";
+const av=c=>'<span class="av'+(c.g=="MO"?" mo":"")+'" aria-hidden="true">'+esc(c.f.charAt(0).toUpperCase()+c.l)+"</span>";
 const dc=c=>'<span class="d'+(c.g=="MO"?" mo":"")+'">'+(c.g=="MO"?"Missouri":"Kansas")+"</span>";
 const list=ids=>{const s=ids.map(id=>nm(cl(id)));return s.length>1?s.slice(0,-1).join(", ")+", and "+s.at(-1):s[0]||"no one"};
 const DEF={site:"The Guidance Center testing line",am:"8 and 9 a.m.",pm:"5 and 6 p.m.",end:"If you did not hear your name, you do not test today. Call again tomorrow."};
@@ -292,17 +474,20 @@ const scriptFor=(date,ids)=>{const o=set();return("Thank you for calling "+o.sit
 const script=w=>scriptFor(W[w],dayIds(w));
 const dayIds=w=>(S.days[WK[w]]||[]).filter(id=>cl(id));
 
+function dateHtml(d){const wd=DN[d.getDay()],mo=d.toLocaleDateString("en-US",{month:"long"});
+  $("date").setAttribute("aria-label",fmt(d));
+  $("date").innerHTML='<span class="d1">'+esc(fmt(d))+'</span><span class="d2" aria-hidden="true"><span class="num">'+d.getDate()+'</span><span class="tx">'+wd+'<small>'+mo+" "+d.getFullYear()+'</small></span></span><span class="d3" aria-hidden="true"><small>'+wd+"</small>"+mo+" "+d.getDate()+"</span>"}
 function fitDate(){const e=$("date");let z=28;e.style.fontSize=z+"px";while(e.scrollWidth>e.clientWidth&&z>16){z--;e.style.fontSize=z+"px"}}
 addEventListener("resize",()=>{if(tab=="vHome")fitDate()});
 document.fonts&&document.fonts.ready.then(()=>{try{fitDate()}catch(e){}});
 function render(){
   ensure();
-  $("date").textContent=fmt(W[sel]);fitDate();
+  dateHtml(W[sel]);fitDate();
   $("days").innerHTML='<button class="wk" data-wk="-1" aria-label="Earlier week"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M15 6l-6 6 6 6"/></svg></button>'+W.map((d,i)=>'<button class="'+(i==sel?"on":"")+'" data-day="'+i+'">'+DN[d.getDay()].slice(0,3)+(locked(i)?lockSvg:"")+"</button>").join("")+'<button class="wk" data-wk="1" aria-label="Later week"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M9 6l6 6-6 6"/></svg></button>';
   if(!S.clients.length){$("list").innerHTML='<li style="display:block;cursor:default;border:0"><div class="empty"><b>Add your clients to start</b>First name, last initial, district and monthly count.</div><button class="btn" data-open>Add clients</button></li>';$("note").textContent="";return}
   const ids=dayIds(sel),k=WK[sel];
   $("list").innerHTML=ids.length?ids.map((id,i)=>{const c=cl(id),n=countTo(id,k),t=target(c);let h="";for(let j=0;j<t;j++)h+='<i class="'+(j<n-1?"f":j==n-1?"c":"")+'"></i>';
-    return'<li data-id="'+id+'"><span class="n">'+(i+1)+"</span><b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub"><span class="dots">'+h+"</span>Test "+n+" of "+t+" this month</span></li>"}).join(""):(!S.days[k]?'<li style="display:block;cursor:default"><div class="empty"><b>No list for this day</b>This day came before the app had clients.</div></li>':'<li style="display:block;cursor:default"><div class="empty"><b>No one called this day</b>This week\'s plan put everyone on other days.</div></li>');
+    return'<li data-id="'+id+'"><span class="n">'+(i+1)+"</span>"+av(c)+"<b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub"><span class="dots">'+h+"</span>Test "+n+" of "+t+" this month</span></li>"}).join(""):(!S.days[k]?'<li style="display:block;cursor:default"><div class="empty"><b>No list for this day</b>This day came before the app had clients.</div></li>':'<li style="display:block;cursor:default"><div class="empty"><b>No one called this day</b>This week\'s plan put everyone on other days.</div></li>');
   $("note").textContent="";
   $("repick").disabled=locked(sel);$("repick").style.opacity=locked(sel)?.5:1;
 }
@@ -380,7 +565,7 @@ function rCal(){const first=new Date(cy,cmo,1,12),mk=ymd(first).slice(0,7);
     h+='<button class="'+(k==cSel?"on ":"")+(k==todayK?"today":"")+'" data-ck="'+k+'"'+(ids.length?"":" disabled")+"><b>"+y.getDate()+"</b><span>"+(ids.length?ids.length+(k>todayK?" planned":" called"):"")+"</span></button>"}
   $("calG").innerHTML=h;
   if(cSel){const ids=(S.days[cSel]||[]).filter(id=>cl(id));$("calD").textContent=fmtS(cSel)+(cSel>todayK?" (planned)":"");
-    $("calL").innerHTML=ids.map((id,i)=>{const c=cl(id),n=countTo(id,cSel),t=target(c);return'<li><span class="n">'+(i+1)+"</span><b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub">Test '+n+" of "+t+" that month</span></li>"}).join("")}
+    $("calL").innerHTML=ids.map((id,i)=>{const c=cl(id),n=countTo(id,cSel),t=target(c);return'<li><span class="n">'+(i+1)+"</span>"+av(c)+"<b>"+esc(nm(c))+"</b>"+dc(c)+'<span class="sub">Test '+n+" of "+t+" that month</span></li>"}).join("")}
   else{$("calD").textContent="";$("calL").innerHTML='<li style="display:block;cursor:default;border:0"><div class="empty">No call-in lists this month</div></li>'}}
 // client history
 function rHist(){const q=$("histQ").value.trim().toLowerCase(),mk=todayK.slice(0,7);
@@ -415,6 +600,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 // lock today's list at 8:30 a.m. even if the app stays open, and start fresh on a new day
 {const at=()=>{const n=new Date(),t=new Date(n);t.setHours(LOCK_H,LOCK_M,5,0);if(t>n)setTimeout(()=>{if(tab=="vHome")render()},t-n)};at();
  document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(ymd(new Date())!=ymd(today)){location.reload();return}if(tab=="vHome")render()})}
+// look: saved apart from client data, so backups and restores never touch it
+const LOOKS={editorial:["#082b57","#ffffff",1],glass:["#1f7fe0","#0a4a92",0],friendly:["#0b5cab","#eef5fd",1]};
+window.uaBars=bars;function bars(){const l=LOOKS[document.documentElement.dataset.look]||LOOKS.editorial;try{window.UaNative&&UaNative.bars(l[0],l[1],!!l[2])}catch(e){}}
+function markLook(){const l=document.documentElement.dataset.look;document.querySelectorAll("[data-look]").forEach(b=>{if(b.tagName=="BUTTON")b.classList.toggle("on",b.dataset.look==l)})}
+function setLook(l){if(!LOOKS[l])return;document.documentElement.dataset.look=l;try{localStorage.setItem("ua-callin-look",l)}catch(e){}markLook();bars();if(tab=="vHome")fitDate()}
+document.addEventListener("click",e=>{const b=e.target.closest("button[data-look]");if(b)setLook(b.dataset.look)});
+markLook();bars();
 render();
 }
 </script>

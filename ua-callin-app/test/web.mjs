@@ -71,7 +71,8 @@ await page.click('[data-day="1"]');
 ok(!(await page.locator('#repick').isDisabled()), 'Shuffle still works for Tuesday');
 await shot('08-locked');
 
-// one-line header
+// one-line header (Blue glass is the one-line look)
+await page.click('[data-tab="vSet"]'); await page.click('button[data-look="glass"]'); await page.click('[data-tab="vHome"]');
 {const h = await page.evaluate(() => { const e = document.getElementById('date'); return [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).fontSize), e.scrollWidth <= e.clientWidth]; });
  ok(h[0] < h[1] * 1.6 && h[2], 'date header fits on one line: ' + h.join(' '));}
 // step ahead through the month
@@ -87,6 +88,27 @@ await shot('09-week4');
 ok(await page.locator('#repick').isEnabled(), 'Shuffle works on an upcoming week');
 await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]');
 ok(await page.locator('#repick').isDisabled(), 'an earlier week is locked');
+// looks: each one switches at once, keeps the client data, and loads its own font
+{const before = await page.evaluate(() => localStorage.getItem('ua-callin-v1'));
+ const font = { editorial: '600 20px Fraunces', glass: '600 20px Outfit', friendly: '800 20px Nunito' };
+ for (const l of ['editorial', 'glass', 'friendly']) {
+   await page.click('[data-tab="vSet"]'); await page.click(`button[data-look="${l}"]`);
+   ok(await page.evaluate(() => document.documentElement.dataset.look) === l && await page.locator(`button[data-look="${l}"].on`).count() === 1, l + ' look switches at once');
+   await page.waitForTimeout(300); await shot(`10-${l}-settings`);
+   await page.click('[data-tab="vHome"]'); await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(300);
+   ok(await page.evaluate(f => document.fonts.check(f), font[l]), l + ' font is bundled and loaded');
+   {const w = await page.evaluate(() => { const e = document.getElementById('date'); return e.scrollWidth <= e.clientWidth; });
+    ok(w, l + ' date fits the header');}
+   await shot(`10-${l}-home`);
+   await page.click('[data-tab="vCal"]'); await page.waitForTimeout(200); await shot(`10-${l}-calendar`);
+   await page.click('[data-tab="vHist"]'); await page.waitForTimeout(200); await shot(`10-${l}-history`);
+ }
+ await page.reload(); ok(await page.evaluate(() => document.documentElement.dataset.look) === 'friendly', 'the chosen look stays after reopening');
+ ok(await page.evaluate(() => localStorage.getItem('ua-callin-v1')) === before, 'switching looks leaves the client data alone');
+ await page.click('[data-tab="vHome"]'); await page.click('#openC'); await page.waitForTimeout(200); await shot('10-friendly-clients');
+ await page.click('#addC'); await page.waitForTimeout(200); await shot('10-friendly-edit'); await page.click('#seX'); await page.click('#closeC');
+ await page.click('[data-tab="vSet"]'); await page.click('button[data-look="editorial"]'); await page.click('[data-tab="vHome"]');
+}
 ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
 await browser.close();
 process.exit(fails ? 1 : 0);

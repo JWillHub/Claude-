@@ -29,5 +29,15 @@ tapText "+ Add client"; sleep 2
 adb exec-out screencap -p > shots/emu-2-add.png
 tapText "First name"; sleep 3
 adb exec-out screencap -p > shots/emu-3-keyboard.png
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+tapText "Done"; sleep 2
+tapText "Settings"; sleep 2
+tapText "Blue glass"; sleep 1
+tapText "Home"; sleep 2
+adb exec-out screencap -p > shots/emu-4-glass.png
+tapText "Settings"; sleep 2
+tapText "Friendly"; sleep 1
+tapText "Home"; sleep 2
+adb exec-out screencap -p > shots/emu-5-friendly.png
 adb shell dumpsys package io.github.jwillhub.uacallin | grep -E "versionName" | head
 true

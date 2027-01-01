@@ -1,6 +1,8 @@
 package io.github.jwillhub.uacallin;
 
+import android.graphics.Color;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.view.View;
 import android.webkit.WebView;
 import java.util.List;
@@ -10,6 +12,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsAnimationCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -34,6 +37,19 @@ public class MainActivity extends BridgeActivity {
             getWindow().setStatusBarColor(0xFF0B5CAB);
             getWindow().setNavigationBarColor(0xFF0B5CAB);
         } catch (Exception ignored) {}
+
+        // The page's Look setting picks the colors of the status bar and the navigation bar
+        WebView webv = getBridge() != null ? getBridge().getWebView() : null;
+        if (webv != null) {
+            webv.addJavascriptInterface(new Object() {
+                @JavascriptInterface
+                public void bars(String top, String bottom, boolean lightBottom) {
+                    runOnUiThread(() -> setBars(top, bottom, lightBottom));
+                }
+            }, "UaNative");
+            // in case the page was already running before the bridge was added
+            webv.postDelayed(() -> webv.evaluateJavascript("window.uaBars && window.uaBars()", null), 1500);
+        }
 
 
         // Tell the page how tall the keyboard is (in CSS pixels) on every frame of its slide, so text boxes
@@ -77,5 +93,15 @@ public class MainActivity extends BridgeActivity {
                 setEnabled(true);
             }
         });
+    }
+
+    private void setBars(String top, String bottom, boolean lightBottom) {
+        try {
+            getWindow().setStatusBarColor(Color.parseColor(top));
+            getWindow().setNavigationBarColor(Color.parseColor(bottom));
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+            c.setAppearanceLightStatusBars(false);
+            c.setAppearanceLightNavigationBars(lightBottom);
+        } catch (Exception ignored) {}
     }
 }
