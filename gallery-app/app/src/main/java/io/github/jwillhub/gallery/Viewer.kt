@@ -4,6 +4,26 @@ package io.github.jwillhub.gallery
 
 import android.view.View
 import androidx.annotation.OptIn as AxOptIn
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -98,10 +118,12 @@ import kotlinx.coroutines.withContext
 @Composable
 fun ViewerScreen(r: Route.Viewer, vm: GalleryViewModel) {
     val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
     var items by remember(r) { mutableStateOf(r.items) }
     if (items.isEmpty()) {
         LaunchedEffect(Unit) { vm.back() }
-        Box(Modifier.fillMaxSize().background(Color.Black).blockTouches())
+        Box(Modifier.fillMaxSize().background(Bg).blockTouches())
         return
     }
     val pager = rememberPagerState(initialPage = r.start.coerceIn(0, items.lastIndex)) { items.size }
@@ -113,16 +135,53 @@ fun ViewerScreen(r: Route.Viewer, vm: GalleryViewModel) {
     val removeCur: () -> Unit = { val id = cur.id; items = items.filter { it.id != id } }
     val place by produceState<String?>(null, cur.id) { value = withContext(Dispatchers.IO) { Places.lookup(ctx, cur) } }
 
-    SystemBars(chrome)
+    // The photo grows out of the spot you tapped, and shrinks back into it when you leave
+    val startMedia = remember(r) { items[r.start.coerceIn(0, items.lastIndex)] }
+    var flyMedia by remember(r) { mutableStateOf(startMedia) }
+    var flyFrom by remember(r) { mutableStateOf(vm.tileBounds[startMedia.id]) }
+    val prog = remember(r) { Animatable(0f) }
+    var closing by remember(r) { mutableStateOf(false) }
+    LaunchedEffect(r) { prog.animateTo(1f, tween(if (flyFrom != null) 480 else 380, easing = Glide)) }
+
+    SystemBars(chrome || closing)
     LaunchedEffect(pager.currentPage) { zoomed = false }
 
-    Box(Modifier.fillMaxSize().background(Color.Black).blockTouches()) {
+    BoxWithConstraints(Modifier.fillMaxSize().blockTouches()) {
+        val wPx = constraints.maxWidth.toFloat()
+        val hPx = constraints.maxHeight.toFloat()
+        fun onScreen(b: Rect?) = b != null && b.width > 0f && b.top >= 0f && b.bottom <= hPx && b.left >= -1f && b.right <= wPx + 1f
+        if (!onScreen(flyFrom) && !closing && prog.value == 0f) flyFrom = null
+        val close: () -> Unit = {
+            if (!closing) {
+                closing = true
+                flyMedia = cur
+                flyFrom = vm.tileBounds[cur.id]?.takeIf { onScreen(it) && !zoomed }
+                scope.launch {
+                    prog.animateTo(0f, tween(if (flyFrom != null) 420 else 300, easing = Glide))
+                    vm.back()
+                }
+            }
+        }
+        BackHandler(enabled = !closing) { close() }
+
+        val t = prog.value
+        val flying = flyFrom != null && (closing || t < 1f)
+
+        // blurred copy of the photo behind, fading in as the photo opens
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = t }) {
+            GlassBackdrop(cur.uri)
+            Box(Modifier.fillMaxSize().background(Bg.copy(alpha = 0.25f)))
+        }
+
         HorizontalPager(
             state = pager,
-            userScrollEnabled = !zoomed,
+            userScrollEnabled = !zoomed && !closing,
             beyondViewportPageCount = 1,
             key = { items[it].id },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                if (flyFrom != null) alpha = if (flying) 0f else 1f
+                else { alpha = t; val s = 0.94f + 0.06f * t; scaleX = s; scaleY = s }
+            },
         ) { page ->
             val m = items[page]
             if (m.isVideo && r.mode != ViewerMode.Bin) {
@@ -132,37 +191,67 @@ fun ViewerScreen(r: Route.Viewer, vm: GalleryViewModel) {
             }
         }
 
-        // top: back, favorite, menu (and for videos the main buttons, since the player owns the bottom)
-        AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.TopCenter)) {
+        if (flying) {
+            val f = flyFrom!!
+            val to = fitRect(flyMedia, wPx, hPx)
+            val l = f.left + (to.left - f.left) * t
+            val tp = f.top + (to.top - f.top) * t
+            val w = f.width + (to.width - f.width) * t
+            val h = f.height + (to.height - f.height) * t
+            Box(
+                Modifier.offset { IntOffset(l.roundToInt(), tp.roundToInt()) }
+                    .size(with(density) { w.toDp() }, with(density) { h.toDp() }),
+            ) {
+                AsyncImage(
+                    model = remember(flyMedia.uri) { Thumb(flyMedia.uri) }, contentDescription = null, imageLoader = Thumbs.get(ctx),
+                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+                )
+                AsyncImage(
+                    model = remember(flyMedia.uri) { Thumb(flyMedia.uri, 1080) }, contentDescription = null, imageLoader = Thumbs.get(ctx),
+                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+
+        // top: back, when and where, favorite, menu (and for videos the main buttons, since the player owns the bottom)
+        AnimatedVisibility(
+            chrome, enter = fadeIn(tween(260, easing = Glide)), exit = fadeOut(tween(220, easing = Glide)),
+            modifier = Modifier.align(Alignment.TopCenter),
+        ) {
             Row(
-                Modifier.fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)))
-                    .statusBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp),
+                Modifier.fillMaxWidth().graphicsLayer { alpha = t; translationY = -(1f - t) * 36f }
+                    .statusBarsPadding().padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = vm::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
-                Text(
-                    "${pager.currentPage + 1} of ${items.size}", color = Mute, fontSize = 13.sp,
-                    modifier = Modifier.weight(1f), maxLines = 1,
-                )
+                GlassButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onClick = close)
+                Column(
+                    Modifier.weight(1f).padding(horizontal = 8.dp).glass(RoundedCornerShape(21.dp)).padding(horizontal = 14.dp, vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(whenLong(cur.taken), fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val line = if (r.mode == ViewerMode.Bin) listOf(daysLeft(cur).let { if (it.isEmpty()) "In the Recycle bin" else "$it left" }, fmtSize(cur.size))
+                    else listOfNotNull(place, megapixels(cur), fmtSize(cur.size))
+                    Text(line.joinToString(" · "), fontSize = 12.sp, color = Mute, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
                 if (r.mode != ViewerMode.Bin) {
                     if (cur.isVideo) {
-                        IconButton(onClick = { vm.share(ctx, listOf(cur)) }) { Icon(Icons.Filled.Share, "Share") }
-                        IconButton(onClick = { vm.trash(listOf(cur)) { removeCur() } }) { Icon(Icons.Filled.Delete, "Delete") }
+                        GlassButton(Icons.Filled.Share, "Share") { vm.share(ctx, listOf(cur)) }
+                        Spacer(Modifier.width(6.dp))
+                        GlassButton(Icons.Filled.Delete, "Delete") { vm.trash(listOf(cur)) { removeCur() } }
+                        Spacer(Modifier.width(6.dp))
                     }
                     if (r.mode == ViewerMode.Normal) {
                         val fav = vm.isFavorite(cur)
-                        IconButton(onClick = { vm.toggleFavorite(listOf(cur)) }) {
-                            Icon(
-                                if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                                if (fav) "Remove from favorites" else "Add to favorites",
-                                tint = if (fav) Coral else Ink,
-                            )
-                        }
+                        GlassButton(
+                            if (fav) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                            if (fav) "Remove from favorites" else "Add to favorites",
+                            tint = if (fav) Accent else Ink,
+                        ) { vm.toggleFavorite(listOf(cur)) }
+                        Spacer(Modifier.width(6.dp))
                     }
                 }
                 Box {
-                    IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
+                    GlassButton(Icons.Filled.MoreVert, "More") { menu = true }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         DropdownMenuItem(text = { Text("Details") }, onClick = { menu = false; info = true })
                         if (r.mode == ViewerMode.Normal) {
@@ -182,24 +271,17 @@ fun ViewerScreen(r: Route.Viewer, vm: GalleryViewModel) {
 
         val showBottom = r.mode == ViewerMode.Bin || !cur.isVideo
         if (showBottom) {
-            AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.align(Alignment.BottomCenter)) {
+            AnimatedVisibility(
+                chrome, enter = fadeIn(tween(260, easing = Glide)), exit = fadeOut(tween(220, easing = Glide)),
+                modifier = Modifier.align(Alignment.BottomCenter),
+            ) {
                 Column(
-                    Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
-                        .navigationBarsPadding().padding(top = 28.dp, bottom = 10.dp),
+                    Modifier.fillMaxWidth().graphicsLayer { alpha = t; translationY = (1f - t) * 60f }
+                        .navigationBarsPadding().padding(bottom = 14.dp),
                 ) {
-                    Text(
-                        whenLong(cur.taken), fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                    val line = if (r.mode == ViewerMode.Bin) listOf(daysLeft(cur).let { if (it.isEmpty()) "In the Recycle bin" else "$it left" }, fmtSize(cur.size))
-                    else listOfNotNull(place, megapixels(cur), fmtSize(cur.size))
-                    Text(
-                        line.joinToString(" · "), fontSize = 13.sp, color = Mute, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
+                    if (items.size > 1) FilmStrip(items, pager.currentPage, maxWidth) { i -> scope.launch { pager.animateScrollToPage(i) } }
                     Row(
-                        Modifier.fillMaxWidth().padding(top = 12.dp, start = 8.dp, end = 8.dp),
+                        Modifier.padding(horizontal = 14.dp).fillMaxWidth().glass(RoundedCornerShape(30.dp)).padding(horizontal = 6.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceAround,
                     ) {
                         if (r.mode == ViewerMode.Bin) {
@@ -221,16 +303,60 @@ fun ViewerScreen(r: Route.Viewer, vm: GalleryViewModel) {
     if (info) DetailsSheet(cur, place) { info = false }
 }
 
+/** Where a photo sits when it fits the whole screen, so the growing photo lands exactly on it. */
+private fun fitRect(m: Media, w: Float, h: Float): Rect {
+    val ar = if (m.width > 0 && m.height > 0) m.width.toFloat() / m.height else 0.75f
+    val (fw, fh) = if (w / h > ar) Pair(h * ar, h) else Pair(w, w / ar)
+    return Rect((w - fw) / 2f, (h - fh) / 2f, (w + fw) / 2f, (h + fh) / 2f)
+}
+
+/** A row of small photos under the viewer; the one you're on is wider and outlined. Tap one to glide to it. */
+@Composable
+private fun FilmStrip(items: List<Media>, current: Int, screenW: Dp, onPick: (Int) -> Unit) {
+    val ctx = LocalContext.current
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = current)
+    LaunchedEffect(current) { state.animateScrollToItem(current) }
+    LazyRow(
+        state = state,
+        contentPadding = PaddingValues(start = (screenW / 2 - 26.dp).coerceAtLeast(0.dp), end = screenW / 2),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().height(58.dp).padding(bottom = 10.dp),
+    ) {
+        itemsIndexed(items, key = { _, m -> m.id }) { i, m ->
+            val on = i == current
+            val w by animateDpAsState(if (on) 52.dp else 34.dp, tween(380, easing = Glide), label = "filmW")
+            val a by animateFloatAsState(if (on) 1f else 0.55f, tween(380, easing = Glide), label = "filmA")
+            Box(
+                Modifier.width(w).height(46.dp).graphicsLayer { alpha = a }.clip(RoundedCornerShape(8.dp))
+                    .then(if (on) Modifier.border(2.dp, Ink, RoundedCornerShape(8.dp)) else Modifier)
+                    .press(scaleTo = 0.9f) { onPick(i) },
+            ) {
+                AsyncImage(
+                    model = remember(m.uri) { Thumb(m.uri, 160) }, contentDescription = null, imageLoader = Thumbs.get(ctx),
+                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GlassButton(icon: ImageVector, desc: String, tint: Color = Ink, onClick: () -> Unit) {
+    Box(Modifier.size(42.dp).press(scaleTo = 0.9f, onClick = onClick).glass(CircleShape), contentAlignment = Alignment.Center) {
+        Icon(icon, desc, tint = tint, modifier = Modifier.size(20.dp))
+    }
+}
+
 @Composable
 private fun Action(icon: ImageVector, label: String, hot: Boolean = false, onClick: () -> Unit) {
     Column(
-        Modifier.width(64.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 4.dp),
+        Modifier.press(scaleTo = 0.92f, onClick = onClick).clip(RoundedCornerShape(20.dp))
+            .background(if (hot) Accent else Color.Transparent).padding(horizontal = if (hot) 14.dp else 8.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(if (hot) Coral else CardC), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = if (hot) Color.Black else Ink, modifier = Modifier.size(20.dp))
-        }
-        Text(label, fontSize = 11.sp, color = Mute, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+        Icon(icon, null, tint = if (hot) OnAccent else Ink, modifier = Modifier.size(21.dp))
+        Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (hot) OnAccent else Ink, maxLines = 1, modifier = Modifier.padding(top = 3.dp))
     }
 }
 
@@ -377,7 +503,7 @@ private fun VideoPage(m: Media, active: Boolean, onChrome: (Boolean) -> Unit) {
                     this.player = player
                     setShowNextButton(false)
                     setShowPreviousButton(false)
-                    setBackgroundColor(android.graphics.Color.BLACK)
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
                     setControllerVisibilityListener(PlayerView.ControllerVisibilityListener { v -> onChrome(v == View.VISIBLE) })
                 }
             },

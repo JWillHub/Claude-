@@ -279,7 +279,7 @@ fun EditorScreen(r: Route.Editor, vm: GalleryViewModel) {
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Coral, contentColor = Color.Black,
+                        containerColor = Accent, contentColor = OnAccent,
                         disabledContainerColor = CardC, disabledContentColor = Mute,
                     ),
                     modifier = Modifier.padding(end = 8.dp),
@@ -289,7 +289,7 @@ fun EditorScreen(r: Route.Editor, vm: GalleryViewModel) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 val bmp = rotated
                 when {
-                    src == null -> CircularProgressIndicator(color = Coral)
+                    src == null -> CircularProgressIndicator(color = Accent)
                     bmp == null -> Text("Couldn't open this picture", color = Mute)
                     tool == Tool.Crop -> CropView(bmp, crop, ratio, cf) { crop = it }
                     else -> {
@@ -315,14 +315,14 @@ fun EditorScreen(r: Route.Editor, vm: GalleryViewModel) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { look = lk }) {
                                 Box(
                                     Modifier.size(68.dp).clip(RoundedCornerShape(10.dp)).background(CardC)
-                                        .then(if (on) Modifier.border(2.dp, Coral, RoundedCornerShape(10.dp)) else Modifier),
+                                        .then(if (on) Modifier.border(2.dp, Accent, RoundedCornerShape(10.dp)) else Modifier),
                                 ) {
                                     if (mini != null) Image(
                                         mini, lk.name, colorFilter = ColorFilter.colorMatrix(ColorMatrix(lk.m)),
                                         contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
                                     )
                                 }
-                                Text(lk.name, fontSize = 12.sp, color = if (on) Coral else Mute, modifier = Modifier.padding(top = 4.dp))
+                                Text(lk.name, fontSize = 12.sp, color = if (on) Accent else Mute, modifier = Modifier.padding(top = 4.dp))
                             }
                         }
                     }
@@ -345,7 +345,7 @@ fun EditorScreen(r: Route.Editor, vm: GalleryViewModel) {
                                     if (b != null) crop = Edit.aspectRect(b.width, b.height, v)
                                 }
                             }
-                        TextButton(onClick = { crop = FULL; ratio = null; ratioName = "Free"; rotation = 0 }) { Text("Reset", color = Coral) }
+                        TextButton(onClick = { crop = FULL; ratio = null; ratioName = "Free"; rotation = 0 }) { Text("Reset", color = Accent) }
                     }
                 }
             }
@@ -358,9 +358,9 @@ fun EditorScreen(r: Route.Editor, vm: GalleryViewModel) {
                     Text(
                         t.label,
                         Modifier.padding(horizontal = 6.dp).clip(RoundedCornerShape(18.dp))
-                            .background(if (t == tool) Coral else CardC).clickable { tool = t }
+                            .background(if (t == tool) Accent else CardC).clickable { tool = t }
                             .padding(horizontal = 18.dp, vertical = 8.dp),
-                        color = if (t == tool) Color.Black else Ink,
+                        color = if (t == tool) OnAccent else Ink,
                         fontWeight = if (t == tool) FontWeight.Bold else FontWeight.Medium, fontSize = 14.sp,
                     )
                 }
@@ -375,7 +375,7 @@ private fun Adjuster(label: String, value: Float, onChange: (Float) -> Unit) {
         Text(label, fontSize = 13.sp, color = Mute, modifier = Modifier.width(72.dp))
         Slider(
             value = value, onValueChange = onChange, valueRange = -1f..1f,
-            colors = SliderDefaults.colors(thumbColor = Coral, activeTrackColor = Coral, inactiveTrackColor = Card2),
+            colors = SliderDefaults.colors(thumbColor = Accent, activeTrackColor = Accent, inactiveTrackColor = Card2),
             modifier = Modifier.weight(1f),
         )
         Text(
@@ -440,8 +440,8 @@ private fun CropView(bmp: Bitmap, rect: Rect, ratio: Float?, cf: ColorFilter, on
             }
             val hl = 20.dp.toPx(); val sw = 4.dp.toPx()
             fun corner(x: Float, y: Float, sx: Float, sy: Float) {
-                drawLine(Coral, Offset(x, y), Offset(x + hl * sx, y), sw)
-                drawLine(Coral, Offset(x, y), Offset(x, y + hl * sy), sw)
+                drawLine(Accent, Offset(x, y), Offset(x + hl * sx, y), sw)
+                drawLine(Accent, Offset(x, y), Offset(x, y + hl * sy), sw)
             }
             corner(l, t, 1f, 1f); corner(rr, t, -1f, 1f); corner(l, b, 1f, -1f); corner(rr, b, -1f, -1f)
         }

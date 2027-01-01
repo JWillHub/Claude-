@@ -5,6 +5,15 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,20 +60,9 @@ fun GalleryApp(vm: GalleryViewModel, access: Access, asked: Boolean, onRequest: 
             } else {
                 BackHandler(enabled = vm.canGoBack()) { vm.back() }
                 MainTabs(vm, access, onRequest)
-                // Each opened screen sits on top of the one before, so going back keeps your place
-                vm.stack.forEachIndexed { i, r ->
-                    key(i, r) {
-                        when (r) {
-                            is Route.Album -> AlbumScreen(r, vm)
-                            Route.Hidden -> HiddenScreen(vm)
-                            Route.Bin -> BinScreen(vm)
-                            Route.Duplicates -> DuplicatesScreen(vm)
-                            Route.LargeVideos -> LargeVideosScreen(vm)
-                            is Route.Viewer -> ViewerScreen(r, vm)
-                            is Route.Editor -> EditorScreen(r, vm)
-                        }
-                    }
-                }
+                // Each opened screen sits on top of the one before, so going back keeps your place.
+                // Screens fade and settle in when opened, and fade away when closed, instead of cutting.
+                StackHost(vm)
                 val top = vm.stack.lastOrNull()
                 if (vm.selection.isNotEmpty() && top !is Route.Viewer && top !is Route.Editor) {
                     SelectionBar(vm, inHidden = top is Route.Hidden, modifier = Modifier.align(Alignment.TopCenter))
@@ -80,3 +78,44 @@ fun GalleryApp(vm: GalleryViewModel, access: Access, asked: Boolean, onRequest: 
 
 @Suppress("unused")
 private val clear = Color.Transparent
+
+private class StackEntry(val index: Int, val route: Route) {
+    val state = MutableTransitionState(false).apply { targetState = true }
+}
+
+@Composable
+private fun StackHost(vm: GalleryViewModel) {
+    val entries = remember { mutableStateListOf<StackEntry>() }
+    val now = vm.stack.toList()
+    LaunchedEffect(now) {
+        // Closing screens play their fade-out, new ones start their fade-in
+        entries.forEach { e -> if (now.getOrNull(e.index) != e.route) e.state.targetState = false }
+        now.forEachIndexed { i, r -> if (entries.none { it.index == i && it.route == r && it.state.targetState }) entries += StackEntry(i, r) }
+    }
+    entries.toList().forEach { e ->
+        key(e) {
+            // The viewer does its own move (the photo grows out of the grid), so it skips the shared fade
+            val viewer = e.route is Route.Viewer
+            AnimatedVisibility(
+                visibleState = e.state,
+                enter = if (viewer) EnterTransition.None else
+                    fadeIn(tween(360, easing = Glide)) + scaleIn(tween(420, easing = Glide), initialScale = 0.97f),
+                exit = if (viewer) fadeOut(tween(1)) else
+                    fadeOut(tween(260, easing = Glide)) + scaleOut(tween(300, easing = Glide), targetScale = 0.98f),
+            ) {
+                when (val r = e.route) {
+                    is Route.Album -> AlbumScreen(r, vm)
+                    Route.Hidden -> HiddenScreen(vm)
+                    Route.Bin -> BinScreen(vm)
+                    Route.Duplicates -> DuplicatesScreen(vm)
+                    Route.LargeVideos -> LargeVideosScreen(vm)
+                    is Route.Viewer -> ViewerScreen(r, vm)
+                    is Route.Editor -> EditorScreen(r, vm)
+                }
+            }
+            if (!e.state.targetState && e.state.isIdle && !e.state.currentState) {
+                LaunchedEffect(Unit) { entries.remove(e) }
+            }
+        }
+    }
+}

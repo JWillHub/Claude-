@@ -5,6 +5,21 @@ package io.github.jwillhub.gallery
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -98,7 +113,7 @@ fun TitleBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable R
     ) {
         if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
         Text(
-            title, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
+            title, fontSize = if (onBack != null) 22.sp else 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1,
             overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         actions()
@@ -108,47 +123,65 @@ fun TitleBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable R
 @Composable
 fun RoundIcon(icon: ImageVector, desc: String, onClick: () -> Unit) {
     Box(
-        Modifier.padding(start = 8.dp).size(38.dp).clip(CircleShape).background(CardC).clickable(onClick = onClick),
+        Modifier.padding(start = 8.dp).size(42.dp).press(scaleTo = 0.9f, onClick = onClick).glass(CircleShape),
         contentAlignment = Alignment.Center,
-    ) { Icon(icon, desc, tint = Mute, modifier = Modifier.size(19.dp)) }
+    ) { Icon(icon, desc, tint = Ink, modifier = Modifier.size(20.dp)) }
 }
 
 @Composable
 fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
+    val bg by animateColorAsState(if (on) Accent else GlassFill, tween(320, easing = Glide), label = "chip")
+    val fg by animateColorAsState(if (on) OnAccent else Ink, tween(320, easing = Glide), label = "chipText")
     Text(
         text,
-        Modifier.clip(RoundedCornerShape(15.dp)).background(if (on) Ink else CardC).clickable(onClick = onClick)
-            .padding(horizontal = 13.dp, vertical = 6.dp),
-        color = if (on) Color.Black else Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+        Modifier.press(onClick = onClick).clip(RoundedCornerShape(17.dp)).background(bg)
+            .border(1.dp, if (on) Color.Transparent else GlassEdge, RoundedCornerShape(17.dp))
+            .padding(horizontal = 15.dp, vertical = 8.dp),
+        color = fg, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
     )
 }
 
 @Composable
 fun BottomPill(tab: Tab, onTab: (Tab) -> Unit, modifier: Modifier = Modifier) {
+    // A floating glass dock. The tab you're on grows into a seafoam pill with its name; the others shrink to icons.
     Row(
-        modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 12.dp).fillMaxWidth().height(56.dp)
-            .clip(RoundedCornerShape(28.dp)).background(CardC.copy(alpha = 0.95f)),
-        horizontalArrangement = Arrangement.SpaceEvenly,
+        modifier.navigationBarsPadding().padding(bottom = 14.dp).glass(RoundedCornerShape(32.dp)).padding(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Tab.entries.forEach { t ->
             val on = t == tab
-            Text(
-                t.name,
-                Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) Coral else Color.Transparent)
-                    .clickable { onTab(t) }.padding(horizontal = 16.dp, vertical = 8.dp),
-                color = if (on) Color.Black else Mute,
-                fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                fontSize = 14.sp,
-            )
+            val bg by animateColorAsState(if (on) Accent else Color.Transparent, tween(380, easing = Glide), label = "dockBg")
+            val fg by animateColorAsState(if (on) OnAccent else Ink, tween(380, easing = Glide), label = "dockFg")
+            Row(
+                Modifier.height(50.dp).press(scaleTo = 0.92f) { onTab(t) }.clip(RoundedCornerShape(25.dp)).background(bg)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(t.icon(), t.name, tint = fg, modifier = Modifier.size(21.dp))
+                AnimatedVisibility(
+                    on,
+                    enter = fadeIn(tween(300, delayMillis = 80, easing = Glide)) + expandHorizontally(tween(420, easing = Glide)),
+                    exit = fadeOut(tween(160)) + shrinkHorizontally(tween(360, easing = Glide)),
+                ) {
+                    Text(t.name, color = fg, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+                }
+            }
         }
     }
+}
+
+fun Tab.icon(): ImageVector = when (this) {
+    Tab.Photos -> Icons.Filled.GridView
+    Tab.Albums -> Icons.Filled.PhotoLibrary
+    Tab.Search -> Icons.Filled.Search
+    Tab.Shared -> Icons.Filled.Share
 }
 
 @Composable
 fun Loading(text: String? = null) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-        CircularProgressIndicator(color = Coral)
+        CircularProgressIndicator(color = Accent)
         if (text != null) Text(text, color = Mute, fontSize = 14.sp, modifier = Modifier.padding(top = 14.dp))
     }
 }
@@ -198,25 +231,22 @@ fun MediaGrid(
     top: (LazyGridScope.() -> Unit)? = null,
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Fixed(4),
+        columns = GridCells.Fixed(3),
         state = state,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 4.dp, end = 4.dp, bottom = bottomPad + navBottom()),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        contentPadding = PaddingValues(bottom = bottomPad + navBottom()),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         top?.invoke(this)
         sections.forEach { s ->
             item(key = "h:" + s.key, span = { GridItemSpan(maxLineSpan) }, contentType = "head") {
                 Row(
-                    Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = if (s.big) 18.dp else 12.dp, bottom = 5.dp),
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    Text(
-                        s.label, fontSize = if (s.big) 17.sp else 13.sp,
-                        fontWeight = if (s.big) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f),
-                    )
-                    Text(s.sub, color = Mute, fontSize = 13.sp)
+                    Text(s.label, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(s.sub, color = Mute, fontSize = 12.sp)
                 }
             }
             items(s.items, key = { s.key + ":" + it.id }, contentType = { "tile" }) { m ->
@@ -232,17 +262,22 @@ fun Tile(m: Media, vm: GalleryViewModel, selectable: Boolean, badge: String?, on
     val selecting = selectable && vm.selection.isNotEmpty()
     val sel = selecting && m.id in vm.selection
     val model = remember(m.uri) { Thumb(m.uri) }
+    // Remember where this photo sits on screen, so it can grow out of here into the viewer and shrink back
+    DisposableEffect(m.id) { onDispose { vm.tileBounds.remove(m.id) } }
     Box(
-        Modifier.aspectRatio(1f).clip(RoundedCornerShape(4.dp)).background(CardC)
-            .combinedClickable(
-                onClick = { if (selecting) vm.toggleSelect(m.id) else onOpen() },
+        Modifier.aspectRatio(1f)
+            .onGloballyPositioned { vm.tileBounds[m.id] = it.boundsInRoot() }
+            .press(
+                scaleTo = 0.96f,
                 onLongClick = { if (selectable) vm.toggleSelect(m.id) },
-            ),
+                onClick = { if (selecting) vm.toggleSelect(m.id) else onOpen() },
+            )
+            .background(Color.White.copy(alpha = 0.04f)),
     ) {
         AsyncImage(
             model = model, contentDescription = m.name, imageLoader = Thumbs.get(ctx),
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize().then(if (sel) Modifier.padding(9.dp).clip(RoundedCornerShape(6.dp)) else Modifier),
+            modifier = Modifier.fillMaxSize().then(if (sel) Modifier.padding(9.dp).clip(RoundedCornerShape(8.dp)) else Modifier),
         )
         val label = badge ?: if (m.isVideo) fmtDuration(m.duration) else null
         if (label != null) {
@@ -250,7 +285,7 @@ fun Tile(m: Media, vm: GalleryViewModel, selectable: Boolean, badge: String?, on
                 label,
                 Modifier.align(Alignment.BottomEnd).padding(horizontal = 5.dp, vertical = 3.dp),
                 style = TextStyle(
-                    fontFamily = Schibsted, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                    fontFamily = Jakarta, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White,
                     shadow = Shadow(Color.Black.copy(alpha = 0.8f), blurRadius = 5f),
                 ),
             )
@@ -264,10 +299,10 @@ fun Tile(m: Media, vm: GalleryViewModel, selectable: Boolean, badge: String?, on
         if (selecting) {
             Box(
                 Modifier.align(Alignment.TopStart).padding(5.dp).size(21.dp).clip(CircleShape)
-                    .background(if (sel) Coral else Color.Black.copy(alpha = 0.35f))
+                    .background(if (sel) Accent else Color.Black.copy(alpha = 0.35f))
                     .border(1.5.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
-            ) { if (sel) Icon(Icons.Filled.Check, null, tint = Color.Black, modifier = Modifier.size(14.dp)) }
+            ) { if (sel) Icon(Icons.Filled.Check, null, tint = OnAccent, modifier = Modifier.size(14.dp)) }
         }
     }
 }
