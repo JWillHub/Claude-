@@ -95,7 +95,11 @@ final class Mail {
 
     final Account a;
     private final Context ctx;
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "mail");
+        t.setContextClassLoader(Mail.class.getClassLoader());
+        return t;
+    });
     private final Session session;
     private IMAPStore store;
     private final Map<String, IMAPFolder> open = new HashMap<>();
@@ -472,7 +476,8 @@ final class Mail {
         String esc = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
         esc = esc.replaceAll("(https?://[^\\s<]+)", "<a href=\"$1\">$1</a>");
         return "<!doctype html><html><head><meta name=color-scheme content=dark><meta name=viewport content='width=device-width,initial-scale=1'>"
-                + "<style>html,body{background:transparent;color:#eef2fa}body{margin:0;padding:14px 4px 90px;font:16px/1.55 sans-serif;white-space:pre-wrap;"
+                + "<style>@font-face{font-family:M;src:url('file:///android_asset/manrope.ttf')}"
+                + "html,body{background:transparent;color:#eef2fa}body{margin:0;padding:14px 4px 90px;font:500 16px/1.55 M,sans-serif;white-space:pre-wrap;"
                 + "word-wrap:break-word;overflow-wrap:anywhere}a{color:#7fb4ff}</style></head><body>" + esc + "</body></html>";
     }
 

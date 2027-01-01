@@ -15,6 +15,21 @@ public class App extends Application {
         ch.setDescription("A note when new mail comes into Gmail or Outlook");
         getSystemService(NotificationManager.class).createNotificationChannel(ch);
         CheckJob.schedule(this);
+        mailTypes();
+    }
+
+    /**
+     * Android strips the file that tells the mail library how to read each part of a message,
+     * so it's set here in code. Without it multi-part mail (HTML, attachments) can't be opened.
+     */
+    static void mailTypes() {
+        javax.activation.MailcapCommandMap mc = new javax.activation.MailcapCommandMap();
+        mc.addMailcap("text/html;; x-java-content-handler=com.sun.mail.handlers.text_html");
+        mc.addMailcap("text/xml;; x-java-content-handler=com.sun.mail.handlers.text_xml");
+        mc.addMailcap("text/plain;; x-java-content-handler=com.sun.mail.handlers.text_plain");
+        mc.addMailcap("multipart/*;; x-java-content-handler=com.sun.mail.handlers.multipart_mixed; x-java-fallback-entry=true");
+        mc.addMailcap("message/rfc822;; x-java-content-handler=com.sun.mail.handlers.message_rfc822");
+        javax.activation.CommandMap.setDefaultCommandMap(mc);
     }
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences("settings", Context.MODE_PRIVATE); }

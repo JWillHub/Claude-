@@ -206,7 +206,7 @@ public class ReadActivity extends Activity {
         files.removeAllViews();
         for (Mail.Attachment at : msg.files) files.addView(chip(at));
         filesScroll.setVisibility(msg.files.isEmpty() ? View.GONE : View.VISIBLE);
-        web.loadDataWithBaseURL("about:blank", msg.page, "text/html", "utf-8", null);
+        web.loadDataWithBaseURL(msg.html == null ? "file:///android_asset/" : "about:blank", msg.page, "text/html", "utf-8", null);
         web.setVisibility(View.VISIBLE);
         actions.setAlpha(1f);
         actions.setEnabled(true);

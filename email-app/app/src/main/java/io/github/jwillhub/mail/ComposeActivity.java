@@ -163,6 +163,7 @@ public class ComposeActivity extends Activity {
         else e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         e.setPadding(Ui.dp(c, 4), Ui.dp(c, 14), Ui.dp(c, 8), Ui.dp(c, 14));
         e.setContentDescription(label);
+        l.setOnClickListener(v -> { e.requestFocus(); ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(e, 0); });
         r.addView(e, Ui.lpw(1));
         wrap.addView(r);
         View line = new View(c);
