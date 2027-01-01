@@ -101,8 +101,14 @@ await page.click('#padBtn');   // voice -> board
 ok(await page.locator('#board').isVisible(), 'back to the board');
 await shot('08-pad-pins-on-board');
 // teams
-await page.click('#menuBtn'); await page.click('#mNew'); await page.click('#mNew');
-ok(await page.locator('#home').isVisible(), 'leaving a game goes home');
+await page.click('#menuBtn');
+await page.waitForTimeout(700);
+await shot('08b-menu');
+await page.click('#mSettings');
+ok(await page.locator('#inSeg').isVisible(), 'settings in the menu: board, keypad, voice');
+await page.click('#mBack');
+await page.click('#mNew');   // no second tap to confirm
+ok(await page.locator('#home').isVisible(), 'leaving a game goes home at once');
 await page.click('#playBtn');
 await page.click('#modeSeg [data-mode="teams"]');
 await page.fill('#n00', 'Josh'); await page.fill('#n01', 'Nicole'); await page.fill('#n10', 'Sam'); await page.fill('#n11', 'Alex');
@@ -119,7 +125,7 @@ await shot('10-teams');
 
 // ---- more game types ----
 async function newSetup(type, extra) {
-  if (await page.locator('#game').isVisible()) { await page.click('#menuBtn'); await page.click('#mNew'); if (await page.locator('#menu').isVisible()) await page.click('#mNew'); }
+  if (await page.locator('#game').isVisible()) { await page.click('#menuBtn'); await page.click('#mNew'); }
   if (await page.locator('#home').isVisible()) await page.click('#playBtn');
   await page.click('#modeSeg [data-mode="1v1"]');
   await page.fill('#n00', 'Josh'); await page.fill('#n10', 'Nicole');
@@ -162,7 +168,7 @@ await page.click('#tabs [data-go="practice"]');
 ok(await page.locator('#allDrills .drill').count() === 5, 'practice lists 5 drills');
 await shot('20-practice');
 async function drill(k) {
-  if (await page.locator('#game').isVisible()) { await page.click('#menuBtn'); await page.click('#mNew'); if (await page.locator('#menu').isVisible()) await page.click('#mNew'); }
+  if (await page.locator('#game').isVisible()) { await page.click('#menuBtn'); await page.click('#mNew'); }
   await page.click(`#allDrills [data-drill="${k}"]`);
 }
 await drill('clock');
