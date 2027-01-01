@@ -32,12 +32,12 @@ def tap(word, tries=6):
 def where(word):
     return find(word, screen())
 def last(word):
-    """the last match on screen: chat rows sit below the round circles at the top, which can show the same name"""
+    """the lowest match on screen: chat rows sit below the round circles at the top, which can show the same name"""
     got = None
     for node in re.findall(r'<node [^>]*>', screen()):
         if f'text="{word}"' in node or f'content-desc="{word}"' in node or (word.startswith('~') and word[1:] in node):
             a, b, c, d = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
-            got = ((a + c) // 2, (b + d) // 2)
+            if got is None or (b + d) // 2 > got[1]: got = ((a + c) // 2, (b + d) // 2)
     return got
 def hold(word):
     p = last(word)

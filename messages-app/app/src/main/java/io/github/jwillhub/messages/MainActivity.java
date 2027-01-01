@@ -320,7 +320,7 @@ public class MainActivity extends Base {
             one.setOnLongClickListener(x -> { options(v); return true; });
             pins.addView(one, Ui.weight());
         }
-        for (int i = pick.size(); i < 4; i++) pins.addView(new View(this), Ui.weight());
+        for (int i = pick.size(); i < 4; i++) pins.addView(new android.widget.Space(this), new LinearLayout.LayoutParams(0, 1, 1f));
     }
 
     EditText field(String hint) {
