@@ -59,6 +59,18 @@
     </div>
     </div>
 
+    <!-- tall bars that sit beside the arrows: volume, and skip ahead or back 10 seconds -->
+    <div class="tall glass" data-item="vol">
+      <button class="key tk" data-k="volup" data-rep="1" aria-label="Volume up"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+      <i class="tdiv"></i>
+      <button class="key tk" data-k="voldown" data-rep="1" aria-label="Volume down"><svg class="ico" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+    </div>
+    <div class="tall glass" data-item="skip">
+      <button class="key tk" data-k="skipfwd" aria-label="Ahead 10 seconds"><svg class="ico replay" viewBox="0 0 24 24"><path d="M12 3.5A8.5 8.5 0 1 0 20.5 12"/><path d="M9.6 1.3L12 3.5 9.6 5.7"/><text x="11.6" y="15.3" text-anchor="middle">10</text></svg></button>
+      <i class="tdiv"></i>
+      <button class="key tk" data-k="replay" aria-label="Back 10 seconds"><svg class="ico replay" viewBox="0 0 24 24"><path d="M12 3.5A8.5 8.5 0 1 1 3.5 12"/><path d="M14.4 1.3L12 3.5l2.4 2.2"/><text x="12.4" y="15.3" text-anchor="middle">10</text></svg></button>
+    </div>
+
     <!-- favorite apps for this TV, two rows of three (added and removed in Settings); the phone's side buttons do the volume -->
     <div class="quick" data-item="quick" id="quick"></div>
   </section>
@@ -101,7 +113,6 @@
 <div class="scrim" id="addBack"><div class="sheet glass small">
   <div class="grab"></div>
   <div class="shead"><span></span><b>Add back</b><button class="txt strong" data-close>Done</button></div>
-  <p class="note">Tap a button to put it back on the main screen.</p>
   <div class="chips addback" id="addChips"></div>
   <button class="ebtn quiet reset" id="eReset">Reset to the original layout</button>
 </div></div>

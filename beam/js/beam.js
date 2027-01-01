@@ -45,10 +45,10 @@ const xmlTag = (x, t) => { const m = new RegExp('<' + t + '>([^<]*)</' + t + '>'
 
 const ROKU_KEYS = { up:'Up', down:'Down', left:'Left', right:'Right', ok:'Select', back:'Back', home:'Home', options:'Info',
   play:'Play', rew:'Rev', fwd:'Fwd', volup:'VolumeUp', voldown:'VolumeDown', mute:'VolumeMute',
-  replay:'InstantReplay', poweron:'PowerOn', poweroff:'PowerOff' };
+  replay:'InstantReplay', skipfwd:'Right', poweron:'PowerOn', poweroff:'PowerOff' };
 const VIZIO_KEYS = { up:[3,8], down:[3,0], left:[3,1], right:[3,7], ok:[3,2], back:[4,0], home:[4,15], options:[4,8],
   play:[2,3], pause:[2,2], rew:[2,1], fwd:[2,0], volup:[5,1], voldown:[5,0], mute:[5,4], power:[11,2], input:[7,1],
-  replay:[2,1], poweron:[11,1], poweroff:[11,0] };
+  replay:[2,1], skipfwd:[2,0], poweron:[11,1], poweroff:[11,0] };
 // The VIZIO's own app list (from its SmartCast app catalog). Logos come from the same apps on the phone, when installed.
 const VIZIO_APPS = [
   ['Netflix', 3, '1'], ['YouTube', 5, '1'], ['Prime Video', 2, '4'], ['Disney+', 2, '75'], ['Hulu', 2, '3'],
@@ -786,30 +786,57 @@ async function demoReq(url, opt){
 }
 
 // ---------- arrange the main screen: hold to edit, everything wiggles, drag to move, minus to hide ----------
-// The layout is a list: a row of small buttons (up to 5) is an array, a big block (Lumen, arrows, favorites) is its name.
-const ROW_MAX = 5;
+// The layout is a list of rows (arrays of up to 5 small buttons), big blocks (Lumen, favorites) by name,
+// and the arrows block, which has a column on each side: one tall bar (volume, skip) or up to 3 small buttons.
+const ROW_MAX = 5, SIDE_MAX = 3;
 const SMALL = ['replay', 'power', 'mic', 'set', 'back', 'home', 'options', 'apps'];
+const TALL = ['vol', 'skip'];
 const BIG = ['lumen', 'pad', 'quick'];
+const ALL = SMALL.concat(TALL, BIG);
 const ITEM_NAME = { replay: 'Back 10 sec', power: 'Power', mic: 'Voice', set: 'Settings', back: 'Back', home: 'Home',
-  options: 'Options', apps: 'All apps', lumen: 'Lumen', pad: 'Arrows', quick: 'Favorites' };
-const DEF_LAYOUT = [['replay', 'power', 'mic'], ['set', 'back', 'home', 'options', 'apps'], 'lumen', 'pad', 'quick'];
+  options: 'Options', apps: 'All apps', lumen: 'Lumen', pad: 'Arrows', quick: 'Favorites', vol: 'Volume', skip: 'Skip 10 sec' };
+const TALL_SIDE = { vol: 'r', skip: 'l' };
+const isPad = e => !!(e && typeof e === 'object' && !Array.isArray(e) && e.pad);
+const DEF_LAYOUT = [['replay', 'power', 'mic'], ['set', 'back', 'home', 'options', 'apps'], 'lumen', { pad: 1, l: ['skip'], r: ['vol'] }, 'quick'];
+const clone = L => JSON.parse(JSON.stringify(L));
 function cleanLayout(L){
-  if (!Array.isArray(L)) return JSON.parse(JSON.stringify(DEF_LAYOUT));
+  if (!Array.isArray(L)) return clone(DEF_LAYOUT);
   const seen = new Set(), out = [];
+  const take = id => ALL.includes(id) && !seen.has(id) && seen.add(id);
+  const col = c => {
+    const a = (Array.isArray(c) ? c : []).filter(id => (SMALL.includes(id) || TALL.includes(id)) && take(id));
+    const t = a.find(id => TALL.includes(id));
+    return t ? [t] : a.slice(0, SIDE_MAX);
+  };
   L.forEach(e => {
     if (Array.isArray(e)){
-      const r = e.filter(id => SMALL.includes(id) && !seen.has(id) && seen.add(id)).slice(0, ROW_MAX);
+      const r = e.filter(id => SMALL.includes(id) && take(id)).slice(0, ROW_MAX);
       if (r.length) out.push(r);
-    } else if (BIG.includes(e) && !seen.has(e)){ seen.add(e); out.push(e); }
+    } else if (isPad(e)){ if (take('pad')) out.push({ pad: 1, l: col(e.l), r: col(e.r) }); }
+    else if (e === 'lumen' || e === 'quick'){ if (take(e)) out.push(e); }
   });
   return out;
 }
-let LAYOUT = cleanLayout(load('layout', null));
-const itemEl = id => document.querySelector('[data-item="' + id + '"]');
-const shown = () => { const s = new Set(); LAYOUT.forEach(e => Array.isArray(e) ? e.forEach(i => s.add(i)) : s.add(e)); return s; };
-const hiddenItems = () => { const s = shown(); return SMALL.concat(BIG).filter(i => !s.has(i)); };
+// layouts saved by builds 14 and 15 had no side columns: give them the new volume and skip bars
+function loadLayout(){
+  const v2 = load('layout2', null); if (v2) return cleanLayout(v2);
+  const old = load('layout', null); if (!Array.isArray(old)) return cleanLayout(null);
+  return cleanLayout(old.map(e => e === 'pad' ? { pad: 1, l: ['skip'], r: ['vol'] } : e));
+}
+let LAYOUT = loadLayout();
+// each button is looked up once, so it can be found even while it is being moved between rows
+const EL = {}; ALL.forEach(id => { EL[id] = document.querySelector('[data-item="' + id + '"]'); });
+const itemEl = id => EL[id];
+const padE = () => LAYOUT.find(isPad);
+const shown = () => { const s = new Set(); LAYOUT.forEach(e => Array.isArray(e) ? e.forEach(i => s.add(i)) : isPad(e) ? (s.add('pad'), e.l.forEach(i => s.add(i)), e.r.forEach(i => s.add(i))) : s.add(e)); return s; };
+const tallSpot = id => { const p = padE(); if (!p) return ''; const a = TALL_SIDE[id], b = a === 'l' ? 'r' : 'l'; return !p[a].length ? a : !p[b].length ? b : ''; };
+const hiddenItems = () => { const s = shown(); return ALL.filter(i => !s.has(i)); };
 const remote = $('remote');
 const stash = document.createElement('div'); stash.hidden = true; document.body.appendChild(stash);
+// the arrows block and its two side columns stay the same elements, so a drag can hold on to them
+const padRow = document.createElement('div'); padRow.className = 'padrow';
+const sideL = document.createElement('div'); sideL.className = 'side l';
+const sideR = document.createElement('div'); sideR.className = 'side r';
 let EDIT = false;
 
 function renderLayout(){
@@ -821,16 +848,26 @@ function renderLayout(){
       e.forEach(id => r.appendChild(itemEl(id)));
       if (e.includes('power')) r.appendChild($('pwrHint'));
       nodes.push(r);
+    } else if (isPad(e)){
+      [[sideL, e.l], [sideR, e.r]].forEach(([c, ids]) => {
+        c.replaceChildren(...ids.map(itemEl)); c.hidden = !ids.length;
+        c.classList.toggle('hastall', ids.some(i => TALL.includes(i)));
+        if (ids.includes('power')) c.appendChild($('pwrHint'));
+      });
+      padRow.replaceChildren(sideL, itemEl('pad'), sideR);
+      padRow.classList.toggle('sided', !!(e.l.length || e.r.length));
+      nodes.push(padRow);
     } else nodes.push(itemEl(e));
   });
   hiddenItems().forEach(id => stash.appendChild(itemEl(id)));
   if (!shown().has('power')) stash.appendChild($('pwrHint'));
   remote.replaceChildren(...nodes);
-  if (!nodes.length){ const n = document.createElement('div'); n.className = 'eempty'; n.textContent = EDIT ? 'Tap + Add to bring buttons back' : 'Hold here to add buttons'; remote.appendChild(n); }
 }
 // moves with a short slide so the other buttons glide into their new places
 function relayout(skip){
-  const ids = SMALL.concat(BIG).filter(i => i !== skip), before = {};
+  const skipSet = new Set([skip]); const p = padE();
+  if (skip === 'pad' && p) p.l.concat(p.r).forEach(i => skipSet.add(i));
+  const ids = ALL.filter(i => !skipSet.has(i)), before = {};
   ids.forEach(i => { const el = itemEl(i); if (el.isConnected && remote.contains(el)) before[i] = el.getBoundingClientRect(); });
   renderLayout();
   ids.forEach(i => {
@@ -842,12 +879,12 @@ function relayout(skip){
     el.style.transition = 'translate .28s cubic-bezier(.2,.8,.2,1)'; el.style.translate = '0px 0px';
   });
 }
-const saveLayout = () => save('layout', LAYOUT);
+const saveLayout = () => save('layout2', LAYOUT);
 
 function enterEdit(){
   if (EDIT) return; EDIT = true; tick(true);
   remote.classList.add('editing'); $('ebar').hidden = false;
-  SMALL.concat(BIG).forEach(id => {
+  ALL.forEach(id => {
     const el = itemEl(id);
     el.style.animationDelay = (-Math.random() * .3).toFixed(2) + 's';
     if (!el.querySelector(':scope > .minus')){ const m = document.createElement('i'); m.className = 'minus'; m.setAttribute('aria-label', 'Remove ' + ITEM_NAME[id]); el.appendChild(m); }
@@ -862,7 +899,8 @@ function exitEdit(){
   saveLayout(); renderLayout();
 }
 function removeItem(id){
-  LAYOUT = cleanLayout(LAYOUT.map(e => Array.isArray(e) ? e.filter(i => i !== id) : e).filter(e => e !== id));
+  const strip = a => a.filter(i => i !== id);
+  LAYOUT = cleanLayout(LAYOUT.map(e => Array.isArray(e) ? strip(e) : isPad(e) ? (id === 'pad' ? null : { pad: 1, l: strip(e.l), r: strip(e.r) }) : (e === id ? null : e)).filter(e => e !== null));
   tick(); relayout(); saveLayout();
 }
 function addBack(id){
@@ -870,14 +908,14 @@ function addBack(id){
     let r = null;
     for (let i = LAYOUT.length - 1; i >= 0; i--) if (Array.isArray(LAYOUT[i]) && LAYOUT[i].length < ROW_MAX){ r = LAYOUT[i]; break; }
     if (r) r.push(id); else LAYOUT.push([id]);
-  } else LAYOUT.push(id);
+  } else if (TALL.includes(id)){ const s = tallSpot(id); if (!s) return; padE()[s] = [id]; }
+  else if (id === 'pad') LAYOUT.push({ pad: 1, l: [], r: [] });
+  else LAYOUT.push(id);
   LAYOUT = cleanLayout(LAYOUT); tick(); relayout(); saveLayout(); drawAddBack();
-  if (!hiddenItems().length) close('addBack');
 }
 function drawAddBack(){
   const box = $('addChips'); box.innerHTML = '';
-  if (!hiddenItems().length){ const n = document.createElement('p'); n.className = 'note'; n.textContent = 'Every button is already on the screen.'; box.appendChild(n); }
-  hiddenItems().forEach(id => {
+  hiddenItems().filter(id => !TALL.includes(id) || tallSpot(id)).forEach(id => {
     const b = document.createElement('button'); b.className = 'chip'; b.textContent = ITEM_NAME[id];
     b.onclick = () => addBack(id); box.appendChild(b);
   });
@@ -889,76 +927,107 @@ $('arrBtn').onclick = () => { close('set'); setTimeout(enterEdit, 250); };
 const prevBack = window.rcBack;
 window.rcBack = () => { if (prevBack()) return true; if (EDIT){ exitEdit(); return true; } return false; };
 
-// where a dragged button would go, worked out from where the finger is
+// where a dragged button would go, worked out from where the finger is.
+// A plan either swaps two buttons or puts a marker '@' where the button should land.
+const rectOf = i => itemEl(i).getBoundingClientRect();
+const entryNodes = () => [...remote.children].filter(n => n.classList.contains('erow') || n.classList.contains('padrow') || n.hasAttribute('data-item'));
+const withMark = (others, idx) => { const a = others.slice(); a.splice(idx, 0, '@'); return a; };
 function dropPlan(id, x, y){
-  const small = SMALL.includes(id);
-  const nodes = [...remote.children].filter(n => n.classList.contains('erow') || n.hasAttribute('data-item'));
+  const kind = TALL.includes(id) ? 'tall' : SMALL.includes(id) ? 'small' : 'big';
+  const nodes = entryNodes();
+  const self = e => kind === 'big' && (e === id || (id === 'pad' && isPad(e)));
+  const alone = e => Array.isArray(e) && e.length === 1 && e[0] === id;
+  const edge = (k, r) => {
+    const rel = (y - r.top) / r.height;
+    if (rel < .3) return { key: 'n' + k + 'a', ins: C => C.splice(k, 0, '@') };
+    if (rel > .7) return { key: 'n' + k + 'z', ins: C => C.splice(k + 1, 0, '@') };
+    return null;
+  };
   for (let k = 0; k < LAYOUT.length; k++){
-    const e = LAYOUT[k], n = nodes[k]; if (!n) continue;
-    if (n === itemEl(id)) continue;
-    if (Array.isArray(e) && e.length === 1 && e[0] === id) continue;
+    const e = LAYOUT[k], n = nodes[k]; if (!n || self(e) || alone(e)) continue;
     const r = n.getBoundingClientRect();
     if (y < r.top || y > r.bottom) continue;
-    if (!small){ return { key: 'b' + k + (y < r.top + r.height / 2 ? 'a' : 'z'), k, before: y < r.top + r.height / 2 }; }
+    if (kind === 'big'){ const top = y < r.top + r.height / 2; return { key: 'b' + k + (top ? 'a' : 'z'), ins: C => C.splice(top ? k : k + 1, 0, '@') }; }
     if (Array.isArray(e)){
+      if (kind === 'tall') return null;
       const others = e.filter(i => i !== id);
       if (others.length < ROW_MAX){
-        const idx = others.filter(i => { const b = itemEl(i).getBoundingClientRect(); return b.left + b.width / 2 < x; }).length;
-        return { key: 'r' + k + ':' + idx, k, idx };
+        const idx = others.filter(i => { const b = rectOf(i); return b.left + b.width / 2 < x; }).length;
+        return { key: 'r' + k + ':' + idx, ins: C => { C[k] = withMark(others, idx); } };
       }
-      const T = others.find(i => { const b = itemEl(i).getBoundingClientRect(); return x >= b.left && x <= b.right; });
+      const T = others.find(i => { const b = rectOf(i); return x >= b.left && x <= b.right; });
       return T ? { key: 's' + T, swap: T } : null;
     }
-    const rel = (y - r.top) / r.height;
-    if (rel < .3) return { key: 'n' + k + 'a', k, before: true, newRow: true };
-    if (rel > .7) return { key: 'n' + k + 'z', k, before: false, newRow: true };
-    return null;
+    if (isPad(e)){
+      const pr = rectOf('pad'), w = pr.width;
+      const side = x < pr.left + w * .22 ? 'l' : x > pr.right - w * .22 ? 'r' : '';
+      if (side){
+        const others = e[side].filter(i => i !== id), hasTall = others.some(i => TALL.includes(i));
+        if (kind === 'tall'){
+          if (!others.length) return { key: 'c' + side, ins: C => { C[k][side] = ['@']; } };
+          return others.length === 1 && hasTall ? { key: 's' + others[0], swap: others[0] } : null;
+        }
+        if (hasTall) return null;
+        if (others.length < SIDE_MAX){
+          const idx = others.filter(i => { const b = rectOf(i); return b.top + b.height / 2 < y; }).length;
+          return { key: 'c' + side + ':' + idx, ins: C => { C[k][side] = withMark(others, idx); } };
+        }
+        const T = others.find(i => { const b = rectOf(i); return y >= b.top && y <= b.bottom; });
+        return T ? { key: 's' + T, swap: T } : null;
+      }
+      return kind === 'small' ? edge(k, r) : null;
+    }
+    return kind === 'small' ? edge(k, r) : null;
   }
+  if (kind === 'tall') return null;
   // in a gap or past the ends: go before or after the nearest block
   let best = null;
   for (let k = 0; k < LAYOUT.length; k++){
-    const e = LAYOUT[k], n = nodes[k]; if (!n || n === itemEl(id)) continue;
-    if (Array.isArray(e) && e.length === 1 && e[0] === id) continue;
+    const e = LAYOUT[k], n = nodes[k]; if (!n || self(e) || alone(e)) continue;
     const r = n.getBoundingClientRect(), dist = y < r.top ? r.top - y : y - r.bottom;
     if (!best || dist < best.dist) best = { k, dist, before: y < r.top };
   }
   if (!best || best.dist > 120) return null;
-  return { key: 'g' + best.k + (best.before ? 'a' : 'z'), k: best.k, before: best.before, newRow: small };
+  const b = best;
+  return { key: 'g' + b.k + (b.before ? 'a' : 'z'), ins: C => C.splice(b.before ? b.k : b.k + 1, 0, '@') };
 }
 function applyPlan(id, p){
-  const L = LAYOUT.map(e => Array.isArray(e) ? e.slice() : e);
+  const C = clone(LAYOUT);
+  const lists = () => { const out = []; C.forEach(e => { if (Array.isArray(e)) out.push(e); else if (isPad(e)){ out.push(e.l, e.r); } }); return out; };
   if (p.swap){
-    const a = L.findIndex(e => Array.isArray(e) && e.includes(id)), b = L.findIndex(e => Array.isArray(e) && e.includes(p.swap));
-    const ia = L[a].indexOf(id), ib = L[b].indexOf(p.swap);
-    L[a][ia] = p.swap; L[b][ib] = id; return cleanLayout(L);
+    let A = null, B = null;
+    lists().forEach(a => { if (a.includes(id)) A = a; if (a.includes(p.swap)) B = a; });
+    if (!A || !B) return LAYOUT;
+    const ia = A.indexOf(id), ib = B.indexOf(p.swap); A[ia] = p.swap; B[ib] = id;
+    return cleanLayout(C);
   }
-  const out = []; let k = -1;
-  L.forEach((e, i) => {
-    let n = Array.isArray(e) ? e.filter(x => x !== id) : (e === id ? null : e);
-    if (Array.isArray(n) && !n.length && i !== p.k) n = null;
-    if (n === null) return;
-    if (i === p.k) k = out.length;
-    out.push(n);
-  });
-  if (k < 0) return LAYOUT;
-  if (SMALL.includes(id) && !p.newRow) out[k].splice(p.idx, 0, id);
-  else out.splice(p.before ? k : k + 1, 0, p.newRow ? [id] : id);
-  return cleanLayout(out);
+  p.ins(C);
+  if (BIG.includes(id)){
+    const i = C.findIndex(e => id === 'pad' ? isPad(e) : e === id); if (i < 0) return LAYOUT;
+    const orig = C[i]; C.splice(i, 1); C[C.indexOf('@')] = orig;
+  } else {
+    lists().forEach(a => { const i = a.indexOf(id); if (i >= 0) a.splice(i, 1); });
+    const top = C.indexOf('@'); if (top >= 0) C[top] = [id];
+    lists().forEach(a => { const i = a.indexOf('@'); if (i >= 0) a[i] = id; });
+  }
+  return cleanLayout(C);
 }
 
-// hold anywhere (except the power button and the arrows, which use holding already) to start arranging
-let holdT = 0, hx = 0, hy = 0, holdEl = null, drag = null;
-const startDrag = (el, x, y) => { const r = el.getBoundingClientRect();
-  drag = { id: el.dataset.item, el, x0: x, y0: y, gx: x - r.left, gy: y - r.top, tx: 0, ty: 0, on: false, pend: '', pendT: 0, last: '' }; };
-const isHoldy = t => t.closest && t.closest('#pwrBtn, #padWrap');
+// hold anywhere (except power, volume and the arrows, which use holding already) to start arranging
+let holdT = 0, hx = 0, hy = 0, holdEl = null, holdPid = 0, drag = null;
+const startDrag = (el, x, y) => {
+  const id = el.dataset.item, dEl = id === 'pad' ? padRow : el, r = dEl.getBoundingClientRect();
+  drag = { id, el: dEl, x0: x, y0: y, gx: x - r.left, gy: y - r.top, tx: 0, ty: 0, on: false, pend: '', pendT: 0, last: '' };
+};
+const isHoldy = t => t.closest && t.closest('#pwrBtn, #padWrap, [data-item=vol]');
 remote.addEventListener('contextmenu', e => e.preventDefault());
 remote.addEventListener('pointerdown', e => {
   if (!EDIT){
     if (isHoldy(e.target)) return;
     hx = e.clientX; hy = e.clientY; clearTimeout(holdT);
-    holdEl = e.target.closest && e.target.closest('[data-item]');
+    holdEl = e.target.closest && e.target.closest('[data-item]'); holdPid = e.pointerId;
     // keep holding after the wiggle starts and the button you're on can be dragged straight away
-    holdT = setTimeout(() => { holdT = 0; enterEdit(); if (holdEl && remote.contains(holdEl)){ startDrag(holdEl, hx, hy); drag.fromHold = true; } }, 550);
+    holdT = setTimeout(() => { holdT = 0; enterEdit(); if (holdEl && remote.contains(holdEl)){ startDrag(holdEl, hx, hy); drag.fromHold = true; try { remote.setPointerCapture(holdPid); } catch(_){} } }, 550);
     return;
   }
   e.preventDefault(); e.stopPropagation();
