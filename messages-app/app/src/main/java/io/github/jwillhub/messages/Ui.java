@@ -27,21 +27,46 @@ import android.widget.TextView;
 
 /** Shared comic-book pieces: fonts, ink outlines, header bar, buttons and dialogs. */
 final class Ui {
-    private static Typeface headline, comic, comicReg;
+    // ---------- fonts: picked in Settings, Comic by default ----------
 
-    /** titles and names: Comic Neue Bold Italic, so they keep a comic lettering feel in normal case */
-    static Typeface headline(Context c) {
-        if (headline == null) try { headline = Typeface.createFromAsset(c.getAssets(), "comicneue-bolditalic.ttf"); } catch (Exception e) { headline = Typeface.create(Typeface.DEFAULT, Typeface.BOLD_ITALIC); }
-        return headline;
+    static final String[] FONTS = {"comic", "hand", "easy", "phone", "serif"};
+    static final String[] FONT_NAMES = {"Comic", "Handwritten", "Easy to read", "Phone's own font", "Classic serif"};
+    private static final java.util.Map<String, Typeface> FACES = new java.util.HashMap<>();
+
+    static String font(Context c) {
+        String f = Prefs.get(c).getString("font", "comic");
+        for (String k : FONTS) if (k.equals(f)) return f;
+        return "comic";
     }
-    static Typeface comic(Context c) {
-        if (comic == null) try { comic = Typeface.createFromAsset(c.getAssets(), "comicneue-bold.ttf"); } catch (Exception e) { comic = Typeface.DEFAULT_BOLD; }
-        return comic;
+
+    /** style: 0 regular, 1 bold, 2 bold italic (titles and names) */
+    static Typeface face(Context c, String font, int style) {
+        String key = font + style;
+        Typeface got = FACES.get(key);
+        if (got != null) return got;
+        int sys = style == 0 ? Typeface.NORMAL : style == 1 ? Typeface.BOLD : Typeface.BOLD_ITALIC;
+        try {
+            switch (font) {
+                case "hand": // one weight only; the phone thickens it for bold
+                    got = Typeface.create(Typeface.createFromAsset(c.getAssets(), "patrickhand.ttf"), style == 0 ? Typeface.NORMAL : Typeface.BOLD);
+                    break;
+                case "easy":
+                    got = Typeface.createFromAsset(c.getAssets(), style == 0 ? "atkinson.ttf" : style == 1 ? "atkinson-bold.ttf" : "atkinson-bolditalic.ttf");
+                    break;
+                case "phone": got = Typeface.create(Typeface.DEFAULT, sys); break;
+                case "serif": got = Typeface.create(Typeface.SERIF, sys); break;
+                default:
+                    got = Typeface.createFromAsset(c.getAssets(), style == 0 ? "comicneue.ttf" : style == 1 ? "comicneue-bold.ttf" : "comicneue-bolditalic.ttf");
+            }
+        } catch (Exception e) { got = Typeface.create(Typeface.DEFAULT, sys); }
+        FACES.put(key, got);
+        return got;
     }
-    static Typeface comicRegular(Context c) {
-        if (comicReg == null) try { comicReg = Typeface.createFromAsset(c.getAssets(), "comicneue.ttf"); } catch (Exception e) { comicReg = Typeface.DEFAULT; }
-        return comicReg;
-    }
+
+    /** titles and names */
+    static Typeface headline(Context c) { return face(c, font(c), 2); }
+    static Typeface comic(Context c) { return face(c, font(c), 1); }
+    static Typeface comicRegular(Context c) { return face(c, font(c), 0); }
 
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 

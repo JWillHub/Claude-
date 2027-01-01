@@ -104,7 +104,7 @@ final class Data {
                 Convo v = new Convo();
                 v.thread = q.getLong(0); v.date = q.getLong(1); v.snippet = q.getString(2);
                 v.attachment = q.getInt(4) != 0; v.error = q.getInt(5) != 0;
-                v.addresses = addressesFor(q.getString(3), addr);
+                v.addresses = withoutMe(c, addressesFor(q.getString(3), addr));
                 Integer u = unread.get(v.thread); v.unread = u == null ? 0 : u;
                 if (Trash.touches(c, v.thread)) {
                     // some of this chat is in the Deleted folder: show what's left, or leave the chat out
@@ -120,6 +120,55 @@ final class Data {
         return out;
     }
 
+    // ---------- my own numbers ----------
+
+    private static volatile List<String> mine;
+
+    /** this phone's own numbers, so a group chat never lists (or texts) you as one of its people */
+    static List<String> myNumbers(Context c) {
+        List<String> got = mine;
+        if (got != null) return got;
+        List<String> out = new ArrayList<>();
+        try {
+            android.telephony.SubscriptionManager sm = c.getSystemService(android.telephony.SubscriptionManager.class);
+            List<android.telephony.SubscriptionInfo> subs = sm == null ? null : sm.getActiveSubscriptionInfoList();
+            if (subs != null) for (android.telephony.SubscriptionInfo si : subs) {
+                try { if (android.os.Build.VERSION.SDK_INT >= 33) addNum(out, sm.getPhoneNumber(si.getSubscriptionId())); } catch (Exception ignored) { }
+                try { addNum(out, si.getNumber()); } catch (Exception ignored) { }
+            }
+        } catch (Exception ignored) { }
+        try { addNum(out, c.getSystemService(android.telephony.TelephonyManager.class).getLine1Number()); } catch (Exception ignored) { }
+        if (out.isEmpty()) addNum(out, Prefs.get(c).getString("my_number_learned", null));
+        if (!out.isEmpty()) mine = out;
+        return out;
+    }
+
+    /** remembers this phone's number when the phone itself won't tell us */
+    static void learnMyNumber(Context c, String n) {
+        if (n == null || n.replaceAll("[^0-9]", "").length() < 7 || !myNumbers(c).isEmpty()) return;
+        Prefs.get(c).edit().putString("my_number_learned", n).apply();
+        mine = null;
+    }
+
+    private static void addNum(List<String> out, String n) {
+        if (n == null || n.replaceAll("[^0-9]", "").length() < 7) return;
+        for (String o : out) if (android.telephony.PhoneNumberUtils.compare(o, n)) return;
+        out.add(n);
+    }
+
+    static boolean isMe(Context c, String address) {
+        if (address == null) return false;
+        for (String n : myNumbers(c)) if (android.telephony.PhoneNumberUtils.compare(n, address)) return true;
+        return false;
+    }
+
+    /** leaves my own number out of a list of people (unless I'm the only one in it) */
+    static List<String> withoutMe(Context c, List<String> people) {
+        List<String> out = new ArrayList<>();
+        for (String a : people) if (!isMe(c, a)) out.add(a);
+        return out.isEmpty() ? people : out;
+    }
+
     static List<String> addressesFor(String ids, Map<Long, String> addr) {
         List<String> out = new ArrayList<>();
         if (ids == null) return out;
@@ -132,7 +181,7 @@ final class Data {
     static List<String> threadAddresses(Context c, long thread) {
         ContentResolver r = c.getContentResolver();
         try (Cursor q = r.query(CONVOS, new String[]{"_id", "recipient_ids"}, "_id=" + thread, null, null)) {
-            if (q != null && q.moveToFirst()) return addressesFor(q.getString(1), canonical(r));
+            if (q != null && q.moveToFirst()) return withoutMe(c, addressesFor(q.getString(1), canonical(r)));
         } catch (Exception ignored) { }
         // fallback: whoever texted in this thread
         List<String> out = new ArrayList<>();

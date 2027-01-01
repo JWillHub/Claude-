@@ -126,8 +126,13 @@ final class Sender {
         return out.toByteArray();
     }
 
-    static void sendMms(Context c, List<String> to, String text, Uri picture) throws Exception {
+    static void sendMms(Context c, List<String> people, String text, Uri picture) throws Exception {
         int sub = subId();
+        // never text yourself as part of a group, and write every number the way the carrier's picture-message
+        // server needs it: digits only, like +19135551234. A number saved as "(913) 555-1234" isn't recognized
+        // as a phone number there, so the message is accepted but never reaches anyone.
+        List<String> to = new ArrayList<>();
+        for (String a : Data.withoutMe(c, people)) { String n = dialable(a); if (!to.contains(n)) to.add(n); }
         SendReq req = new SendReq();
         req.setTo(EncodedStringValue.encodeStrings(to.toArray(new String[0])));
         req.setDate(System.currentTimeMillis() / 1000L);
@@ -190,6 +195,25 @@ final class Sender {
             Log.e(TAG, "mms", e);
             markMms(c, row, false);
         }
+    }
+
+    static String dialable(String a) {
+        if (a == null) return "";
+        String t = a.trim();
+        if (t.contains("@")) return t; // an email address stays as it is
+        String digits = android.telephony.PhoneNumberUtils.stripSeparators(t);
+        if (digits == null || digits.isEmpty()) return t;
+        String e164 = null;
+        try { e164 = android.telephony.PhoneNumberUtils.formatNumberToE164(digits, country()); } catch (Exception ignored) { }
+        if (e164 != null && !e164.isEmpty()) return e164;
+        StringBuilder b = new StringBuilder();
+        for (int i = 0; i < digits.length(); i++) { char ch = digits.charAt(i); if (Character.isDigit(ch) || (ch == '+' && b.length() == 0)) b.append(ch); }
+        return b.length() > 0 ? b.toString() : t;
+    }
+
+    private static String country() {
+        String cc = java.util.Locale.getDefault().getCountry();
+        return cc == null || cc.isEmpty() ? "US" : cc;
     }
 
     static void markMms(Context c, Uri row, boolean ok) {

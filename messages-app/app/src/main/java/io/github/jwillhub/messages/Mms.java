@@ -98,6 +98,10 @@ final class Mms {
             if (row == null) return;
             ContentValues v = new ContentValues();
             v.put("date", System.currentTimeMillis() / 1000L); v.put("read", 0); v.put("seen", 0);
+            // file it under the right chat ourselves: everyone on it (sender, To and Cc) except this phone,
+            // so a group text lands in the group chat even when the phone won't say its own number
+            long group = groupThread(c, rc);
+            if (group > 0) v.put("thread_id", group);
             c.getContentResolver().update(row, v, null, null);
             c.getContentResolver().delete(noticeRow, null, null);
             long thread = threadOf(c, row);
@@ -109,6 +113,30 @@ final class Mms {
             f.delete();
             c.getContentResolver().notifyChange(Uri.parse("content://mms-sms/"), null);
         }
+    }
+
+    static long groupThread(Context c, RetrieveConf rc) {
+        java.util.List<String> people = new java.util.ArrayList<>();
+        try {
+            // a picture text sent to just one number tells us this phone's own number, in case the phone won't
+            if (rc.getTo() != null && rc.getTo().length == 1 && (rc.getCc() == null || rc.getCc().length == 0))
+                Data.learnMyNumber(c, rc.getTo()[0].getString().replace("/TYPE=PLMN", "").trim());
+            if (rc.getFrom() != null) addPerson(people, rc.getFrom().getString());
+            if (rc.getTo() != null) for (com.google.android.mms.pdu_alt.EncodedStringValue e : rc.getTo()) addPerson(people, e.getString());
+            if (rc.getCc() != null) for (com.google.android.mms.pdu_alt.EncodedStringValue e : rc.getCc()) addPerson(people, e.getString());
+        } catch (Exception e) { return -1; }
+        java.util.List<String> others = new java.util.ArrayList<>();
+        for (String a : people) if (!Data.isMe(c, a)) others.add(a);
+        if (others.isEmpty()) return -1;
+        return Data.threadFor(c, others);
+    }
+
+    private static void addPerson(java.util.List<String> people, String a) {
+        if (a == null) return;
+        a = a.replace("/TYPE=PLMN", "").trim();
+        if (a.isEmpty() || a.equalsIgnoreCase("insert-address-token")) return;
+        for (String o : people) if (android.telephony.PhoneNumberUtils.compare(o, a)) return;
+        people.add(a);
     }
 
     static long threadOf(Context c, Uri row) {

@@ -233,6 +233,20 @@ for _ in range(8):
 ok['circles switch'] = found and tap('Picture circles in the chat list'); time.sleep(1); shot('11b-circles-off')
 sh('input', 'keyevent', 'BACK'); time.sleep(3); shot('11c-list-no-circles')
 ok['circles hidden'] = not has('N', 1)
+# pick another font in Settings, see it in use, then go back to Comic
+tap('Settings'); time.sleep(2)
+for _ in range(8):
+    if where('Font'): break
+    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+tap('Font'); time.sleep(2)
+ok['font choices'] = has('~Font Easy to read', 2) and has('~Font Handwritten', 1); shot('45-fonts')
+tap('~Font Easy to read'); time.sleep(3)
+for _ in range(8):
+    if where('Easy to read'): break
+    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+ok['font picked'] = has('Easy to read', 2); shot('46-font-easy')
+tap('Font'); time.sleep(2); tap('~Font Comic'); time.sleep(3)
+sh('input', 'keyevent', 'BACK'); time.sleep(2)
 # comic dots behind chats, and a backup saved through Android's file picker
 tap('Settings'); time.sleep(2)
 for _ in range(10):
@@ -281,6 +295,21 @@ ok['select all texts'] = has('4 picked'); shot('16-all-texts')
 tap('Delete'); time.sleep(1); shot('17-confirm')
 tap('Delete'); time.sleep(4); shot('18-after-multi-delete')
 ok['multi delete'] = not has('She has practice till 4:30', 1) and '5551234' in provider('content://sms', 'address')
+# a group text: two numbers, one text; it's saved as a picture message with plain numbers the carrier can read
+sh('am', 'start', '-n', f'{P}/.NewChatActivity'); time.sleep(3)
+sh('input', 'text', '5550001'); sh('input', 'keyevent', 'ENTER'); time.sleep(1)
+sh('input', 'text', '5550002'); sh('input', 'keyevent', 'ENTER'); time.sleep(1)
+shot('47-group-picked')
+ok['group chat button'] = tap('~Start group chat', 2); time.sleep(3)
+tap('Say it...'); sh('input', 'text', 'Group%shello'); time.sleep(1); tap('Send'); time.sleep(8)
+mms = provider('content://mms', '_id:msg_box:thread_id'); print(mms)
+ids = re.findall(r'_id=(\d+)', mms)
+addrs = provider(f'content://mms/{ids[-1]}/addr', 'address:type') if ids else ''
+print(addrs)
+ok['group text saved'] = bool(ids)
+ok['group numbers plain'] = '5550001' in addrs and '5550002' in addrs
+shot('48-group-sent')
+sh('input', 'keyevent', 'BACK'); time.sleep(1)
 l = log(); print(l[-5000:])
 ok['no crash'] = 'FATAL EXCEPTION' not in l
 print(info)

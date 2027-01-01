@@ -114,6 +114,9 @@ public final class SettingsActivity extends Base {
             s.setContentDescription("Text size " + new String[]{"small", "medium", "large"}[i]);
             s.setOnClickListener(v -> { Prefs.get(this).edit().putInt("size", k).apply(); themeVersion++; recreate(); });
         }
+        int fi = java.util.Arrays.asList(Ui.FONTS).indexOf(Ui.font(this));
+        LinearLayout fontRow = row(chats, "Font", Ui.FONT_NAMES[Math.max(0, fi)]);
+        fontRow.setOnClickListener(v -> pickFont());
         divider(chats, true);
         toggle(chats, "Picture circles in the chat list", "The round letter circles beside each chat", "circles", true, true);
         toggle(chats, "Tail on every balloon", "Off puts a tail only on the last balloon in a row", "tails", true, true);
@@ -338,6 +341,44 @@ public final class SettingsActivity extends Base {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.topMargin = Ui.dp(this, 8);
         body.addView(c, lp);
         return c;
+    }
+
+    /** each font shown in its own letters, so the look is clear before picking */
+    private void pickFont() {
+        LinearLayout list = new LinearLayout(this);
+        list.setOrientation(LinearLayout.VERTICAL);
+        android.app.Dialog[] d = new android.app.Dialog[1];
+        String now = Ui.font(this);
+        for (int i = 0; i < Ui.FONTS.length; i++) {
+            String key = Ui.FONTS[i];
+            boolean on = key.equals(now);
+            LinearLayout opt = new LinearLayout(this);
+            opt.setOrientation(LinearLayout.VERTICAL);
+            opt.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 12));
+            opt.setBackground(Ui.press(Ui.box(on ? t.mine : t.theirs, Ui.dp(this, 16), t.ink, Ui.dp(this, on ? 3.5f : 2.5f)), t.ink));
+            int fg = t.textOn(on ? t.mine : t.theirs);
+            TextView name = new TextView(this);
+            name.setText(Ui.FONT_NAMES[i] + (on ? "  (in use)" : ""));
+            name.setTypeface(Ui.face(this, key, 2)); name.setTextSize(19); name.setTextColor(fg);
+            opt.addView(name);
+            TextView sample = new TextView(this);
+            sample.setText("Can you grab milk on the way home? Thanks!");
+            sample.setTypeface(Ui.face(this, key, 1)); sample.setTextSize(Prefs.textSp(this)); sample.setTextColor(fg);
+            sample.setPadding(0, Ui.dp(this, 4), 0, 0);
+            opt.addView(sample);
+            opt.setContentDescription("Font " + Ui.FONT_NAMES[i] + (on ? ", in use" : ""));
+            opt.setOnClickListener(v -> {
+                Prefs.get(this).edit().putString("font", key).apply();
+                if (d[0] != null) d[0].dismiss();
+                themeVersion++; recreate();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.bottomMargin = Ui.dp(this, 10);
+            list.addView(opt, lp);
+        }
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        sv.addView(list);
+        d[0] = Ui.sheet(this, t, "Font", sv);
+        d[0].show();
     }
 
     private LinearLayout row(LinearLayout card, String name, String sub) {
