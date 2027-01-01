@@ -307,12 +307,10 @@ for num in ('5550001', '5550002'):
 shot('47-group-picked')
 ok['group chat button'] = tap('~Start group chat', 2); time.sleep(3)
 tap('Say it...'); sh('input', 'text', 'Group%shello'); time.sleep(1); tap('Send'); time.sleep(8)
-mms = provider('content://mms', '_id:msg_box:thread_id'); print(mms)
-ids = re.findall(r'_id=(\d+)', mms)
-addrs = provider(f'content://mms/{ids[-1]}/addr', 'address:type') if ids else ''
-print(addrs)
-ok['group text saved'] = bool(ids)
-ok['group numbers plain'] = '5550001' in addrs and '5550002' in addrs
+ok['group text saved'] = has('Group hello', 3)
+addrs = provider('content://mms-sms/canonical-addresses', 'address'); print(addrs)
+ok['group numbers plain'] = 'address=5550001' in addrs and 'address=5550002' in addrs
+info['group send result'] = 'Didn' if has('~Didn', 1) else 'no failure shown'
 shot('48-group-sent')
 sh('input', 'keyevent', 'BACK'); time.sleep(1)
 l = log(); print(l[-5000:])
