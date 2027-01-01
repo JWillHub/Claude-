@@ -1,0 +1,99 @@
+# Builds Glass Mail, the email app (email-app/), tests it on an emulator against a pretend mail server, then publishes the APK as the "email-latest" release.
+name: Glass Mail email app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['email-app/**', '.github/workflows/email-app.yml']
+permissions:
+  contents: write
+concurrency: email-app-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: email-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Unlock the private signing key (SIGNING_PASSPHRASE secret)
+        env:
+          PASSPHRASE: ${{ secrets.SIGNING_PASSPHRASE }}
+        run: |
+          if [ -n "$PASSPHRASE" ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in signing.keystore.enc -out signing.keystore -pass env:PASSPHRASE
+          else
+            echo "::warning::SIGNING_PASSPHRASE secret is not set, so this build uses the old public key"
+            cp debug.keystore signing.keystore
+            PASSPHRASE=android
+          fi
+          echo "KS_PASS=$PASSPHRASE" >> "$GITHUB_ENV"
+          echo "KS_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
+      - name: Build
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Check the signature
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk email.apk
+          want=$(keytool -list -v -keystore signing.keystore -storepass "$KS_PASS" | grep -m1 'SHA256:' | awk '{print $2}' | tr -d : | tr A-F a-f)
+          "$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner" verify --print-certs email.apk | tee certs.txt
+          grep -q "$want" certs.txt
+          rm signing.keystore
+          echo "{\"build\": ${GITHUB_RUN_NUMBER}}" > version.json
+      - name: Start a pretend mail server and add sample mail
+        run: |
+          curl -sSfLo greenmail.jar https://repo1.maven.org/maven2/com/icegreen/greenmail-standalone/2.1.3/greenmail-standalone-2.1.3.jar
+          nohup java -Dgreenmail.setup.test.smtp -Dgreenmail.setup.test.imap -Dgreenmail.hostname=0.0.0.0 \
+            -Dgreenmail.users=josh:pass@test.local,work:pass@test.local,nicole:pass@test.local -Dgreenmail.users.login=email \
+            -jar greenmail.jar > greenmail.log 2>&1 &
+          for i in $(seq 1 30); do (echo > /dev/tcp/127.0.0.1/3143) 2>/dev/null && break; sleep 1; done
+          python3 test/seed.py
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          cores: 4
+          ram-size: 4096M
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          working-directory: email-app
+          script: |
+            adb install email.apk
+            python3 test/run.py
+      - name: Mail server log
+        if: always()
+        run: tail -50 greenmail.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: email-app/shots
+      - name: Print small screenshots into the log
+        if: always()
+        run: |
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1 || true
+          for f in shots/*.png; do convert "$f" -resize 540x -quality 80 s.jpg; echo "SHOT $(basename $f .png) $(base64 -w0 s.jpg)"; done
+      - name: Publish as the email-latest release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: email-latest
+          name: Glass Mail for Android (latest build)
+          body: "Latest build from ${{ github.sha }}. Download email.apk on your phone and open it to install or update."
+          prerelease: false
+          make_latest: false
+          files: |
+            email-app/email.apk
+            email-app/version.json
