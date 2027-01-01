@@ -41,7 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
-// Glass layout in the Moments colors: flat charcoal ground, warm gray panels, one seafoam accent
+// Glass look: warm charcoal ground, frosted panels, one seafoam accent
 val Bg = Color(0xFF161412)
 val CardC = Color(0xFF211E1B)
 val Card2 = Color(0xFF2A2622)
@@ -52,9 +52,9 @@ val OnAccent = Color(0xFF0C2A22)
 val Line = Color(0xFF2E2A26)
 val Mute2 = Color(0xFF8D867C)
 val Chip2 = Color(0xFFD8D1C7)
-// Glass panels in the Moments colors: solid warm gray with a thin warm edge on the flat charcoal ground
-val GlassFill = Color(0xFF24211E)
-val GlassEdge = Color(0xFF2E2A26)
+// Frosted glass panels: a soft light fill and a thin bright edge on the plain charcoal ground
+val GlassFill = Color(0xFFF3EFE9).copy(alpha = 0.10f)
+val GlassEdge = Color.White.copy(alpha = 0.16f)
 
 /** The one easing every move uses: quick to start, long soft landing. */
 val Glide = CubicBezierEasing(0.22f, 0.9f, 0.24f, 1f)

@@ -130,7 +130,7 @@ fun MainTabs(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
 fun PhotosTab(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
     val list = vm.photos
     val sections = remember(list) { daySections(list) }
-    Column(Modifier.fillMaxSize()) {
+    FadingTop(header = {
         TitleBar("Photos") { RoundIcon(Icons.Filled.Search, "Search") { vm.tab = Tab.Search } }
         Row(
             Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp),
@@ -145,11 +145,12 @@ fun PhotosTab(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
                 TextButton(onClick = onRequest) { Text("Allow all", color = Accent, fontWeight = FontWeight.Bold) }
             }
         }
+    }) { topPad ->
         // Changing the filter fades the grid across instead of cutting
         Crossfade(Triple(vm.loaded, vm.filter, list.isEmpty()), animationSpec = tween(320, easing = Glide), label = "grid") { (loaded, filter, empty) ->
         when {
-            !loaded -> Loading()
-            empty -> Empty(
+            !loaded -> Box(Modifier.padding(top = topPad)) { Loading() }
+            empty -> Box(Modifier.padding(top = topPad)) { Empty(
                 when (filter) {
                     Filter.All -> "No photos yet"
                     Filter.Videos -> "No videos"
@@ -157,8 +158,8 @@ fun PhotosTab(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
                     Filter.Screenshots -> "No screenshots"
                 },
                 if (filter == Filter.Favorites) "Tap the heart on a photo to add it here." else null,
-            )
-            else -> MediaGrid(sections, vm, onOpen = { vm.openViewer(list, it) })
+            ) }
+            else -> MediaGrid(sections, vm, topPad = topPad, onOpen = { vm.openViewer(list, it) })
         }
         }
     }
@@ -168,11 +169,10 @@ fun PhotosTab(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
 fun AlbumsTab(vm: GalleryViewModel) {
     val ctx = LocalContext.current
     val albums = vm.albums
-    Column(Modifier.fillMaxSize()) {
-        TitleBar("Albums")
+    FadingTop(header = { TitleBar("Albums") }) { topPad ->
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 110.dp + navBottom()),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = topPad + 6.dp, bottom = 110.dp + navBottom()),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize(),
@@ -201,7 +201,7 @@ fun AlbumsTab(vm: GalleryViewModel) {
                 Text("Tools", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Mute, modifier = Modifier.padding(top = 14.dp, start = 6.dp))
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.clip(RoundedCornerShape(26.dp)).background(CardC)) {
+                Column(Modifier.glass(RoundedCornerShape(26.dp))) {
                     MoreRow(Icons.Filled.Lock, "Hidden", "Fingerprint") { vm.open(Route.Hidden) }
                     MoreRow(
                         Icons.Filled.Delete, "Recycle bin",
@@ -243,8 +243,10 @@ fun AlbumScreen(r: Route.Album, vm: GalleryViewModel) {
     val list = remember(vm.visible, r.bucketId) { vm.visible.filter { it.bucketId == r.bucketId } }
     val sections = remember(list) { daySections(list) }
     SubScreen {
-        TitleBar(r.name, onBack = vm::back) { Text("${list.size}", color = Mute, fontSize = 14.sp) }
-        if (list.isEmpty()) Empty("This album is empty") else MediaGrid(sections, vm, onOpen = { vm.openViewer(list, it) }, bottomPad = 24.dp)
+        FadingTop(header = { TitleBar(r.name, onBack = vm::back) { Text("${list.size}", color = Mute, fontSize = 14.sp) } }) { topPad ->
+            if (list.isEmpty()) Box(Modifier.padding(top = topPad)) { Empty("This album is empty") }
+            else MediaGrid(sections, vm, topPad = topPad, onOpen = { vm.openViewer(list, it) }, bottomPad = 24.dp)
+        }
     }
 }
 
@@ -319,14 +321,13 @@ fun SharedTab(vm: GalleryViewModel) {
             }
         }
     }
-    Column(Modifier.fillMaxSize()) {
-        TitleBar("Shared")
-        if (!vm.loaded) Loading()
-        else if (sections.isEmpty()) Empty(
+    FadingTop(header = { TitleBar("Shared") }) { topPad ->
+        if (!vm.loaded) Box(Modifier.padding(top = topPad)) { Loading() }
+        else if (sections.isEmpty()) Box(Modifier.padding(top = topPad)) { Empty(
             "Nothing shared yet",
             "Photos you share from Gallery, and ones you get in messages or downloads, show up here.",
-        )
-        else MediaGrid(sections, vm, onOpen = { m -> vm.openViewer(if (mine.any { it.id == m.id }) mine else others, m) })
+        ) }
+        else MediaGrid(sections, vm, topPad = topPad, onOpen = { m -> vm.openViewer(if (mine.any { it.id == m.id }) mine else others, m) })
     }
 }
 
