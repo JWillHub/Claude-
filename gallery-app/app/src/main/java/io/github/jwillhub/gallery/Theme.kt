@@ -28,6 +28,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -41,15 +42,24 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
-// Glass look: warm charcoal ground, frosted panels, one seafoam accent
-val Bg = Color(0xFF161412)
-val CardC = Color(0xFF211E1B)
-val Card2 = Color(0xFF2A2622)
+// Glass look: blue ground from the mockup, frosted panels, one seafoam accent
+val Bg = Color(0xFF0E1826)
+val CardC = Color(0xFF1A2636)
+val Card2 = Color(0xFF223246)
 val Ink = Color(0xFFF3EFE9)
 val Mute = Color(0xFFB9B2A8)
 val Accent = Color(0xFF7DE0C3)
 val OnAccent = Color(0xFF0C2A22)
-val Line = Color(0xFF2E2A26)
+val Line = Color(0xFF26364C)
+
+/** The mockup's blue, without the photo: lighter blue at the top right easing to deep navy at the bottom left. */
+val AppBrush = Brush.linearGradient(
+    listOf(Color(0xFF1F4B7E), Color(0xFF15304D), Color(0xFF0E1826)),
+    start = Offset(Float.POSITIVE_INFINITY, 0f),
+    end = Offset(0f, Float.POSITIVE_INFINITY),
+)
+
+fun Modifier.appBackground(): Modifier = this.background(AppBrush)
 val Mute2 = Color(0xFF8D867C)
 val Chip2 = Color(0xFFD8D1C7)
 // Frosted glass panels: a soft light fill and a thin bright edge on the plain charcoal ground
