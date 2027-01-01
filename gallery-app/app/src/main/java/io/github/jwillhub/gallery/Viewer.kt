@@ -149,6 +149,7 @@ fun ViewerScreen(r: Route.Viewer, vm: GalleryViewModel) {
     BoxWithConstraints(Modifier.fillMaxSize().blockTouches()) {
         val wPx = constraints.maxWidth.toFloat()
         val hPx = constraints.maxHeight.toFloat()
+        val screenW = maxWidth
         fun onScreen(b: Rect?) = b != null && b.width > 0f && b.top >= 0f && b.bottom <= hPx && b.left >= -1f && b.right <= wPx + 1f
         if (!onScreen(flyFrom) && !closing && prog.value == 0f) flyFrom = null
         val close: () -> Unit = {
@@ -279,7 +280,7 @@ fun ViewerScreen(r: Route.Viewer, vm: GalleryViewModel) {
                     Modifier.fillMaxWidth().graphicsLayer { alpha = t; translationY = (1f - t) * 60f }
                         .navigationBarsPadding().padding(bottom = 14.dp),
                 ) {
-                    if (items.size > 1) FilmStrip(items, pager.currentPage, maxWidth) { i -> scope.launch { pager.animateScrollToPage(i) } }
+                    if (items.size > 1) FilmStrip(items, pager.currentPage, screenW) { i -> scope.launch { pager.animateScrollToPage(i) } }
                     Row(
                         Modifier.padding(horizontal = 14.dp).fillMaxWidth().glass(RoundedCornerShape(30.dp)).padding(horizontal = 6.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceAround,
