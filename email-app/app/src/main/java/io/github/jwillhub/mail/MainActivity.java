@@ -99,6 +99,7 @@ public class MainActivity extends Activity {
         FrameLayout root = new FrameLayout(c);
         root.setBackgroundColor(Color.BLACK);
         LinearLayout col = Ui.column(c);
+        col.setFocusableInTouchMode(true);
         Ui.insets(col);
         root.addView(col, new FrameLayout.LayoutParams(-1, -1));
 
@@ -253,6 +254,8 @@ public class MainActivity extends Activity {
         profile = id;
         App.setLastProfile(this, id);
         if (changed) {
+            search.clearFocus();
+            ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(search.getWindowToken(), 0);
             search.setText(st().query);
             list.setSelection(0);
         }
@@ -409,6 +412,7 @@ public class MainActivity extends Activity {
         String q = search.getText().toString().trim();
         if (q.isEmpty()) { clearFilter(); return; }
         ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(search.getWindowToken(), 0);
+        search.clearFocus();
         final State s = st();
         final String id = profile, role = s.role;
         s.query = q;
