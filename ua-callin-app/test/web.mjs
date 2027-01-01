@@ -119,10 +119,10 @@ await page.click('[data-wk="1"]'); await page.evaluate(() => { document.getEleme
    ok(await page.evaluate(() => document.documentElement.dataset.dark) === 'on', l + ' stays dark after picking it');
    await page.waitForTimeout(300); await shot(`11-dark-${l}-settings`);
    await page.click('[data-tab="vHome"]'); await page.waitForTimeout(300); await shot(`11-dark-${l}-home`);
+   if (l === 'glass') ok(await page.evaluate(() => getComputedStyle(document.body, '::before').animationName) === 'ufl1', 'Blue glass bubble floats');
    await page.click('[data-tab="vCal"]'); await page.waitForTimeout(200); await shot(`11-dark-${l}-calendar`);
    await page.click('[data-tab="vHist"]'); await page.waitForTimeout(200); await shot(`11-dark-${l}-history`);
  }
- ok(await page.evaluate(() => getComputedStyle(document.body, '::before').animationName) === 'ufl1', 'Blue glass bubble floats');
  await page.reload(); ok(await page.evaluate(() => document.documentElement.dataset.dark) === 'on', 'dark mode stays after reopening');
  await page.click('[data-tab="vHome"]'); await page.click('#openC'); await page.click('#addC'); await page.waitForTimeout(200); await shot('11-dark-friendly-edit'); await page.click('#seX'); await page.click('#closeC');
  ok(await page.evaluate(() => localStorage.getItem('ua-callin-v1')) === before, 'dark mode leaves the client data alone');
