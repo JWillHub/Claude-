@@ -90,7 +90,15 @@ await page.click('#padBtn');
 await page.click('#multSeg [data-m="2"]'); await page.click('#keys [data-k="16"]');
 ok(await score(1) === '263', 'pad D16 = 32: ' + await score(1));
 await shot('07-pad');
-await page.click('#padBtn');
+await page.click('#padBtn');   // keypad -> voice
+ok(await page.locator('#voice').isVisible() && await page.locator('#micBtn').isVisible(), 'voice mode shows the mic');
+const parsed = await page.evaluate(() => window.dartsParse('Treble twenty, 5 and double 8').map(d => d.l).join(' '));
+ok(parsed === 'T20 5 D8', 'voice words become darts: ' + parsed);
+await page.evaluate(() => window.dartsVoice('final', 'double ate|double eight'));   // what the phone hears
+ok(await score(1) === '247', 'voice: double eight takes 16 off: ' + await score(1));
+await shot('07b-voice');
+await page.click('#padBtn');   // voice -> board
+ok(await page.locator('#board').isVisible(), 'back to the board');
 await shot('08-pad-pins-on-board');
 // teams
 await page.click('#menuBtn'); await page.click('#mNew'); await page.click('#mNew');

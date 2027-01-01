@@ -132,12 +132,34 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 #marks svg.o{color:var(--muted)}
 
 /* number pad */
-#pad{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;justify-content:center}
-#pad .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-#pad .keys button,#pad .bulls button{height:min(54px,7vh);border-radius:27px;border:1px solid var(--line);font-size:26px;font-weight:400}
-#pad .bulls{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#pad .bulls button{font-size:22px}
+/* number pad: round keys in an even grid, like a phone dialer */
+#pad{position:absolute;inset:0;display:flex;flex-direction:column;gap:min(16px,2vh);justify-content:center;align-items:center;--k:min(56px,15vw,7.4vh)}
+#multSeg{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:row;width:100%;max-width:356px;border:1px solid var(--line2);border-radius:24px;padding:3px;gap:0}
+#multSeg button{height:40px;border:0;border-radius:20px}
+#pad .keys{display:grid;grid-template-columns:repeat(5,var(--k));gap:min(12px,1.5vh) 14px;justify-content:center}
+#pad .keys button{width:var(--k);height:var(--k);border-radius:50%;border:1px solid var(--line2);font-size:24px;font-weight:400;padding:0}
+#pad .keys button:active,#pad .bulls button:active{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+#pad .bulls{display:grid;grid-template-columns:repeat(2,min(126px,34vw));gap:14px;justify-content:center}
+#pad .bulls button{height:min(48px,6vh);border-radius:24px;border:1px solid var(--line2);font-size:21px;font-weight:400}
 #pad button:disabled{color:var(--dim)}
+/* voice: tap the mic and say the darts */
+#voice{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(22px,2.6vh);text-align:center;padding:0 10px}
+#voice .vcap{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+#voice .vsaid{font-size:20px;color:var(--text);min-height:27px;max-width:100%}
+#voice .vsaid:empty::before{content:"Say up to three darts";color:var(--dim)}
+#voice .vring{position:relative;width:min(200px,26vh);aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+#voice .vring::before,#voice .vring::after{content:"";position:absolute;border-radius:50%}
+#voice .vring::before{inset:0;border:1px solid var(--line)}
+#voice .vring::after{inset:12%;border:1px solid var(--line2)}
+#micBtn{position:relative;z-index:1;width:54%;aspect-ratio:1;border-radius:50%;background:var(--gold);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 10px rgba(233,212,166,.14)}
+#micBtn:disabled{background:var(--line2);color:var(--dim);box-shadow:none}
+#voice.on #micBtn{animation:listen 1s ease-in-out infinite alternate}
+@keyframes listen{to{box-shadow:0 0 0 22px rgba(233,212,166,.22)}}
+#voice .vhelp{font-size:12px;color:var(--muted);line-height:1.5}
+@media (prefers-reduced-motion:reduce){#voice.on #micBtn{animation:none}}
+.inseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.inseg button{height:48px;border-radius:24px;border:1px solid var(--line2);color:var(--muted);font-weight:500}
+.inseg button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:600}
 
 /* sheets */
 .veil{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:flex-end;justify-content:center;z-index:5}
@@ -267,6 +289,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
       <svg id="board" viewBox="-106 -106 212 212" role="img" aria-label="Dartboard. Touch where the dart landed."></svg>
       <div id="tip" hidden></div>
     </div>
+    <div id="voice" hidden aria-live="polite">
+      <div class="vcap" id="vCap">Tap the mic</div>
+      <div class="vsaid" id="vSaid"></div>
+      <div class="vring"><button id="micBtn" aria-label="Say your darts"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
+      <div class="vhelp" id="vHelp">Like “treble 20, 5, double 8”.<br>Say “miss” for a miss, “undo” to take one back, “next” to pass.</div>
+    </div>
     <div id="pad" hidden>
       <div class="seg" id="multSeg"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Triple</button></div>
       <div class="keys" id="keys"></div>
@@ -289,8 +317,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <!-- ================= menu ================= -->
 <div class="veil" id="menu" hidden>
   <div class="sheet" role="dialog" aria-label="Menu">
-    <h2>Game</h2>
-    <button class="ghost" id="mPad">Use number pad</button>
+    <h2>Enter darts with</h2>
+    <div class="inseg" id="inSeg"><button data-in="board">Board</button><button data-in="pad">Keypad</button><button data-in="voice">Voice</button></div>
+    <h2 style="margin-top:8px">Game</h2>
     <button class="ghost" id="mRestart">Restart this game</button>
     <button class="ghost" id="mNew">Leave this game</button>
     <button class="big" id="mClose">Back to the game</button>
@@ -797,18 +826,102 @@ $('undoBtn').onclick=undo;
 $('missBtn').onclick=()=>addDart({v:0,l:'Miss'});
 $('nextBtn').onclick=next;
 
-/* number pad */
-let usePad=!!(setup.pad),mult=1;
+/* how darts are entered: the board, the number pad or voice */
+const ICONS={board:'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>',
+  pad:$('padBtn').innerHTML,
+  voice:'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'};
+const MODES=['board','pad','voice'],MODE_NAME={board:'the board',pad:'the number pad',voice:'your voice'};
+let inputMode=MODES.includes(setup.input)?setup.input:(setup.pad?'pad':'board'),mult=1;
 for(let i=1;i<=20;i++){const b=document.createElement('button');b.className='num';b.textContent=i;b.dataset.k=i;$('keys').appendChild(b)}
 function drawPad(){
-  $('pad').hidden=!usePad;$('stage').hidden=usePad;
-  $('padBtn').setAttribute('aria-pressed',String(usePad));$('padBtn').setAttribute('aria-label',usePad?'Use the dartboard':'Use the number pad');
-  $('mPad').textContent=usePad?'Use the dartboard':'Use number pad';
+  $('pad').hidden=inputMode!=='pad';$('stage').hidden=inputMode!=='board';$('voice').hidden=inputMode!=='voice';
+  $('padBtn').innerHTML=ICONS[inputMode];$('padBtn').setAttribute('aria-pressed',String(inputMode!=='board'));
+  $('padBtn').setAttribute('aria-label','Entering darts with '+MODE_NAME[inputMode]+'. Tap to switch.');
+  pressSeg($('inSeg'),'in',inputMode);
+  if(inputMode!=='voice')voiceStop();
   pressSeg($('multSeg'),'m',mult);
   document.querySelector('#pad .bulls [data-k="25"]').textContent=mult===2?'BULL':'25';
 }
-function setPad(on){usePad=on;setup.pad=on;save(KEY_SETUP,setup);drawPad()}
-$('padBtn').onclick=()=>setPad(!usePad);
+function setInput(m){inputMode=m;setup.input=m;delete setup.pad;save(KEY_SETUP,setup);drawPad()}
+$('padBtn').onclick=()=>setInput(MODES[(MODES.indexOf(inputMode)+1)%MODES.length]);
+$('inSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;setInput(b.dataset.in);closeMenu()};
+
+/* voice: the phone turns speech into words, and these lines turn the words into darts */
+const NUMW={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20};
+const SOUNDS={won:1,to:2,too:2,tree:3,for:4,fore:4,ate:8};   // only counted right after double or treble
+function parseVoice(text){
+  let t=' '+String(text).toLowerCase().replace(/[^a-z0-9' ]+/g,' ')+' ';
+  t=t.replace(/bull'?s ?eye/g,' bull ').replace(/ (outer|single|small) bull /g,' outer ').replace(/ twenty ?five | 25 /g,' outer ')
+     .replace(/ (double|inner) bull /g,' bull ').replace(/ fifty | 50 /g,' bull ');
+  const tk=t.split(/\s+/).filter(Boolean),out=[];let m=1,after=false;
+  for(let w of tk){
+    if(/^(treble|triple|tripple|trip|trouble|tremble|trebles|triples|t)$/.test(w)){m=3;after=true;continue}
+    if(/^(double|dubble|doubles|d)$/.test(w)){m=2;after=true;continue}
+    if(/^(single|singles|s)$/.test(w)){m=1;after=true;continue}
+    if(/^(miss|missed|misses|nothing|zero|nope)$/.test(w)){out.push({v:0,l:'Miss'});m=1;after=false;continue}
+    if(w==='bull'){out.push({v:50,l:'Bull'});m=1;after=false;continue}
+    if(w==='outer'){out.push({v:25,l:'25'});m=1;after=false;continue}
+    if(/^(undo|oops)$/.test(w)){out.push('undo');continue}
+    if(/^(next|pass|done)$/.test(w)){out.push('next');continue}
+    const c=w.match(/^([tds])(\d{1,2})$/);if(c){m={t:3,d:2,s:1}[c[1]];w=c[2]}
+    let n=/^\d+$/.test(w)?+w:NUMW[w];
+    if(n==null&&after)n=SOUNDS[w];
+    after=false;
+    if(n>=1&&n<=20){out.push({v:n*m,l:['','','D','T'][m]+n});m=1}
+  }
+  return out;
+}
+window.dartsParse=parseVoice;
+let listening=false;
+function voiceUI(cap,said,help){$('vCap').textContent=cap;if(said!=null)$('vSaid').textContent=said;if(help!=null)$('vHelp').innerHTML=help;$('voice').classList.toggle('on',listening)}
+const HELP_DEFAULT=$('vHelp').innerHTML;
+let webRec=null;
+function voiceStart(){
+  if(listening){voiceStop();return}
+  listening=true;voiceUI('Listening…','',HELP_DEFAULT);
+  if(window.DartsVoice&&window.DartsVoice.start){try{window.DartsVoice.start();return}catch(e){}}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){window.dartsVoice('error','unavailable');return}
+  webRec=new SR();webRec.lang='en-US';webRec.interimResults=true;webRec.maxAlternatives=5;
+  webRec.onresult=e=>{const r=e.results[e.results.length-1];window.dartsVoice(r.isFinal?'final':'partial',[...r].map(a=>a.transcript).join('|'))};
+  webRec.onerror=e=>window.dartsVoice('error',e.error==='not-allowed'?'denied':e.error);
+  webRec.onend=()=>window.dartsVoice('end','');
+  try{webRec.start()}catch(e){window.dartsVoice('error','busy')}
+}
+function voiceStop(){
+  if(!listening)return;listening=false;
+  try{window.DartsVoice&&window.DartsVoice.stop&&window.DartsVoice.stop()}catch(e){}
+  try{webRec&&webRec.stop()}catch(e){}
+  voiceUI('Tap the mic',null,null);
+}
+window.dartsVoice=(kind,text)=>{
+  if(kind==='ready'){listening=true;voiceUI('Listening…',null,null);return}
+  if(kind==='partial'){$('vSaid').textContent='“'+String(text).split('|')[0]+'”';return}
+  if(kind==='end'){if(listening){listening=false;voiceUI('Tap the mic',null,null)}return}
+  if(kind==='error'){
+    listening=false;
+    const msg=text==='denied'?'Allow the microphone to use voice. You can turn it on in your phone’s settings for Darts.'
+      :text==='unavailable'?'Voice isn’t available on this phone. The board and number pad still work.'
+      :(text==='7'||text==='6'||text==='no-speech')?'I didn’t catch that. Tap the mic and try again.':'Voice stopped. Tap the mic to try again.';
+    voiceUI('Tap the mic',null,msg);return;
+  }
+  if(kind!=='final')return;
+  listening=false;
+  const alts=String(text).split('|').filter(Boolean);
+  let items=[],said=alts[0]||'';
+  for(const a of alts){const p=parseVoice(a);if(p.length){items=p;said=a;break}}
+  if(!items.length){voiceUI('Tap the mic','“'+said+'”','I couldn’t find darts in that. Try “treble 20, 5, double 8”.');return}
+  const added=[];
+  for(const it of items){
+    if(it==='undo'){undo();added.push('undo');continue}
+    if(it==='next'){next();added.push('next');continue}
+    if(!G||G.winner!=null)break;
+    const t=G.turn;if(t.darts.length>=3||t.bust||t.stop)break;
+    addDart(it);added.push(it.l==='Miss'?'miss':it.l);
+  }
+  voiceUI('Tap the mic','“'+said+'”',added.length?'Added '+added.join(' · '):'That turn is full. Say “next” or tap Next.');
+};
+$('micBtn').onclick=voiceStart;
 $('multSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mult=+b.dataset.m;drawPad()};
 $('pad').addEventListener('click',e=>{
   const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;
@@ -825,7 +938,6 @@ function openMenu(){confirmAct=null;$('mRestart').textContent=G&&G.practice?'Res
 const closeMenu=()=>{$('menu').hidden=true};
 $('menuBtn').onclick=openMenu;$('mClose').onclick=closeMenu;
 $('menu').onclick=e=>{if(e.target===$('menu'))closeMenu()};
-$('mPad').onclick=()=>{setPad(!usePad);closeMenu()};
 const playing=()=>G&&(G.history.length||G.turn.darts.length)&&G.winner==null;
 $('mRestart').onclick=()=>{if(playing()&&confirmAct!=='restart'){confirmAct='restart';$('mRestart').textContent='Tap again to restart';return}closeMenu();restart(G.first)};
 $('mNew').onclick=()=>{if(playing()&&confirmAct!=='new'){confirmAct='new';$('mNew').textContent='Tap again to leave';return}closeMenu();const pr=G&&G.practice;G=null;save(KEY_GAME,null);show(pr?'practice':'home')};
