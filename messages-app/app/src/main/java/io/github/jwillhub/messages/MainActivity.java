@@ -372,6 +372,8 @@ public class MainActivity extends Base {
             String snip = v.snippet;
             if (TextUtils.isEmpty(snip)) snip = v.attachment ? "Picture" : "";
             if (v.error) snip = "Didn't send. Open to try again.";
+            String draft = Extras.draft(MainActivity.this, v.addresses);
+            if (draft != null && !v.error) snip = "Draft: " + draft.replaceAll("\\s+", " ").trim();
             TextView sn = Ui.text(MainActivity.this, snip, 15, v.unread > 0 || v.error ? fg : Ui.withAlpha(fg, 0xB3));
             if (v.unread == 0 && !v.error) sn.setTypeface(Ui.comicRegular(MainActivity.this));
             sn.setMaxLines(2); sn.setEllipsize(TextUtils.TruncateAt.END);

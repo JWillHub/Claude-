@@ -147,4 +147,30 @@ final class Extras {
     /** 0 plain, 1 halftone dots, 2 my photo */
     static int wallKind(Context c) { return p(c).getInt("wall", 0); }
     static int wallDim(Context c) { return p(c).getInt("wall_dim", 45); }
+
+    // ---------- drafts: words typed in a chat but not sent yet ----------
+
+    /** one key per set of people, so a chat's draft is found again whichever way the chat is opened */
+    static String draftKey(java.util.List<String> people) {
+        if (people == null || people.isEmpty()) return null;
+        java.util.List<String> k = new java.util.ArrayList<>();
+        for (String a : people) {
+            String d = a == null ? "" : a.replaceAll("[^0-9]", "");
+            k.add(d.length() >= 7 ? d.substring(Math.max(0, d.length() - 10)) : (a == null ? "" : a.trim().toLowerCase(java.util.Locale.ROOT)));
+        }
+        java.util.Collections.sort(k);
+        return "draft_" + android.text.TextUtils.join(",", k);
+    }
+
+    static String draft(Context c, java.util.List<String> people) {
+        String k = draftKey(people);
+        return k == null ? null : p(c).getString(k, null);
+    }
+
+    static void setDraft(Context c, java.util.List<String> people, String text) {
+        String k = draftKey(people);
+        if (k == null) return;
+        if (text == null || text.trim().isEmpty()) p(c).edit().remove(k).apply();
+        else p(c).edit().putString(k, text).apply();
+    }
 }

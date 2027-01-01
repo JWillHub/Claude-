@@ -280,7 +280,11 @@ public final class ChatActivity extends Base {
         open(getIntent());
     }
 
-    @Override protected void onNewIntent(Intent in) { super.onNewIntent(in); setIntent(in); firstLoad = true; open(in); }
+    @Override protected void onNewIntent(Intent in) {
+        super.onNewIntent(in); setIntent(in); firstLoad = true;
+        saveDraft(); input.setText(""); setPicture(null);
+        open(in);
+    }
 
     private void open(Intent in) {
         thread = in.getLongExtra("thread", -1);
@@ -304,7 +308,13 @@ public final class ChatActivity extends Base {
             if (th >= 0 && who.isEmpty()) who = Data.threadAddresses(this, th);
             long fth = th; List<String> fwho = who;
             String title = Data.title(this, who);
-            ui(() -> { thread = fth; people = fwho; nameView.setText(title); call.setVisibility(fwho.size() == 1 ? View.VISIBLE : View.GONE); onResumeThread(); load(); });
+            ui(() -> {
+                thread = fth; people = fwho; nameView.setText(title); call.setVisibility(fwho.size() == 1 ? View.VISIBLE : View.GONE);
+                // bring back words typed here earlier and not sent
+                String d = Extras.draft(this, fwho);
+                if (d != null && input.length() == 0) { input.setText(d); input.setSelection(input.length()); }
+                onResumeThread(); load();
+            });
         });
     }
 
@@ -317,7 +327,13 @@ public final class ChatActivity extends Base {
         bg(() -> { Data.markRead(this, th); Notify.cancel(this, th); });
     }
 
-    @Override protected void onPause() { super.onPause(); Notify.showing = -1; commitDelete(); }
+    @Override protected void onPause() { super.onPause(); Notify.showing = -1; commitDelete(); saveDraft(); }
+
+    /** keeps unsent words for this chat, so they're still there next time it's opened */
+    private void saveDraft() {
+        if (people == null || people.isEmpty() || input == null) return;
+        Extras.setDraft(this, people, input.getText().toString());
+    }
 
     @Override public void onBackPressed() { if (!picked.isEmpty()) endPick(); else leave(); }
 
@@ -566,6 +582,7 @@ public final class ChatActivity extends Base {
         sending.add(m);
         Sender.send(this, new ArrayList<>(people), text, picture);
         input.setText("");
+        if (people != null) Extras.setDraft(this, people, null);
         show(lastMsgs);
         setPicture(null);
         list.post(() -> list.setSelection(items.size() - 1));
