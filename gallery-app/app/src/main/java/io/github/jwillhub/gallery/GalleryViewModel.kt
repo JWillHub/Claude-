@@ -67,6 +67,9 @@ class GalleryViewModel(app: Application) : AndroidViewModel(app) {
     var pending by mutableStateOf<PendingAction?>(null)
     val stack = mutableStateListOf<Route>()
 
+    /** Where each visible grid photo sits on screen (not saved), for the grow-into-the-viewer move. */
+    val tileBounds = HashMap<Long, androidx.compose.ui.geometry.Rect>()
+
     val visible by derivedStateOf { val h = hidden; if (h.isEmpty()) all else all.filter { it.id !in h } }
     val hiddenItems by derivedStateOf { val h = hidden; all.filter { it.id in h } }
     private val byId by derivedStateOf { all.associateBy { it.id } }

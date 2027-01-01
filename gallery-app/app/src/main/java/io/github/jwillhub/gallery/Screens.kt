@@ -2,6 +2,17 @@
 
 package io.github.jwillhub.gallery
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -75,12 +86,12 @@ fun PermissionScreen(asked: Boolean, onRequest: () -> Unit, onSettings: () -> Un
             "To show your photos and videos, Gallery needs to see them. Nothing leaves your phone.",
             color = Mute, fontSize = 16.sp, modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
         )
-        Button(onClick = onRequest, colors = ButtonDefaults.buttonColors(containerColor = Coral, contentColor = Color.Black)) {
+        Button(onClick = onRequest, colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)) {
             Text("Allow access", fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
         if (asked) {
             TextButton(onClick = onSettings, modifier = Modifier.padding(top = 8.dp)) {
-                Text("Open app settings", color = Coral, fontSize = 15.sp)
+                Text("Open app settings", color = Accent, fontSize = 15.sp)
             }
         }
     }
@@ -89,13 +100,28 @@ fun PermissionScreen(asked: Boolean, onRequest: () -> Unit, onSettings: () -> Un
 @Composable
 fun MainTabs(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
     val holder = rememberSaveableStateHolder()
-    Box(Modifier.fillMaxSize().background(Bg)) {
-        holder.SaveableStateProvider(vm.tab.name) {
-            when (vm.tab) {
-                Tab.Photos -> PhotosTab(vm, access, onRequest)
-                Tab.Albums -> AlbumsTab(vm)
-                Tab.Search -> SearchTab(vm)
-                Tab.Shared -> SharedTab(vm)
+    Box(Modifier.fillMaxSize()) {
+        // Blurred newest photo behind the whole app, like frosted glass over your pictures
+        GlassBackdrop(vm.all.firstOrNull()?.uri)
+        // Switching tabs: the old one fades away while the new one fades up and settles into place
+        AnimatedContent(
+            targetState = vm.tab,
+            transitionSpec = {
+                (fadeIn(tween(420, delayMillis = 60, easing = Glide)) +
+                    scaleIn(tween(460, delayMillis = 60, easing = Glide), initialScale = 0.985f) +
+                    slideInVertically(tween(460, delayMillis = 60, easing = Glide)) { it / 40 })
+                    .togetherWith(fadeOut(tween(220, easing = Glide)) + scaleOut(tween(260, easing = Glide), targetScale = 0.99f))
+            },
+            label = "tabs",
+            modifier = Modifier.fillMaxSize(),
+        ) { t ->
+            holder.SaveableStateProvider(t.name) {
+                when (t) {
+                    Tab.Photos -> PhotosTab(vm, access, onRequest)
+                    Tab.Albums -> AlbumsTab(vm)
+                    Tab.Search -> SearchTab(vm)
+                    Tab.Shared -> SharedTab(vm)
+                }
             }
         }
         BottomPill(vm.tab, { vm.selection = emptySet(); vm.tab = it }, Modifier.align(Alignment.BottomCenter))
@@ -109,30 +135,33 @@ fun PhotosTab(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
         TitleBar("Photos") { RoundIcon(Icons.Filled.Search, "Search") { vm.tab = Tab.Search } }
         Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) { Filter.entries.forEach { f -> Chip(f.name, vm.filter == f) { vm.filter = f } } }
         if (access == Access.Partial) {
             Row(
-                Modifier.padding(12.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(CardC).padding(14.dp),
+                Modifier.padding(12.dp).fillMaxWidth().glass(RoundedCornerShape(20.dp)).padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("You let Gallery see only some photos.", fontSize = 14.sp, modifier = Modifier.weight(1f))
-                TextButton(onClick = onRequest) { Text("Allow all", color = Coral, fontWeight = FontWeight.Bold) }
+                TextButton(onClick = onRequest) { Text("Allow all", color = Accent, fontWeight = FontWeight.Bold) }
             }
         }
+        // Changing the filter fades the grid across instead of cutting
+        Crossfade(Triple(vm.loaded, vm.filter, list.isEmpty()), animationSpec = tween(320, easing = Glide), label = "grid") { (loaded, filter, empty) ->
         when {
-            !vm.loaded -> Loading()
-            list.isEmpty() -> Empty(
-                when (vm.filter) {
+            !loaded -> Loading()
+            empty -> Empty(
+                when (filter) {
                     Filter.All -> "No photos yet"
                     Filter.Videos -> "No videos"
                     Filter.Favorites -> "No favorites yet"
                     Filter.Screenshots -> "No screenshots"
                 },
-                if (vm.filter == Filter.Favorites) "Tap the heart on a photo to add it here." else null,
+                if (filter == Filter.Favorites) "Tap the heart on a photo to add it here." else null,
             )
             else -> MediaGrid(sections, vm, onOpen = { vm.openViewer(list, it) })
+        }
         }
     }
 }
@@ -145,27 +174,36 @@ fun AlbumsTab(vm: GalleryViewModel) {
         TitleBar("Albums")
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 100.dp + navBottom()),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 110.dp + navBottom()),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(albums, key = { "a" + it.id }) { a ->
-                Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable { vm.open(Route.Album(a.id, a.name)) }) {
+                // Big rounded photo card with just the name and count on it (no box behind the words)
+                Box(
+                    Modifier.fillMaxWidth().aspectRatio(0.86f).press(scaleTo = 0.96f) { vm.open(Route.Album(a.id, a.name)) }
+                        .clip(RoundedCornerShape(26.dp)).background(GlassFill),
+                ) {
                     AsyncImage(
                         model = remember(a.cover.uri) { Thumb(a.cover.uri, 512) }, contentDescription = a.name,
-                        imageLoader = Thumbs.get(ctx), contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(14.dp)).background(CardC),
+                        imageLoader = Thumbs.get(ctx), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
                     )
-                    Text(a.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(top = 6.dp))
-                    Text(if (a.count == 1) "1 item" else "${a.count} items", fontSize = 12.sp, color = Mute)
+                    Box(
+                        Modifier.fillMaxWidth().fillMaxHeight(0.45f).align(Alignment.BottomCenter)
+                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f)))),
+                    )
+                    Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+                        Text(a.name, style = onPhoto(17.sp, FontWeight.Bold), maxLines = 1)
+                        Text(if (a.count == 1) "1 item" else "${a.count} items", style = onPhoto(13.sp, FontWeight.Medium).copy(color = Color.White.copy(alpha = 0.88f)))
+                    }
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text("More", fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+                Text("Tools", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Mute, modifier = Modifier.padding(top = 14.dp, start = 6.dp))
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.clip(RoundedCornerShape(14.dp)).background(CardC)) {
+                Column(Modifier.glass(RoundedCornerShape(26.dp))) {
                     MoreRow(Icons.Filled.Lock, "Hidden", "Fingerprint") { vm.open(Route.Hidden) }
                     MoreRow(
                         Icons.Filled.Delete, "Recycle bin",
@@ -190,15 +228,15 @@ fun AlbumsTab(vm: GalleryViewModel) {
 private fun MoreRow(icon: ImageVector, title: String, sub: String, last: Boolean = false, onClick: () -> Unit) {
     Column {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().press(scaleTo = 0.98f, onClick = onClick).padding(horizontal = 16.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, null, tint = Mute, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = Accent, modifier = Modifier.size(20.dp))
             Text(title, fontSize = 15.sp, modifier = Modifier.padding(start = 12.dp).weight(1f))
             Text(sub, fontSize = 13.sp, color = Mute)
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = Mute, modifier = Modifier.padding(start = 4.dp).size(18.dp))
         }
-        if (!last) Box(Modifier.fillMaxWidth().padding(start = 46.dp).height(1.dp).background(Line))
+        if (!last) Box(Modifier.fillMaxWidth().padding(start = 48.dp).height(1.dp).background(GlassEdge))
     }
 }
 
@@ -228,9 +266,9 @@ fun SearchTab(vm: GalleryViewModel) {
             singleLine = true,
             shape = RoundedCornerShape(26.dp),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = CardC, unfocusedContainerColor = CardC,
+                focusedContainerColor = GlassFill, unfocusedContainerColor = GlassFill,
                 focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
-                cursorColor = Coral, focusedTextColor = Ink, unfocusedTextColor = Ink,
+                cursorColor = Accent, focusedTextColor = Ink, unfocusedTextColor = Ink,
             ),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
         )
@@ -299,7 +337,7 @@ fun BinScreen(vm: GalleryViewModel) {
     val list = vm.trashed
     SubScreen {
         TitleBar("Recycle bin", onBack = vm::back) {
-            if (list.isNotEmpty()) TextButton(onClick = { vm.deleteForever(list) }) { Text("Empty", color = Coral, fontWeight = FontWeight.Bold) }
+            if (list.isNotEmpty()) TextButton(onClick = { vm.deleteForever(list) }) { Text("Empty", color = Accent, fontWeight = FontWeight.Bold) }
         }
         Text(
             "Things you delete wait here for 30 days, then Android removes them for good. Tap one to restore it.",
@@ -362,9 +400,9 @@ fun DuplicatesScreen(vm: GalleryViewModel) {
                                         imageLoader = Thumbs.get(ctx), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
                                     )
                                     if (i == 0) Text(
-                                        "Keep", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.Black,
+                                        "Keep", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = OnAccent,
                                         modifier = Modifier.align(Alignment.TopStart).padding(4.dp).clip(RoundedCornerShape(6.dp))
-                                            .background(Coral).padding(horizontal = 5.dp, vertical = 1.dp),
+                                            .background(Accent).padding(horizontal = 5.dp, vertical = 1.dp),
                                     )
                                 }
                             }
@@ -391,11 +429,11 @@ fun HiddenScreen(vm: GalleryViewModel) {
         if (!vm.hiddenUnlocked) {
             Column(Modifier.fillMaxSize().padding(32.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(72.dp).clip(CircleShape).background(CardC), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Fingerprint, null, tint = Coral, modifier = Modifier.size(38.dp))
+                    Icon(Icons.Filled.Fingerprint, null, tint = Accent, modifier = Modifier.size(38.dp))
                 }
                 Text("Hidden is locked", fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 16.dp))
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = { unlock() }, colors = ButtonDefaults.buttonColors(containerColor = Coral, contentColor = Color.Black)) {
+                Button(onClick = { unlock() }, colors = ButtonDefaults.buttonColors(containerColor = Accent, contentColor = OnAccent)) {
                     Text("Unlock", fontWeight = FontWeight.Bold)
                 }
             }
@@ -412,3 +450,9 @@ fun HiddenScreen(vm: GalleryViewModel) {
 
 @Suppress("unused")
 private val spacer = Modifier.width(0.dp)
+
+/** White text with a soft shadow so it reads on any photo. */
+fun onPhoto(size: androidx.compose.ui.unit.TextUnit, weight: FontWeight) = androidx.compose.ui.text.TextStyle(
+    fontFamily = Jakarta, fontSize = size, fontWeight = weight, color = Color.White,
+    shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.55f), blurRadius = 14f),
+)
