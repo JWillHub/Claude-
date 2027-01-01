@@ -88,6 +88,7 @@ await shot('09-week4');
 ok(await page.locator('#repick').isEnabled(), 'Shuffle works on an upcoming week');
 await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]');
 ok(await page.locator('#repick').isDisabled(), 'an earlier week is locked');
+await page.click('[data-wk="1"]'); await page.evaluate(() => { document.getElementById('histQ').value = ''; });
 // looks: each one switches at once, keeps the client data, and loads its own font
 {const before = await page.evaluate(() => localStorage.getItem('ua-callin-v1'));
  const font = { editorial: '600 20px Fraunces', glass: '600 20px Outfit', friendly: '800 20px Nunito' };
