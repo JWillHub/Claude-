@@ -39,5 +39,11 @@ tapText "Settings"; sleep 2
 tapText "Friendly"; sleep 1
 tapText "Home"; sleep 2
 adb exec-out screencap -p > shots/emu-5-friendly.png
+tapText "Settings"; sleep 2
+tapText "Dark mode"; sleep 2
+adb exec-out screencap -p > shots/emu-6-dark-settings.png
+tapText "Blue glass"; sleep 1
+tapText "Home"; sleep 2
+adb exec-out screencap -p > shots/emu-7-dark-glass.png
 adb shell dumpsys package io.github.jwillhub.uacallin | grep -E "versionName" | head
 true

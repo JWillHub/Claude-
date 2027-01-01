@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>UA call-in</title>
 <link rel="icon" href="data:,">
-<script>{let l="editorial";try{l=localStorage.getItem("ua-callin-look")||l}catch(e){}if(!/^(editorial|glass|friendly)$/.test(l))l="editorial";document.documentElement.dataset.look=l}</script>
+<script>{let l="editorial";try{l=localStorage.getItem("ua-callin-look")||l}catch(e){}if(!/^(editorial|glass|friendly)$/.test(l))l="editorial";document.documentElement.dataset.look=l;let d="";try{d=localStorage.getItem("ua-callin-dark")}catch(e){}document.documentElement.dataset.dark=d=="1"?"on":"off"}</script>
 <meta name="claude:search" content="A UA call-in randomizer for a testing site coordinator. Add clients by first name and last initial with their monthly test count, and it picks Monday to Thursday testers at random, never twice in a week, leaning toward whoever is furthest behind for the month. Shows a numbered call sheet and copies the call-in line script.">
 <style>
 @font-face{font-family:"Fraunces";src:url(fonts/fraunces-600.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -306,6 +306,118 @@ html[data-look=friendly] #clist .cr:last-child{border-bottom:0}
 html[data-look=friendly] .cr b{font-weight:800}
 html[data-look=friendly] .cr button{border-radius:999px;padding:8px 14px}
 html[data-look=friendly] .step button{border-radius:50%}
+
+/* dark mode switch */
+.dk{flex:none;width:62px;height:36px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);position:relative;padding:0;align-self:center}
+.dk i{position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:50%;background:#fff;color:#0b5cab;display:grid;place-items:center;transition:transform .2s ease}
+.dk .moon{display:none}
+.dk[aria-checked=true]{background:#ffd447;border-color:#ffd447}
+.dk[aria-checked=true] i{transform:translateX(26px);background:#0d1b2a;color:#ffd447}
+.dk[aria-checked=true] .sun{display:none}
+.dk[aria-checked=true] .moon{display:block}
+
+/* Blue glass: the bubbles float slowly */
+@keyframes ufl1{0%,100%{transform:translate(0,0)}50%{transform:translate(-46px,70px)}}
+@keyframes ufl2{0%,100%{transform:translate(0,0)}50%{transform:translate(56px,-80px)}}
+html[data-look=glass] body::before{animation:ufl1 18s ease-in-out infinite}
+html[data-look=glass] body::after{animation:ufl2 23s ease-in-out infinite}
+
+/* ===== dark mode, shared ===== */
+html[data-dark=on]{color-scheme:dark;--ink:#e7eef7;--mu:#9aabbf;--ln:#263a52;--bl:#18304d;--mol:#2b2452;--mo:#b9a6ff;--red:#ff9b94}
+html[data-dark=on] .sheet,html[data-dark=on] .pn{background:#132236}
+html[data-dark=on] .sb{background:#132236;color:var(--ink)}
+html[data-dark=on] .sb input,html[data-dark=on] .sb textarea,html[data-dark=on] .st input{background:#0d1826;color:var(--ink);border-color:var(--ln)}
+html[data-dark=on] .sr{background:#132236}
+html[data-dark=on] .sr input{color:var(--ink)}
+html[data-dark=on] .fbar{background:#132236;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+html[data-dark=on] .toast{background:#2a3e58;color:#fff}
+html[data-dark=on] .btn.r{background:#3a1d22;color:#ff9b94}
+html[data-dark=on] .btn.g{background:var(--bl);color:#cfe0f5}
+html[data-dark=on] .d{background:var(--bl);color:#9cc8f5}
+html[data-dark=on] .d.mo{background:var(--mol);color:var(--mo)}
+html[data-dark=on] ol li .n{color:#6fb0f2}
+html[data-dark=on] .seg button{color:#cfe0f5}
+html[data-dark=on] .cr button,html[data-dark=on] .step button{background:var(--bl);color:#cfe0f5}
+html[data-dark=on] .cal button:disabled{color:#4a5a6e}
+html[data-dark=on] .cal button.on span{color:#cfe0f5}
+html[data-dark=on] .cal button.today{box-shadow:inset 0 0 0 2px #6fb0f2}
+html[data-dark=on] .hc .dts span.now{border-color:#6fb0f2;color:#9cc8f5}
+html[data-dark=on] .dots i{background:#2c4360}
+html[data-dark=on] .dots i.f{background:#6fb0f2}
+html[data-dark=on] .dots i.c{background:#2f80d8}
+
+/* Editorial dark */
+html[data-look=editorial][data-dark=on]{--nv:#082b57}
+html[data-look=editorial][data-dark=on] body{background:#0b1320}
+html[data-look=editorial][data-dark=on] .sheet,html[data-look=editorial][data-dark=on] .pn{background:#0b1320}
+html[data-look=editorial][data-dark=on] .sheet{background:none}
+html[data-look=editorial][data-dark=on] ol li,html[data-look=editorial][data-dark=on] .hc{border-bottom-color:var(--ln)}
+html[data-look=editorial][data-dark=on] .btn{background:#1d4f8f;color:#fff}
+html[data-look=editorial][data-dark=on] .btn.g{background:var(--bl);color:#cfe0f5}
+html[data-look=editorial][data-dark=on] .btn.r{background:#3a1d22;color:#ff9b94}
+html[data-look=editorial][data-dark=on] .fbar{background:#082b57}
+html[data-look=editorial][data-dark=on] .fbar button.on{background:#e7eef7;color:#082b57}
+html[data-look=editorial][data-dark=on] .cal button{background:#15233a}
+html[data-look=editorial][data-dark=on] .cal button.on{background:#1d4f8f}
+html[data-look=editorial][data-dark=on] .cal button:disabled{background:none}
+html[data-look=editorial][data-dark=on] .seg button{color:#cfe0f5}
+html[data-look=editorial][data-dark=on] .seg button.on{background:#1d4f8f;color:#fff}
+html[data-look=editorial][data-dark=on] .hc .dts span.now{border-color:#6fb0f2;color:#9cc8f5}
+html[data-look=editorial][data-dark=on] .cr{border-bottom-color:var(--ln)}
+
+/* Blue glass dark */
+html[data-look=glass][data-dark=on] body,html[data-look=glass][data-dark=on] .pn{background:radial-gradient(120% 80% at 100% 0%,#1c4f93 0%,rgba(28,79,147,0) 60%),radial-gradient(90% 70% at 0% 100%,#04162f 0%,rgba(4,22,47,0) 70%),linear-gradient(160deg,#0a2444,#061427);background-attachment:fixed}
+html[data-look=glass][data-dark=on] body::before,html[data-look=glass][data-dark=on] body::after{background:rgba(120,180,255,.08)}
+html[data-look=glass][data-dark=on] .sheet{background:none}
+html[data-look=glass][data-dark=on] .view ol li,html[data-look=glass][data-dark=on] .hc,html[data-look=glass][data-dark=on] .st{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+html[data-look=glass][data-dark=on] .cal button{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+html[data-look=glass][data-dark=on] .cal button.on{background:#e7eef7;color:#0a2444}
+html[data-look=glass][data-dark=on] .cal button:disabled{background:none;border-color:transparent}
+html[data-look=glass][data-dark=on] .fbar{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+html[data-look=glass][data-dark=on] .fbar button.on{background:#e7eef7;color:#0a2444}
+html[data-look=glass][data-dark=on] .view .btn,html[data-look=glass][data-dark=on] .pn .btn{background:#e7eef7;color:#0a2444}
+html[data-look=glass][data-dark=on] .view .btn.g{background:rgba(255,255,255,.08);color:#fff}
+html[data-look=glass][data-dark=on] ol li .n{background:#e7eef7;color:#0a2444}
+html[data-look=glass][data-dark=on] .days button.on{background:#e7eef7;color:#0a2444}
+html[data-look=glass][data-dark=on] .sr{background:rgba(255,255,255,.08)}
+html[data-look=glass][data-dark=on] .st input{background:rgba(255,255,255,.9);color:#0d1b2a}
+html[data-look=glass][data-dark=on] .st .seg button.on{background:#e7eef7;color:#0a2444}
+html[data-look=glass][data-dark=on] .view .d{background:rgba(255,255,255,.14);color:#fff}
+html[data-look=glass][data-dark=on] .view .d.mo{background:rgba(185,166,255,.26)}
+html[data-look=glass][data-dark=on] .view .dots i{background:rgba(255,255,255,.22)}
+html[data-look=glass][data-dark=on] .view .dots i.f{background:#fff}
+html[data-look=glass][data-dark=on] .hc .dts span.now{background:#e7eef7;border-color:#e7eef7;color:#0a2444}
+html[data-look=glass][data-dark=on] .sb .btn{background:#2f80d8;color:#fff}
+html[data-look=glass][data-dark=on] .sb .btn.g{background:var(--bl);color:#cfe0f5}
+html[data-look=glass][data-dark=on] .sb .btn.r{background:#3a1d22;color:#ff9b94}
+html[data-look=glass][data-dark=on] .cr button{background:rgba(255,255,255,.1);color:#fff}
+
+/* Friendly dark */
+html[data-look=friendly][data-dark=on]{--bg:#0c1624}
+html[data-look=friendly][data-dark=on] body,html[data-look=friendly][data-dark=on] .pn{background:#0c1624}
+html[data-look=friendly][data-dark=on] .view>header,html[data-look=friendly][data-dark=on] .pn header{background:#0b4a8f}
+html[data-look=friendly][data-dark=on] .sheet,html[data-look=friendly][data-dark=on] #clist{background:#15233a;box-shadow:none}
+html[data-look=friendly][data-dark=on] #vHome .sheet{background:none}
+html[data-look=friendly][data-dark=on] #vHome ol li{background:#15233a;box-shadow:none}
+html[data-look=friendly][data-dark=on] ol li .av{background:#1b3556;color:#9cc8f5}
+html[data-look=friendly][data-dark=on] ol li .av.mo{background:var(--mol);color:var(--mo)}
+html[data-look=friendly][data-dark=on] .d{background:#0c1624;color:#9cc8f5}
+html[data-look=friendly][data-dark=on] .d.mo{background:var(--mol);color:var(--mo)}
+html[data-look=friendly][data-dark=on] .btn{background:#2f80d8;color:#fff}
+html[data-look=friendly][data-dark=on] .btn.g{background:#15233a;color:#cfe0f5;box-shadow:none}
+html[data-look=friendly][data-dark=on] .sheet .btn.g,html[data-look=friendly][data-dark=on] .sb .btn.g{background:#0c1624}
+html[data-look=friendly][data-dark=on] .btn.r{background:#3a1d22;color:#ff9b94}
+html[data-look=friendly][data-dark=on] #repick{background:#ffd447;color:#0d1b2a;box-shadow:0 8px 20px rgba(255,180,0,.15)}
+html[data-look=friendly][data-dark=on] .fbar{background:#15233a}
+html[data-look=friendly][data-dark=on] .fbar button.on{background:#2f80d8;color:#fff}
+html[data-look=friendly][data-dark=on] .cal button{background:#0c1624}
+html[data-look=friendly][data-dark=on] .cal button.on{background:#2f80d8;color:#fff}
+html[data-look=friendly][data-dark=on] .cal button:disabled{background:none}
+html[data-look=friendly][data-dark=on] .cal button.today{box-shadow:inset 0 0 0 2px #ffd447}
+html[data-look=friendly][data-dark=on] .sr{background:#15233a}
+html[data-look=friendly][data-dark=on] .seg{background:#0c1624}
+html[data-look=friendly][data-dark=on] .seg button.on{background:#2f80d8;color:#fff}
+html[data-look=friendly][data-dark=on] .cl{background:#e7eef7;color:#0b4a8f}
 </style>
 </head>
 <body>
@@ -342,7 +454,7 @@ html[data-look=friendly] .step button{border-radius:50%}
 
 <div class="view" id="vSet" hidden>
 <header><div class="w">
-  <div class="hr"><div><h1>Settings</h1></div></div>
+  <div class="hr"><div><h1>Settings</h1></div><button class="dk" id="darkT" role="switch" aria-checked="false" aria-label="Dark mode"><i><svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></i></button></div>
 </div></header>
 <main><div class="w sheet st">
   <h2>Look</h2>
@@ -604,12 +716,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
 {const at=()=>{const n=new Date(),t=new Date(n);t.setHours(LOCK_H,LOCK_M,5,0);if(t>n)setTimeout(()=>{if(tab=="vHome")render()},t-n)};at();
  document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(ymd(new Date())!=ymd(today)){location.reload();return}if(tab=="vHome")render()})}
 // look: saved apart from client data, so backups and restores never touch it
-const LOOKS={editorial:["#082b57","#ffffff",1],glass:["#186dc9","#0a4a92",0],friendly:["#0b5cab","#eef5fd",1]};
-window.uaBars=bars;function bars(){const l=LOOKS[document.documentElement.dataset.look]||LOOKS.editorial;try{window.UaNative&&UaNative.bars(l[0],l[1],!!l[2])}catch(e){}}
+const LOOKS={editorial:["#082b57","#ffffff",1],glass:["#186dc9","#0a4a92",0],friendly:["#0b5cab","#eef5fd",1]},DARK={editorial:["#082b57","#0b1320",0],glass:["#0e2c52","#061427",0],friendly:["#0b4a8f","#0c1624",0]};
+window.uaBars=bars;function bars(){const r=document.documentElement,l=(r.dataset.dark=="on"?DARK:LOOKS)[r.dataset.look]||LOOKS.editorial;try{window.UaNative&&UaNative.bars(l[0],l[1],!!l[2])}catch(e){}}
 function markLook(){const l=document.documentElement.dataset.look;document.querySelectorAll("[data-look]").forEach(b=>{if(b.tagName=="BUTTON")b.classList.toggle("on",b.dataset.look==l)})}
 function setLook(l){if(!LOOKS[l])return;document.documentElement.dataset.look=l;try{localStorage.setItem("ua-callin-look",l)}catch(e){}markLook();bars();if(tab=="vHome")fitDate()}
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-look]");if(b)setLook(b.dataset.look)});
-markLook();bars();
+function markDark(){$("darkT").setAttribute("aria-checked",String(document.documentElement.dataset.dark=="on"))}
+$("darkT").addEventListener("click",()=>{const on=document.documentElement.dataset.dark!="on";document.documentElement.dataset.dark=on?"on":"off";try{localStorage.setItem("ua-callin-dark",on?"1":"0")}catch(e){}markDark();bars()});
+markLook();markDark();bars();
 render();
 }
 </script>

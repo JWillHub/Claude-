@@ -110,6 +110,25 @@ await page.click('[data-wk="1"]'); await page.evaluate(() => { document.getEleme
  await page.click('#addC'); await page.waitForTimeout(200); await shot('10-friendly-edit'); await page.click('#seX'); await page.click('#closeC');
  await page.click('[data-tab="vSet"]'); await page.click('button[data-look="editorial"]'); await page.click('[data-tab="vHome"]');
 }
+// dark mode: the switch in the Settings header gives a dark version of each look
+{const before = await page.evaluate(() => localStorage.getItem('ua-callin-v1'));
+ await page.click('[data-tab="vSet"]'); await page.click('#darkT');
+ ok(await page.evaluate(() => document.documentElement.dataset.dark) === 'on' && await page.getAttribute('#darkT', 'aria-checked') === 'true', 'dark mode switches on');
+ for (const l of ['editorial', 'glass', 'friendly']) {
+   await page.click('[data-tab="vSet"]'); await page.click(`button[data-look="${l}"]`);
+   ok(await page.evaluate(() => document.documentElement.dataset.dark) === 'on', l + ' stays dark after picking it');
+   await page.waitForTimeout(300); await shot(`11-dark-${l}-settings`);
+   await page.click('[data-tab="vHome"]'); await page.waitForTimeout(300); await shot(`11-dark-${l}-home`);
+   await page.click('[data-tab="vCal"]'); await page.waitForTimeout(200); await shot(`11-dark-${l}-calendar`);
+   await page.click('[data-tab="vHist"]'); await page.waitForTimeout(200); await shot(`11-dark-${l}-history`);
+ }
+ ok(await page.evaluate(() => getComputedStyle(document.body, '::before').animationName) === 'ufl1', 'Blue glass bubble floats');
+ await page.reload(); ok(await page.evaluate(() => document.documentElement.dataset.dark) === 'on', 'dark mode stays after reopening');
+ await page.click('[data-tab="vHome"]'); await page.click('#openC'); await page.click('#addC'); await page.waitForTimeout(200); await shot('11-dark-friendly-edit'); await page.click('#seX'); await page.click('#closeC');
+ ok(await page.evaluate(() => localStorage.getItem('ua-callin-v1')) === before, 'dark mode leaves the client data alone');
+ await page.click('[data-tab="vSet"]'); await page.click('#darkT');
+ ok(await page.evaluate(() => document.documentElement.dataset.dark) === 'off', 'dark mode switches off');
+}
 ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
 await browser.close();
 process.exit(fails ? 1 : 0);
