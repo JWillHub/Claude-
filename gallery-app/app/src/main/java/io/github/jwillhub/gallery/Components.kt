@@ -344,7 +344,7 @@ fun SelectionBar(vm: GalleryViewModel, inHidden: Boolean, modifier: Modifier = M
 
 @Composable
 fun SubScreen(content: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.fillMaxSize().appBackground().blockTouches()) {
+    Box(Modifier.fillMaxSize().background(Bg).blockTouches()) {
         Column(Modifier.fillMaxSize()) { content() }
     }
 }

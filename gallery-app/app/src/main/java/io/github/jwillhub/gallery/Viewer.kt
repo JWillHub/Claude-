@@ -168,8 +168,11 @@ fun ViewerScreen(r: Route.Viewer, vm: GalleryViewModel) {
         val t = prog.value
         val flying = flyFrom != null && (closing || t < 1f)
 
-        // the blue background behind the photo, fading in as the photo opens
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = t }.appBackground())
+        // blurred copy of the photo behind, fading in as the photo opens
+        Box(Modifier.fillMaxSize().graphicsLayer { alpha = t }) {
+            GlassBackdrop(cur.uri)
+            Box(Modifier.fillMaxSize().background(Bg.copy(alpha = 0.25f)))
+        }
 
         HorizontalPager(
             state = pager,

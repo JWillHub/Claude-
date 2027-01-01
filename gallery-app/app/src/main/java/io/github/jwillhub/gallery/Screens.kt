@@ -100,7 +100,9 @@ fun PermissionScreen(asked: Boolean, onRequest: () -> Unit, onSettings: () -> Un
 @Composable
 fun MainTabs(vm: GalleryViewModel, access: Access, onRequest: () -> Unit) {
     val holder = rememberSaveableStateHolder()
-    Box(Modifier.fillMaxSize().appBackground()) {
+    Box(Modifier.fillMaxSize()) {
+        // Blurred newest photo behind the whole app, like frosted glass over your pictures
+        GlassBackdrop(vm.all.firstOrNull()?.uri)
         // Switching tabs: the old one fades away while the new one fades up and settles into place
         AnimatedContent(
             targetState = vm.tab,
