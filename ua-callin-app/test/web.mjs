@@ -70,6 +70,23 @@ ok(await page.locator('[data-day="0"] svg').count() === 1 && await page.locator(
 await page.click('[data-day="1"]');
 ok(!(await page.locator('#repick').isDisabled()), 'Shuffle still works for Tuesday');
 await shot('08-locked');
+
+// one-line header
+{const h = await page.evaluate(() => { const e = document.getElementById('date'); return [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).fontSize), e.scrollWidth <= e.clientWidth]; });
+ ok(h[0] < h[1] * 1.6 && h[2], 'date header fits on one line: ' + h.join(' '));}
+// step ahead through the month
+for (let i = 0; i < 3; i++) await page.click('[data-wk="1"]');
+await shot('09-week4');
+{const s = await page.evaluate(() => JSON.parse(localStorage.getItem('ua-callin-v1')));
+ const feb = Object.keys(s.days).filter(k => k.startsWith('2027-02')).sort();
+ ok(feb.length >= 16, 'four weeks of February planned: ' + feb.length + ' days');
+ let twice = 0; for (let w = 0; w < 4; w++) { const ids = feb.slice(w * 4, w * 4 + 4).flatMap(k => s.days[k]); if (new Set(ids).size !== ids.length) twice++; }
+ ok(twice === 0, 'nobody twice in any planned week');
+ const over = s.clients.filter(c => feb.filter(k => s.days[k].includes(c.id)).length > (c.g === 'KS' ? 2 : c.t)).length;
+ ok(over === 0, 'nobody planned past their monthly count');}
+ok(await page.locator('#repick').isEnabled(), 'Shuffle works on an upcoming week');
+await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]'); await page.click('[data-wk="-1"]');
+ok(await page.locator('#repick').isDisabled(), 'an earlier week is locked');
 ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
 await browser.close();
 process.exit(fails ? 1 : 0);
