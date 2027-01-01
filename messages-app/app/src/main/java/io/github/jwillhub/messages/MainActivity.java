@@ -512,6 +512,7 @@ public class MainActivity extends Base {
             right.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
             TextView tm = Ui.text(c, when(c, v.date), 12, bold ? t.accent : dim);
             tm.setTypeface(Ui.comicRegular(c));
+            tm.setSingleLine(true); tm.setLineSpacing(0, 1f);
             if (Extras.muted(c, v.thread)) {
                 LinearLayout tl = new LinearLayout(c);
                 tl.setGravity(Gravity.CENTER_VERTICAL);
