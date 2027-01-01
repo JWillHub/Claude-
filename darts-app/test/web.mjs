@@ -218,7 +218,7 @@ await page.waitForTimeout(900);
 ok((await text('#winWho')).includes('Josh wins') && (await text('#winHow')).includes('300 to 100'), 'high score: 300 to 100 after 5 rounds');
 await shot('19-high-win');
 await page.click('#winUndo');
-ok(!(await page.locator('#win').isVisible()) && (await page.locator('#info').textContent()).includes('Round 5 of 5'), 'high score: undo reopens the last turn');
+ok(!(await page.locator('#win').isVisible()) && (await page.locator('#info').textContent()) === 'High score', 'high score: undo reopens the last turn');
 // small phone
 await page.setViewportSize({ width: 360, height: 740 });
 await shot('11-small-phone');

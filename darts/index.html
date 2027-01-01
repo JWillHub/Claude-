@@ -284,7 +284,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <!-- ================= home ================= -->
 <section id="home" class="screen tabbed" aria-label="Home">
   <div class="brand"><h1 class="num">DARTS</h1></div>
-  <button class="playtile" id="playBtn"><span class="pi"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span><span class="pt"><b>Play a game</b><small>Countdown, Cricket, High score</small></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button class="playtile" id="playBtn"><span class="pi"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg></span><span class="pt"><b>Play a game</b></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="rowhead"><span class="lab">Practice</span><button class="see" data-go="practice">See all</button></div>
   <div class="drills" id="homeDrills"></div>
   <div class="rowhead"><span class="lab">Tip of the day</span><button class="see" data-go="tips">More tips</button></div>
@@ -294,21 +294,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <!-- ================= practice ================= -->
 <section id="practice" class="screen tabbed" aria-label="Practice" hidden>
   <div class="top"><button class="icon" data-go="home" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div></div><div></div></div>
-  <div class="pagehead"><h1 class="num">PRACTICE</h1><p>Solo drills. Your best score is saved for each one.</p></div>
+  <div class="pagehead"><h1 class="num">PRACTICE</h1></div>
   <div class="drills" id="allDrills" style="margin-top:10px"></div>
 </section>
 
 <!-- ================= tips ================= -->
 <section id="tips" class="screen tabbed" aria-label="Tips" hidden>
   <div class="top"><button class="icon" data-go="home" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div></div><div></div></div>
-  <div class="pagehead"><h1 class="num">TIPS</h1><p>Small habits that make your darts land closer together.</p></div>
+  <div class="pagehead"><h1 class="num">TIPS</h1></div>
   <div id="tipList"></div>
 </section>
 
 <!-- ================= one practice drill ================= -->
 <section id="drill" class="screen" aria-label="Practice drill" hidden>
   <div class="top"><button class="icon" data-go="practice" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="info">Practice</div><div></div></div>
-  <div class="dhero"><span class="dk num" id="dNum"></span><h1 class="num" id="dName"></h1><p id="dDesc"></p></div>
+  <div class="dhero"><h1 class="num" id="dName"></h1></div>
   <div class="dbest"><span>Your best</span><b class="num" id="dBest">–</b></div>
   <div class="dsec"><h2>How it works</h2><p id="dHow"></p></div>
   <div class="dsec"><h2>Scoring</h2><p id="dScore"></p></div>
@@ -326,18 +326,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 <section id="setup" class="screen" aria-label="New game" hidden>
   <div class="top"><button class="icon" id="setupBack" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="info">New game</div><div></div></div>
   <div class="prings">
-    <div class="pring" id="ring0"><input id="n00" maxlength="16" autocomplete="off" placeholder="Name" aria-label="Player 1"><input id="n01" maxlength="16" autocomplete="off" placeholder="Player 3" aria-label="Team 1, second player"><span class="pcap" id="cap0"></span></div>
+    <div class="pring" id="ring0"><input id="n00" maxlength="16" autocomplete="off" placeholder="Name" aria-label="Player 1"><input id="n01" maxlength="16" autocomplete="off" placeholder="Player 3" aria-label="Team 1, second player"></div>
     <span class="vs num">VS</span>
-    <div class="pring" id="ring1"><input id="n10" maxlength="16" autocomplete="off" placeholder="Name" aria-label="Player 2"><input id="n11" maxlength="16" autocomplete="off" placeholder="Player 4" aria-label="Team 2, second player"><span class="pcap" id="cap1"></span></div>
+    <div class="pring" id="ring1"><input id="n10" maxlength="16" autocomplete="off" placeholder="Name" aria-label="Player 2"><input id="n11" maxlength="16" autocomplete="off" placeholder="Player 4" aria-label="Team 2, second player"></div>
   </div>
-  <p class="phint">Tap a ring to pick who throws first · <button class="plink" id="teamsBtn">Teams of 2</button></p>
+  <p class="phint"><button class="plink" id="teamsBtn">Teams of 2</button></p>
   <div class="steps">
   <div class="step" id="stType"><span class="lab">Game</span><div class="srow"><button class="sb" data-dir="-1" aria-label="Previous"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b class="num sv"></b><button class="sb" data-dir="1" aria-label="Next"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
   <div class="step" id="stStart"><span class="lab">Start from</span><div class="srow"><button class="sb" data-dir="-1" aria-label="Previous"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b class="num sv"></b><button class="sb" data-dir="1" aria-label="Next"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
   <div class="step" id="stFinish"><span class="lab">Finish on</span><div class="srow"><button class="sb" data-dir="-1" aria-label="Previous"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b class="num sv"></b><button class="sb" data-dir="1" aria-label="Next"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
   <div class="step" id="stRounds"><span class="lab">Rounds</span><div class="srow"><button class="sb" data-dir="-1" aria-label="Previous"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><b class="num sv"></b><button class="sb" data-dir="1" aria-label="Next"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button></div></div>
   </div>
-  <p id="typeBlurb"></p>
   <div class="grow"></div>
   <button class="big" id="startBtn">Start game</button>
 </section>
@@ -624,7 +623,7 @@ const DRILL_INFO={
 let drillKey=null;
 function openDrill(k){
   drillKey=k;const keys=Object.keys(DRILLS),b=bests()[k];
-  $('dNum').textContent=String(keys.indexOf(k)+1);$('dName').textContent=DRILLS[k].name;$('dDesc').textContent=DRILLS[k].desc;
+  $('dName').textContent=DRILLS[k].name;
   $('dBest').textContent=b==null?'–':(k==='c121'?b+'/10':b);
   $('dHow').textContent=DRILL_INFO[k].how;$('dScore').textContent=DRILL_INFO[k].score;
   show('drill');
@@ -676,7 +675,7 @@ Object.assign(RULES,{
 const KEY_BEST='darts.best';
 const bests=()=>load(KEY_BEST)||{};
 function bestText(k){const b=bests()[k];if(b==null)return '';return 'Best '+(k==='clock'||k==='doubles'?b+' darts':k==='bobs27'?b:k==='c121'?b+'/10':b)}
-function drillRows(keys){return keys.map((k,i)=>`<button class="drill" data-drill="${k}"><span class="dk num">${i+1}</span><span class="dt"><span class="dn">${DRILLS[k].name}</span><span class="dd">${DRILLS[k].desc}</span></span><span class="db">${bestText(k)}</span>${'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>'}</button>`).join('')}
+function drillRows(keys){return keys.map((k,i)=>`<button class="drill" data-drill="${k}"><span class="dt"><span class="dn">${DRILLS[k].name}</span></span><span class="db">${bestText(k)}</span>${'<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>'}</button>`).join('')}
 const TIPS=[
   ['Stance',['Stand with your throwing-side foot forward and most of your weight on it. Point that foot at the board or turn it slightly.','Lean a little toward the board, but stay balanced. You should be able to hold still after the throw without stepping.']],
   ['Grip',['Hold the dart firmly enough to control it, but loosely enough that your fingertips do not turn white.','Most players use three fingers. Try two, three and four, and keep the grip that groups your darts closest.']],
@@ -686,7 +685,7 @@ const TIPS=[
 ];
 const TIP_LIST=TIPS.flatMap(g=>g[1]);
 function drawHome(){
-  $('homeDrills').innerHTML=drillRows(['bobs27','c121','doubles','t20']).replace(/data-drill="(\w+)"><span class="dk num">\d<\/span>/g,'data-drill="$1"><span class="dk num" hidden></span>');
+  $('homeDrills').innerHTML=drillRows(['bobs27','c121','doubles','t20']);
   $('allDrills').innerHTML=drillRows(Object.keys(DRILLS));
   const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
   $('tipToday').textContent=TIP_LIST[day%TIP_LIST.length];
@@ -723,10 +722,9 @@ function drawSetup(){
     const v=setup[o.key];$(id).querySelector('.sv').textContent=o.text(v);$(id).dataset.value=String(v===false?0:v===true?1:v);
   }
   $('stStart').hidden=$('stFinish').hidden=setup.type!=='countdown';$('stRounds').hidden=setup.type!=='high';
-  $('typeBlurb').textContent=setup.type==='countdown'?(setup.dbl?'Count down to 0, finishing on a double':'Count down to exactly 0'):BLURB[setup.type];
   $('n01').hidden=$('n11').hidden=!t;
   $('n00').placeholder=t?'Player 1':'Name';$('n10').placeholder=t?'Player 2':'Name';
-  [0,1].forEach(k=>{$('ring'+k).classList.toggle('first',setup.first===k);$('cap'+k).textContent=setup.first===k?'Throws first':'Tap to go first'});
+  [0,1].forEach(k=>{$('ring'+k).classList.toggle('first',setup.first===k);0});
   $('teamsBtn').textContent=t?'1 v 1':'Teams of 2';
 }
 function readNames(){setup.names=[[$('n00').value.trim(),$('n01').value.trim()],[$('n10').value.trim(),$('n11').value.trim()]];save(KEY_SETUP,setup)}
@@ -851,14 +849,14 @@ function render(){
   const [s,p]=cur(),t=G.turn,n=t.darts.length,won=G.winner!=null,done=n>=3||t.bust||t.stop,teams=G.mode==='teams',R=RULES[G.type];
   $('panel1').closest('.scores').classList.toggle('solo',!!G.practice);
   if(G.practice){
-    $('info').textContent='Practice · '+DRILLS[G.drill].name;
+    $('info').textContent=DRILLS[G.drill].name;
     const st=G.sides[0].st,sd=R.side(st),p0=$('panel0'),p1=$('panel1');
     p0.classList.toggle('on',!won);p1.classList.remove('on');
     p0.querySelector('.cap').textContent=R.cap(st);p0.querySelector('.sc').textContent=R.big(st);p0.querySelector('.nm span').textContent=G.sides[0].players[0];
     p1.querySelector('.cap').textContent=sd.cap;p1.querySelector('.sc').textContent=sd.big;p1.querySelector('.nm span').textContent=sd.name;
   }else{
-  const head=G.type==='countdown'?G.start+(G.dbl?' double out':''):TYPES[G.type];
-  $('info').textContent=(G.type==='high'?'Round '+Math.min(G.round,G.rounds)+' of '+G.rounds:'Round '+G.round)+' · '+(teams?'Teams':'1 v 1')+' · '+head;
+  const head=G.type==='countdown'?String(G.start):TYPES[G.type];
+  $('info').textContent=head;
   [0,1].forEach(k=>{
     const el=$('panel'+k),on=k===s&&!won;
     el.classList.toggle('on',on);
@@ -1010,9 +1008,9 @@ window.dartsVoice=(kind,text)=>{
   if(kind==='end'){if(listening){listening=false;voiceUI('Tap the mic',null,null)}return}
   if(kind==='error'){
     listening=false;
-    const msg=text==='denied'?'Allow the microphone to use voice. You can turn it on in your phone’s settings for Darts.'
-      :text==='unavailable'?'Voice isn’t available on this phone. The board and number pad still work.'
-      :(text==='7'||text==='6'||text==='no-speech')?'I didn’t catch that. Tap the mic and try again.':'Voice stopped. Tap the mic to try again.';
+    const msg=text==='denied'?'Mic blocked'
+      :text==='unavailable'?'Voice unavailable'
+      :(text==='7'||text==='6'||text==='no-speech')?'Not heard':'Voice stopped';
     voiceUI('Tap the mic',null,msg);return;
   }
   if(kind!=='final')return;
@@ -1020,7 +1018,7 @@ window.dartsVoice=(kind,text)=>{
   const alts=String(text).split('|').filter(Boolean);
   let items=[],said=alts[0]||'';
   for(const a of alts){const p=parseVoice(a);if(p.length){items=p;said=a;break}}
-  if(!items.length){voiceUI('Tap the mic','“'+said+'”','I couldn’t find darts in that. Try “treble 20, 5, double 8”.');return}
+  if(!items.length){voiceUI('Tap the mic','“'+said+'”','Not heard');return}
   const added=[];
   for(const it of items){
     if(it==='undo'){undo();added.push('undo');continue}
@@ -1029,7 +1027,7 @@ window.dartsVoice=(kind,text)=>{
     const t=G.turn;if(t.darts.length>=3||t.bust||t.stop)break;
     addDart(it);added.push(it.l==='Miss'?'miss':it.l);
   }
-  voiceUI('Tap the mic','“'+said+'”',added.length?'':'That turn is full. Say “next” or tap Next.');
+  voiceUI('Tap the mic','“'+said+'”',added.length?'':'Turn full');
 };
 $('micBtn').onclick=voiceStart;
 $('multSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mult=+b.dataset.m;drawPad()};
