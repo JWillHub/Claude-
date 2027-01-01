@@ -198,6 +198,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
 /* home, practice and tips, with the tab bar */
 .tabbed{overflow-y:auto;padding-top:calc(var(--safe-top) + 22px);padding-bottom:calc(var(--safe-bot) + 88px)}
+.tabbed>.top{margin:-14px -8px 6px}
+/* screens ease in the way Lumen's do: a soft fade with a small rise */
+.screen.enter{animation:scrIn .6s cubic-bezier(.22,.9,.24,1) both}
+@keyframes scrIn{from{opacity:0;transform:translateY(14px) scale(.992)}}
+.win:not([hidden]){animation:vfade .45s cubic-bezier(.4,0,.2,1) both}
+.win:not([hidden]) .card{animation:scrIn .6s cubic-bezier(.22,.9,.24,1) both}
+@keyframes vfade{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.screen.enter,.win:not([hidden]),.win:not([hidden]) .card{animation:none}}
+/* a practice drill's own page, before it starts */
+#drill{overflow-y:auto;padding-top:calc(var(--safe-top) + 8px);gap:0}
+.dhero{text-align:center;margin-top:18px;flex:none}
+.dhero .dk{display:block;font-size:22px;font-weight:600;color:var(--gold)}
+.dhero h1{margin:6px 0 0;font-size:50px;font-weight:300;letter-spacing:.06em;line-height:1}
+.dhero p{margin:10px 0 0;color:var(--muted);font-size:14px}
+.dbest{width:min(150px,38vw);aspect-ratio:1;border-radius:50%;border:2px solid var(--gold);margin:26px auto 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none}
+.dbest span{font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.dbest b{font-size:min(48px,12vw);font-weight:300;color:var(--text)}
+.dsec{flex:none;margin-top:20px}
+.dsec h2{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.dsec p{margin:0;color:#d8d8d8;font-size:15px;line-height:1.5}
+#drill .big{flex:none;margin-top:22px}
 #home .brand h1{font-size:60px;letter-spacing:.12em}
 .playtile{display:flex;align-items:center;gap:14px;width:100%;flex:none;margin-top:22px;padding:18px;border-radius:24px;background:var(--gold);color:var(--ink);text-align:left}
 .playtile .pi{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center}
@@ -250,14 +271,27 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
 <!-- ================= practice ================= -->
 <section id="practice" class="screen tabbed" aria-label="Practice" hidden>
+  <div class="top"><button class="icon" data-go="home" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div></div><div></div></div>
   <div class="pagehead"><h1 class="num">PRACTICE</h1><p>Solo drills. Your best score is saved for each one.</p></div>
   <div class="drills" id="allDrills" style="margin-top:10px"></div>
 </section>
 
 <!-- ================= tips ================= -->
 <section id="tips" class="screen tabbed" aria-label="Tips" hidden>
+  <div class="top"><button class="icon" data-go="home" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div></div><div></div></div>
   <div class="pagehead"><h1 class="num">TIPS</h1><p>Small habits that make your darts land closer together.</p></div>
   <div id="tipList"></div>
+</section>
+
+<!-- ================= one practice drill ================= -->
+<section id="drill" class="screen" aria-label="Practice drill" hidden>
+  <div class="top"><button class="icon" data-go="practice" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="info">Practice</div><div></div></div>
+  <div class="dhero"><span class="dk num" id="dNum"></span><h1 class="num" id="dName"></h1><p id="dDesc"></p></div>
+  <div class="dbest"><span>Your best</span><b class="num" id="dBest">–</b></div>
+  <div class="dsec"><h2>How it works</h2><p id="dHow"></p></div>
+  <div class="dsec"><h2>Scoring</h2><p id="dScore"></p></div>
+  <div class="grow"></div>
+  <button class="big" id="drillStart">Start</button>
 </section>
 
 <nav id="tabs" aria-label="Sections">
@@ -556,6 +590,26 @@ const DRILLS={
   doubles:{name:'Doubles round the board',desc:'D1 to D20, then the bull'},
   t20:{name:'Treble 20',desc:'30 darts, count your treble 20s'}
 };
+const DRILL_INFO={
+  bobs27:{how:'You start with 27 points and throw three darts at each double in order, from double 1 up to double 20, then the bull.',
+    score:'Every hit adds that double to your points. If all three darts miss it, its value comes off. The drill ends when you drop to 0 or finish the bull. Higher is better.'},
+  c121:{how:'Start on 121 and try to finish it in 9 darts, which is three turns. Check out and the next target goes up by 1. Miss and it goes down by 1, never below 121. You get 10 tries.',
+    score:'Your score is how many of the 10 tries you check out. Finishing follows the rule you picked for games: any segment, or a double.'},
+  clock:{how:'Hit 1, then 2, and so on up to 20, then the bull. Any part of the number counts, single, double or treble.',
+    score:'Your score is how many darts it takes. Fewer is better.'},
+  doubles:{how:'Hit double 1, then double 2, and so on up to double 20, then the bull. Only the thin outer double ring counts.',
+    score:'Your score is how many darts it takes. Fewer is better.'},
+  t20:{how:'Throw 30 darts, ten turns of three, all at the treble 20.',
+    score:'Your score is how many treble 20s you hit. The total points show too.'}
+};
+let drillKey=null;
+function openDrill(k){
+  drillKey=k;const keys=Object.keys(DRILLS),b=bests()[k];
+  $('dNum').textContent=String(keys.indexOf(k)+1);$('dName').textContent=DRILLS[k].name;$('dDesc').textContent=DRILLS[k].desc;
+  $('dBest').textContent=b==null?'–':(k==='c121'?b+'/10':b);
+  $('dHow').textContent=DRILL_INFO[k].how;$('dScore').textContent=DRILL_INFO[k].score;
+  show('drill');
+}
 Object.assign(RULES,{
   p_bobs27:{
     init:()=>({score:27,r:0,out:false}),
@@ -620,9 +674,10 @@ function drawHome(){
 }
 $('tipList').innerHTML=TIPS.map(g=>`<div class="tipgroup"><h2>${g[0]}</h2>${g[1].map(t=>`<p>${t}</p>`).join('')}</div>`).join('');
 document.addEventListener('click',e=>{
-  const d=e.target.closest('[data-drill]');if(d){startPractice(d.dataset.drill);return}
+  const d=e.target.closest('[data-drill]');if(d){openDrill(d.dataset.drill);return}
   const g=e.target.closest('[data-go]');if(g)show(g.dataset.go);
 });
+$('drillStart').onclick=()=>drillKey&&startPractice(drillKey);
 function startPractice(key){
   const name=(setup.names[0][0]||'').trim()||'You';
   G={type:'p_'+key,drill:key,practice:true,mode:'solo',dbl:!!setup.dbl,first:0,sides:[{players:[name]}],order:[[0,0]],ptr:0,round:1,turn:null,history:[],winner:null};
@@ -836,9 +891,11 @@ function render(){
 }
 
 /* ---- screens and controls ---- */
-const SCREENS=['home','practice','tips','setup','game'];
+const SCREENS=['home','practice','tips','drill','setup','game'];
 function show(which){
+  const el=$(which),was=!el.hidden;
   SCREENS.forEach(k=>$(k).hidden=k!==which);
+  if(!was){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}
   const tabbed=['home','practice','tips'].includes(which);$('tabs').hidden=!tabbed;
   [...$('tabs').children].forEach(b=>b.dataset.go===which?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(tabbed){drawHome();$(which).scrollTop=0}
@@ -1030,7 +1087,7 @@ window.dartsBack=()=>{
   if(menuOpen()){if(!$('mSet').hidden)menuView('main');else closeMenu();return true}
   if(!$('game').hidden){openMenu();return true}
   if(!$('home').hidden)return false;
-  show('home');return true;
+  show(!$('drill').hidden?'practice':'home');return true;
 };
 
 /* start */

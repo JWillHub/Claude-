@@ -170,7 +170,14 @@ await shot('20-practice');
 async function drill(k) {
   if (await page.locator('#game').isVisible()) { await page.click('#menuBtn'); await page.click('#mNew'); }
   await page.click(`#allDrills [data-drill="${k}"]`);
+  await page.click('#drillStart');
 }
+await page.click('#allDrills [data-drill="bobs27"]');
+ok(await page.locator('#drill').isVisible() && (await text('#dName')) === "Bob's 27" && (await text('#dHow')).length > 40, 'a drill opens its own page first');
+await page.waitForTimeout(700);
+await shot('20b-drill-page');
+await page.click('#drill [data-go="practice"]');
+ok(await page.locator('#practice').isVisible(), 'back from the drill page');
 await drill('clock');
 await tap('1'); await tap('D2'); await tap('5');
 ok(await score(0) === '3', 'around the clock drill: 1 and 2 hit, target now 3: ' + await score(0));
