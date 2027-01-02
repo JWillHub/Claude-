@@ -807,7 +807,7 @@ public final class ChatActivity extends Base {
             String[] reply = m.notDownloaded ? null : Extras.parseReply(body);
             if (reply != null) {
                 TextView qv = Ui.text(c, reply[0], Prefs.textSp(c) - 3, Ui.withAlpha(fg, 0xC0));
-                qv.setTypeface(Ui.comicRegular(c), android.graphics.Typeface.ITALIC);
+                qv.setTypeface(Ui.comicRegular(c));
                 qv.setMaxLines(2); qv.setEllipsize(TextUtils.TruncateAt.END);
                 qv.setMaxWidth(bubbleMax - Ui.dp(c, 40));
                 qv.setPadding(Ui.dp(c, 10), Ui.dp(c, 4), Ui.dp(c, 8), Ui.dp(c, 4));

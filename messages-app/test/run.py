@@ -223,8 +223,21 @@ tap('More'); time.sleep(1); tap('Deleted'); time.sleep(3)
 tap('~555-9876'); time.sleep(1); tap('Delete forever'); time.sleep(1); tap('Delete forever'); time.sleep(4)
 ok['delete forever'] = '5559876' not in provider('content://sms', 'address') and not has('~555-9876', 1); shot('42-erased')
 sh('input', 'keyevent', 'BACK'); time.sleep(2)
+def page(name):
+    tap('Settings'); time.sleep(2); tap(name); time.sleep(2)
+def home():
+    for _ in range(3):
+        if has('New chat', 1): return
+        sh('input', 'keyevent', 'BACK'); time.sleep(2)
+def scroll_to(word):
+    for _ in range(8):
+        if where(word): return True
+        sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+    return False
 tap('Settings'); time.sleep(3); shot('06-settings')
-ok['settings'] = has('Their bubbles')
+ok['settings sections'] = has('Colors') and has('Chats', 1) and has('Notifications', 1) and has('Backup', 1) and not has('Their bubbles', 1)
+tap('Colors'); time.sleep(2); shot('06b-colors')
+ok['settings'] = has('Their bubbles') and not has('~Back to', 1)
 for _ in range(2): sh('input', 'swipe', str(w // 2), str(h * 3 // 4), str(w // 2), str(h // 4), '400'); time.sleep(1)
 shot('07-settings-more')
 for _ in range(4): sh('input', 'swipe', str(w // 2), str(h // 4), str(w // 2), str(h * 3 // 4), '300'); time.sleep(.5)
@@ -232,54 +245,43 @@ tap('Your bubbles'); time.sleep(2); shot('08-picker')
 ok['picker'] = has('Use it')
 tap('#FFC2D6'); time.sleep(1); tap('Use it'); time.sleep(3); shot('09-pink-mine')
 sh('input', 'swipe', str(w * 3 // 4), str(h // 2), str(w // 4), str(h // 2), '300'); time.sleep(1); shot('10-purple-preset')
-sh('input', 'keyevent', 'BACK'); time.sleep(2); shot('11-list-purple')
+home(); shot('11-list-purple')
 ok['circles shown'] = has('N', 2)
-tap('Settings'); time.sleep(2)
-found = False
-for _ in range(8):
-    if where('Picture circles in the chat list'): found = True; break
-    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
-ok['circles switch'] = found and tap('Picture circles in the chat list'); time.sleep(1); shot('11b-circles-off')
-sh('input', 'keyevent', 'BACK'); time.sleep(3); shot('11c-list-no-circles')
+page('Chats')
+ok['circles switch'] = scroll_to('Picture circles in the chat list') and tap('Picture circles in the chat list'); time.sleep(1); shot('11b-circles-off')
+home(); time.sleep(1); shot('11c-list-no-circles')
 ok['circles hidden'] = not has('N', 1)
-# pick another font in Settings, see it in use, then go back to Sora
-tap('Settings'); time.sleep(2)
-for _ in range(8):
-    if where('Font'): break
-    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+# font: the name sits at the right of its row; the choices come up on a card that slides down to close
+page('Chats')
+ok['font name on row'] = has('Sora', 2)
 tap('Font'); time.sleep(2)
 ok['font choices'] = has('~Font Easy to read', 2) and has('~Font Handwritten', 1); shot('45-fonts')
+sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h - 20), '250'); time.sleep(2)
+ok['font card slides away'] = not has('~Font Handwritten', 1); shot('45b-slid-away')
+tap('Font'); time.sleep(2)
 tap('~Font Easy to read'); time.sleep(3)
-for _ in range(8):
-    if where('Easy to read'): break
-    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
 ok['font picked'] = has('Easy to read', 2); shot('46-font-easy')
 tap('Font'); time.sleep(2); tap('~Font Sora'); time.sleep(3)
-sh('input', 'keyevent', 'BACK'); time.sleep(2)
 # dots behind chats, and a backup saved through Android's file picker
-tap('Settings'); time.sleep(2)
-for _ in range(10):
-    if where('Chat background'): break
-    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+scroll_to('Chat background')
 tap('Chat background'); time.sleep(1); tap('Dots'); time.sleep(2)
-for _ in range(6):
-    if where('Save a backup'): break
-    sh('input', 'swipe', str(w // 2), str(h * 2 // 3), str(w // 2), str(h // 3), '600'); time.sleep(1)
+home()
+page('Backup')
 if tap('Save a backup', 2):
     time.sleep(4); shot('30-save-picker')
     tap('SAVE', 3) or tap('Save', 2); time.sleep(5); shot('31-saved')
     info['backup saved'] = has('~Saved ', 3)
     sh('input', 'keyevent', 'BACK'); time.sleep(1)
-sh('input', 'keyevent', 'BACK'); time.sleep(2)
+home()
 tap('New chat'); time.sleep(3); shot('12-new-chat')
 ok['new chat'] = has('New chat')
 sh('input', 'text', '5550000'); time.sleep(2); shot('13-new-number')
 sh('input', 'keyevent', 'BACK'); sh('input', 'keyevent', 'BACK'); time.sleep(1)
 sh('am', 'start', '-n', f'{P}/.MainActivity'); time.sleep(2)
-tap('Settings'); time.sleep(2); tap('~Drift'); time.sleep(2); shot('14a-drift-settings')
-sh('input', 'keyevent', 'BACK'); time.sleep(2); shot('14b-drift-list')
-tap('Settings'); time.sleep(2); tap('~Night'); time.sleep(2)
-sh('input', 'keyevent', 'BACK'); time.sleep(1)
+page('Colors'); tap('~Drift'); time.sleep(2); shot('14a-drift-settings')
+home(); shot('14b-drift-list')
+page('Colors'); tap('~Night'); time.sleep(2)
+home()
 tap('Nicole') or tap('~123-4567'); time.sleep(2); shot('14-chat-teal')
 # words typed but not sent stay in the chat as a draft, even after the app is closed
 tap('Text message'); sh('input', 'text', 'Draft%sstays%shere'); time.sleep(1)
@@ -324,6 +326,8 @@ ok['group numbers plain'] = 'address=5550001' in addrs and 'address=5550002' in 
 info['group send result'] = 'Didn' if has('~Didn', 1) else 'no failure shown'
 shot('48-group-sent')
 sh('input', 'keyevent', 'BACK'); time.sleep(1)
+sh('input', 'keyevent', 'HOME'); time.sleep(2)
+sh('input', 'swipe', str(w // 2), str(h * 4 // 5), str(w // 2), str(h // 5), '300'); time.sleep(3); shot('49-app-icon')
 l = log(); print(l[-5000:])
 ok['no crash'] = 'FATAL EXCEPTION' not in l
 print(info)

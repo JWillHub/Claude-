@@ -23,6 +23,7 @@ public final class PictureActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Base.fade(this);
         getWindow().setDecorFitsSystemWindows(false);
         Uri u = getIntent().getData();
         Theme t = Theme.load(this);
