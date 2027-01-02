@@ -274,7 +274,7 @@ a.li{color:inherit;text-decoration:none}
 <!-- Add a plan -->
 <section class="ph light" id="add" aria-label="Add a plan"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar" data-of="walk"></div><p data-lab="walk"></p></div>
+
 <h2 class="big">Add a plan</h2>
 <p class="why">Each plan walks you through one benefit, step by step. Pick one to add it to the end of your plan.</p>
 <div class="opts" id="aList"></div>
@@ -340,7 +340,7 @@ a.li{color:inherit;text-decoration:none}
 <!-- Help -->
 <section class="ph" id="help" aria-label="Help"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar" data-of="walk"></div><p data-lab="walk"></p></div>
+
 <h2 class="big">Get help</h2>
 <p class="why">This app guides and reminds. For advice on your own case, talk to a person.</p>
 <div class="sec">People who can help</div>
@@ -360,7 +360,7 @@ a.li{color:inherit;text-decoration:none}
 <!-- Calendar -->
 <section class="ph light" id="cal" aria-label="Calendar"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar" data-of="walk"></div><p data-lab="walk"></p></div>
+
 <div class="mon" style="align-items:center"><button id="mPrev" aria-label="Previous month">&#8249;</button><div class="mt"><b id="mName"></b><span id="mYear"></span></div><button id="mNext" aria-label="Next month">&#8250;</button></div>
 <div class="grid" id="mGrid"></div>
 <div class="sec" id="evHead">Coming up</div>
@@ -372,7 +372,7 @@ a.li{color:inherit;text-decoration:none}
 <!-- Profile -->
 <section class="ph light" id="me" aria-label="Profile and settings"><div class="in">
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
-<div class="prog"><div class="bar" data-of="walk"></div><p data-lab="walk"></p></div>
+
 <h2 class="big">Your profile</h2>
 <p class="why">Kept on this phone only. No VA login and no Social Security number.</p>
 <div class="stat"><div><b id="sRate">&mdash;</b><small>Current rating</small></div><div><b id="sDeps">&mdash;</b><small>Dependents</small></div></div>
@@ -578,7 +578,7 @@ var nx=firstOpen();if(nx<0){$('hUnder').textContent='You finished every step in 
 else{$('hUnder').innerHTML='Next up: '+esc(f[nx].s.t);$('hGo').textContent=nx===0&&!d?'Start step 1':'Continue the walkthrough'}
 var avail=addable().filter(function(a){return !a.lock}).length;
 $('hList').innerHTML=plan().map(function(p,i){var st=f.filter(function(x){return x.p===p}),dn=st.filter(isDone).length,tg=dn===st.length?'<span class="tag ok">Done</span>':dn?'<span class="tag info">'+dn+' of '+st.length+'</span>':'<span class="tag need">Not started</span>';
- return '<div class="swipe" data-sw="'+p+'"><div class="del">Delete</div><div class="li" data-part="'+p+'"><span class="num" style="background:'+T[p].c+'">'+(i+1)+'</span><div><b>'+T[p].name+'</b><small>'+st.length+' steps</small></div>'+tg+'</div></div>'}).join('')+
+ return '<div class="swipe" data-sw="'+p+'"><div class="del">Delete</div><div class="li" data-part="'+p+'"><span class="num" style="background:'+T[p].c+'">'+(i+1)+'</span><div><b>'+T[p].name+'</b><small>'+SUB[p]+'</small></div>'+tg+'</div></div>'}).join('')+
  (avail?'<button class="addrow" data-go="add">+ Add a plan</button>':'')+'';}
 $('hRing').onclick=function(){$('hGo').onclick()};
 $('hGo').onclick=function(){if(!W.setup){startSetup();return}if(!flat().length){stack=['home','add'];go('add');return}var i=firstOpen();if(i<0){go('plan');return}openStep(i)};
@@ -599,13 +599,14 @@ function removePlan(p){removed={p:p,at:W.at};W.parts=(W.parts||[]).filter(functi
  $('undoB').onclick=function(){if(!removed)return;W.parts=(W.parts||[]).concat([removed.p]);W.at=null;wsave();removed=null;u.classList.add('gone');home();mirror()};}
 
 /* ---------- add a plan ---------- */
-function addable(){var rn=rateNum(),have=W.parts||[];return ORDER.filter(function(p){return have.indexOf(p)<0}).map(function(p){var lock='',sub={first:'For veterans who don\'t have a rating yet',more:'Something got worse, or there\'s a new problem',deps:'Extra monthly pay for a spouse or children',loan:'VA-backed home loan',edu:'GI Bill and job training'}[p];
+var SUB={first:'For veterans who don\'t have a rating yet',more:'Something got worse, or there\'s a new problem',deps:'Extra monthly pay for a spouse or children',loan:'VA-backed home loan',edu:'GI Bill and job training'};
+function addable(){var rn=rateNum(),have=W.parts||[];return ORDER.filter(function(p){return have.indexOf(p)<0}).map(function(p){var lock='',sub=SUB[p];
  if(p==='first'&&W.rated==='yes')lock='You already have a rating';
  if(p==='more'&&W.rated!=='yes')lock='Needs a rating first';
  if(p==='deps'&&rn<30)lock='Needs a 30% rating or higher';
  return {p:p,sub:sub,lock:lock}})}
 function addPage(){var a=addable();
-$('aList').innerHTML=a.length?a.map(function(x){return '<button data-add="'+x.p+'"'+(x.lock?' disabled':'')+'><span class="num" style="background:'+T[x.p].c+'">+</span><span>'+T[x.p].name+'<small>'+esc(x.lock||(T[x.p].steps.length+' steps. '+x.sub))+'</small></span></button>'}).join(''):'<p class="qs" style="padding:0">Every plan is already on your list.</p>';
+$('aList').innerHTML=a.length?a.map(function(x){return '<button data-add="'+x.p+'"'+(x.lock?' disabled':'')+'><span class="num" style="background:'+T[x.p].c+'">+</span><span>'+T[x.p].name+'<small>'+esc(x.lock||x.sub)+'</small></span></button>'}).join(''):'<p class="qs" style="padding:0">Every plan is already on your list.</p>';
 $('aNote').textContent=W.rated==='yes'?'If your rating changes, update it with Change my answers so the right plans open up.':'Once you get a rating, change your answers to open up more plans.';}
 $('aList').onclick=function(e){var b=e.target.closest('[data-add]');if(!b||b.disabled)return;var p=b.getAttribute('data-add');W.parts=(W.parts||[]).concat([p]);W.at=null;wsave();stack=['home'];go('home');say(T[p].name+' added')};
 $('aRedo').onclick=function(){startSetup()};
@@ -681,7 +682,7 @@ function qBack(){if(qi===2){qi=W.rated==='yes'?1:0;setupQ();return true}if(qi===
 
 /* ---------- plan page ---------- */
 function planPage(){var f=flat(),rn=rateNum();
-$('pList').innerHTML=plan().map(function(p,i){var st=f.filter(function(x){return x.p===p}),dn=st.filter(isDone).length;return '<div class="li"><span class="num" style="background:'+T[p].c+'">'+(i+1)+'</span><div><b>'+T[p].name+'</b><small>'+st.length+' steps'+(dn?', '+dn+' done':'')+'</small></div></div>'}).join('');
+$('pList').innerHTML=plan().map(function(p,i){var st=f.filter(function(x){return x.p===p}),dn=st.filter(isDone).length;return '<div class="li"><span class="num" style="background:'+T[p].c+'">'+(i+1)+'</span><div><b>'+T[p].name+'</b><small>'+SUB[p]+'</small></div></div>'}).join('');
 $('pNote').innerHTML=W.rated==='no'?'<div class="lightnote">After your first rating comes in, come back and change your answers. If it\'s 30% or higher, you can add your spouse or children.</div>':(rn<30&&rn>=0?'<div class="lightnote">Adding a spouse or children opens up at a 30% rating. Raising your rating could get you there.</div>':'');
 var d=doneCount(),nx=firstOpen();$('pGo').textContent=nx<0?'Back to home':d?'Continue':'Start step 1';}
 $('pGo').onclick=function(){var i=firstOpen();if(i<0){stack=['home'];go('home');return}openStep(i)};
