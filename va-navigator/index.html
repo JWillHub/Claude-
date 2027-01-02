@@ -659,7 +659,7 @@ $('cal').addEventListener('click',function(e){var id=e.target.id;
 var qi=0,pick=[];
 function startSetup(){qi=0;pick=(W.parts||[]).slice();go('setup');setupQ()}
 function qTotal(){return W.rated==='no'?2:3}
-function setupQ(){var tot=qTotal(),num=qi===2&&W.rated!=='yes'?2:qi+1;bar($('qBar'),tot,num-1);$('qLab').textContent='Getting started, question '+num+' of '+tot;
+function setupQ(){var tot=qTotal(),num=qi===2&&W.rated!=='yes'?2:qi+1;bar($('qBar'),tot,num-1);$('qLab').textContent=qi===0&&!W.rated?'Getting started':'Getting started, question '+num+' of '+tot;
 if(qi===0){$('qQ').textContent='Do you have a VA disability rating yet?';$('qS').textContent='Either answer is fine. The walkthrough changes to fit you.';
  $('qA').innerHTML='<div class="opts"><button data-r="no"'+(W.rated==='no'?' class="on"':'')+'><span>No, not yet<small>I\'ll walk you through your first claim</small></span></button><button data-r="yes"'+(W.rated==='yes'?' class="on"':'')+'><span>Yes, I have a rating<small>We\'ll look at what you can do next</small></span></button></div>';return}
 if(qi===1){$('qQ').textContent='What is your rating?';$('qS').textContent='It\'s on your VA decision letter. A 0% rating counts.';
