@@ -1195,9 +1195,8 @@ function askConcerns(){
 }
 function afterConcerns(){
   if(S.concerns.includes("crisis"))bot(`<div class="alert"><b>Safety comes first.</b> If risk may be imminent, don't leave the person alone and follow your crisis protocol now. 988 Suicide &amp; Crisis Lifeline: call or text 988 (Veterans press 1). 911 for immediate danger.</div>`,{raw:true});
-  askTime();
+  S.swap={};showPlan();
 }
-function askTime(){stage="time";bot(`<b>How much time do you have?</b>`,{chips:[15,30,45,60,90].map(n=>({v:n,l:MN(n)})),onPick:(v,l)=>{me(l);S.len=+v;S.swap={};showPlan();}});}
 function planHTML(){
   const blocks=buildPlan();lastBlocks=blocks;let t0=0;
   const steps=blocks.map(b=>{const a=t0;t0+=b.m;
@@ -1220,8 +1219,8 @@ function showPlan(){
   menu("What next?");
 }
 function menu(q){
-  bot(q,{chips:[{v:"note",l:"Write a session note"},{v:"save",l:"Save this plan"},{v:"time",l:"Change the time"},{v:"new",l:"Plan another"}],onPick:(v,l)=>{me(l);
-    if(v==="note")startNote(true);else if(v==="save")askSave();else if(v==="time"){askTime();}else start(false);}});
+  bot(q,{chips:[{v:"note",l:"Write a session note"},{v:"save",l:"Save this plan"},{v:"new",l:"Plan another"}],onPick:(v,l)=>{me(l);
+    if(v==="note")startNote(true);else if(v==="save")askSave();else start(false);}});
 }
 function askSave(){stage="save";bot("What should I call this plan?");}
 function loadSaved(){try{return JSON.parse(localStorage.getItem("cg-saved")||"[]")}catch(e){return[]}}
@@ -1321,11 +1320,11 @@ function handle(t){
   if(found.length&&stage!=="setting"&&stage!=="time"){
     const ts=TECH.map(x=>({x,s:found.reduce((a,c)=>a+(x.fit[c]||0),0)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,4).map(o=>o.x);
     bot(`For <b>${found.map(c=>concernById[c].name.toLowerCase()).join(" and ")}</b>, these fit well:<ul>${ts.map(x=>`<li><button class="mini" data-open="${x.id}">${esc(x.name)}</button> ${esc(x.sum)}</li>`).join("")}</ul>`);
-    bot("Want a full session plan built around it?",{chips:[{v:"y",l:"Yes, plan it"},{v:"n",l:"No thanks"}],onPick:(v,l)=>{me(l);if(v==="y"){S.concerns=found.slice(0,3);askTime();}}});return;}
+    bot("Want a full session plan built around it?",{chips:[{v:"y",l:"Yes, plan it"},{v:"n",l:"No thanks"}],onPick:(v,l)=>{me(l);if(v==="y"){S.concerns=found.slice(0,3);S.swap={};showPlan();}}});return;}
   const q=low.replace(/^(help with|show me|find|search)\s+/,"");
   const hits=TECH.filter(x=>(x.name+" "+x.sum).toLowerCase().includes(q)).slice(0,4);
   if(hits.length){bot(`Here's what I found:<ul>${hits.map(x=>`<li><button class="mini" data-open="${x.id}">${esc(x.name)}</button> ${esc(x.sum)}</li>`).join("")}</ul>`);return;}
-  bot(stage==="setting"||stage==="time"?"I didn't catch that. Tap an option, or type one, like \"Facility\" or \"30\".":`I didn't catch that. Try a concern like "grief" or "cravings", or say "new plan" or "write a note".`);
+  bot(stage==="setting"?"I didn't catch that. Tap an option, or type one, like \"Facility\".":`I didn't catch that. Try a concern like "grief" or "cravings", or say "new plan" or "write a note".`);
 }
 
 /* ---------- library ---------- */
