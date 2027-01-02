@@ -51,6 +51,7 @@ public class RingActivity extends Activity {
     private JSONObject alarm;
     private boolean done = false, logged = false;
     private int answer;
+    static volatile long openedAt = 0, actedAt = 0;   // when the alarm screen last came up (it lights the screen itself)
 
     private final BroadcastReceiver stopped = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { if (!done) finishAndRemoveTask(); }
@@ -76,6 +77,7 @@ public class RingActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        openedAt = System.currentTimeMillis();
         readLook(this);
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true);
@@ -130,6 +132,9 @@ public class RingActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(stopped, new IntentFilter(RingService.STOPPED), Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(stopped, new IntentFilter(RingService.STOPPED));
     }
+
+    @Override
+    protected void onNewIntent(Intent i) { super.onNewIntent(i); openedAt = System.currentTimeMillis(); }
 
     @Override
     protected void onResume() {
@@ -213,6 +218,7 @@ public class RingActivity extends Activity {
 
     private void act(String action) {
         done = true;
+        actedAt = System.currentTimeMillis();
         startService(new Intent(this, RingService.class).setAction(action));
         if (RingService.ACTION_DISMISS.equals(action)) morning(); else finishAndRemoveTask();
     }

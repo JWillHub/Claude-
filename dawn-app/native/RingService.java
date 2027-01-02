@@ -33,7 +33,7 @@ import org.json.JSONObject;
 // Rings an alarm: plays its sound on the alarm volume (fading in for a gentle wake), vibrates, keeps the phone awake
 // and shows the alarm screen over the lock screen. Snooze and Dismiss (from the screen or the notification) end it.
 public class RingService extends Service {
-    static final String ACTION_RING = "ring", ACTION_SNOOZE = "snooze", ACTION_DISMISS = "dismiss", ACTION_PREVIEW = "preview", ACTION_STOP_PREVIEW = "stopPreview";
+    static final String ACTION_RING = "ring", ACTION_SNOOZE = "snooze", ACTION_DISMISS = "dismiss", ACTION_PREVIEW = "preview", ACTION_STOP_PREVIEW = "stopPreview", ACTION_RENOTE = "renote";
     static final String STOPPED = "io.github.jwillhub.dawn.STOPPED";
     static final int NOTE_RING = 41, NOTE_SNOOZE = 42, NOTE_MISSED = 43;
     static final long FADE_MS = 60_000, TIMEOUT_MS = 10 * 60_000;
@@ -92,6 +92,11 @@ public class RingService extends Service {
             preview(intent.getStringExtra("sound"));
         } else if (ACTION_STOP_PREVIEW.equals(a)) {
             if (previewOnly) { stopSound(); stopSelf(); }
+        } else if (ACTION_RENOTE.equals(a)) {
+            // the ringing notice was swiped away: put it back so Snooze and Dismiss are always within reach
+            JSONObject al = ringingIds == null ? null : first(this, ringingIds);
+            if (al != null) try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(NOTE_RING, ringNote(al)); } catch (Exception ignored) {}
+            else if (ringingIds == null && !previewOnly) stopSelf();
         } else if (ringingIds == null) {
             stopSelf();
         }
@@ -161,7 +166,8 @@ public class RingService extends Service {
             .setAutoCancel(false)
             .setColor(0xFFFFFFFF)
             .setFullScreenIntent(full, true)
-            .setContentIntent(full);
+            .setContentIntent(full)
+            .setDeleteIntent(PendingIntent.getService(this, 16, new Intent(this, RingService.class).setAction(ACTION_RENOTE), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         if (snoozesLeft(this, al) != 0) b.addAction(new Notification.Action.Builder(null, "Snooze " + al.optInt("snooze", 9) + " min", snz).build());
         // with "solve to dismiss" on, Dismiss opens the alarm screen so the problem still has to be solved
         if (al.optBoolean("challenge", false)) b.addAction(new Notification.Action.Builder(null, "Dismiss", full).build());
@@ -308,21 +314,32 @@ public class RingService extends Service {
         try {
             PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
             screenOn = pm.newWakeLock(PowerManager.SCREEN_DIM_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "dawn:ringscreen");
+            selfWake = System.currentTimeMillis();
             int rf = AlarmStore.settings(this).optInt("ringFor", 10);
             screenOn.acquire(rf > 0 ? rf * 60_000L + 30_000 : 3 * 3_600_000L);
         } catch (Exception e) { screenOn = null; }
+        // If the screen was dark when the alarm started (Android often won't light it for an app's alarm), the side
+        // button lights it instead, so the screen coming on counts as the press too.
         try {
-            final long sideArmed = System.currentTimeMillis() + 2000;
+            PowerManager pm2 = (PowerManager) getSystemService(POWER_SERVICE);
+            vlog(this, pm2.isInteractive() ? "screen was on" : "screen was off");
+        } catch (Exception ignored) {}
+        try {
             sideWatch = new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
-                    if (ringingIds == null || System.currentTimeMillis() < sideArmed) return;
-                    vlog(RingService.this, "side button");
+                    if (ringingIds == null) return;
+                    long now = System.currentTimeMillis();
+                    boolean off = Intent.ACTION_SCREEN_OFF.equals(i.getAction());
+                    if (now - ringStart < 3000) return;                        // the alarm itself turning things on and off
+                    if (!off && (now - selfWake < 3000 || now - RingActivity.openedAt < 3000)) return;   // Dawn lit the screen, not a press
+                    vlog(RingService.this, off ? "side button (screen off)" : "side button (screen on)");
                     volumePressed();
                     // no snoozes left: wake the screen again so the alarm stays in view
-                    if (ringingIds != null && screenOn != null) try { if (screenOn.isHeld()) screenOn.release(); screenOn.acquire(10 * 60_000L); } catch (Exception ignored) {}
+                    if (off && ringingIds != null && screenOn != null) try { selfWake = System.currentTimeMillis(); if (screenOn.isHeld()) screenOn.release(); screenOn.acquire(10 * 60_000L); } catch (Exception ignored) {}
                 }
             };
             IntentFilter sf = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            sf.addAction(Intent.ACTION_SCREEN_ON);
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(sideWatch, sf, Context.RECEIVER_EXPORTED);
             else registerReceiver(sideWatch, sf);
         } catch (Exception e) { sideWatch = null; }
@@ -330,6 +347,7 @@ public class RingService extends Service {
 
     private PowerManager.WakeLock screenOn;
     private BroadcastReceiver sideWatch;
+    private volatile long selfWake = 0;
 
     private static final int[] WATCH = { AudioManager.STREAM_RING, AudioManager.STREAM_MUSIC, AudioManager.STREAM_NOTIFICATION,
         AudioManager.STREAM_SYSTEM, AudioManager.STREAM_ALARM };
@@ -423,6 +441,22 @@ public class RingService extends Service {
         else startForeground(NOTE_RING, b.build());
         playSound(sound, false);
         h.postDelayed(() -> { if (previewOnly && ringingIds == null) { stopSound(); if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); } }, 6000);
+    }
+
+    // Swiping Dawn away from the recent apps while an alarm rings turns the alarm off (an alarm with
+    // "solve to dismiss" keeps ringing, since its sum still has to be answered). Only Dawn's own app counts:
+    // the alarm screen closing itself after Snooze or Dismiss isn't someone closing the app.
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        String root = rootIntent == null || rootIntent.getComponent() == null ? "" : rootIntent.getComponent().getClassName();
+        if (root.endsWith(".MainActivity")) {
+            if (previewOnly && ringingIds == null) { stopSound(); if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); }
+            else if (ringingIds != null) {
+                JSONObject al = first(this, ringingIds);
+                if (al == null || !al.optBoolean("challenge", false)) { vlog(this, "app closed"); dismiss(false); }
+            }
+        }
+        super.onTaskRemoved(rootIntent);
     }
 
     @Override

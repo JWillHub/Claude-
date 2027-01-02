@@ -35,4 +35,13 @@ public class MainActivity extends BridgeActivity {
             }
         });
     }
+
+    // Opening Dawn while an alarm rings brings up the alarm screen, so Snooze and Dismiss are right there
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (RingService.ringingIds != null && System.currentTimeMillis() - RingActivity.actedAt > 3000) {
+            try { startActivity(new android.content.Intent(this, RingActivity.class).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+        }
+    }
 }
