@@ -194,12 +194,13 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .hnext{margin:10px 20px 0;padding:10px 14px;border-radius:14px;background:#2b3038;color:#eef0f3;font-size:15px;text-align:center;cursor:pointer}
 .hnext b{color:#ffcf9e;font-weight:600}
 .pap .li{gap:12px}
-.pbtn{flex:none;border:0;border-radius:99px;padding:8px 14px;font:600 14px Outfit,sans-serif;background:#cfe9ff;color:#0f3a5c}
+.pbtn{cursor:pointer;flex:none;border:0;border-radius:99px;padding:8px 14px;font:600 14px Outfit,sans-serif;background:#cfe9ff;color:#0f3a5c}
 .pbtn.has{background:#d6ead1;color:#1b5a33}
 .pv{position:fixed;inset:0;z-index:20;background:#0f1216;color:#fff;display:flex;flex-direction:column;padding-top:max(env(safe-area-inset-top),14px)}
 .pv.gone{display:none}
 .pvbar{display:flex;align-items:center;gap:10px;padding:6px 12px 12px}
 .pvbar b{flex:1;font:700 22px/1.2 Newsreader,serif}
+.pvbar .pvadd{border-radius:99px;background:#2b3038;color:#fff;font:600 15px Outfit,sans-serif;padding:10px 14px;cursor:pointer}
 .pvbar button{border:0;border-radius:99px;background:#2b3038;color:#fff;font:600 15px Outfit,sans-serif;padding:10px 14px}
 #pvClose{font-size:24px;line-height:1;padding:6px 14px}
 #pvBody{flex:1;overflow:auto;padding:0 12px 24px;display:grid;gap:12px;align-content:start}
@@ -212,6 +213,7 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .pf .pfm a{background:#8fd0ff;color:#0f2233}.pf .pfm button{background:#3a2226;color:#ffb4a8}
 .pvempty{padding:40px 8px;text-align:center;color:#aab1bb;font-size:16px}
 #sPaper{margin:12px 20px 0;display:flex;gap:10px}
+#sPaper label{flex:1;min-height:52px;border-radius:99px;border:1.5px solid #59616d;color:#fff;font:600 16px Outfit,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 14px;cursor:pointer}
 #sPaper button{flex:1;min-height:52px;border-radius:99px;border:1.5px solid #59616d;background:transparent;color:#fff;font:600 16px Outfit,sans-serif}
 #sPaper button.has{border-color:#8fd0ff;color:#8fd0ff}
 .cta.dk{background:#20242a;color:#fff}.cta.lt{background:#eef0f3;color:#1b1f24}
@@ -403,7 +405,7 @@ a.li{color:inherit;text-decoration:none}
 
 </main>
 <nav class="dock" id="dock"></nav>
-<div class="pv gone" id="pv"><div class="pvbar"><button id="pvClose" aria-label="Close">&times;</button><b id="pvTitle"></b><button id="pvAdd">+ Add</button></div><div id="pvBody"></div></div>
+<div class="pv gone" id="pv"><div class="pvbar"><button id="pvClose" aria-label="Close">&times;</button><b id="pvTitle"></b><label id="pvAdd" for="pFile" class="pvadd">+ Add</label></div><div id="pvBody"></div></div>
 <input type="file" id="pFile" accept="image/*,application/pdf" hidden>
 <div class="hint gone" id="hint"></div>
 <div class="undo gone" id="undo"></div>
@@ -698,11 +700,11 @@ $('sHow').innerHTML='<div class="how"><h4>How to do it</h4><ol>'+s.how.map(funct
 $('sChk').innerHTML='<div class="sec" style="margin:20px 4px 0">Check off when done</div>'+s.items.map(function(it,k){return '<label data-k="'+k+'"><em'+(c[k]?' class="y"':'')+'></em>'+esc(it)+'</label>'}).join('');
 var dk=s.date;$('sNote').innerHTML=dk?'<div class="dfield"><label for="sDate">'+esc(DK[dk])+'</label><input type="date" id="sDate" value="'+esc((W.dates||{})[dk]||'')+'"><small>'+esc(s.dateHelp||'It goes on your calendar with any deadline that follows from it.')+'</small></div>':'';
 if(dk)$('sDate').onchange=function(){W.dates=W.dates||{};W.dates[dk]=this.value;wsave();say(this.value?'Added to your calendar':'Removed from your calendar')};
-var pps=s.papers||[];$('sPaper').innerHTML=pps.map(function(id){var n=FC[id]||0;return '<button data-sp="'+id+'"'+(n?' class="has"':'')+'>'+(n?'In Papers: ':'Save to Papers: ')+esc(pname(id))+'</button>'}).join('');$('sPaper').style.flexDirection=pps.length>1?'column':'row';
+var pps=s.papers||[];$('sPaper').innerHTML=pps.map(function(id){var n=FC[id]||0;return n?'<button data-sp="'+id+'" class="has">In Papers: '+esc(pname(id))+'</button>':'<label for="pFile" data-spick="'+id+'">Save to Papers: '+esc(pname(id))+'</label>'}).join('');$('sPaper').style.flexDirection=pps.length>1?'column':'row';
 $('sPrev').style.visibility=W.at?'visible':'hidden';
 var all=c.every(function(v){return v}),last=W.at===f.length-1;$('sNext').disabled=!all;$('sNext').textContent=last?'Finish':'Next step';
 $('sSkip').style.display=all?'none':'block';mirror();}
-$('sPaper').onclick=function(e){var b=e.target.closest('[data-sp]');if(!b)return;var id=b.getAttribute('data-sp');if(FC[id])openViewer(id);else pick(id,W.at)};
+$('sPaper').onclick=function(e){var l=e.target.closest('[data-spick]');if(l){pickFor=l.getAttribute('data-spick');pickStep=W.at;$('pFile').value='';return}var b=e.target.closest('[data-sp]');if(!b)return;var id=b.getAttribute('data-sp');if(FC[id])openViewer(id);else pick(id,W.at)};
 $('sChk').onclick=function(e){var l=e.target.closest('label');if(!l)return;e.preventDefault();var x=flat()[W.at],c=chk(x.id,x.s.items.length),k=+l.getAttribute('data-k');c[k]=c[k]?0:1;if(W.skip)delete W.skip[x.id];wsave();stepPage()};
 function advance(){var f=flat(),x=f[W.at],nx=f[W.at+1];
 if(!nx||nx.p!==x.p){partDone(x,nx);return}W.at++;wsave();stepPage();window.scrollTo(0,0)}
@@ -743,16 +745,16 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 var FC={};
 function refreshCounts(){return allFiles().then(function(a){FC={};(a||[]).forEach(function(f){FC[f.pid]=(FC[f.pid]||0)+1});return FC}).catch(function(){return FC})}
 function papPage(){refreshCounts().then(function(){
-$('papList').innerHTML=PAPERS.map(function(p){var n=FC[p[0]]||0;return '<div class="li" data-pid="'+p[0]+'"><div><b>'+esc(p[1])+'</b><small>'+esc(p[2])+(n?', '+n+' saved':'')+'</small></div><button class="pbtn'+(n?' has':'')+'" data-pv="'+p[0]+'">'+(n?'View':'Add')+'</button><em class="pbox'+(PC[p[0]]?' y':'')+'"></em></div>'}).join('');papCount()})}
+$('papList').innerHTML=PAPERS.map(function(p){var n=FC[p[0]]||0;return '<div class="li" data-pid="'+p[0]+'"><div><b>'+esc(p[1])+'</b><small>'+esc(p[2])+(n?', '+n+' saved':'')+'</small></div>'+(n?'<button class="pbtn has" data-pv="'+p[0]+'">View</button>':'<label class="pbtn" for="pFile" data-pick="'+p[0]+'">Add</label>')+'<em class="pbox'+(PC[p[0]]?' y':'')+'"></em></div>'}).join('');papCount()})}
 function papCount(){var n=PAPERS.filter(function(p){return PC[p[0]]}).length,t=PAPERS.length,h='';for(var i=0;i<t;i++)h+='<i class="'+(i<n?'d':'')+'"></i>';document.querySelector('[data-of="pap"]').innerHTML=h;document.querySelector('[data-lab="pap"]').textContent='Papers, '+n+' of '+t+' ready'}
-$('papList').addEventListener('click',function(e){var v=e.target.closest('[data-pv]');if(v){e.stopPropagation();var id=v.getAttribute('data-pv');if(FC[id])openViewer(id);else pick(id);return}
+$('papList').addEventListener('click',function(e){var pk=e.target.closest('[data-pick]');if(pk){e.stopPropagation();pickFor=pk.getAttribute('data-pick');pickStep=null;$('pFile').value='';return}var v=e.target.closest('[data-pv]');if(v){e.stopPropagation();var id=v.getAttribute('data-pv');if(FC[id])openViewer(id);else pick(id);return}
  var li=e.target.closest('[data-pid]');if(li){var id2=li.getAttribute('data-pid');PC[id2]=PC[id2]?0:1;pcsave();li.querySelector('.pbox').classList.toggle('y',!!PC[id2]);papCount()}},true);
 var pickFor=null,pickStep=null,urls=[];
 function pick(id,fromStep){pickFor=id;pickStep=fromStep||null;$('pFile').value='';$('pFile').click()}
 $('pFile').onchange=function(){var f=this.files&&this.files[0];if(!f||!pickFor)return;var id=pickFor;addFile(id,f).then(function(){PC[id]=1;pcsave();say('Saved to Papers');
  if(pickStep!=null){var x=flat()[pickStep];if(x){var c=chk(x.id,x.s.items.length);x.s.items.forEach(function(it,k){if(/Papers/.test(it))c[k]=1});wsave()}}
  refreshCounts().then(function(){var cur=document.querySelector('.ph.cur');if(cur&&cur.id==='papers')papPage();if(cur&&cur.id==='step')stepPage();if(!$('pv').classList.contains('gone'))openViewer(id)})}).catch(function(){say('Could not save that file')})};
-function openViewer(id){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];$('pvTitle').textContent=pname(id);$('pvAdd').onclick=function(){pick(id)};
+function openViewer(id){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];$('pvTitle').textContent=pname(id);$('pvAdd').onclick=function(){pickFor=id;pickStep=null;$('pFile').value=''};
  allFiles().then(function(a){var fs=(a||[]).filter(function(f){return f.pid===id});
  $('pvBody').innerHTML=fs.length?fs.map(function(f){var u=URL.createObjectURL(f.blob);urls.push(u);var img=/^image\//.test(f.type);return '<div class="pf">'+(img?'<img src="'+u+'" alt="">':'<div class="pdf">PDF</div>')+'<div class="pfm"><div><b>'+esc(f.name)+'</b><small>'+new Date(f.added).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</small></div><a href="'+u+'" target="_blank" rel="noopener">Open</a><button data-rm="'+f.id+'">Remove</button></div></div>'}).join(''):'<div class="pvempty">Nothing saved yet</div>';
  $('pv').classList.remove('gone')})}
