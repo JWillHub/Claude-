@@ -62,8 +62,8 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .chk label small{display:block;font-size:14px;color:#aab1bb}.light .chk label small{color:var(--mut)}
 .foot{padding:22px 20px 18px;display:flex;gap:10px}
 .foot button{flex:1;min-height:56px;border-radius:99px;border:0;font:600 17px Outfit,sans-serif}
-.ghost{background:transparent;color:#fff;border:1.5px solid #59616d!important}
-.light .ghost{color:#1b1f24;border-color:#c9ced5!important}
+.ghost{background:#2f343c;color:#fff;border:0!important}
+.light .ghost{background:#e6e9ed;color:#1b1f24}
 .go{background:var(--sky);color:#0f2233}
 .light .go{background:var(--ch);color:#fff}
 .done{margin:18px 20px 0;display:grid;gap:8px}
@@ -167,7 +167,7 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .swipe .del{opacity:0;position:absolute;inset:0;background:#b3261e;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;font-weight:600;font-size:16px;border-radius:18px}
 .swipe .li{position:relative;transition:transform .2s}
 .swipe.drag .li{transition:none}.swipe.drag .del,.swipe.out .del{opacity:1}
-.addrow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:1.5px dashed #c9ced5;border-radius:18px;background:none;color:#1b1f24;font:600 16px Outfit,sans-serif;width:100%;margin-top:2px}
+.addrow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border:0;border-radius:18px;background:#cfe9ff;color:#0f3a5c;font:600 16px Outfit,sans-serif;width:100%;margin-top:2px}
 .swipehint{margin:8px 4px 0;font-size:13px;color:var(--mut);text-align:center}
 .undo{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f1216;color:#fff;font-size:15px;padding:8px 8px 8px 18px;border-radius:99px;display:flex;align-items:center;gap:12px;z-index:9;white-space:nowrap;transition:opacity .3s}
 .undo.gone{opacity:0;pointer-events:none}
@@ -213,11 +213,11 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .pf .pfm a{background:#8fd0ff;color:#0f2233}.pf .pfm button{background:#3a2226;color:#ffb4a8}
 .pvempty{padding:40px 8px;text-align:center;color:#aab1bb;font-size:16px}
 #sPaper{margin:12px 20px 0;display:flex;gap:10px}
-#sPaper label{flex:1;min-height:52px;border-radius:99px;border:1.5px solid #59616d;color:#fff;font:600 16px Outfit,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 14px;cursor:pointer}
-#sPaper button{flex:1;min-height:52px;border-radius:99px;border:1.5px solid #59616d;background:transparent;color:#fff;font:600 16px Outfit,sans-serif}
-#sPaper button.has{border-color:#8fd0ff;color:#8fd0ff}
+#sPaper label{flex:1;min-height:52px;border-radius:99px;border:0;background:#2f343c;color:#fff;font:600 16px Outfit,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 14px;cursor:pointer}
+#sPaper button{flex:1;min-height:52px;border-radius:99px;border:0;background:#2f343c;color:#fff;font:600 16px Outfit,sans-serif}
+#sPaper button.has{background:#1f3a2a;color:#bfe6c9}
 .cta.dk{background:#20242a;color:#fff}.cta.lt{background:#eef0f3;color:#1b1f24}
-#cal .ghost{color:#1b1f24;border-color:#c9ced5!important}#cal .go{background:#20242a;color:#fff}
+#cal .ghost{background:#e6e9ed;color:#1b1f24}#cal .go{background:#20242a;color:#fff}
 /* ---------- dark mode ---------- */
 html[data-theme=dark]{--mut:#a3abb5;--ln:#2c3138}
 html[data-theme=dark] body{color:#e8eaed}
@@ -236,7 +236,7 @@ html[data-theme=dark] .opts button,html[data-theme=dark] .rates button,html[data
 html[data-theme=dark] .opts button.on,html[data-theme=dark] .seg button.on{background:#2f4a5e;border-color:#8fd0ff;color:#fff}
 html[data-theme=dark] .rates button[style]{background:#2f4a5e!important;border-color:#8fd0ff!important;color:#fff!important}
 html[data-theme=dark] .nextq,html[data-theme=dark] .light .go,html[data-theme=dark] .save,html[data-theme=dark] .yes,html[data-theme=dark] .cta.dk,html[data-theme=dark] #cal .go,html[data-theme=dark] .empty button{background:#8fd0ff;color:#0f2233}
-html[data-theme=dark] .light .ghost,html[data-theme=dark] #cal .ghost{color:#e8eaed;border-color:#3a4049!important}
+html[data-theme=dark] .light .ghost,html[data-theme=dark] #cal .ghost{background:#2a2f37;color:#e8eaed}
 html[data-theme=dark] .no,html[data-theme=dark] .cta.lt{background:#23272e;color:#e8eaed}
 html[data-theme=dark] .light .chk label{background:#23272e}html[data-theme=dark] .light .chk em{border-color:#6b737e}
 html[data-theme=dark] .light .chk em.y{background:#5fb3f0;border-color:#5fb3f0}
@@ -249,7 +249,7 @@ html[data-theme=dark] .grid span.e{background:#23405a}html[data-theme=dark] .gri
 html[data-theme=dark] .grid .t{box-shadow:inset 0 0 0 2px #e8eaed}html[data-theme=dark] .grid .x{color:#50565f}
 html[data-theme=dark] .evr,html[data-theme=dark] .addf,html[data-theme=dark] .empty{background:#23272e;color:#e8eaed}
 html[data-theme=dark] .evr .dt{background:#15181c}html[data-theme=dark] .evr .dt b{color:#e8eaed}html[data-theme=dark] .evr.dl .dt{background:#4a3222}
-html[data-theme=dark] .addrow{border-color:#3a4049;color:#e8eaed}
+html[data-theme=dark] .addrow{background:#23405a;color:#dbefff}
 html[data-theme=dark] .pbox{background:#15181c;border-color:#6b737e}html[data-theme=dark] .pbox.y{background:#5fb3f0;border-color:#5fb3f0}
 html[data-theme=dark] .pbtn{background:#23405a;color:#dbefff}html[data-theme=dark] .pbtn.has{background:#1f3a2a;color:#bfe6c9}
 html[data-theme=dark] .done div{border-bottom-color:#2c3138}
