@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'io.github.jwillhub.browser'
+  compileSdk 35
+  defaultConfig {
+    minSdk 31
+    targetSdk 35
+    versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+    versionName "1.${versionCode}"
+  }
+  // Two looks from the same code: Glass (look 1) and Shade (look 5). Each installs as its own app.
+  flavorDimensions = ['look']
+  productFlavors {
+    glass { dimension 'look'; applicationId 'io.github.jwillhub.glass'; resValue 'string', 'app_name', 'Glass' }
+    shade { dimension 'look'; applicationId 'io.github.jwillhub.shade'; resValue 'string', 'app_name', 'Shade' }
+  }
+  buildFeatures { buildConfig true }
+  def pass = System.getenv('KS_PASS')
+  signingConfigs { own { if (pass) { storeFile rootProject.file('signing.keystore'); storePassword pass; keyAlias System.getenv('KS_ALIAS'); keyPassword pass } } }
+  buildTypes { release { minifyEnabled false; signingConfig pass ? signingConfigs.own : signingConfigs.debug } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
