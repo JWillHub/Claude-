@@ -162,6 +162,15 @@ await page.click('#newBtn');
 await page.click('#setupBack');
 await page.click('#tabs [data-go="practice"]');
 ok(await page.locator('#allDrills .drill').count() === 5, 'practice lists 5 drills');
+ok(await page.locator('#allGames .drill').count() === 3, 'play lists 3 games above the drills');
+await page.click('#allGames [data-game="cricket"]');
+await page.waitForTimeout(400);
+ok((await text('#dName')) === 'Cricket' && (await text('#dHow')).includes('15 to 20'), 'a game has its own page');
+await shot('20a-game-page');
+await page.click('#drillStart');
+ok(await page.locator('#setup').isVisible() && (await page.getAttribute('#stType', 'data-value')) === 'cricket', 'start on a game page opens setup on that game');
+await page.click('#setupBack');
+ok(await page.locator('#practice').isVisible(), 'back from setup returns to play');
 await shot('20-practice');
 async function drill(k) {
   if (await page.locator('#game').isVisible()) { await page.click('#homeBtn'); }

@@ -219,6 +219,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .pagehead{flex:none}
 .pagehead h1{margin:0;font-size:44px;font-weight:300;letter-spacing:.1em}
 .pagehead p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.playhead{margin-top:18px}
 .tipgroup{flex:none}
 .tipgroup h2{margin:26px 0 4px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .tipgroup p{margin:0;padding:12px 0;border-bottom:1px solid var(--line);color:#d8d8d8;font-size:15px;line-height:1.45}
@@ -271,10 +272,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 </section>
 
 <!-- ================= practice ================= -->
-<section id="practice" class="screen tabbed" aria-label="Practice" hidden>
+<section id="practice" class="screen tabbed" aria-label="Play" hidden>
   <div class="top"><button class="icon" data-go="home" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div></div><div></div></div>
-  <div class="pagehead"><h1 class="num">PRACTICE</h1></div>
-  <div class="drills" id="allDrills" style="margin-top:10px"></div>
+  <div class="pagehead"><h1 class="num">PLAY</h1></div>
+  <div class="rowhead playhead"><span class="lab">Games</span></div>
+  <div class="drills" id="allGames"></div>
+  <div class="rowhead playhead"><span class="lab">Practice</span></div>
+  <div class="drills" id="allDrills"></div>
 </section>
 
 <!-- ================= tips ================= -->
@@ -285,10 +289,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 </section>
 
 <!-- ================= one practice drill ================= -->
-<section id="drill" class="screen" aria-label="Practice drill" hidden>
-  <div class="top"><button class="icon" data-go="practice" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="info">Practice</div><div></div></div>
+<section id="drill" class="screen" aria-label="Game or drill" hidden>
+  <div class="top"><button class="icon" data-go="practice" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button><div class="info">Play</div><div></div></div>
   <div class="dhero"><h1 class="num" id="dName"></h1></div>
-  <div class="dbest"><span>Your best</span><b class="num" id="dBest">–</b></div>
+  <div class="dbest" id="dBestBox"><span>Your best</span><b class="num" id="dBest">–</b></div>
   <div class="dsec"><h2>How it works</h2><p id="dHow"></p></div>
   <div class="dsec"><h2>Scoring</h2><p id="dScore"></p></div>
   <div class="grow"></div>
@@ -297,7 +301,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
 <nav id="tabs" aria-label="Sections">
   <button data-go="home"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Play</button>
-  <button data-go="practice"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20 15 9"/><path d="M15 9l1.5-4.5L20 4l-.5 3.5L15 9z"/><path d="M4 20l2.5-.5M4 20l.5-2.5"/></svg>Practice</button>
+  <button data-go="practice"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20 15 9"/><path d="M15 9l1.5-4.5L20 4l-.5 3.5L15 9z"/><path d="M4 20l2.5-.5M4 20l.5-2.5"/></svg>Play</button>
   <button data-go="tips"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Tips</button>
 </nav>
 
@@ -582,9 +586,26 @@ const DRILL_INFO={
   t20:{how:'Throw 30 darts, ten turns of three, all at the treble 20.',
     score:'Your score is how many treble 20s you hit. The total points show too.'}
 };
+const GAME_INFO={
+  countdown:{how:'Both sides start on the same number, 300, 301 or 501, and take turns throwing three darts. Every dart comes off your score.',
+    score:'First to reach exactly 0 wins. Going past 0 is a bust and the turn is undone. With double out, the last dart has to be a double.'},
+  cricket:{how:'Only 15 to 20 and the bull count. Hit a number three times to close it. A double counts twice and a treble three times.',
+    score:'Once you close a number, more hits on it score points until the other side closes it too. Close everything with the same or more points to win.'},
+  high:{how:'Each side throws three darts a turn for a set number of rounds: 5, 7 or 10.',
+    score:'Every dart adds to your total. The most points after the last round wins.'}
+};
+const GAME_KEYS=['countdown','cricket','high'];
+function gameRows(){return GAME_KEYS.map(k=>`<button class="drill" data-game="${k}"><span class="dt"><span class="dn">${TYPES[k]}</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}
+let gameKey=null;
+function openGameInfo(k){
+  drillKey=null;gameKey=k;
+  $('dName').textContent=TYPES[k];$('dBestBox').hidden=true;
+  $('dHow').textContent=GAME_INFO[k].how;$('dScore').textContent=GAME_INFO[k].score;
+  show('drill');
+}
 let drillKey=null;
 function openDrill(k){
-  drillKey=k;const keys=Object.keys(DRILLS),b=bests()[k];
+  drillKey=k;gameKey=null;$('dBestBox').hidden=false;const b=bests()[k];
   $('dName').textContent=DRILLS[k].name;
   $('dBest').textContent=b==null?'–':(k==='c121'?b+'/10':b);
   $('dHow').textContent=DRILL_INFO[k].how;$('dScore').textContent=DRILL_INFO[k].score;
@@ -649,15 +670,17 @@ const TIP_LIST=TIPS.flatMap(g=>g[1]);
 function drawHome(){
   $('homeDrills').innerHTML=drillRows(['bobs27','c121','doubles','t20']);
   $('allDrills').innerHTML=drillRows(Object.keys(DRILLS));
+  $('allGames').innerHTML=gameRows();
   const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
   $('tipToday').textContent=TIP_LIST[day%TIP_LIST.length];
 }
 $('tipList').innerHTML=TIPS.map(g=>`<div class="tipgroup"><h2>${g[0]}</h2>${g[1].map(t=>`<p>${t}</p>`).join('')}</div>`).join('');
 document.addEventListener('click',e=>{
+  const gm=e.target.closest('[data-game]');if(gm){openGameInfo(gm.dataset.game);return}
   const d=e.target.closest('[data-drill]');if(d){openDrill(d.dataset.drill);return}
   const g=e.target.closest('[data-go]');if(g)show(g.dataset.go);
 });
-$('drillStart').onclick=()=>drillKey&&startPractice(drillKey);
+$('drillStart').onclick=()=>{if(gameKey){setup.type=gameKey;save(KEY_SETUP,setup);drawSetup();setupFrom='practice';show('setup')}else if(drillKey)startPractice(drillKey)};
 function startPractice(key){
   const name=(setup.names[0][0]||'').trim()||'You';
   G={type:'p_'+key,drill:key,practice:true,mode:'solo',dbl:!!setup.dbl,first:0,sides:[{players:[name]}],order:[[0,0]],ptr:0,round:1,turn:null,history:[],winner:null};
@@ -699,8 +722,9 @@ for(const [id,o] of Object.entries(SET_OPTS)){
 [0,1].forEach(k=>$('ring'+k).onclick=e=>{if(e.target.tagName==='INPUT')return;setup.first=k;save(KEY_SETUP,setup);drawSetup()});
 $('teamsBtn').onclick=()=>{setup.mode=setup.mode==='teams'?'1v1':'teams';save(KEY_SETUP,setup);drawSetup()};
 $('startBtn').onclick=()=>{readNames();newGame(setup.first)};
-$('playBtn').onclick=()=>show('setup');
-$('setupBack').onclick=()=>show('home');
+let setupFrom='home';
+$('playBtn').onclick=()=>{setupFrom='home';show('setup')};
+$('setupBack').onclick=()=>show(setupFrom);
 
 /* ---- game state ---- */
 let G=load(KEY_GAME);
