@@ -87,6 +87,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .panel .cap{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 .panel .cap:empty{display:none}
 .panel .sc{font-size:min(68px,17vw);font-weight:300;color:var(--muted)}
+.panel .sc.long{font-size:min(30px,8vw);letter-spacing:.04em}
 .panel .sub{display:none}   /* nothing under the scores: the dart boxes at the bottom are the only tracker */
 .panel .nm{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;max-width:100%;display:flex}
 .panel .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -105,7 +106,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 .hint .r i{display:none}
 .hint .r.plain{color:var(--muted);font-size:20px;font-weight:400}
 .hint.bust .l{color:var(--gold)}
-.boardwrap{flex:1 1 0;min-height:0;position:relative;margin:6px 0}
+.boardwrap{flex:1 1 0;min-height:0;position:relative;margin:6px 0;container-type:size}
 .slots{display:flex;align-items:center;justify-content:center;gap:18px;flex:none;height:44px}
 .slot{display:flex;align-items:baseline;gap:6px}
 .slot small{display:none}
@@ -133,14 +134,14 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
 
 /* number pad */
 /* number pad: round keys in an even grid, like a phone dialer */
-#pad{position:absolute;inset:0;display:flex;flex-direction:column;gap:min(16px,2vh);justify-content:center;align-items:center;--k:min(56px,15vw,7.4vh)}
+#pad{position:absolute;inset:0;display:flex;flex-direction:column;gap:min(16px,2vh,calc(var(--k)*.24));justify-content:center;align-items:center;--k:min(56px,15vw,7.4vh,calc((100cqh - 74px)/5.6))}
 #multSeg{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:row;width:100%;max-width:356px;border:1px solid var(--line2);border-radius:24px;padding:3px;gap:0}
-#multSeg button{height:40px;border:0;border-radius:20px}
-#pad .keys{display:grid;grid-template-columns:repeat(5,var(--k));gap:min(12px,1.5vh) 14px;justify-content:center}
+#multSeg button{height:min(40px,calc(var(--k)*.72));border:0;border-radius:20px}
+#pad .keys{display:grid;grid-template-columns:repeat(5,var(--k));gap:min(12px,1.5vh,calc(var(--k)*.2)) 14px;justify-content:center}
 #pad .keys button{width:var(--k);height:var(--k);border-radius:50%;border:1px solid var(--line2);font-size:24px;font-weight:400;padding:0}
 #pad .keys button:active,#pad .bulls button:active{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 #pad .bulls{display:grid;grid-template-columns:repeat(2,min(126px,34vw));gap:14px;justify-content:center}
-#pad .bulls button{height:min(48px,6vh);border-radius:24px;border:1px solid var(--line2);font-size:21px;font-weight:400}
+#pad .bulls button{height:min(48px,6vh,calc(var(--k)*.8));border-radius:24px;border:1px solid var(--line2);font-size:21px;font-weight:400}
 #pad button:disabled{color:var(--dim)}
 /* voice: tap the mic and say the darts */
 #voice{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(22px,2.6vh);text-align:center;padding:0 10px}
@@ -351,7 +352,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-o
     <div id="pad" hidden>
       <div class="seg" id="multSeg"><button data-m="1">Single</button><button data-m="2">Double</button><button data-m="3">Triple</button></div>
       <div class="keys" id="keys"></div>
-      <div class="bulls"><button class="num" data-k="25">25</button><button class="num" data-k="50">BULL</button></div>
+      <div class="bulls"><button class="num" data-k="25">25</button><button class="num" data-k="50">BULLSEYE</button></div>
     </div>
   </div>
   <div class="slots" id="slots">
@@ -481,7 +482,7 @@ const ORDER=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 const CRICKET=[20,19,18,17,16,15,25];
 const CLOCK=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,25];
 const TYPES={countdown:'Countdown',cricket:'Cricket',clock:'Around the clock',high:'High score'};
-const BLURB={countdown:'Count down to exactly 0',cricket:'Close 15 to 20 and the bull, score on the rest',clock:'Hit 1 to 20 in order, then the bull',high:'Most points after the last round wins'};
+const BLURB={countdown:'Count down to exactly 0',cricket:'Close 15 to 20 and the bullseye, score on the rest',clock:'Hit 1 to 20 in order, then the bullseye',high:'Most points after the last round wins'};
 const KEY_GAME='darts.game',KEY_SETUP='darts.setup';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -542,7 +543,7 @@ const RULES={
       for(const d of darts){if(t<CLOCK.length&&numOf(d.l)===CLOCK[t])t++;if(t>=CLOCK.length){won=true;break}}
       return {st:{t},bust:false,won};
     },
-    big:st=>st.t>=CLOCK.length?'✓':CLOCK[st.t]===25?'BULL':CLOCK[st.t]
+    big:st=>st.t>=CLOCK.length?'✓':CLOCK[st.t]===25?'BULLSEYE':CLOCK[st.t]
   },
   high:{
     init:()=>({total:0}),
@@ -553,7 +554,7 @@ const RULES={
 
 /* ---- practice drills (one player) ---- */
 const BOB=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(n=>'D'+n).concat('Bull');
-const short=l=>l==='Bull'?'BULL':l==='25'?'25':l;
+const short=l=>l==='Bull'?'BULLSEYE':l==='25'?'25':l;
 const thrown=()=>G.history.reduce((a,h)=>a+h.darts.length,0)+G.turn.darts.length;
 const finishFor=(left,k,g)=>g.dbl?finishDouble(left,k):Dartboard.finish(left,k);
 function targetRun(list,label){   // hit each target in order, as many darts as it takes
@@ -570,18 +571,18 @@ const CLOCKL=CLOCK.map(n=>n===25?'25':''+n);
 const DRILLS={
   bobs27:{name:"Bob's 27",desc:'Doubles in order, starting on 27 points'},
   c121:{name:'121 checkout',desc:'Finish in 9 darts, then the target goes up'},
-  clock:{name:'Around the clock',desc:'Hit 1 to 20, then the bull'},
-  doubles:{name:'Doubles round the board',desc:'D1 to D20, then the bull'},
+  clock:{name:'Around the clock',desc:'Hit 1 to 20, then the bullseye'},
+  doubles:{name:'Doubles round the board',desc:'D1 to D20, then the bullseye'},
   t20:{name:'Treble 20',desc:'30 darts, count your treble 20s'}
 };
 const DRILL_INFO={
-  bobs27:{how:'You start with 27 points and throw three darts at each double in order, from double 1 up to double 20, then the bull.',
-    score:'Every hit adds that double to your points. If all three darts miss it, its value comes off. The drill ends when you drop to 0 or finish the bull. Higher is better.'},
+  bobs27:{how:'You start with 27 points and throw three darts at each double in order, from double 1 up to double 20, then the bullseye.',
+    score:'Every hit adds that double to your points. If all three darts miss it, its value comes off. The drill ends when you drop to 0 or finish the bullseyeseye. Higher is better.'},
   c121:{how:'Start on 121 and try to finish it in 9 darts, which is three turns. Check out and the next target goes up by 1. Miss and it goes down by 1, never below 121. You get 10 tries.',
     score:'Your score is how many of the 10 tries you check out. Finishing follows the rule you picked for games: any segment, or a double.'},
-  clock:{how:'Hit 1, then 2, and so on up to 20, then the bull. Any part of the number counts, single, double or treble.',
+  clock:{how:'Hit 1, then 2, and so on up to 20, then the bullseye. Any part of the number counts, single, double or treble.',
     score:'Your score is how many darts it takes. Fewer is better.'},
-  doubles:{how:'Hit double 1, then double 2, and so on up to double 20, then the bull. Only the thin outer double ring counts.',
+  doubles:{how:'Hit double 1, then double 2, and so on up to double 20, then the bullseye. Only the thin outer double ring counts.',
     score:'Your score is how many darts it takes. Fewer is better.'},
   t20:{how:'Throw 30 darts, ten turns of three, all at the treble 20.',
     score:'Your score is how many treble 20s you hit. The total points show too.'}
@@ -589,7 +590,7 @@ const DRILL_INFO={
 const GAME_INFO={
   countdown:{how:'Both sides start on the same number, 300, 301 or 501, and take turns throwing three darts. Every dart comes off your score.',
     score:'First to reach exactly 0 wins. Going past 0 is a bust and the turn is undone. With double out, the last dart has to be a double.'},
-  cricket:{how:'Only 15 to 20 and the bull count. Hit a number three times to close it. A double counts twice and a treble three times.',
+  cricket:{how:'Only 15 to 20 and the bullseye count. Hit a number three times to close it. A double counts twice and a treble three times.',
     score:'Once you close a number, more hits on it score points until the other side closes it too. Close everything with the same or more points to win.'},
   high:{how:'Each side throws three darts a turn for a set number of rounds: 5, 7 or 10.',
     score:'Every dart adds to your total. The most points after the last round wins.'}
@@ -623,7 +624,7 @@ Object.assign(RULES,{
     big:st=>st.score,cap:()=>'Points',
     side:st=>({cap:'Target',big:st.r<BOB.length?short(BOB[st.r]):'✓',name:'Round '+Math.min(st.r+1,BOB.length)+' of '+BOB.length}),
     guide:st=>st.r<BOB.length?{aim:BOB[st.r]}:{},
-    result:st=>({who:st.score+' points',how:st.out?'Out on '+short(BOB[st.r-1]):'You made it all the way to the bull',val:st.score})
+    result:st=>({who:st.score+' points',how:st.out?'Out on '+short(BOB[st.r-1]):'You made it all the way to the bullseye',val:st.score})
   },
   p_c121:{
     init:()=>({target:121,left:121,used:0,tries:0,cleared:0,best:0}),
@@ -811,16 +812,16 @@ function guide(s,k){
   if(G.type==='cricket'){
     const opp=G.sides[1-s].st,open=CRICKET.find(n=>st.marks[n]<3);
     const behind=st.points<opp.points,score=CRICKET.find(n=>st.marks[n]>=3&&opp.marks[n]<3);
-    if((behind||open==null)&&score!=null)return {txt:dw+' · Score on '+(score===25?'the bull':score),right:score===25?'25':'T'+score,aim:score===25?'25':'T'+score,mid:['Score',[score===25?'Bull':'T'+score]]};
-    if(open!=null)return {txt:dw+' · Close '+(open===25?'the bull':open),right:open===25?'25':'T'+open,aim:open===25?'25':'T'+open,mid:['Close',[open===25?'Bull':'T'+open]]};
+    if((behind||open==null)&&score!=null)return {txt:dw+' · Score on '+(score===25?'the bullseye':score),right:score===25?'25':'T'+score,aim:score===25?'25':'T'+score,mid:['Score',[score===25?'Bullseye':'T'+score]]};
+    if(open!=null)return {txt:dw+' · Close '+(open===25?'the bullseye':open),right:open===25?'25':'T'+open,aim:open===25?'25':'T'+open,mid:['Close',[open===25?'Bullseye':'T'+open]]};
     return {txt:dw+' · Score to catch up',right:''};
   }
-  if(G.type==='clock'){const n=CLOCK[st.t];return {txt:dw+' · Hit '+(n===25?'the bull':n),right:st.t+' of 21',plain:true,aim:n===25?'25':''+n,mid:['Hit',[n===25?'Bull':''+n]]}}
+  if(G.type==='clock'){const n=CLOCK[st.t];return {txt:dw+' · Hit '+(n===25?'the bullseye':n),right:st.t+' of 21',plain:true,aim:n===25?'25':''+n,mid:['Hit',[n===25?'Bullseye':''+n]]}}
   return {txt:dw+' · Round '+G.round+' of '+G.rounds,right:'',plain:true,mid:['Round',[G.round+' of '+G.rounds]]};
 }
 
 /* ---- render ---- */
-const fmt=l=>l==='Miss'?'0':l;
+const fmt=l=>l==='Miss'?'0':l==='Bull'?'Bullseye':l;
 const MARK=['','<svg aria-hidden="true" viewBox="0 0 14 14"><path d="M3 11 11 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   '<svg aria-hidden="true" viewBox="0 0 14 14"><path d="M3 11 11 3M3 3l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   '<svg aria-hidden="true" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9.5l5-5M4.5 4.5l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'];
@@ -863,6 +864,7 @@ function render(){
     el.querySelector('.cap').textContent=G.type==='clock'?'Target':G.type==='countdown'?'':'Points';
   });
   }
+  document.querySelectorAll('.panel .sc').forEach(e=>e.classList.toggle('long',e.textContent.length>4));
   /* cricket marks */
   $('marks').hidden=G.type!=='cricket';
   if(G.type==='cricket'){
@@ -881,7 +883,7 @@ function render(){
   else if(n>=3){txt='Turn over · Next: '+nextWho}
   else{const g=guide(s,3-n);txt=g.txt;right=g.right||'';plain=!!g.plain;aim=g.aim||'';mid=g.mid||null}
   const M=$('mid');M.textContent='';M.classList.toggle('empty',!mid);
-  if(mid){const c=document.createElement('small');c.textContent=mid[0];M.appendChild(c);mid[1].forEach(v=>{const b=document.createElement('b');b.textContent=v;M.appendChild(b)})}
+  if(mid){const c=document.createElement('small');c.textContent=mid[0];M.appendChild(c);mid[1].forEach(v=>{const b=document.createElement('b');b.textContent=v==='Bull'?'Bullseye':v;M.appendChild(b)})}
   const H=$('hint');H.querySelector('.l').textContent=txt;H.querySelector('.r em').textContent=right;
   H.querySelector('.r').hidden=!right;H.querySelector('.r').classList.toggle('plain',plain);H.querySelector('.r i').hidden=plain;
   H.classList.toggle('bust',!!t.bust);
@@ -929,7 +931,7 @@ function drawPad(){
   $('padBtn').setAttribute('aria-label','Entering darts with '+MODE_NAME[inputMode]+'. Tap to switch.');
   if(inputMode!=='voice')voiceStop();
   pressSeg($('multSeg'),'m',mult);
-  document.querySelector('#pad .bulls [data-k="25"]').textContent=mult===2?'BULL':'25';
+  document.querySelector('#pad .bulls [data-k="25"]').textContent=mult===2?'BULLSEYE':'25';
 }
 function setInput(m){inputMode=m;setup.input=m;delete setup.pad;save(KEY_SETUP,setup);drawPad()}
 $('padBtn').onclick=()=>setInput(MODES[(MODES.indexOf(inputMode)+1)%MODES.length]);
@@ -1054,7 +1056,7 @@ function showWin(){
   let how;
   if(G.type==='countdown')how=(teams?G.sides[s].players[p]+' finished on ':'Finished on ')+t.darts.filter(d=>d.l!=='Miss').map(d=>d.l).join(' · ')+' in round '+G.round;
   else if(G.type==='cricket')how='Closed everything in round '+G.round+', '+G.sides[0].st.points+' to '+G.sides[1].st.points;
-  else if(G.type==='clock')how='Hit the bull in round '+G.round;
+  else if(G.type==='clock')how='Hit the bullseye in round '+G.round;
   else how='Final score '+G.sides[0].st.total+' to '+G.sides[1].st.total;
   $('winHow').textContent=how;
   const turns=G.history.concat(t.darts.length?[{side:s,player:p,darts:t.darts,start:t.start,end:clone(G.sides[s].st),bust:false}]:[]);

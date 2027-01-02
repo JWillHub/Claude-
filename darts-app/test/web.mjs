@@ -150,6 +150,17 @@ ok((await text('#hint')).startsWith('3 darts · Close 20') && (await page.locato
 await tap('T20'); await tap('T20'); await tap('T19');
 ok(await score(0) === '60', 'cricket: extra 20s score 60: ' + await score(0));
 await shot('14-cricket');
+await page.click('#padBtn');   // board -> number pad, with the cricket marks row above it
+await page.waitForTimeout(300);
+{
+  const bx = async sel => page.locator(sel).first().boundingBox();
+  const mk = await bx('#marks'), sg = await bx('#multSeg'), ky = await bx('#keys'), bl = await bx('#pad .bulls'), wr = await bx('.boardwrap');
+  ok(mk.y + mk.height <= sg.y + 1 && sg.y + sg.height <= ky.y + 1 && ky.y + ky.height <= bl.y + 1 && bl.y + bl.height <= wr.y + wr.height + 1,
+     'cricket number pad: nothing overlaps ' + JSON.stringify([mk, sg, ky, bl, wr].map(b => Math.round(b.y) + '+' + Math.round(b.height))));
+  ok((await text('#pad [data-k="50"]')) === 'BULLSEYE', 'pad says Bullseye');
+}
+await shot('14b-cricket-pad');
+await page.click('#padBtn'); await page.click('#padBtn');   // pad -> voice -> board
 await page.click('#nextBtn'); await page.click('#nextBtn');
 await tap('T18'); await tap('T17'); await tap('T16'); await page.click('#nextBtn'); await page.click('#nextBtn');
 await tap('T15'); await tap('Bull');
