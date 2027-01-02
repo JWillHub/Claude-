@@ -111,13 +111,18 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 .plan .ph{padding:14px 16px;background:var(--teal);color:#fff;display:flex;flex-direction:column;gap:2px}
 .plan .ph h3{font-size:20px}
 .plan .ph span{font-size:13px;opacity:.85}
-.step{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:12px 16px;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:30px 1fr;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
 .step:first-of-type{border-top:0}
-.step .tm{font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--teal);font-variant-numeric:tabular-nums;line-height:1.2}
-.step .tm small{display:block;font-family:var(--f-body);font-weight:600;font-size:11px;color:var(--muted)}
-.step .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.step h4{margin:2px 0 3px;font-family:var(--f-display);font-size:17px;font-weight:700}
-.step p{font-size:14px;color:var(--muted)}
+.step .no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal);font:800 14px var(--f-display)}
+.step .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);line-height:1.4}
+.step h4{margin:2px 0 2px;font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25}
+.step p{font-size:14.5px;line-height:1.45;color:var(--muted)}
+.step.fixed p{margin-top:2px}
+.plan .ph .pf{font-size:14px;line-height:1.4;opacity:.95;margin-top:6px}
+.bub{line-height:1.45}
+.bub .lh{display:block;font-family:var(--f-display);font-weight:700;font-size:16px}
+.bub ul{gap:8px!important;margin-top:8px!important;padding-left:20px!important}
+.bub li::marker{color:var(--teal)}
 .step>div{min-width:0}
 .step.fixed h4{font-size:15px;color:var(--muted)}
 .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
@@ -1102,7 +1107,7 @@ function buildPlan(){
   const discM=grp&&L>=45&&!crisis?(L>=90?20:L>=60?15:10):0;
   let coreM=L-checkin-wrap-openM-closeM-discM;
   const blocks=[];const used=[];
-  blocks.push({kind:grp?"Welcome and check-in":"Check-in",fixed:true,m:checkin,desc:grp?"Group agreements, then a one-word or 0-10 mood round.":"How are you arriving today? Rate mood 0-10 and ask what they want from the session."});
+  blocks.push({kind:grp?"Welcome and check-in":"Check-in",fixed:true,m:checkin,desc:grp?"Go over group agreements, then a quick mood round.":"Rate mood 0 to 10 and ask what they want today."});
   const op=crisis?byId.sigh:pick("open","open",used);if(op){used.push(op.id);blocks.push({kind:"Settle",t:op,m:openM,key:"open"});}
   const coreList=[];
   if(crisis){coreList.push(byId.safety);used.push("safety");}
@@ -1111,9 +1116,9 @@ function buildPlan(){
   if(twoCores||(crisis&&coreM>=30)){const c2=pick("core","core2",used);if(c2){coreList.push(c2);used.push(c2.id);}}
   const each=Math.floor(coreM/coreList.length);
   coreList.forEach((t,i)=>blocks.push({kind:i?"Practice two":"Focus activity",t,m:i===coreList.length-1?coreM-each*(coreList.length-1):each,key:t.id==="safety"?null:"core"+(i+1)}));
-  if(discM){blocks.push({kind:"Group discussion",fixed:true,m:discM,desc:"Use the prompts below. Pairs first, then share with the room."});}
+  if(discM){blocks.push({kind:"Group discussion",fixed:true,m:discM,desc:"Talk in pairs, then share with the room."});}
   if(closeM){const cl=pick("close","close",used);if(cl){used.push(cl.id);blocks.push({kind:"Close",t:cl,m:closeM,key:"close"});}}
-  blocks.push({kind:"Wrap-up",fixed:true,m:wrap,desc:grp?"Takeaway round and reminder of next meeting and resources.":"Recap one takeaway, confirm the next step, and schedule the next session."});
+  blocks.push({kind:"Wrap-up",fixed:true,m:wrap,desc:grp?"Share one takeaway and set the next meeting.":"Recap one takeaway and set the next session."});
   return blocks;
 }
 function mm(n){return String(n).padStart(2,"0")}
@@ -1186,7 +1191,7 @@ function start(first){
 }
 function askConcerns(){
   stage="concerns";S.concerns=[];
-  bot(`<b>What's coming up for ${S.setting==="group"?"the group":"them"}?</b> Pick up to three, or describe it in your own words.`,{chips:[...CONCERNS.map(c=>({v:c.id,l:c.name,cls:c.id==="crisis"?"crisis":""})),{v:"__done",l:"Continue",cls:"go"}],
+  bot(`<b>What's coming up for ${S.setting==="group"?"the group":"them"}?</b>`,{chips:[...CONCERNS.map(c=>({v:c.id,l:c.name,cls:c.id==="crisis"?"crisis":""})),{v:"__done",l:"Continue",cls:"go"}],
     multi:row=>{const on=[...row.querySelectorAll('.chip[aria-pressed="true"]')].map(b=>b.dataset.v).filter(v=>v!=="__done");if(on.length>3){row.querySelector(`.chip[data-v="${on[0]}"]`).setAttribute("aria-pressed","false");}},
     onPick:(v,l,row)=>{const on=[...row.querySelectorAll('.chip[aria-pressed="true"]')].map(b=>b.dataset.v).filter(x=>x!=="__done");
       if(!on.length){row.classList.remove("done");row.querySelector('[data-v="__done"]').setAttribute("aria-pressed","false");bot("Pick at least one first.");return;}
@@ -1194,28 +1199,28 @@ function askConcerns(){
       if(S.concerns.includes("crisis")){row.classList.remove("done");row.querySelector('[data-v="__done"]').setAttribute("aria-pressed","false");showCrisis(fin);}else fin();}});
 }
 function afterConcerns(){
-  if(S.concerns.includes("crisis"))bot(`<div class="alert"><b>Safety comes first.</b> If risk may be imminent, don't leave the person alone and follow your crisis protocol now. 988 Suicide &amp; Crisis Lifeline: call or text 988 (Veterans press 1). 911 for immediate danger.</div>`,{raw:true});
+  if(S.concerns.includes("crisis"))bot(`<div class="alert"><b>Safety comes first.</b> If risk may be imminent, stay with the person and follow your crisis protocol now.<br>988: call or text (Veterans press 1)<br>911: immediate danger</div>`,{raw:true});
   S.swap={};showPlan();
 }
 function planHTML(){
-  const blocks=buildPlan();lastBlocks=blocks;let t0=0;
-  const steps=blocks.map(b=>{const a=t0;t0+=b.m;
-    if(b.fixed)return `<div class="step fixed"><div class="tm">${mm(a)}<small>${MN(b.m)}</small></div><div><span class="k">${esc(b.kind)}</span><p>${esc(b.desc)}</p></div></div>`;
-    return `<div class="step"><div class="tm">${mm(a)}<small>${MN(b.m)}</small></div><div><span class="k">${esc(b.kind)}</span><h4>${esc(b.t.name)}</h4><p>${esc(b.t.sum)}</p>
+  const blocks=buildPlan();lastBlocks=blocks;
+  const steps=blocks.map((b,i)=>{const no=`<span class="no">${i+1}</span>`;
+    if(b.fixed)return `<div class="step fixed">${no}<div><span class="k">${esc(b.kind)}</span><p>${esc(b.desc)}</p></div></div>`;
+    return `<div class="step">${no}<div><span class="k">${esc(b.kind)}</span><h4>${esc(b.t.name)}</h4><p>${esc(TTD[b.t.id]||b.t.sum)}</p>
     <div class="acts"><span class="ev"><i>${EVD[b.t.ev]}</i> ${EVLABEL[b.t.ev]}</span><button class="stepsbtn" data-open="${b.t.id}">Steps<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>`;}).join("");
-  return `<div class="plan"><div class="ph"><h3>${S.len}-minute plan</h3><span>${SETNAME[S.setting]} · ${S.concerns.map(c=>concernById[c].name).join(", ")}</span></div>${steps}</div>`;
+  return `<div class="plan"><div class="ph"><h3>Session plan</h3><span>${SETNAME[S.setting]} · ${S.concerns.map(c=>concernById[c].name).join(", ")}</span>${S.concerns.map(c=>`<p class="pf">${esc(concernById[c].focus)}.</p>`).join("")}</div>${steps}</div>`;
 }
 function bindPlan(m){planEl=m;m.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{S.swap[b.dataset.swap]=(S.swap[b.dataset.swap]||0)+1;m.innerHTML=planHTML();bindPlan(m);});}
 function showPlan(){
   stage="plan";const cs=S.concerns.map(id=>concernById[id]);const grp=S.setting==="group";
-  bot(cs.map(c=>`For <b>${esc(c.name.toLowerCase())}</b>, focus on ${esc(c.focus.charAt(0).toLowerCase()+c.focus.slice(1))}.`).join("<br>")+" Here's the plan:");
+  bot(`Here's your plan for <b>${esc(listJoin(cs.map(c=>c.name.toLowerCase())))}</b>.`);
   bot(planHTML(),{raw:true,wide:true,after:bindPlan});
   const qs=grp?cs.flatMap(c=>c.prompts).slice(0,5):cs.flatMap(c=>c.ask).slice(0,5);
-  if(qs.length)bot(`${grp?"Discussion prompts":"Questions to open with"}:<ul>${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`);
+  if(qs.length)bot(`<span class="lh">${grp?"Discussion prompts":"Questions to open with"}</span><ul>${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`);
   const ak=S.setting==="facility"?null:S.setting;
   const ad=ak?lastBlocks.filter(b=>b.t&&b.t.ad[ak]).map(b=>`<li><b>${esc(b.t.name)}:</b> ${esc(b.t.ad[ak])}</li>`).join(""):"";
-  if(ad)bot(`For ${grp?"a group":S.setting==="nfmh"?"the NFMH":"the community"}:<ul>${ad}</ul>`);
-  bot(`Watch for:<ul>${cs.flatMap(c=>c.watch).map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`);
+  if(ad)bot(`<span class="lh">For ${grp?"a group":S.setting==="nfmh"?"the NFMH":"the community"}</span><ul>${ad}</ul>`);
+  bot(`<span class="lh">Watch for</span><ul>${cs.flatMap(c=>c.watch).map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`);
   menu("What next?");
 }
 function menu(q){
@@ -1236,7 +1241,7 @@ let nqi=0;
 function startNote(fromPlan){
   note={who:"",date:today(),setting:S.setting,concerns:fromPlan?[...S.concerns]:[],acts:fromPlan&&lastBlocks?lastBlocks.filter(b=>b.t).map(b=>b.t.id):[],moodA:null,moodB:null,covered:"",response:"",strengths:"",next:"",safety:false,safetyText:""};
   if(!fromPlan||!lastBlocks){bot("I write the note from the session plan, so let's build that first.");start(false);return;}
-  nqi=0;stage="note";bot("Let's write it up. Three quick questions, then I'll summarize the session from your plan.");askNote();
+  nqi=0;stage="note";bot("Let's write it up.");askNote();
 }
 function askNote(){
   while(nqi<NQ.length&&NQ[nqi].only&&!NQ[nqi].only(note))nqi++;
@@ -1259,7 +1264,7 @@ function summarize(n){
   const by=k=>(lastBlocks||[]).filter(b=>b.t&&b.kind===k).map(b=>b.t.name);
   const settle=by("Settle"),focus=[...by("Focus activity"),...by("Practice two")],close=by("Close");
   const ENG={low:"low",steady:"steady",high:"activated"}[S.energy];
-  let w=`${S.len}-minute ${SL[n.setting]} ${n.setting==="group"?"session":"individual session"}`+(cs.length?` focused on ${listJoin(cs)}`:"")+".";
+  let w=`${SL[n.setting].charAt(0).toUpperCase()+SL[n.setting].slice(1)} ${n.setting==="group"?"session":"individual session"}`+(cs.length?` focused on ${listJoin(cs)}`:"")+".";
   if(settle.length)w+=` Opened with ${listJoin(settle)} to settle.`;
   if(focus.length)w+=` Main focus: ${listJoin(focus)}.`;
   if(close.length)w+=` Closed with ${listJoin(close)}.`;
@@ -1319,11 +1324,11 @@ function handle(t){
   if(/note/.test(low)){retire();startNote(!!lastBlocks);return;}
   if(found.length&&stage!=="setting"&&stage!=="time"){
     const ts=TECH.map(x=>({x,s:found.reduce((a,c)=>a+(x.fit[c]||0),0)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,4).map(o=>o.x);
-    bot(`For <b>${found.map(c=>concernById[c].name.toLowerCase()).join(" and ")}</b>, these fit well:<ul>${ts.map(x=>`<li><button class="mini" data-open="${x.id}">${esc(x.name)}</button> ${esc(x.sum)}</li>`).join("")}</ul>`);
+    bot(`<span class="lh">Good fits for ${found.map(c=>concernById[c].name.toLowerCase()).join(" and ")}</span><ul>${ts.map(x=>`<li><button class="mini" data-open="${x.id}">${esc(x.name)}</button> ${esc(x.sum)}</li>`).join("")}</ul>`);
     bot("Want a full session plan built around it?",{chips:[{v:"y",l:"Yes, plan it"},{v:"n",l:"No thanks"}],onPick:(v,l)=>{me(l);if(v==="y"){S.concerns=found.slice(0,3);S.swap={};showPlan();}}});return;}
   const q=low.replace(/^(help with|show me|find|search)\s+/,"");
   const hits=TECH.filter(x=>(x.name+" "+x.sum).toLowerCase().includes(q)).slice(0,4);
-  if(hits.length){bot(`Here's what I found:<ul>${hits.map(x=>`<li><button class="mini" data-open="${x.id}">${esc(x.name)}</button> ${esc(x.sum)}</li>`).join("")}</ul>`);return;}
+  if(hits.length){bot(`<span class="lh">Here's what I found</span><ul>${hits.map(x=>`<li><button class="mini" data-open="${x.id}">${esc(x.name)}</button> ${esc(x.sum)}</li>`).join("")}</ul>`);return;}
   bot(stage==="setting"?"I didn't catch that. Tap an option, or type one, like \"Facility\".":`I didn't catch that. Try a concern like "grief" or "cravings", or say "new plan" or "write a note".`);
 }
 
