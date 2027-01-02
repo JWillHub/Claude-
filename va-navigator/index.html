@@ -193,6 +193,67 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .addf .row{display:flex;gap:10px}.addf .row button{flex:1;min-height:50px;border-radius:99px;border:0;font:600 16px Outfit,sans-serif}
 .hnext{margin:10px 20px 0;padding:10px 14px;border-radius:14px;background:#2b3038;color:#eef0f3;font-size:15px;text-align:center;cursor:pointer}
 .hnext b{color:#ffcf9e;font-weight:600}
+.pap .li{gap:12px}
+.pbtn{flex:none;border:0;border-radius:99px;padding:8px 14px;font:600 14px Outfit,sans-serif;background:#cfe9ff;color:#0f3a5c}
+.pbtn.has{background:#d6ead1;color:#1b5a33}
+.pv{position:fixed;inset:0;z-index:20;background:#0f1216;color:#fff;display:flex;flex-direction:column;padding-top:max(env(safe-area-inset-top),14px)}
+.pv.gone{display:none}
+.pvbar{display:flex;align-items:center;gap:10px;padding:6px 12px 12px}
+.pvbar b{flex:1;font:700 22px/1.2 Newsreader,serif}
+.pvbar button{border:0;border-radius:99px;background:#2b3038;color:#fff;font:600 15px Outfit,sans-serif;padding:10px 14px}
+#pvClose{font-size:24px;line-height:1;padding:6px 14px}
+#pvBody{flex:1;overflow:auto;padding:0 12px 24px;display:grid;gap:12px;align-content:start}
+.pf{background:#1b1f24;border-radius:18px;overflow:hidden}
+.pf img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000}
+.pf .pdf{display:flex;align-items:center;justify-content:center;height:140px;font:700 30px Newsreader,serif;color:#8fd0ff;background:#22272e}
+.pf .pfm{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.pf .pfm div{flex:1;min-width:0}.pf .pfm b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pf .pfm small{color:#aab1bb;font-size:13px}
+.pf .pfm a,.pf .pfm button{border:0;border-radius:99px;padding:8px 14px;font:600 14px Outfit,sans-serif;text-decoration:none}
+.pf .pfm a{background:#8fd0ff;color:#0f2233}.pf .pfm button{background:#3a2226;color:#ffb4a8}
+.pvempty{padding:40px 8px;text-align:center;color:#aab1bb;font-size:16px}
+#sPaper{margin:12px 20px 0;display:flex;gap:10px}
+#sPaper button{flex:1;min-height:52px;border-radius:99px;border:1.5px solid #59616d;background:transparent;color:#fff;font:600 16px Outfit,sans-serif}
+#sPaper button.has{border-color:#8fd0ff;color:#8fd0ff}
+.cta.dk{background:#20242a;color:#fff}.cta.lt{background:#eef0f3;color:#1b1f24}
+#cal .ghost{color:#1b1f24;border-color:#c9ced5!important}#cal .go{background:#20242a;color:#fff}
+/* ---------- dark mode ---------- */
+html[data-theme=dark]{--mut:#a3abb5;--ln:#2c3138}
+html[data-theme=dark] body{color:#e8eaed}
+html[data-theme=dark] .light{background:#15181c;color:#e8eaed}
+html[data-theme=dark] .light .prog i{background:#2c3138}html[data-theme=dark] .light .prog i.n{background:#e8eaed}
+html[data-theme=dark] .light .prog i.d,html[data-theme=dark] .light .prog i.f u{background:#5fb3f0}
+html[data-theme=dark] .light .prog p{color:#8fd0ff}
+html[data-theme=dark] .sheet{background:#15181c;color:#e8eaed}
+html[data-theme=dark] .tile b{color:#111}
+html[data-theme=dark] .li,html[data-theme=dark] .ph .sheet .li{background:#23272e}
+html[data-theme=dark] .li small,html[data-theme=dark] .ph .sheet .li small{color:#a3abb5}
+html[data-theme=dark] .sheet .num,html[data-theme=dark] .plist .num{color:#111}
+html[data-theme=dark] .dock{background:#15181c;border-top-color:#2c3138}
+html[data-theme=dark] .dock a{color:#c9ced5}html[data-theme=dark] .dock a.on{background:#23405a;color:#dbefff}
+html[data-theme=dark] .opts button,html[data-theme=dark] .rates button,html[data-theme=dark] .seg button{background:#23272e;border-color:#343a42;color:#e8eaed}
+html[data-theme=dark] .opts button.on,html[data-theme=dark] .seg button.on{background:#2f4a5e;border-color:#8fd0ff;color:#fff}
+html[data-theme=dark] .rates button[style]{background:#2f4a5e!important;border-color:#8fd0ff!important;color:#fff!important}
+html[data-theme=dark] .nextq,html[data-theme=dark] .light .go,html[data-theme=dark] .save,html[data-theme=dark] .yes,html[data-theme=dark] .cta.dk,html[data-theme=dark] #cal .go,html[data-theme=dark] .empty button{background:#8fd0ff;color:#0f2233}
+html[data-theme=dark] .light .ghost,html[data-theme=dark] #cal .ghost{color:#e8eaed;border-color:#3a4049!important}
+html[data-theme=dark] .no,html[data-theme=dark] .cta.lt{background:#23272e;color:#e8eaed}
+html[data-theme=dark] .light .chk label{background:#23272e}html[data-theme=dark] .light .chk em{border-color:#6b737e}
+html[data-theme=dark] .light .chk em.y{background:#5fb3f0;border-color:#5fb3f0}
+html[data-theme=dark] .lightnote,html[data-theme=dark] .light .note{background:#1f3547;color:#dbefff}
+html[data-theme=dark] .form label,html[data-theme=dark] .form .lb{color:#c9ced5}
+html[data-theme=dark] .form input,html[data-theme=dark] .form select,html[data-theme=dark] .addf input{background-color:#23272e;border-color:#3a4049;color:#e8eaed;color-scheme:dark}
+html[data-theme=dark] .light .stat div{background:#23272e}
+html[data-theme=dark] .mon button{background:#23272e;color:#e8eaed}html[data-theme=dark] .mon .mt span{color:#e8eaed}
+html[data-theme=dark] .grid span.e{background:#23405a}html[data-theme=dark] .grid span.dl{background:#4a3222}
+html[data-theme=dark] .grid .t{box-shadow:inset 0 0 0 2px #e8eaed}html[data-theme=dark] .grid .x{color:#50565f}
+html[data-theme=dark] .evr,html[data-theme=dark] .addf,html[data-theme=dark] .empty{background:#23272e;color:#e8eaed}
+html[data-theme=dark] .evr .dt{background:#15181c}html[data-theme=dark] .evr .dt b{color:#e8eaed}html[data-theme=dark] .evr.dl .dt{background:#4a3222}
+html[data-theme=dark] .addrow{border-color:#3a4049;color:#e8eaed}
+html[data-theme=dark] .pbox{background:#15181c;border-color:#6b737e}html[data-theme=dark] .pbox.y{background:#5fb3f0;border-color:#5fb3f0}
+html[data-theme=dark] .pbtn{background:#23405a;color:#dbefff}html[data-theme=dark] .pbtn.has{background:#1f3a2a;color:#bfe6c9}
+html[data-theme=dark] .done div{border-bottom-color:#2c3138}
+html[data-theme=dark] .tag.ok{background:#1f3a2a;color:#bfe6c9}html[data-theme=dark] .tag.need{background:#4a3222;color:#ffd7b5}html[data-theme=dark] .tag.info{background:#23405a;color:#dbefff}
+html[data-theme=dark] .sw.off{background:#3a4049}
+a.li{color:inherit;text-decoration:none}
 .big2{font:700 clamp(40px,12vw,52px)/1 Newsreader,serif;margin:8px 0 0}
 </style></head><body>
 <main id="row">
@@ -248,6 +309,7 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <div id="sHow"></div>
 <div id="sNote"></div>
 <div class="chk" id="sChk"></div>
+<div id="sPaper"></div>
 <div class="foot"><button class="ghost" id="sPrev">Previous</button><button class="go" id="sNext">Next step</button></div>
 <button class="skip" id="sSkip">Skip for now</button>
 </div></section>
@@ -267,17 +329,9 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
 <div class="prog"><div class="bar" data-of="pap"></div><p data-lab="pap"></p></div>
 <h2 class="big">Your papers</h2>
-<p class="why">What each benefit asks for. Only checkmarks are kept here, never the papers or numbers.</p>
+<p class="why">What each benefit asks for.</p>
 <div class="sec">What you'll need</div>
-<div class="list pap" data-grp="pap">
-<div class="li"><div><b>DD214</b><small>Discharge papers, used by every benefit</small></div><em class="pbox"></em></div>
-<div class="li"><div><b>Intent to file confirmation</b><small>Disability claim</small></div><em class="pbox"></em></div>
-<div class="li"><div><b>Service treatment records</b><small>Disability claim</small></div><em class="pbox"></em></div>
-<div class="li"><div><b>Buddy statements</b><small>Disability claim</small></div><em class="pbox"></em></div>
-<div class="li"><div><b>Marriage certificate</b><small>Dependents</small></div><em class="pbox"></em></div>
-<div class="li"><div><b>Child's birth certificate</b><small>Dependents</small></div><em class="pbox"></em></div>
-<div class="li"><div><b>Certificate of eligibility</b><small>Home loan</small></div><em class="pbox"></em></div>
-</div>
+<div class="list pap" data-grp="pap" id="papList"></div>
 <div class="pad"></div>
 </div></section>
 
@@ -289,11 +343,11 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <p class="why">This app guides and reminds. For advice on your own case, talk to a person.</p>
 <div class="sec">People who can help</div>
 <div class="list">
-<div class="li" data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><div><b>Find an accredited rep</b><small>Free help filing, from a veterans group</small></div></div>
-<div class="li" data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><div><b>Call VA benefits</b><small>800-827-1000</small></div></div>
-<div class="li" data-soon><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><b>Ask VA online</b><small>Send a question, get a written answer</small></div></div>
+<a class="li" href="https://www.va.gov/get-help-from-accredited-representative/find-rep/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span><div><b>Find an accredited rep</b><small>Free help filing, from a veterans group</small></div></a>
+<a class="li" href="tel:18008271000"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></span><div><b>Call VA benefits</b><small>800-827-1000</small></div></a>
+<a class="li" href="https://www.va.gov/contact-us/ask-va/" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg></span><div><b>Ask VA online</b><small>Send a question, get a written answer</small></div></a>
 </div>
-<div class="note crisis"><b>Veterans Crisis Line</b>Dial 988, then press 1. Free and open all day, every day.</div>
+<a class="note crisis" href="tel:988" style="display:block;text-decoration:none"><b>Veterans Crisis Line</b>Dial 988, then press 1. Free and open all day, every day.</a>
 <div class="sec">About this app</div>
 <div class="list">
 <div class="li"><div><b>Facts last checked</b><small>On VA.gov, December 20, 2026</small></div></div>
@@ -331,6 +385,8 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <label>Number of children<input id="fKids" inputmode="numeric" maxlength="2" placeholder="0"></label>
 </div>
 <button class="save" id="pSave">Save</button>
+<div class="sec">Look</div>
+<div class="seg" id="thSeg" style="margin:0 16px"><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button><button type="button" data-th="auto">Match phone</button></div>
 <div class="sec">Reminders</div>
 <div class="list">
 <div class="li"><div><b>Deadline reminders</b><small>7 days and 1 day before</small></div><span class="sw"></span></div>
@@ -347,6 +403,8 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 
 </main>
 <nav class="dock" id="dock"></nav>
+<div class="pv gone" id="pv"><div class="pvbar"><button id="pvClose" aria-label="Close">&times;</button><b id="pvTitle"></b><button id="pvAdd">+ Add</button></div><div id="pvBody"></div></div>
+<input type="file" id="pFile" accept="image/*,application/pdf" hidden>
 <div class="hint gone" id="hint"></div>
 <div class="undo gone" id="undo"></div>
 <script>
@@ -362,7 +420,7 @@ function say(m){hint.textContent=m;hint.classList.remove('gone');clearTimeout(t)
 function bar(el,n,cur){var h='';for(var i=0;i<n;i++)h+='<i class="'+(i<cur?'d':i===cur?'n':'')+'"></i>';el.innerHTML=h;}
 
 /* ---------- the parts of the walkthrough ---------- */
-var ITF=function(w){return {date:'itf',dateHelp:'Your 1-year deadline, and a reminder 30 days before it, go on your calendar.',t:'File your intent to file',why:'An intent to file holds your start date for one year while you '+w+'. If VA approves your claim, back pay can go back to that date. You can only have one active at a time.',
+var ITF=function(w){return {papers:['itf'],date:'itf',dateHelp:'Your 1-year deadline, and a reminder 30 days before it, go on your calendar.',t:'File your intent to file',why:'An intent to file holds your start date for one year while you '+w+'. If VA approves your claim, back pay can go back to that date. You can only have one active at a time.',
  how:['The easiest way: sign in to VA.gov and start the disability claim. VA records an intent to file for you automatically, even if you stop partway.','Or fill out the intent to file form online (VA Form 21-0966).','Or call VA at 800-827-1000, Monday to Friday, 8 AM to 9 PM Eastern, and say you want to file an intent to file.','Or print VA Form 21-0966 and mail it to the address on the form.','Write down the date. You have one year from it to send the full claim.'],
  where:'VA.gov, or by phone',bring:'A VA.gov account (Login.gov or ID.me) and your Social Security number',time:'A few minutes online or by phone',
  avoid:['Letting the year run out. A claim sent after that may get a later start date.','Thinking this is the claim itself. It only saves your place.'],
@@ -372,7 +430,7 @@ var EXAM={date:'exam',t:'Go to your claim exam',why:'VA often needs its own exam
  where:'A VA medical center or contractor office, usually within 50 miles of home, or by phone or video',bring:'Nothing is required. A short list of your symptoms and medicines can help you remember.',time:'About 15 minutes to an hour or more',
  avoid:['Missing the exam. It delays your claim, and VA may decide with only the evidence it has.','Rescheduling with less than 48 hours\' notice.','Expecting results there. The examiner doesn\'t decide your claim or share results.'],
  items:['Confirmed the exam time','Went to the exam']};
-var DECIDE={date:'dec',dateHelp:'The last day to ask for a Higher-Level Review or Board Appeal goes on your calendar.',t:'Read your decision',why:'VA mails a decision letter with a rating for each condition, your combined rating and your monthly pay.',
+var DECIDE={papers:['dec'],date:'dec',dateHelp:'The last day to ask for a Higher-Level Review or Board Appeal goes on your calendar.',t:'Read your decision',why:'VA mails a decision letter with a rating for each condition, your combined rating and your monthly pay.',
  how:['Track your claim on VA.gov in the claim status tool. It shows each stage.','When the letter comes, check each condition, its rating and the start date of your pay.','Save the letter to Papers. You\'ll use it for other benefits.','If you disagree, pick a review. A Supplemental Claim (VA Form 20-0995) is for new evidence. A Higher-Level Review (VA Form 20-0996) is a second look with no new evidence. A Board Appeal (VA Form 10182) goes to a judge.'],
  where:'VA.gov claim status tool and your mail',bring:'Your decision letter',time:'Claims often take a few months',
  avoid:['Waiting too long to disagree. A Higher-Level Review or Board Appeal must be asked for within one year of the letter date.'],
@@ -384,7 +442,7 @@ var FILE=function(kind){return {t:'Fill out the claim',why:'This is the actual a
  items:['Started the claim online',(kind==='first'?'Added every condition':'Added each condition that changed'),'Added records or let VA request them','Submitted and saved the confirmation']}};
 var T={
 first:{name:'First disability claim',c:'#cfe9ff',steps:[
- {t:'Get your DD214',why:'Your DD214 is your discharge paper. Almost every VA benefit asks for it, because it shows your dates of service and type of discharge.',
+ {papers:['dd214'],t:'Get your DD214',why:'Your DD214 is your discharge paper. Almost every VA benefit asks for it, because it shows your dates of service and type of discharge.',
   how:['Look for a copy you already have, such as one from when you left the military.','If you left the Army after Oct 1, 2002, the Navy after Jan 1, 1995, the Marine Corps after Jan 1, 1999 or the Air Force after Oct 1, 2004, sign in to milConnect (from the Department of Defense) and download it.','If not, request it online from the National Archives with eVetRecs. You sign in with ID.me.','Or fill out Standard Form 180 and mail or fax it. The last page of the form says where to send it, based on your branch and when you left.'],
   where:'milConnect, eVetRecs on archives.gov, or SF-180 by mail or fax',bring:'Your name as used in service, service number or Social Security number, branch, dates of service, and date and place of birth',time:'milConnect is right away. National Archives requests take longer, and you can check one at 314-801-0800.',
   avoid:['Mailing your only original. Send copies.','Waiting on it to file your intent to file. When you apply, VA can request your DD214 for you.'],
@@ -395,7 +453,7 @@ first:{name:'First disability claim',c:'#cfe9ff',steps:[
   where:'Notes on your phone or paper',bring:'Your memory, and any medical papers you already have',time:'About an hour',
   avoid:['Leaving off something because it seems minor.','Worrying about medical names. Plain words are fine.'],
   items:['Listed each condition','Noted when each one started','Noted how each one affects daily life']},
- {t:'Gather your evidence',why:'Evidence links each condition to your service and shows how much it affects you.',
+ {papers:['str','buddy'],t:'Gather your evidence',why:'Evidence links each condition to your service and shows how much it affects you.',
   how:['Service treatment records: VA requests these for you when you file.','VA medical records: VA gets them too. Just list where you were treated.','Private doctor records: get copies yourself, or let VA request them with VA Form 21-4142 and 21-4142a. The online claim asks about this.','Buddy statements: ask people who saw what happened, or how it affects you, to fill out VA Form 21-10210 (Lay or Witness Statement). You can write your own on VA Form 21-4138.','Upload what you have while filing, or later in the claim status tool on VA.gov.'],
   where:'Your doctors\' offices, and VA.gov for the forms',bring:'Names and addresses of your doctors and the dates you saw them',time:'A few days to a few weeks to collect',
   avoid:['Waiting for every record before filing. You can add more later.','Sending originals. Send copies.'],
@@ -419,7 +477,7 @@ deps:{name:'Add my spouse or children',c:'#d6ead1',steps:[
   where:'Your rating is on your decision letter',bring:'Your rating',time:'A few minutes',
   avoid:['Waiting. Filing within a year of the marriage or birth lets the extra pay go back to that date.'],
   items:['Spouse to add','Children to add']},
- {t:'Gather the details',why:'The form asks for details about each person. Some situations need papers.',
+ {papers:['marriage','birth'],t:'Gather the details',why:'The form asks for details about each person. Some situations need papers.',
   how:['Write down each person\'s full name and date of birth, and the date and place of your marriage.','Adopted child: the adoption decree, placement agreement or new birth certificate.','Child disabled before 18: medical records and a doctor\'s statement.','Common-law marriage: VA Form 21-4170 from you and your spouse, and VA Form 21P-4171 from two people who know about the marriage.','Marriage or child outside the U.S.: the marriage or birth certificate.'],
   where:'Your own records',bring:'Names, birth dates, marriage date and place, and any papers listed for your case',time:'Less than an hour for most families',
   avoid:['Mailing originals. Send copies.'],
@@ -435,7 +493,7 @@ deps:{name:'Add my spouse or children',c:'#d6ead1',steps:[
   avoid:['Forgetting the age 18 notice for a child in school.'],
   items:['Got the approval letter','Saw the new pay amount']}]},
 loan:{name:'Buy a home',c:'#f6dfcd',steps:[
- {t:'Get your certificate of eligibility',why:'The certificate of eligibility (COE) shows lenders you can use a VA-backed home loan.',
+ {papers:['coe'],t:'Get your certificate of eligibility',why:'The certificate of eligibility (COE) shows lenders you can use a VA-backed home loan.',
   how:['Sign in to VA.gov and request a COE online (VA Form 26-1880).','Or ask your lender. Many can get it for you in seconds through VA\'s system.','Or mail VA Form 26-1880.','Save the COE to Papers.'],
   where:'VA.gov, or your lender',bring:'Your DD214, showing your character of service and reason for separation',time:'Often minutes online or through a lender',
   avoid:['Thinking the COE is loan approval. A lender still has to approve you.'],
@@ -471,7 +529,7 @@ edu:{name:'School or job training',c:'#e2dbf3',steps:[
   where:'GI Bill Comparison Tool on VA.gov',bring:'A list of schools you like',time:'An hour or two',
   avoid:['Picking a school that isn\'t approved for VA benefits.'],
   items:['Made a short list','Picked a school']},
- {t:'Apply on VA.gov',why:'You apply once, and VA decides how much you get.',
+ {papers:['gicoe'],t:'Apply on VA.gov',why:'You apply once, and VA decides how much you get.',
   how:['Sign in to VA.gov and apply for education benefits.','Or mail VA Form 22-1990 to: Department of Veterans Affairs, Claims Intake Center, PO Box 5215, Janesville, WI 53547.','For Veteran Readiness and Employment, apply on VA.gov with VA Form 28-1900.','If VA asks for papers later, upload them through QuickSubmit.'],
   where:'VA.gov, or by mail',bring:'Your Social Security number, bank details, education and military history, and the school\'s name',time:'VA takes about 30 days on average to decide',
   avoid:['Leaving the bank details blank, which can delay payment.'],
@@ -582,13 +640,13 @@ var list=csel?E.filter(function(e){return ymd(e.d)===csel}):upcoming().slice(0,8
 $('evHead').textContent=csel?fmt(pd(csel)):'Coming up';
 $('evList').innerHTML=list.length?list.map(function(e){return '<div class="evr'+(e.dl?' dl':'')+'"><span class="dt">'+e.d.toLocaleDateString('en-US',{month:'short'})+'<b>'+e.d.getDate()+'</b></span><div><strong>'+esc(e.t)+'</strong>'+(csel?'':'<small style="display:block">'+fmt(e.d)+'</small>')+(e.n?'<small style="display:block">'+esc(e.n)+'</small>':'')+'</div>'+(e.own!=null?'<button class="x" data-del="'+e.own+'" aria-label="Remove">&times;</button>':'')+'</div>'}).join(''):
  '<div class="empty" style="margin:0"><b>'+(csel?'Nothing on this day':'No dates yet')+'</b><p>'+(csel?'Add a date for this day below.':'Dates you enter in your plan steps, like your intent to file or exam, show up here with their deadlines. You can also add your own.')+'</p></div>';
-$('evAdd').innerHTML=cadd?'<div class="addf"><input id="nT" placeholder="What is it? For example, doctor visit" maxlength="60"><input id="nD" type="date" value="'+(csel||ymd(t))+'"><input id="nN" placeholder="Note (optional)" maxlength="80"><div class="row"><button class="ghost" id="nCancel" style="color:#1b1f24;border-color:#c9ced5!important">Cancel</button><button class="go" id="nSave" style="background:#20242a;color:#fff">Save date</button></div></div>':
- '<div style="display:flex;gap:10px;margin:14px 16px 0"><button class="cta" id="nOpen" style="margin:0;width:auto;flex:1;background:#20242a;color:#fff">+ Add a date</button>'+(csel?'<button class="cta" id="nAll" style="margin:0;width:auto;flex:1;background:#eef0f3;color:#1b1f24">See all</button>':'')+'</div>';}
+$('evAdd').innerHTML=cadd?'<div class="addf"><input id="nT" placeholder="What is it? For example, doctor visit" maxlength="60"><input id="nD" type="date" value="'+(csel||ymd(t))+'"><input id="nN" placeholder="Note (optional)" maxlength="80"><div class="row"><button class="ghost" id="nCancel">Cancel</button><button class="go" id="nSave">Save date</button></div></div>':
+ '<div style="display:flex;gap:10px;margin:14px 16px 0"><button class="cta dk" id="nOpen" style="margin:0;width:auto;flex:1">+ Add a date</button>'+(csel?'<button class="cta lt" id="nAll" style="margin:0;width:auto;flex:1">See all</button>':'')+'</div>';}
 $('mPrev').onclick=function(){cm=new Date(cm.getFullYear(),cm.getMonth()-1,1);csel=null;calPage()};
 $('mNext').onclick=function(){cm=new Date(cm.getFullYear(),cm.getMonth()+1,1);csel=null;calPage()};
 $('mGrid').onclick=function(e){var s=e.target.closest('[data-day]');if(!s)return;var k=s.getAttribute('data-day');csel=csel===k?null:k;calPage()};
 $('cal').addEventListener('click',function(e){var id=e.target.id;
- if(id==='nOpen'){cadd=true;calPage();$('nT').focus();return}
+ if(id==='nOpen'){cadd=true;calPage();return}
  if(id==='nAll'){csel=null;calPage();return}
  if(id==='nCancel'){cadd=false;calPage();return}
  if(id==='nSave'){var tt=$('nT').value.trim(),dd=$('nD').value;if(!tt||!pd(dd)){say('Add a name and a date');return}W.ev=(W.ev||[]).concat([{t:tt,d:dd,n:$('nN').value.trim()}]);wsave();cadd=false;var nd=pd(dd);cm=new Date(nd.getFullYear(),nd.getMonth(),1);csel=null;calPage();say('Date saved');return}
@@ -640,9 +698,11 @@ $('sHow').innerHTML='<div class="how"><h4>How to do it</h4><ol>'+s.how.map(funct
 $('sChk').innerHTML='<div class="sec" style="margin:20px 4px 0">Check off when done</div>'+s.items.map(function(it,k){return '<label data-k="'+k+'"><em'+(c[k]?' class="y"':'')+'></em>'+esc(it)+'</label>'}).join('');
 var dk=s.date;$('sNote').innerHTML=dk?'<div class="dfield"><label for="sDate">'+esc(DK[dk])+'</label><input type="date" id="sDate" value="'+esc((W.dates||{})[dk]||'')+'"><small>'+esc(s.dateHelp||'It goes on your calendar with any deadline that follows from it.')+'</small></div>':'';
 if(dk)$('sDate').onchange=function(){W.dates=W.dates||{};W.dates[dk]=this.value;wsave();say(this.value?'Added to your calendar':'Removed from your calendar')};
+var pps=s.papers||[];$('sPaper').innerHTML=pps.map(function(id){var n=FC[id]||0;return '<button data-sp="'+id+'"'+(n?' class="has"':'')+'>'+(n?'In Papers: ':'Save to Papers: ')+esc(pname(id))+'</button>'}).join('');$('sPaper').style.flexDirection=pps.length>1?'column':'row';
 $('sPrev').style.visibility=W.at?'visible':'hidden';
 var all=c.every(function(v){return v}),last=W.at===f.length-1;$('sNext').disabled=!all;$('sNext').textContent=last?'Finish':'Next step';
 $('sSkip').style.display=all?'none':'block';mirror();}
+$('sPaper').onclick=function(e){var b=e.target.closest('[data-sp]');if(!b)return;var id=b.getAttribute('data-sp');if(FC[id])openViewer(id);else pick(id,W.at)};
 $('sChk').onclick=function(e){var l=e.target.closest('label');if(!l)return;e.preventDefault();var x=flat()[W.at],c=chk(x.id,x.s.items.length),k=+l.getAttribute('data-k');c[k]=c[k]?0:1;if(W.skip)delete W.skip[x.id];wsave();stepPage()};
 function advance(){var f=flat(),x=f[W.at],nx=f[W.at+1];
 if(!nx||nx.p!==x.p){partDone(x,nx);return}W.at++;wsave();stepPage();window.scrollTo(0,0)}
@@ -658,7 +718,7 @@ stack=['home','part'];go('part');}
 
 /* ---------- navigation ---------- */
 function go(id){tab(id);document.querySelectorAll('.ph').forEach(function(p){p.classList.toggle('cur',p.id===id)});
-if(id==='home')home();if(id==='add')addPage();if(id==='cal'){cadd=false;calPage()}if(id==='plan')planPage();if(id==='step')stepPage();if(id==='setup'&&stack[stack.length-1]!=='setup')stack.push('setup');
+if(id==='home')home();if(id==='papers')papPage();if(id==='add')addPage();if(id==='cal'){cadd=false;calPage()}if(id==='plan')planPage();if(id==='step')stepPage();if(id==='setup'&&stack[stack.length-1]!=='setup')stack.push('setup');
 if(id!=='step')mirror();window.scrollTo(0,0)}
 document.addEventListener('click',function(e){
 var b=e.target.closest('[data-back]');if(b){if(b.closest('#setup')&&qBack())return;stack.pop();if(!stack.length)stack=['home'];go(stack[stack.length-1]);return}
@@ -666,13 +726,52 @@ if(e.target.closest('[data-start]')){startSetup();return}
 var pt=e.target.closest('[data-part]');if(pt){var p=pt.getAttribute('data-part'),f=flat(),i=-1;for(var k=0;k<f.length;k++)if(f[k].p===p&&!isDone(f[k])){i=k;break}if(i<0)for(k=0;k<f.length;k++)if(f[k].p===p){i=k;break}stack=['home'];openStep(i);return}
 var g=e.target.closest('[data-go]');if(g){var id=g.getAttribute('data-go');if(id==='home'){stack=['home']}else if(stack[stack.length-1]!==id){stack.push(id)}go(id);return}
 if(e.target.closest('[data-soon]'))say('This would open the details');
-var pp=e.target.closest('.pap .li');if(pp){pp.querySelector('.pbox').classList.toggle('y');papCount()}
+
 });
 
-/* papers count */
-function papCount(){var all=document.querySelectorAll('[data-grp="pap"] .pbox'),n=0;all.forEach(function(x){if(x.classList.contains('y'))n++});
-var h='';for(var i=0;i<7;i++)h+='<i class="'+(i<n?'d':'')+'"></i>';document.querySelector('[data-of="pap"]').innerHTML=h;document.querySelector('[data-lab="pap"]').textContent='Papers, '+n+' of 7 ready';}
-papCount();
+/* ---------- papers, saved on this phone only ---------- */
+var PAPERS=[['dd214','DD214','Discharge papers, used by every benefit'],['itf','Intent to file confirmation','Disability claim'],['str','Service treatment records','Disability claim'],['buddy','Buddy statements','Disability claim'],['dec','Decision letter','Disability claim'],['marriage','Marriage certificate','Dependents'],['birth','Child\'s birth certificate','Dependents'],['coe','Home loan certificate of eligibility','Home loan'],['gicoe','GI Bill Certificate of Eligibility','School']];
+function pname(id){for(var i=0;i<PAPERS.length;i++)if(PAPERS[i][0]===id)return PAPERS[i][1];return id}
+var PK='vaNav.papers',PC={};try{PC=JSON.parse(localStorage.getItem(PK))||{}}catch(e){PC={}}
+function pcsave(){try{localStorage.setItem(PK,JSON.stringify(PC))}catch(e){}}
+var dbp=null;function db(){if(!dbp)dbp=new Promise(function(res,rej){var r=indexedDB.open('vaNavPapers',1);r.onupgradeneeded=function(){var st=r.result.createObjectStore('files',{keyPath:'id',autoIncrement:true});st.createIndex('pid','pid')};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}});return dbp}
+function tx(mode,fn){return db().then(function(d){return new Promise(function(res,rej){var t=d.transaction('files',mode),st=t.objectStore('files'),out=fn(st);t.oncomplete=function(){res(out&&out.result)};t.onerror=function(){rej(t.error)}})})}
+function allFiles(){return tx('readonly',function(st){return st.getAll()})}
+function addFile(pid,f){return tx('readwrite',function(st){return st.add({pid:pid,name:f.name||'Photo',type:f.type||'',blob:f,added:Date.now()})})}
+function delFile(id){return tx('readwrite',function(st){return st.delete(id)})}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+var FC={};
+function refreshCounts(){return allFiles().then(function(a){FC={};(a||[]).forEach(function(f){FC[f.pid]=(FC[f.pid]||0)+1});return FC}).catch(function(){return FC})}
+function papPage(){refreshCounts().then(function(){
+$('papList').innerHTML=PAPERS.map(function(p){var n=FC[p[0]]||0;return '<div class="li" data-pid="'+p[0]+'"><div><b>'+esc(p[1])+'</b><small>'+esc(p[2])+(n?', '+n+' saved':'')+'</small></div><button class="pbtn'+(n?' has':'')+'" data-pv="'+p[0]+'">'+(n?'View':'Add')+'</button><em class="pbox'+(PC[p[0]]?' y':'')+'"></em></div>'}).join('');papCount()})}
+function papCount(){var n=PAPERS.filter(function(p){return PC[p[0]]}).length,t=PAPERS.length,h='';for(var i=0;i<t;i++)h+='<i class="'+(i<n?'d':'')+'"></i>';document.querySelector('[data-of="pap"]').innerHTML=h;document.querySelector('[data-lab="pap"]').textContent='Papers, '+n+' of '+t+' ready'}
+$('papList').addEventListener('click',function(e){var v=e.target.closest('[data-pv]');if(v){e.stopPropagation();var id=v.getAttribute('data-pv');if(FC[id])openViewer(id);else pick(id);return}
+ var li=e.target.closest('[data-pid]');if(li){var id2=li.getAttribute('data-pid');PC[id2]=PC[id2]?0:1;pcsave();li.querySelector('.pbox').classList.toggle('y',!!PC[id2]);papCount()}},true);
+var pickFor=null,pickStep=null,urls=[];
+function pick(id,fromStep){pickFor=id;pickStep=fromStep||null;$('pFile').value='';$('pFile').click()}
+$('pFile').onchange=function(){var f=this.files&&this.files[0];if(!f||!pickFor)return;var id=pickFor;addFile(id,f).then(function(){PC[id]=1;pcsave();say('Saved to Papers');
+ if(pickStep!=null){var x=flat()[pickStep];if(x){var c=chk(x.id,x.s.items.length);x.s.items.forEach(function(it,k){if(/Papers/.test(it))c[k]=1});wsave()}}
+ refreshCounts().then(function(){var cur=document.querySelector('.ph.cur');if(cur&&cur.id==='papers')papPage();if(cur&&cur.id==='step')stepPage();if(!$('pv').classList.contains('gone'))openViewer(id)})}).catch(function(){say('Could not save that file')})};
+function openViewer(id){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];$('pvTitle').textContent=pname(id);$('pvAdd').onclick=function(){pick(id)};
+ allFiles().then(function(a){var fs=(a||[]).filter(function(f){return f.pid===id});
+ $('pvBody').innerHTML=fs.length?fs.map(function(f){var u=URL.createObjectURL(f.blob);urls.push(u);var img=/^image\//.test(f.type);return '<div class="pf">'+(img?'<img src="'+u+'" alt="">':'<div class="pdf">PDF</div>')+'<div class="pfm"><div><b>'+esc(f.name)+'</b><small>'+new Date(f.added).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</small></div><a href="'+u+'" target="_blank" rel="noopener">Open</a><button data-rm="'+f.id+'">Remove</button></div></div>'}).join(''):'<div class="pvempty">Nothing saved yet</div>';
+ $('pv').classList.remove('gone')})}
+$('pvBody').onclick=function(e){var b=e.target.closest('[data-rm]');if(!b)return;var pid=$('pvTitle').textContent;delFile(+b.getAttribute('data-rm')).then(function(){say('Removed');var id=null;PAPERS.forEach(function(p){if(p[1]===pid)id=p[0]});refreshCounts().then(function(){openViewer(id);var cur=document.querySelector('.ph.cur');if(cur&&cur.id==='papers')papPage();if(cur&&cur.id==='step')stepPage()})})};
+$('pvClose').onclick=function(){$('pv').classList.add('gone');urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];var cur=document.querySelector('.ph.cur');if(cur&&cur.id==='papers')papPage()};
+refreshCounts();
+
+/* ---------- light and dark ---------- */
+var TK='vaNav.theme',mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function themeSet(){var v='auto';try{v=localStorage.getItem(TK)||'auto'}catch(e){}return v}
+function applyTheme(){var v=themeSet(),d=v==='dark'||(v==='auto'&&mq&&mq.matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');
+ var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',d?'#15181c':'#20242a');
+ document.querySelectorAll('#thSeg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-th')===v)})}
+if(mq){mq.addEventListener?mq.addEventListener('change',applyTheme):mq.addListener(applyTheme)}
+$('thSeg').onclick=function(e){var b=e.target.closest('[data-th]');if(!b)return;try{localStorage.setItem(TK,b.getAttribute('data-th'))}catch(_){}applyTheme()};
+applyTheme();
+
+/* ---------- works offline ---------- */
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 
 /* greeting + profile, saved on this phone only */
 var KEY='vaNav.profile',P={};try{P=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){P={}}
