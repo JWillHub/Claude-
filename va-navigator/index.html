@@ -123,7 +123,7 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 .seg{display:flex;gap:8px}.seg button{flex:1;min-height:52px;border-radius:14px;border:1.5px solid #d5d9df;background:#f7f8fa;color:#1b1f24;font:600 16px Outfit,sans-serif}
 .seg button.on{background:var(--ch);border-color:var(--ch);color:#fff}
 .save{margin:20px 16px 0;min-height:56px;border:0;border-radius:99px;background:var(--ch);color:#fff;font:600 17px Outfit,sans-serif}
-.pap .li{cursor:pointer}
+.pap .li{cursor:pointer}.pbox{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid #9aa1ab;display:grid;place-items:center;background:#fff}.pbox.y{background:#2b7fc2;border-color:#2b7fc2}.pbox.y:after{content:"";width:11px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
 .pad{height:24px}
 .hint{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgb(15 18 22/.9);color:#fff;font-size:14px;padding:9px 16px;border-radius:99px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 .hint.gone{opacity:0}
@@ -267,16 +267,16 @@ body{color:#1b1f24;font:16px/1.5 Outfit,system-ui,sans-serif}
 <button class="back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
 <div class="prog"><div class="bar" data-of="pap"></div><p data-lab="pap"></p></div>
 <h2 class="big">Your papers</h2>
-<p class="why">What each benefit asks for. Tap one when you have it. Only checkmarks are kept here, never the papers or numbers.</p>
-<div class="sec">Still needed</div>
+<p class="why">What each benefit asks for. Only checkmarks are kept here, never the papers or numbers.</p>
+<div class="sec">What you'll need</div>
 <div class="list pap" data-grp="pap">
-<div class="li"><div><b>DD214</b><small>Discharge papers, used by every benefit</small></div><span class="tag need">Needed</span></div>
-<div class="li"><div><b>Intent to file confirmation</b><small>Disability claim</small></div><span class="tag need">Needed</span></div>
-<div class="li"><div><b>Service treatment records</b><small>Disability claim</small></div><span class="tag need">Needed</span></div>
-<div class="li"><div><b>Buddy statements</b><small>Disability claim</small></div><span class="tag need">Needed</span></div>
-<div class="li"><div><b>Marriage certificate</b><small>Dependents</small></div><span class="tag need">Needed</span></div>
-<div class="li"><div><b>Child's birth certificate</b><small>Dependents</small></div><span class="tag need">Needed</span></div>
-<div class="li"><div><b>Certificate of eligibility</b><small>Home loan</small></div><span class="tag need">Needed</span></div>
+<div class="li"><div><b>DD214</b><small>Discharge papers, used by every benefit</small></div><em class="pbox"></em></div>
+<div class="li"><div><b>Intent to file confirmation</b><small>Disability claim</small></div><em class="pbox"></em></div>
+<div class="li"><div><b>Service treatment records</b><small>Disability claim</small></div><em class="pbox"></em></div>
+<div class="li"><div><b>Buddy statements</b><small>Disability claim</small></div><em class="pbox"></em></div>
+<div class="li"><div><b>Marriage certificate</b><small>Dependents</small></div><em class="pbox"></em></div>
+<div class="li"><div><b>Child's birth certificate</b><small>Dependents</small></div><em class="pbox"></em></div>
+<div class="li"><div><b>Certificate of eligibility</b><small>Home loan</small></div><em class="pbox"></em></div>
 </div>
 <div class="pad"></div>
 </div></section>
@@ -519,7 +519,8 @@ else{$('hUnder').innerHTML='Next up: '+esc(f[nx].s.t);$('hGo').textContent=nx===
 var avail=addable().filter(function(a){return !a.lock}).length;
 $('hList').innerHTML=plan().map(function(p,i){var st=f.filter(function(x){return x.p===p}),dn=st.filter(isDone).length,tg=dn===st.length?'<span class="tag ok">Done</span>':dn?'<span class="tag info">'+dn+' of '+st.length+'</span>':'<span class="tag need">Not started</span>';
  return '<div class="swipe" data-sw="'+p+'"><div class="del">Delete</div><div class="li" data-part="'+p+'"><span class="num" style="background:'+T[p].c+'">'+(i+1)+'</span><div><b>'+T[p].name+'</b><small>'+st.length+' steps</small></div>'+tg+'</div></div>'}).join('')+
- (avail?'<button class="addrow" data-go="add">+ Add a plan</button>':'')+'<p class="swipehint">Swipe a plan left to delete it</p>';}
+ (avail?'<button class="addrow" data-go="add">+ Add a plan</button>':'')+'';}
+$('hRing').onclick=function(){$('hGo').onclick()};
 $('hGo').onclick=function(){if(!W.setup){startSetup();return}if(!flat().length){stack=['home','add'];go('add');return}var i=firstOpen();if(i<0){go('plan');return}openStep(i)};
 
 /* swipe left to delete a plan, with undo */
@@ -665,11 +666,11 @@ if(e.target.closest('[data-start]')){startSetup();return}
 var pt=e.target.closest('[data-part]');if(pt){var p=pt.getAttribute('data-part'),f=flat(),i=-1;for(var k=0;k<f.length;k++)if(f[k].p===p&&!isDone(f[k])){i=k;break}if(i<0)for(k=0;k<f.length;k++)if(f[k].p===p){i=k;break}stack=['home'];openStep(i);return}
 var g=e.target.closest('[data-go]');if(g){var id=g.getAttribute('data-go');if(id==='home'){stack=['home']}else if(stack[stack.length-1]!==id){stack.push(id)}go(id);return}
 if(e.target.closest('[data-soon]'))say('This would open the details');
-var pp=e.target.closest('.pap .li');if(pp){var tg=pp.querySelector('.tag'),r=tg.classList.contains('need');tg.className='tag '+(r?'ok':'need');tg.textContent=r?'Ready':'Needed';papCount()}
+var pp=e.target.closest('.pap .li');if(pp){pp.querySelector('.pbox').classList.toggle('y');papCount()}
 });
 
 /* papers count */
-function papCount(){var all=document.querySelectorAll('[data-grp="pap"] .tag'),n=0;all.forEach(function(x){if(x.classList.contains('ok'))n++});
+function papCount(){var all=document.querySelectorAll('[data-grp="pap"] .pbox'),n=0;all.forEach(function(x){if(x.classList.contains('y'))n++});
 var h='';for(var i=0;i<7;i++)h+='<i class="'+(i<n?'d':'')+'"></i>';document.querySelector('[data-of="pap"]').innerHTML=h;document.querySelector('[data-lab="pap"]').textContent='Papers, '+n+' of 7 ready';}
 papCount();
 
