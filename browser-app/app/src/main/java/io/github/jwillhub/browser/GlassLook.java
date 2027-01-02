@@ -145,7 +145,8 @@ final class GlassLook implements MainActivity.Look, Browser.Ui {
 
         // Open tabs, one glass row each.
         switcher = new FrameLayout(a);
-        switcher.setBackgroundColor(0xF20A0E13);
+        switcher.setBackgroundColor(0xF70A0E13);
+        switcher.setElevation(U.dp(20));
         switcher.setVisibility(View.GONE);
         switcher.setClickable(true);
         ScrollView sv = new ScrollView(a);
