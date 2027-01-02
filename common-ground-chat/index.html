@@ -1198,7 +1198,7 @@ function askConcerns(){
     multi:row=>{const on=[...row.querySelectorAll('.chip[aria-pressed="true"]')].map(b=>b.dataset.v).filter(v=>v!=="__done");if(on.length>3){row.querySelector(`.chip[data-v="${on[0]}"]`).setAttribute("aria-pressed","false");}},
     onPick:(v,l,row)=>{const on=[...row.querySelectorAll('.chip[aria-pressed="true"]')].map(b=>b.dataset.v).filter(x=>x!=="__done");
       if(!on.length){row.classList.remove("done");row.querySelector('[data-v="__done"]').setAttribute("aria-pressed","false");bot("Pick at least one first.");return;}
-      S.concerns=on.slice(0,3);const fin=()=>{row.classList.add("done");me(S.concerns.map(c=>concernById[c].name).join(", "));afterConcerns();};
+      S.concerns=on.slice(0,3);const fin=()=>{row.classList.add("done");me(S.concerns.map(c=>concernById[c].name.split(" / ")[0]).join(", "));afterConcerns();};
       if(S.concerns.includes("crisis")){row.classList.remove("done");row.querySelector('[data-v="__done"]').setAttribute("aria-pressed","false");showCrisis(fin);}else fin();}});
 }
 function afterConcerns(){
