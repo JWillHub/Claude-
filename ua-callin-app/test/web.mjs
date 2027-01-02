@@ -130,7 +130,10 @@ await page.click('[data-wk="1"]'); await page.evaluate(() => { document.getEleme
  ok(await page.evaluate(() => document.documentElement.dataset.dark) === 'off', 'dark mode switches off');
 }
 await page.click('[data-tab="vHome"]'); await page.click('[data-day="1"]'); await page.click('#repick'); await page.waitForTimeout(300);
-ok(!(await page.evaluate(() => document.getElementById('toast').classList.contains('on'))), 'Shuffle shows no pop-up');
+ok(await page.evaluate(() => !document.getElementById('toast')), 'the app has no pop-ups');
+await page.click('#openC'); await page.click('#addC'); await page.click('#seS');
+ok(await page.evaluate(() => document.getElementById('fFirst').classList.contains('bad')), 'saving a blank client marks the name box in red');
+await page.click('#seX'); await page.click('#closeC');
 ok(errors.length === 0, 'no page errors ' + errors.join(' | '));
 await browser.close();
 process.exit(fails ? 1 : 0);

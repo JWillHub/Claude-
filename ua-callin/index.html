@@ -85,8 +85,9 @@ h2{font:800 18px var(--fh);margin:22px 0 6px}
 .seg button{border-radius:9px;padding:10px;min-height:44px;color:var(--b);font-weight:600;background:none}
 .seg button.on{background:var(--b);color:#fff}
 .lk{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;gap:10px}
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
-.toast.on{opacity:1}
+.bad{animation:shk .35s;border-color:var(--red)!important;box-shadow:0 0 0 2px var(--red)!important}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.btn.ok{background:#1f8a4c!important;color:#fff!important;border-color:#1f8a4c!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .view{min-height:100dvh;display:flex;flex-direction:column}
@@ -330,7 +331,6 @@ html[data-dark=on] .sb input,html[data-dark=on] .sb textarea,html[data-dark=on] 
 html[data-dark=on] .sr{background:#132236}
 html[data-dark=on] .sr input{color:var(--ink)}
 html[data-dark=on] .fbar{background:#132236;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-html[data-dark=on] .toast{background:#2a3e58;color:#fff}
 html[data-dark=on] .btn.r{background:#3a1d22;color:#ff9b94}
 html[data-dark=on] .btn.g{background:var(--bl);color:#cfe0f5}
 html[data-dark=on] .d{background:var(--bl);color:#9cc8f5}
@@ -513,7 +513,6 @@ html[data-look=friendly][data-dark=on] .cl{background:#e7eef7;color:#0b4a8f}
   <div class="row"><button class="btn g" id="srX">Cancel</button><button class="btn" id="srS">Restore</button></div>
 </div></div>
 
-<div class="toast" id="toast"></div>
 
 <script>
 {
@@ -526,7 +525,7 @@ const fmt=d=>d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"nume
 
 let S={clients:[],days:{},next:1};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.clients)S=Object.assign(S,s)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast("This browser can't save. Copy a backup.")}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 // the work week shown
 const today=new Date();today.setHours(12,0,0,0);
@@ -621,8 +620,9 @@ function openEdit(c){ed=c?{...c}:{id:0,f:"",l:"",g:"KS",t:4};$("seT").textConten
 function rEdit(){document.querySelectorAll("[data-g]").forEach(b=>b.classList.toggle("on",b.dataset.g==ed.g));
   $("cnt").innerHTML=ed.g=="KS"?'<div class="lk"><b>2 tests a month</b></div>':'<div class="lk"><b>Monthly tests</b><div class="step"><button data-t="-" aria-label="Fewer">&minus;</button><b>'+ed.t+'</b><button data-t="+" aria-label="More">+</button></div></div>'}
 
-const tt=$("toast"),toast=t=>{tt.textContent=t;tt.classList.add("on");clearTimeout(tt._t);tt._t=setTimeout(()=>tt.classList.remove("on"),1900)};
-const copy=(t,msg)=>{const old=()=>{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();toast(ok?msg:"Copy isn't allowed here")};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg),old)};
+const bad=i=>{const e=$(i);e.classList.remove("bad");void e.offsetWidth;e.classList.add("bad");setTimeout(()=>e.classList.remove("bad"),1200)};
+const flash=i=>{const e=$(i);e.classList.add("ok");setTimeout(()=>e.classList.remove("ok"),1200)};
+const copy=(t,msg)=>{const old=()=>{const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();if(ok)flash(msg);else bad(msg)};(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>flash(msg),old)};
 function goWeek(o){setWeek(o);sel=o==0?todayIdx:0;render()}
 // swipe the list sideways to change weeks
 {let x0=null,y0=0;const m=document.querySelector("#vHome main");
@@ -644,23 +644,23 @@ document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-i
   if(D.t){ed.t=Math.max(1,Math.min(12,ed.t+(D.t=="+"?1:-1)));rEdit()}
   if(b.id=="seX")$("se").hidden=true;
   if(b.id=="seS"){const f=$("fFirst").value.trim(),l=$("fLast").value.trim().toUpperCase().replace(/[^A-Z]/g,"");
-    if(!f||!l){toast("Add a first name and last initial");return}
+    if(!f||!l){if(!f)bad("fFirst");if(!l)bad("fLast");return}
     if(ed.id){Object.assign(cl(ed.id),{f,l,g:ed.g,t:ed.t})}else{S.clients.push({id:S.next++,f,l,g:ed.g,t:ed.t})}
-    dropAfter(curThu);save();$("se").hidden=true;renderC();toast(f+" "+l+". saved")}
-  if(b.id=="seD"){if(b.dataset.sure){S.clients=S.clients.filter(c=>c.id!=ed.id);for(const k in S.days)if(k>=baseK)S.days[k]=S.days[k].filter(id=>id!=ed.id);dropAfter(curThu);save();$("se").hidden=true;renderC();toast("Client removed");delete b.dataset.sure;b.textContent="Remove client"}else{b.dataset.sure=1;b.textContent="Tap again to remove"}}
+    dropAfter(curThu);save();$("se").hidden=true;renderC()}
+  if(b.id=="seD"){if(b.dataset.sure){S.clients=S.clients.filter(c=>c.id!=ed.id);for(const k in S.days)if(k>=baseK)S.days[k]=S.days[k].filter(id=>id!=ed.id);dropAfter(curThu);save();$("se").hidden=true;renderC();delete b.dataset.sure;b.textContent="Remove client"}else{b.dataset.sure=1;b.textContent="Tap again to remove"}}
   
   if(D.id){nid=+D.id;const c=cl(nid);$("snT").textContent=nm(c);$("snN").textContent=(c.g=="MO"?"Missouri":"Kansas")+", test "+countTo(nid,WK[sel])+" of "+target(c)+" this month. Swap if the officer excused them or they can't be called today.";$("snSwap").disabled=locked(sel);$("snSwap").style.opacity=locked(sel)?.5:1;$("sn").hidden=false}
   if(b.id=="snX")$("sn").hidden=true;
   if(b.id=="snSwap"&&!locked(sel)){const k=WK[sel],used=new Set();WK.forEach(x=>(S.days[x]||[]).forEach(id=>used.add(id)));
     const el=S.clients.filter(c=>!used.has(c.id)&&countMonth(c.id,k)<target(c));
-    if(!el.length){toast("No one else can be called this day");return}
+    if(!el.length){bad("snSwap");return}
     const r=el.map(c=>[c.id,Math.pow(Math.random(),1/((target(c)-countMonth(c.id,k))/target(c)+.15))]).sort((a,b)=>b[1]-a[1])[0][0];
-    S.days[k]=S.days[k].map(id=>id==nid?r:id);dropAfter(WK[3]);save();$("sn").hidden=true;render();toast(nm(cl(r))+" swapped in")}
-  if(b.id=="sReset"){delete S.set;save();rSet();toast("Script wording reset")}
-  if(b.id=="bkC")copy(JSON.stringify(S),"Backup copied");
+    S.days[k]=S.days[k].map(id=>id==nid?r:id);dropAfter(WK[3]);save();$("sn").hidden=true;render()}
+  if(b.id=="sReset"){delete S.set;save();rSet()}
+  if(b.id=="bkC")copy(JSON.stringify(S),"bkC");
   if(b.id=="bkR"){$("fBackup").value="";$("sr").hidden=false}
   if(b.id=="srX")$("sr").hidden=true;
-  if(b.id=="srS"){try{const s=JSON.parse($("fBackup").value);if(!s||!Array.isArray(s.clients))throw 0;S=Object.assign({clients:[],days:{},next:1},s);save();$("sr").hidden=true;rSet();render();toast("Backup restored")}catch(x){toast("That backup didn't read. Paste the whole thing.")}}
+  if(b.id=="srS"){try{const s=JSON.parse($("fBackup").value);if(!s||!Array.isArray(s.clients))throw 0;S=Object.assign({clients:[],days:{},next:1},s);save();$("sr").hidden=true;rSet();render()}catch(x){bad("fBackup")}}
 });
 
 // tabs
