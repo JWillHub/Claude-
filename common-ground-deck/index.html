@@ -998,7 +998,7 @@ window.addEventListener("resize",()=>{clearTimeout(fitHome.t);fitHome.t=setTimeo
 try{document.fonts.ready.then(()=>fitHome());}catch(e){}window.addEventListener("load",()=>fitHome());
 function home(){
   const saved=loadSaved();
-  main.innerHTML=`<section class="hello"><p class="kicker">${greet()}</p><h1>Who are we showing up for today?</h1></section>
+  main.innerHTML=`<section class="hello"><p class="kicker">${greet()}</p></section>
   <button class="hero coral" data-go="plan"><span class="big">Plan a session</span><span class="sub">Three taps: where, what, and how long.</span><span class="go">→</span></button>
   <div class="bento">
     <button class="tile sky" data-go="notes"><b>${loadNotes().length}</b><span>Session notes</span></button>
