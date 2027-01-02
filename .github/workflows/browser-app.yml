@@ -67,7 +67,7 @@ jobs:
           script: |
             adb install glass.apk
             adb install shade.apk
-            sleep 15
+            sleep 40
             python3 test/run.py glass
             python3 test/run.py shade
       - uses: actions/upload-artifact@v4

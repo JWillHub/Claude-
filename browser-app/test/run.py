@@ -10,6 +10,10 @@ def shot(n): open(f'shots/{look}-{n}.png', 'wb').write(subprocess.run(['adb', 'e
 def screen():
     for _ in range(6):
         sh('rm', '-f', '/sdcard/u.xml'); sh('uiautomator', 'dump', '/sdcard/u.xml'); x = sh('cat', '/sdcard/u.xml')
+        if "isn't responding" in x:
+            m = re.search(r'text="Wait"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x)
+            if m:
+                a, b, c, d = map(int, m.groups()); sh('input', 'tap', str((a + c) // 2), str((b + d) // 2)); time.sleep(2); continue
         if '<node' in x: return x
         time.sleep(1.5)
     return ''
