@@ -118,7 +118,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 .step h4{margin:2px 0 2px;font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25}
 .step p{font-size:14.5px;line-height:1.45;color:var(--muted)}
 .step.fixed p{margin-top:2px}
-.plan .ph .pf{font-size:14px;line-height:1.4;opacity:.95;margin-top:6px}
+.plan .ph{padding:16px 16px 14px!important;gap:10px!important}
+.plan .ptags{display:flex;flex-wrap:wrap;gap:6px}
+.plan .ptags .pt{font-size:13px;font-weight:700;line-height:1.3;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;opacity:1}
+.plan .ptags .pt.set{background:#fff;color:var(--teal)}
 .bub{line-height:1.45}
 .bub .lh{display:block;font-family:var(--f-display);font-weight:700;font-size:16px}
 .bub ul{gap:8px!important;margin-top:8px!important;padding-left:20px!important}
@@ -1173,7 +1176,7 @@ function bot(html,opts={}){
 function chipRow(list,onPick,multi){
   const main=list.filter(c=>!/go|crisis/.test(c.cls||""));const mx=Math.max(...main.map(c=>c.l.length));
   const cols=multi?2:mx>22?1:main.length<=3?main.length:main.length===4?2:3;
-  const lab=c=>{if(!multi||c.v==="__done")return esc(c.l);const [a,b2]=c.l.split(" / ");return `<span><b>${esc(a)}</b>${b2?`<small>${esc(b2)}</small>`:""}</span><i class="ck" aria-hidden="true"></i>`;};
+  const lab=c=>{if(!multi||c.v==="__done")return esc(c.l);const [a,b2]=c.l.split(" / ");return `<span><b>${esc(a)}</b></span><i class="ck" aria-hidden="true"></i>`;};
   const row=el(`<div class="chips${multi?" multi":""}" style="--cols:${cols}">${list.map(c=>`<button class="chip${c.cls?" "+c.cls:""}" data-v="${esc(c.v)}" aria-pressed="${!!c.on}">${lab(c)}</button>`).join("")}</div>`);
   row.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{
     if(multi&&b.dataset.v!=="__done"){const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(on));multi(row);return;}
@@ -1208,7 +1211,7 @@ function planHTML(){
     if(b.fixed)return `<div class="step fixed">${no}<div><span class="k">${esc(b.kind)}</span><p>${esc(b.desc)}</p></div></div>`;
     return `<div class="step">${no}<div><span class="k">${esc(b.kind)}</span><h4>${esc(b.t.name)}</h4><p>${esc(TTD[b.t.id]||b.t.sum)}</p>
     <div class="acts"><span class="ev"><i>${EVD[b.t.ev]}</i> ${EVLABEL[b.t.ev]}</span><button class="stepsbtn" data-open="${b.t.id}">Steps<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div></div>`;}).join("");
-  return `<div class="plan"><div class="ph"><h3>Session plan</h3><span>${SETNAME[S.setting]} · ${S.concerns.map(c=>concernById[c].name).join(", ")}</span>${S.concerns.map(c=>`<p class="pf">${esc(concernById[c].focus)}.</p>`).join("")}</div>${steps}</div>`;
+  return `<div class="plan"><div class="ph"><h3>Session plan</h3><div class="ptags"><span class="pt set">${SETNAME[S.setting]}</span>${S.concerns.map(c=>`<span class="pt">${esc(concernById[c].name.split(" / ")[0])}</span>`).join("")}</div></div>${steps}</div>`;
 }
 function bindPlan(m){planEl=m;m.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{S.swap[b.dataset.swap]=(S.swap[b.dataset.swap]||0)+1;m.innerHTML=planHTML();bindPlan(m);});}
 function showPlan(){
