@@ -4,13 +4,19 @@ sub init()
     m.rows = m.top.findNode("rows")
     m.detail = m.top.findNode("detail")
     m.dList = m.top.findNode("dList")
-    m.dPoster = m.top.findNode("dPoster")
+    m.dBack = m.top.findNode("dBack")
+    m.hero = m.top.findNode("hero")
+    m.heroImg = m.top.findNode("heroImg")
+    m.heroTitle = m.top.findNode("heroTitle")
+    m.heroMeta = m.top.findNode("heroMeta")
+    m.pHead = m.top.findNode("pHead")
+    m.pFade = m.top.findNode("pFade")
+    m.pSub = m.top.findNode("pSub")
     m.dTitle = m.top.findNode("dTitle")
     m.dSub = m.top.findNode("dSub")
     m.video = m.top.findNode("video")
     m.status = m.top.findNode("status")
     m.setup = m.top.findNode("setup")
-    m.hint = m.top.findNode("hint")
     m.panel = m.top.findNode("panel")
     m.pList = m.top.findNode("pList")
     m.pTitle = m.top.findNode("pTitle")
@@ -18,6 +24,8 @@ sub init()
     m.api = m.top.findNode("api")
     m.api.observeField("result", "onApi")
     m.rows.observeField("rowItemSelected", "onPick")
+    m.rows.observeField("rowItemFocused", "onFocusTile")
+    m.rows.observeField("visible", "onRowsShown")
     m.dList.observeField("itemSelected", "onFile")
     m.pList.observeField("itemSelected", "onPanelPick")
     m.poll.observeField("fire", "onPoll")
@@ -78,7 +86,6 @@ end sub
 sub showSetup()
     m.rows.visible = false
     m.detail.visible = false
-    m.hint.visible = false
     m.panel.visible = false
     m.setup.visible = true
     m.top.findNode("url").text = "real-debrid.com/device"
@@ -170,17 +177,21 @@ sub onKeyDialog()
         end if
         m.reg.Flush()
         ' match the whole library again with the new key
-        DeleteFile("cachefs:/lumen_match.json")
+        DeleteFile("cachefs:/lumen_match2.json")
         if k <> "" then say("Looking up posters...")
         startSync()
     end if
 end sub
 
 ' ---------- side panel (* menu, audio and subtitles) ----------
-sub openPanel(kind as String, title as String, labels as Object, acts as Object, focusAt = 0 as Integer)
+sub openPanel(kind as String, title as String, labels as Object, acts as Object, focusAt = 0 as Integer, subLine = "" as String, head = "" as String)
     m.panelKind = kind
     m.panelActs = acts
     m.pTitle.text = title
+    m.pSub.text = subLine
+    m.pHead.uri = head
+    m.pHead.visible = (head <> "")
+    m.pFade.visible = (head <> "")
     c = CreateObject("roSGNode", "ContentNode")
     for each l in labels
         c.createChild("ContentNode").title = l
@@ -243,7 +254,13 @@ sub openTracks()
         end for
     end if
     if labels.Count() = 1 then labels[0] = "Subtitles: none in this file"
-    openPanel("tracks", "Audio and subtitles", labels, acts, at)
+    ep = ""
+    if m.playing <> invalid and m.playing.ep <> invalid then ep = m.playing.ep
+    head = ""
+    if m.cur <> invalid then head = posterUrl(m.cur.backdrop, "w780")
+    ttl = "Audio and subtitles"
+    if m.cur <> invalid then ttl = m.cur.title
+    openPanel("tracks", ttl, labels, acts, at, ep, head)
 end sub
 
 function trackName(lang as Dynamic, nm as Dynamic) as String
@@ -357,11 +374,13 @@ sub groupTitles()
     for each it in m.items
         mt = it.m
         if mt = invalid
-            mt = { id: "rd:" + it.tid, tv: false, title: it.name, year: "", poster: "" }
+            mt = { id: "rd:" + it.tid, tv: false, title: it.name, year: "", poster: "", backdrop: "" }
         end if
         t = m.titles.Lookup(mt.id)
         if t = invalid
-            t = { id: mt.id, tv: mt.tv, title: mt.title, year: mt.year, poster: mt.poster, tors: [], added: "" }
+            bd = mt.backdrop
+            if bd = invalid then bd = ""
+            t = { id: mt.id, tv: mt.tv, title: mt.title, year: mt.year, poster: mt.poster, backdrop: bd, tors: [], added: "" }
             m.titles[mt.id] = t
         end if
         t.tors.Push(it.tid)
@@ -399,6 +418,54 @@ function tile(t as Object, prog as Dynamic) as Object
     end if
     return c
 end function
+
+' ---------- Spotlight: the title you're on, across the top ----------
+function metaLine(t as Object, withEp as Boolean) as String
+    parts = []
+    if t.year <> invalid and t.year <> "" then parts.Push(t.year)
+    if t.tv
+        parts.Push("TV show")
+    else
+        parts.Push("Movie")
+    end if
+    if withEp
+        p = lastWatched(t)
+        if p <> invalid and p.ep <> invalid and p.ep <> "" then parts.Push(p.ep)
+    end if
+    out = ""
+    for each x in parts
+        if out <> "" then out = out + "  ·  "
+        out = out + x
+    end for
+    return out
+end function
+
+sub setHero(t as Dynamic)
+    if t = invalid
+        m.heroImg.uri = ""
+        m.heroTitle.text = ""
+        m.heroMeta.text = ""
+        return
+    end if
+    u = posterUrl(t.backdrop, "w780")
+    if m.heroImg.uri <> u then m.heroImg.uri = u
+    m.heroTitle.text = t.title
+    m.heroMeta.text = metaLine(t, true)
+end sub
+
+sub onFocusTile()
+    sel = m.rows.rowItemFocused
+    if sel = invalid or m.rows.content = invalid then return
+    row = m.rows.content.getChild(sel[0])
+    if row = invalid then return
+    item = row.getChild(sel[1])
+    if item = invalid then return
+    setHero(m.titles.Lookup(item.id))
+end sub
+
+sub onRowsShown()
+    m.hero.visible = m.rows.visible
+end sub
 
 sub buildRows(only = invalid as Dynamic)
     groupTitles()
@@ -457,8 +524,9 @@ sub buildRows(only = invalid as Dynamic)
     m.searching = ""
     if only <> invalid then m.searching = only
     m.rows.content = root
+    first = root.getChild(0).getChild(0)
+    if first <> invalid then setHero(m.titles.Lookup(first.id))
     m.setup.visible = false
-    m.hint.visible = true
     if not m.detail.visible and not m.video.visible
         m.rows.visible = true
         if m.top.dialog = invalid and not m.panel.visible then m.rows.setFocus(true)
@@ -524,11 +592,10 @@ sub onPick()
         if subt <> "" then subt = subt + "  ·  "
         subt = subt + "TV show"
     end if
-    m.dSub.text = subt
-    m.dPoster.uri = posterUrl(t.poster, "w342")
+    m.dSub.text = metaLine(t, false)
+    m.dBack.uri = posterUrl(t.backdrop, "w1280")
     m.dList.content = CreateObject("roSGNode", "ContentNode")
     m.rows.visible = false
-    m.hint.visible = false
     m.detail.visible = true
     m.dList.setFocus(true)
     say("Loading files...")
@@ -588,28 +655,39 @@ sub showFiles(files as Object)
         if f.chk.ok then f.rank = mb + 100000000
     end for
     if m.cur.tv
+        ' several copies of one episode: keep the best one (plays on this TV, then the biggest)
+        files.SortBy("rank", "r")
+        seen = {}
+        keep = []
+        for each f in files
+            key = "x" + f.k.ToStr()
+            if f.e = 0 then key = "f" + f.link
+            if not seen.DoesExist(key)
+                seen[key] = true
+                keep.Push(f)
+            end if
+        end for
+        files = keep
         files.SortBy("k")
     else
         files.SortBy("rank", "r")
     end if
     m.files = files
     c = CreateObject("roSGNode", "ContentNode")
+    n = 0
     for each f in files
+        n = n + 1
         it = c.createChild("ContentNode")
         label = ""
         if m.cur.tv and f.e > 0
             label = "Season " + f.s.ToStr() + "  ·  Episode " + f.e.ToStr()
-        else
+        else if m.cur.tv
+            label = CreateObject("roRegex", "\.[A-Za-z0-9]+$", "").Replace(CreateObject("roRegex", "^.*/", "").Replace(f.path, ""), "")
+        else if n = 1
             label = "Play"
+        else
+            label = "Copy " + n.ToStr()
         end if
-        extra = f.q
-        sz = sizeOf(f.bytes)
-        if sz <> ""
-            if extra <> "" then extra = extra + ", "
-            extra = extra + sz
-        end if
-        if extra <> "" then label = label + "   (" + extra + ")"
-        if not f.chk.ok then label = label + "   ·  converted"
         p = m.prog.Lookup(f.link)
         if p <> invalid and p.pos > 30 then label = label + "   ·  Resume " + clock(p.pos)
         it.title = label
@@ -635,7 +713,11 @@ sub onFile()
     if i < 0 or i >= m.files.Count() then return
     f = m.files[i]
     m.playing = { link: f.link, tid: f.tid, title: m.cur.title, path: f.path, tried: false, id: "", streamable: 0, idx: i, chk: f.chk }
-    if m.cur.tv and f.e > 0 then m.playing.title = m.cur.title + "  S" + f.s.ToStr() + " E" + f.e.ToStr()
+    m.playing.ep = ""
+    if m.cur.tv and f.e > 0
+        m.playing.title = m.cur.title + "  S" + f.s.ToStr() + " E" + f.e.ToStr()
+        m.playing.ep = "Season " + f.s.ToStr() + ", Episode " + f.e.ToStr()
+    end if
     say("Starting...")
     ask({ kind: "stream", link: f.link })
 end sub
@@ -706,7 +788,7 @@ sub onVideoPos()
     dur = Int(m.video.duration)
     if sec < 5 then return
     m.dirty = true
-    m.prog[m.playing.link] = { pos: sec, dur: dur, at: CreateObject("roDateTime").AsSeconds(), tid: m.playing.tid }
+    m.prog[m.playing.link] = { pos: sec, dur: dur, at: CreateObject("roDateTime").AsSeconds(), tid: m.playing.tid, ep: m.playing.ep }
     if Abs(sec - m.lastSave) >= 10
         m.lastSave = sec
         saveProg()
@@ -778,8 +860,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
             m.detail.visible = false
             m.playing = invalid
             m.rows.visible = true
-            m.hint.visible = true
-            if m.dirty
+                    if m.dirty
                 m.dirty = false
                 if m.searching <> ""
                     buildRows(m.searching)

@@ -184,7 +184,7 @@ function doSync(r as Object) as Object
 
     ' earlier matches are kept on the TV, so only new downloads are looked up on TMDB
     cache = invalid
-    txt = ReadAsciiFile("cachefs:/lumen_match.json")
+    txt = ReadAsciiFile("cachefs:/lumen_match2.json")
     if txt <> "" then cache = ParseJson(txt)
     if cache = invalid then cache = {}
 
@@ -209,7 +209,7 @@ function doSync(r as Object) as Object
     for each it in items
         if it.m <> invalid then fresh[it.tid] = { name: it.name, m: it.m }
     end for
-    WriteAsciiFile("cachefs:/lumen_match.json", FormatJson(fresh))
+    WriteAsciiFile("cachefs:/lumen_match2.json", FormatJson(fresh))
     return { ok: true, items: items }
 end function
 
@@ -255,9 +255,9 @@ sub matchAll(todo as Object, key as String)
                         x = j.results[0]
                         it = job.it
                         if it.q.tv
-                            it.m = { id: "tv" + x.id.ToStr(), tv: true, title: strOr(x.name, it.q.title), year: Left(strOr(x.first_air_date, ""), 4), poster: strOr(x.poster_path, "") }
+                            it.m = { id: "tv" + x.id.ToStr(), tv: true, title: strOr(x.name, it.q.title), year: Left(strOr(x.first_air_date, ""), 4), poster: strOr(x.poster_path, ""), backdrop: strOr(x.backdrop_path, "") }
                         else
-                            it.m = { id: x.id.ToStr(), tv: false, title: strOr(x.title, it.q.title), year: Left(strOr(x.release_date, ""), 4), poster: strOr(x.poster_path, "") }
+                            it.m = { id: x.id.ToStr(), tv: false, title: strOr(x.title, it.q.title), year: Left(strOr(x.release_date, ""), 4), poster: strOr(x.poster_path, ""), backdrop: strOr(x.backdrop_path, "") }
                         end if
                     end if
                 end if

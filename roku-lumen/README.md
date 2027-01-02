@@ -1,6 +1,6 @@
 # Lumen for Roku
 
-A Roku version of Lumen: your Real-Debrid library as rows of posters (Continue watching, Movies, TV shows),
+A Roku version of Lumen in the Spotlight look: a wide picture of the title you are on across the top, your Real-Debrid library as rows of posters (Continue watching, Movies, TV shows),
 a title page with copies or episodes, and Roku's own player with resume points. Files the TV can't play itself
 (HEVC, 10-bit, 4K on a non-4K TV, DTS, TrueHD, AV1) go to Real-Debrid's converted stream.
 
