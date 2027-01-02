@@ -635,7 +635,7 @@ let nid=null;
 document.addEventListener("click",e=>{const b=e.target.closest("button,li[data-id]");if(!b)return;const D=b.dataset;
   if(D.day){sel=+D.day;render()}
   if(D.wk){goWeek(wo+ +D.wk)}
-  if(b.id=="repick"){if(locked(sel))return;pickFrom(sel);render();toast("Shuffled from "+DN[W[sel].getDay()]+" on, no one twice this week")}
+  if(b.id=="repick"){if(locked(sel))return;pickFrom(sel);render()}
   if(b.id=="openC"||D.open!=null){renderC();$("pc").hidden=false;if(D.open!=null)openEdit(null)}
   if(b.id=="closeC"){$("pc").hidden=true;render()}
   if(b.id=="addC")openEdit(null);
