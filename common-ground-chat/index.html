@@ -118,6 +118,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,
 .step h4{margin:2px 0 2px;font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25}
 .step p{font-size:14.5px;line-height:1.45;color:var(--muted)}
 .step.fixed p{margin-top:2px}
+.step.q p{color:var(--ink);font-size:15.5px;font-weight:600;line-height:1.4}
 .step.tap{grid-template-columns:30px 1fr 30px;cursor:pointer;transition:background .15s}
 .step.tap:active{background:color-mix(in srgb,var(--teal) 8%,transparent)}
 .step.tap .ev{display:block;margin-top:6px}
@@ -1113,8 +1114,10 @@ function buildPlan(){
   const closeM=L<=15?0:L<=45?4:6;
   const discM=grp&&L>=45&&!crisis?(L>=90?20:L>=60?15:10):0;
   let coreM=L-checkin-wrap-openM-closeM-discM;
-  const blocks=[];const used=[];
+  const blocks=[];const used=[];const cs=S.concerns.map(id=>concernById[id]).filter(Boolean);
+  const qs=[...new Set(cs.flatMap(c=>grp?c.prompts:c.ask))];
   blocks.push({kind:grp?"Welcome and check-in":"Check-in",fixed:true,m:checkin,desc:grp?"Go over group agreements, then a quick mood round.":"Rate mood 0 to 10 and ask what they want today."});
+  if(qs[0])blocks.push({kind:grp?"Open the group":"Open question",fixed:true,q:true,m:0,desc:qs[0]});
   const op=crisis?byId.sigh:pick("open","open",used);if(op){used.push(op.id);blocks.push({kind:"Settle",t:op,m:openM,key:"open"});}
   const coreList=[];
   if(crisis){coreList.push(byId.safety);used.push("safety");}
@@ -1123,8 +1126,9 @@ function buildPlan(){
   if(twoCores||(crisis&&coreM>=30)){const c2=pick("core","core2",used);if(c2){coreList.push(c2);used.push(c2.id);}}
   const each=Math.floor(coreM/coreList.length);
   coreList.forEach((t,i)=>blocks.push({kind:i?"Practice two":"Focus activity",t,m:i===coreList.length-1?coreM-each*(coreList.length-1):each,key:t.id==="safety"?null:"core"+(i+1)}));
+  cs.slice(0,2).forEach(c=>blocks.push({kind:"Topic",fixed:true,q:true,m:0,desc:c.focus.replace(/\.$/,"")+"."}));
   if(discM){blocks.push({kind:"Group discussion",fixed:true,m:discM,desc:"Talk in pairs, then share with the room."});}
-  if(closeM){const cl=pick("close","close",used);if(cl){used.push(cl.id);blocks.push({kind:"Close",t:cl,m:closeM,key:"close"});}}
+  const rq=qs.length>1?qs[qs.length-1]:null;if(rq)blocks.push({kind:"Reflect",fixed:true,q:true,m:0,desc:rq});
   blocks.push({kind:"Wrap-up",fixed:true,m:wrap,desc:grp?"Share one takeaway and set the next meeting.":"Recap one takeaway and set the next session."});
   return blocks;
 }
@@ -1212,7 +1216,7 @@ function afterConcerns(){
 function planHTML(){
   const blocks=buildPlan();lastBlocks=blocks;
   const steps=blocks.map((b,i)=>{const no=`<span class="no">${i+1}</span>`;
-    if(b.fixed)return `<div class="step fixed">${no}<div><span class="k">${esc(b.kind)}</span><p>${esc(b.desc)}</p></div></div>`;
+    if(b.fixed)return `<div class="step fixed${b.q?" q":""}">${no}<div><span class="k">${esc(b.kind)}</span><p>${esc(b.desc)}</p></div></div>`;
     return `<div class="step tap" data-open="${b.t.id}" role="button" tabindex="0" aria-label="${esc(b.t.name)}">${no}<div><span class="k">${esc(b.kind)}</span><h4>${esc(b.t.name)}</h4><p>${esc(TTD[b.t.id]||b.t.sum)}</p>
     <span class="ev"><i>${EVD[b.t.ev]}</i> ${EVLABEL[b.t.ev]}</span></div><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></div>`;}).join("");
   return `<div class="plan"><div class="ph"><h3>Session plan</h3><div class="ptags"><span class="pt set">${SETNAME[S.setting]}</span>${S.concerns.map(c=>`<span class="pt">${esc(concernById[c].name.split(" / ")[0])}</span>`).join("")}</div></div>${steps}</div>`;
