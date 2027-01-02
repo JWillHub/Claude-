@@ -1212,15 +1212,8 @@ function planHTML(){
 }
 function bindPlan(m){planEl=m;m.querySelectorAll("[data-swap]").forEach(b=>b.onclick=()=>{S.swap[b.dataset.swap]=(S.swap[b.dataset.swap]||0)+1;m.innerHTML=planHTML();bindPlan(m);});}
 function showPlan(){
-  stage="plan";const cs=S.concerns.map(id=>concernById[id]);const grp=S.setting==="group";
-  bot(`Here's your plan for <b>${esc(listJoin(cs.map(c=>c.name.toLowerCase())))}</b>.`);
+  stage="plan";
   bot(planHTML(),{raw:true,wide:true,after:bindPlan});
-  const qs=grp?cs.flatMap(c=>c.prompts).slice(0,5):cs.flatMap(c=>c.ask).slice(0,5);
-  if(qs.length)bot(`<span class="lh">${grp?"Discussion prompts":"Questions to open with"}</span><ul>${qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`);
-  const ak=S.setting==="facility"?null:S.setting;
-  const ad=ak?lastBlocks.filter(b=>b.t&&b.t.ad[ak]).map(b=>`<li><b>${esc(b.t.name)}:</b> ${esc(b.t.ad[ak])}</li>`).join(""):"";
-  if(ad)bot(`<span class="lh">For ${grp?"a group":S.setting==="nfmh"?"the NFMH":"the community"}</span><ul>${ad}</ul>`);
-  bot(`<span class="lh">Watch for</span><ul>${cs.flatMap(c=>c.watch).map(w=>`<li>${esc(w)}</li>`).join("")}</ul>`);
   menu("What next?");
 }
 function menu(q){
