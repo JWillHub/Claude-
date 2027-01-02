@@ -384,7 +384,7 @@ final class Ui {
                     vt.computeCurrentVelocity(1000);
                     boolean flick = vt.getYVelocity() > dp(getContext(), 900) && dy > dp(getContext(), 12);
                     if (dragging && (dy > getHeight() * 0.22f || flick)) {
-                        animate().translationY(getHeight()).alpha(0f).setDuration(200).withEndAction(dialog::dismiss).start();
+                        animate().translationY(getHeight()).alpha(0f).setDuration(140).withEndAction(dialog::dismiss).start();
                     } else {
                         animate().translationY(0).alpha(1f).setDuration(180).start();
                     }

@@ -31,8 +31,8 @@ abstract class Base extends Activity {
     /** every screen fades in and out */
     static void fade(Activity a) {
         if (android.os.Build.VERSION.SDK_INT >= 34) {
-            a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, android.R.anim.fade_in, android.R.anim.fade_out);
-            a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, android.R.anim.fade_in, android.R.anim.fade_out);
+            a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, R.anim.quick_in, R.anim.quick_out);
+            a.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, R.anim.quick_in, R.anim.quick_out);
         }
     }
 
