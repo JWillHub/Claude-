@@ -173,10 +173,6 @@ public class MainActivity extends Base {
         float cr = Ui.dp(this, 32);
         cg.setCornerRadii(new float[]{cr, cr, cr, cr, 0, 0, 0, 0});
         card.setBackground(cg);
-        View handle = new View(this);
-        handle.setBackground(Ui.box(Ui.withAlpha(t.onPanel(), 0x40), Ui.dp(this, 2), 0, 0));
-        FrameLayout.LayoutParams hl = Ui.frame(Ui.dp(this, 38), Ui.dp(this, 4), Gravity.TOP | Gravity.CENTER_HORIZONTAL); hl.topMargin = Ui.dp(this, 10);
-        card.addView(handle, hl);
         empty = Ui.text(this, "", 16, Ui.withAlpha(t.onPanel(), 0xB3));
         empty.setTypeface(Ui.comicRegular(this));
         empty.setGravity(Gravity.CENTER);
@@ -198,7 +194,7 @@ public class MainActivity extends Base {
         spacer.setLayoutParams(new AbsListView.LayoutParams(-1, Ui.dp(this, 300)));
         list.addHeaderView(spacer, null, false);
         View gap = new View(this);
-        gap.setLayoutParams(new AbsListView.LayoutParams(-1, Ui.dp(this, 20)));
+        gap.setLayoutParams(new AbsListView.LayoutParams(-1, Ui.dp(this, 10)));
         list.addHeaderView(gap, null, false);
         FrameLayout.LayoutParams ll = new FrameLayout.LayoutParams(-1, -1); ll.leftMargin = Ui.dp(this, 6); ll.rightMargin = Ui.dp(this, 6);
         root.addView(list, ll);
