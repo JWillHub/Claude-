@@ -39,32 +39,24 @@ final class Ui {
         return "sora";
     }
 
-    /** style: 0 light, 1 body, 2 titles and names, 3 medium */
+    /** style: 0 light, 1 body, 2 titles and names, 3 medium. Nothing is bold or slanted: every style is a plain weight. */
     static Typeface face(Context c, String font, int style) {
         String key = font + style;
         Typeface got = FACES.get(key);
         if (got != null) return got;
-        int sys = style == 0 ? Typeface.NORMAL : style == 2 ? Typeface.BOLD_ITALIC : Typeface.BOLD;
         try {
             switch (font) {
-                case "sora": {
-                    int wght = style == 0 ? 300 : style == 1 ? 400 : style == 2 ? 600 : 500;
-                    got = new Typeface.Builder(c.getAssets(), "sora.ttf").setFontVariationSettings("'wght' " + wght).build();
-                    if (got == null) got = Typeface.create(Typeface.DEFAULT, sys);
+                case "sora":
+                    got = new Typeface.Builder(c.getAssets(), "sora.ttf").setFontVariationSettings("'wght' " + (style == 0 ? 300 : 400)).build();
+                    if (got == null) got = Typeface.DEFAULT;
                     break;
-                }
-                case "hand": // one weight only; the phone thickens it for bold
-                    got = Typeface.create(Typeface.createFromAsset(c.getAssets(), "patrickhand.ttf"), style == 0 ? Typeface.NORMAL : Typeface.BOLD);
-                    break;
-                case "easy":
-                    got = Typeface.createFromAsset(c.getAssets(), style == 0 ? "atkinson.ttf" : style == 2 ? "atkinson-bolditalic.ttf" : "atkinson-bold.ttf");
-                    break;
-                case "phone": got = Typeface.create(Typeface.DEFAULT, sys); break;
-                case "serif": got = Typeface.create(Typeface.SERIF, sys); break;
-                default:
-                    got = Typeface.createFromAsset(c.getAssets(), style == 0 ? "comicneue.ttf" : style == 2 ? "comicneue-bolditalic.ttf" : "comicneue-bold.ttf");
+                case "hand": got = Typeface.createFromAsset(c.getAssets(), "patrickhand.ttf"); break;
+                case "easy": got = Typeface.createFromAsset(c.getAssets(), "atkinson.ttf"); break;
+                case "phone": got = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL); break;
+                case "serif": got = Typeface.create(Typeface.SERIF, Typeface.NORMAL); break;
+                default: got = Typeface.createFromAsset(c.getAssets(), "comicneue.ttf");
             }
-        } catch (Exception e) { got = Typeface.create(Typeface.DEFAULT, sys); }
+        } catch (Exception e) { got = Typeface.DEFAULT; }
         FACES.put(key, got);
         return got;
     }
@@ -308,6 +300,100 @@ final class Ui {
         if (body != null) box.addView(body);
         d.setContentView(box);
         return d;
+    }
+
+    /** a card that rises from the bottom, fades in, and closes when slid down from anywhere on it */
+    static Dialog slideCard(Context c, Theme t, String heading, View body) {
+        Dialog d = new Dialog(c, R.style.Card);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        DragCard box = new DragCard(c, d);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(c, 20), dp(c, 10), dp(c, 20), dp(c, 24));
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(mix(t.theirs, t.panel, 0.25f));
+        float r = dp(c, 28);
+        g.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        box.setBackground(g);
+        View handle = new View(c);
+        handle.setBackground(box(withAlpha(t.textOn(t.theirs), 0x40), dp(c, 2), 0, 0));
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(dp(c, 38), dp(c, 4));
+        hl.gravity = Gravity.CENTER_HORIZONTAL; hl.bottomMargin = dp(c, 16);
+        box.addView(handle, hl);
+        if (heading != null) {
+            TextView h = title(c, heading, 20, t.textOn(t.theirs));
+            h.setPadding(dp(c, 2), 0, 0, dp(c, 14));
+            box.addView(h);
+        }
+        if (body != null) box.addView(body);
+        d.setContentView(box);
+        d.setCanceledOnTouchOutside(true);
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.BOTTOM);
+        }
+        return d;
+    }
+
+    /** follows a downward drag and closes its dialog when pulled far or flicked */
+    static final class DragCard extends LinearLayout {
+        private final Dialog dialog;
+        private final int slop;
+        private float downX, downY;
+        private boolean dragging;
+        private android.view.VelocityTracker vt;
+        DragCard(Context c, Dialog d) { super(c); dialog = d; slop = android.view.ViewConfiguration.get(c).getScaledTouchSlop(); }
+
+        private boolean innerCanScrollUp(View v) {
+            if (v instanceof ScrollView && v.canScrollVertically(-1)) return true;
+            if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) if (innerCanScrollUp(((ViewGroup) v).getChildAt(i))) return true;
+            return false;
+        }
+
+        @Override public boolean onInterceptTouchEvent(android.view.MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX = e.getRawX(); downY = e.getRawY(); dragging = false;
+                    if (vt == null) vt = android.view.VelocityTracker.obtain(); else vt.clear();
+                    vt.addMovement(e);
+                    return false;
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    float dy = e.getRawY() - downY, dx = e.getRawX() - downX;
+                    if (dy > slop && dy > Math.abs(dx) * 1.2f && !innerCanScrollUp(this)) { dragging = true; downY = e.getRawY(); return true; }
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+            if (vt == null) vt = android.view.VelocityTracker.obtain();
+            android.view.MotionEvent copy = android.view.MotionEvent.obtain(e);
+            copy.setLocation(e.getRawX(), e.getRawY());
+            vt.addMovement(copy); copy.recycle();
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN: downX = e.getRawX(); downY = e.getRawY(); return true;
+                case android.view.MotionEvent.ACTION_MOVE: {
+                    float dy = Math.max(0, e.getRawY() - downY);
+                    if (!dragging && dy > slop) { dragging = true; downY = e.getRawY(); dy = 0; }
+                    if (dragging) { setTranslationY(dy); setAlpha(1f - Math.min(0.6f, dy / Math.max(1, getHeight()))); }
+                    return true;
+                }
+                case android.view.MotionEvent.ACTION_UP: case android.view.MotionEvent.ACTION_CANCEL: {
+                    float dy = getTranslationY();
+                    vt.computeCurrentVelocity(1000);
+                    boolean flick = vt.getYVelocity() > dp(getContext(), 900) && dy > dp(getContext(), 12);
+                    if (dragging && (dy > getHeight() * 0.22f || flick)) {
+                        animate().translationY(getHeight()).alpha(0f).setDuration(200).withEndAction(dialog::dismiss).start();
+                    } else {
+                        animate().translationY(0).alpha(1f).setDuration(180).start();
+                    }
+                    dragging = false;
+                    return true;
+                }
+            }
+            return true;
+        }
     }
 
     static void confirm(Context c, Theme t, String heading, String message, String yes, Runnable onYes) {

@@ -89,6 +89,7 @@ final class Icon extends Drawable {
             case "save": p.moveTo(12, 4); p.lineTo(12, 15); p.moveTo(7.5f, 10.5f); p.lineTo(12, 15); p.lineTo(16.5f, 10.5f); p.moveTo(4, 19.5f); p.lineTo(20, 19.5f); break;
             case "open": p.moveTo(12, 15); p.lineTo(12, 4); p.moveTo(7.5f, 8.5f); p.lineTo(12, 4); p.lineTo(16.5f, 8.5f); p.moveTo(4, 19.5f); p.lineTo(20, 19.5f); break;
             case "key": p.addCircle(8, 12, 4, Path.Direction.CW); p.moveTo(12, 12); p.lineTo(21, 12); p.moveTo(18, 12); p.lineTo(18, 15.5f); p.moveTo(15, 12); p.lineTo(15, 14.5f); break;
+            case "next": p.moveTo(9, 5); p.lineTo(16, 12); p.lineTo(9, 19); break;
             case "pin": p.moveTo(9, 4); p.lineTo(15, 4); p.lineTo(14, 9.5f); p.lineTo(17, 13); p.lineTo(7, 13); p.lineTo(10, 9.5f); p.close(); p.moveTo(12, 13); p.lineTo(12, 20.5f); break;
             case "video": p.addRoundRect(new RectF(3, 6.5f, 15.5f, 17.5f), 2.5f, 2.5f, Path.Direction.CW); p.moveTo(15.5f, 10.5f); p.lineTo(21, 7.5f); p.lineTo(21, 16.5f); p.lineTo(15.5f, 13.5f); break;
             default: p.addCircle(12, 12, 8, Path.Direction.CW);
