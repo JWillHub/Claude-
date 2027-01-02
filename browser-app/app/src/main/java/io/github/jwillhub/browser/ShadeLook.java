@@ -26,7 +26,7 @@ import android.widget.TextView;
 final class ShadeLook implements MainActivity.Look, Browser.Ui {
     static final int SKY = 0xFFD9E7F0, INK = 0xFF0F1A22, MUTED = 0xFF7D8A94, PINK = 0xFFE0336B, WHITE = 0xFFFFFFFF;
     static final int SHADE_INK = 0xFFE8F1F6, SHADE_MUTED = 0xFF9FB2BF;
-    static final int BAND = 26;
+    static final int BAND = 30;
 
     final Activity a;
     final FrameLayout root, band, web, home, dim, flash;
@@ -219,13 +219,15 @@ final class ShadeLook implements MainActivity.Look, Browser.Ui {
 
     private FrameLayout.LayoutParams grabParams() {
         FrameLayout.LayoutParams p = U.fl(U.dp(42), U.dp(5), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        p.bottomMargin = U.dp(10);
+        p.bottomMargin = U.dp(12);
         return p;
     }
 
     private void place() {
+        // The handle sits just under the status bar: a pull from the very top edge would open the phone's own notifications.
         FrameLayout.LayoutParams bp = (FrameLayout.LayoutParams) band.getLayoutParams();
-        bp.height = top + U.dp(BAND);
+        bp.height = U.dp(BAND);
+        bp.topMargin = top;
         band.setLayoutParams(bp);
         FrameLayout.LayoutParams w = (FrameLayout.LayoutParams) web.getLayoutParams();
         w.topMargin = top + U.dp(BAND);
