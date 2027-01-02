@@ -285,22 +285,8 @@ final class Ui {
 
     interface Choice { void pick(int which); }
 
-    static Dialog sheet(Context c, Theme t, String heading, View body) {
-        Dialog d = new Dialog(c, R.style.Sheet);
-        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout box = new LinearLayout(c);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(c, 20), dp(c, 20), dp(c, 20), dp(c, 16));
-        box.setBackground(box(mix(t.theirs, t.panel, 0.25f), dp(c, 28), 0, 0));
-        if (heading != null) {
-            TextView h = title(c, heading, 20, t.textOn(t.theirs));
-            h.setPadding(0, 0, 0, dp(c, 10));
-            box.addView(h);
-        }
-        if (body != null) box.addView(body);
-        d.setContentView(box);
-        return d;
-    }
+    /** every pop-up is a card that rises from the bottom and closes when slid down */
+    static Dialog sheet(Context c, Theme t, String heading, View body) { return slideCard(c, t, heading, body); }
 
     /** a card that rises from the bottom, fades in, and closes when slid down from anywhere on it */
     static Dialog slideCard(Context c, Theme t, String heading, View body) {

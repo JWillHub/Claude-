@@ -255,31 +255,33 @@ public final class SettingsActivity extends Base {
             for (String s : q) {
                 LinearLayout r = new LinearLayout(this);
                 r.setGravity(Gravity.CENTER_VERTICAL);
+                r.setMinimumHeight(Ui.dp(this, 60));
                 TextView tv = Ui.text(this, s, 16, fg);
-                tv.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
+                tv.setPadding(0, Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10));
                 r.addView(tv, Ui.weight());
-                ImageView x = Ui.iconButton(this, "close", t.theirs, t.ink, fg, 36, "Remove " + s);
-                r.addView(x);
+                ImageView x = Ui.iconButton(this, "close", Ui.soft(t), 0, fg, 40, "Remove " + s);
+                r.addView(x, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
                 x.setOnClickListener(v -> { q.remove(s); Extras.setQuick(this, q); draw[0].run(); });
-                rows.addView(r);
+                LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2); rl.bottomMargin = Ui.dp(this, 8);
+                rows.addView(r, rl);
             }
         };
         draw[0].run();
         android.widget.ScrollView sv = new android.widget.ScrollView(this);
         sv.addView(rows);
-        body.addView(sv, new LinearLayout.LayoutParams(-1, Ui.dp(this, 260)));
+        body.addView(sv, new LinearLayout.LayoutParams(-1, Ui.dp(this, 300)));
         LinearLayout add = new LinearLayout(this);
         add.setGravity(Gravity.CENTER_VERTICAL);
-        add.setPadding(0, Ui.dp(this, 10), 0, 0);
+        add.setPadding(0, Ui.dp(this, 14), 0, 0);
         EditText e = new EditText(this);
         e.setHint("Add a quick reply"); e.setTypeface(Ui.comic(this)); e.setTextSize(16);
         e.setTextColor(fg); e.setHintTextColor(Ui.withAlpha(fg, 0x8C)); e.setSingleLine(true);
-        e.setBackground(Ui.box(t.theirs, Ui.dp(this, 22), t.ink, Ui.dp(this, 3)));
+        e.setBackground(Ui.box(Ui.soft(t), Ui.dp(this, 24), 0, 0));
         e.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 10));
         Ui.selection(e, t, t.theirs);
         add.addView(e, Ui.weight());
-        ImageView plus = Ui.iconButton(this, "plus", t.accent, t.ink, t.textOn(t.accent), 44, "Add");
-        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44)); pl.leftMargin = Ui.dp(this, 8);
+        ImageView plus = Ui.iconButton(this, "plus", t.accent, 0, t.textOn(t.accent), 48, "Add");
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 48)); pl.leftMargin = Ui.dp(this, 10);
         add.addView(plus, pl);
         plus.setOnClickListener(v -> {
             String s = e.getText().toString().trim();
@@ -306,15 +308,16 @@ public final class SettingsActivity extends Base {
             final int k = i;
             LinearLayout r = new LinearLayout(this);
             r.setGravity(Gravity.CENTER_VERTICAL);
-            r.setPadding(Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8));
+            r.setPadding(Ui.dp(this, 4), Ui.dp(this, 7), Ui.dp(this, 4), Ui.dp(this, 7));
             r.setBackground(Ui.press(new android.graphics.drawable.ColorDrawable(0), t.ink));
             View sw = new View(this);
             android.graphics.drawable.Drawable prev = i == 0 ? Ui.box(t.panel, 0, 0, 0) : i == 1 ? dotsPreview() : Ui.box(Ui.mix(t.panel, t.ink, 0.3f), 0, 0, 0);
             sw.setBackground(prev);
-            Ui.clipRound(sw, Ui.dp(this, 8));
-            sw.setForeground(Ui.box(0, Ui.dp(this, 8), t.ink, Ui.dp(this, 2.5f)));
+            Ui.clipRound(sw, Ui.dp(this, 10));
+            if (Extras.wallKind(this) == i) sw.setForeground(Ui.ring(0, Ui.dp(this, 10), t.accent, Ui.dp(this, 2.5f)));
             r.addView(sw, new LinearLayout.LayoutParams(Ui.dp(this, 56), Ui.dp(this, 56)));
-            TextView n = Ui.text(this, names[i] + (Extras.wallKind(this) == i ? "  (in use)" : ""), 17, fg);
+            TextView n = Ui.text(this, names[i], 16, fg);
+            r.setContentDescription(names[i] + (Extras.wallKind(this) == i ? ", in use" : ""));
             n.setPadding(Ui.dp(this, 14), 0, 0, 0);
             r.addView(n, Ui.weight());
             r.setOnClickListener(v -> {
@@ -327,7 +330,7 @@ public final class SettingsActivity extends Base {
             body.addView(r);
         }
         if (Extras.wallKind(this) == 2) {
-            TextView l = Ui.title(this, "How much to dim your photo", 15, fg);
+            TextView l = Ui.text(this, "Dim", 15, fg);
             l.setPadding(Ui.dp(this, 4), Ui.dp(this, 14), 0, Ui.dp(this, 2));
             body.addView(l);
             Widgets.Slider dim = new Widgets.Slider(this, t.ink, t.theirs);
